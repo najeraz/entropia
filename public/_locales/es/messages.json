@@ -1,0 +1,11 @@
+{
+  "extName": { "message": "Entropía" },
+  "extDescription": { "message": "Carpetas para tus chats de IA. Todo se guarda en tu navegador." },
+  "uiPlaceholder": {
+    "message": "$COUNT$ carpetas",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "uncategorized": { "message": "Sin clasificar" },
+  "newFolder": { "message": "Nueva carpeta" },
+  "searchPlaceholder": { "message": "Buscar por título" }
+}

@@ -1,0 +1,11 @@
+{
+  "extName": { "message": "Entropía" },
+  "extDescription": { "message": "Folders for your AI chats. Everything stays in your browser." },
+  "uiPlaceholder": {
+    "message": "$COUNT$ folders",
+    "placeholders": { "count": { "content": "$1" } }
+  },
+  "uncategorized": { "message": "Uncategorized" },
+  "newFolder": { "message": "New folder" },
+  "searchPlaceholder": { "message": "Search by title" }
+}

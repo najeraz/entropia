@@ -1,0 +1,14 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Estilos aislados en el Shadow DOM: no afectan a claude.ai ni al revés. */
+.entropia-placeholder {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  z-index: 2147483647;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font: 12px/1.4 system-ui, sans-serif;
+  background: #1f1f1f;
+  color: #fafafa;
+  opacity: 0.8;
+}
