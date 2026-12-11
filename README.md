@@ -4,16 +4,32 @@ Folders for your AI chats. A Chrome extension that keeps everything in your
 browser: no accounts, no servers, no telemetry. First platform:
 [claude.ai](https://claude.ai).
 
-## Status
+## Features
 
 On claude.ai, a fixed **E** button in the bottom-right corner opens Entropía's
-own floating panel (Claude's interface is left untouched). From the panel you
-can create, rename and delete folders and subfolders, and put the open chat in
-a folder with the selector at the bottom. Saved chats show up inside their
-folder as links. Drag and drop and search come later; the final layout is
-being designed separately.
+own floating panel. Claude's interface is left untouched.
+
+| Feature | Docs |
+| --- | --- |
+| Floating panel that follows the open chat | [floating-panel.md](docs/features/floating-panel.md) |
+| Folders and subfolders: create, rename, delete | [folders.md](docs/features/folders.md) |
+| Put the open chat in a folder, move it or take it out | [assign-chats.md](docs/features/assign-chats.md) |
+
+Coming next: drag and drop, search by title, export to Markdown and PDF. The
+final layout is being designed separately.
+
+## Documentation
+
+- [docs/](docs/README.md): index of feature docs and a template for new ones.
+- [docs/architecture.md](docs/architecture.md): layers, stored data model and
+  how to add a platform.
 
 ## Try it in Chrome
+
+From a release zip: unzip `entropia-<version>-chrome.zip`, then follow steps
+2 to 4 choosing the unzipped folder.
+
+From source:
 
 1. Run `npm install` and `npm run build` (this creates `.output/chrome-mv3`).
 2. Open `chrome://extensions` and turn on "Developer mode" (top right).
@@ -53,15 +69,17 @@ src/
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings
 tests/                         unit tests
+docs/                          feature docs and architecture
 ```
 
 **Data.** Everything is stored in `chrome.storage.local` under the `entropia`
 key. Deleting a folder never deletes chats: its content moves up to the parent
 folder. The model already supports links to documents and notes, although
-their UI arrives in Core 1.1.
+their UI arrives in Core 1.1. See [architecture.md](docs/architecture.md).
 
 **New platform.** Implement `PlatformAdapter` in `src/lib/platforms/` and
-create its content script in `src/entrypoints/`.
+create its content script in `src/entrypoints/`. Steps in
+[architecture.md](docs/architecture.md#adding-a-platform).
 
 ## Contributing
 

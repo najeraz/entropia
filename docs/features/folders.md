@@ -1,0 +1,66 @@
+# Folders and subfolders
+
+- **Jira:** KAN-6
+- **Version:** 0.2.0
+- **Status:** Done
+
+## What it does
+
+Lets the user build a tree of folders inside the panel: create folders at the
+top level or inside other folders (unlimited depth), rename them, delete them,
+and expand or collapse them.
+
+## How to use it
+
+1. Open the panel with **E**.
+2. **New folder** (header): type a name and press Enter or **Save**. Escape or
+   **Cancel** discards it.
+3. On a folder row:
+   - **+** creates a subfolder inside it.
+   - **✎** renames it.
+   - **🗑** asks for confirmation, then deletes it.
+4. The arrow (▸/▾) on the left expands or collapses a folder that has content.
+   A dot (•) means the folder is empty.
+
+## How it works
+
+- **Key files**
+  - `src/lib/tree.ts`: `createFolder`, `renameFolder`, `deleteFolder`,
+    `moveFolder`, `childFolders`, `isWithin`, `flattenFolders`.
+  - `src/entrypoints/claude.content/App.tsx`: `FolderList` (one level),
+    `FolderNode` (a row plus its children), `NameInput` (inline create and
+    rename form).
+- **Data:** `EntropiaData.folders`. Each `Folder` has `parentId` (`null` at
+  the top level) and `order` among its siblings. New folders go last
+  (`max(order) + 1`).
+- **Flow:** every action calls `update(d => <tree function>(d, ...))`. The
+  storage watcher re-renders the panel, so other claude.ai tabs update too.
+  Only one row can be edited at a time (`Editing` state: create, rename or
+  delete).
+- **Strings:** `newFolder`, `newSubfolder`, `rename`, `delete`, `save`,
+  `cancel`, `folderNamePlaceholder`, `deleteConfirm`, `deleteHint`,
+  `emptyFolders`, `expand`, `collapse`.
+
+## Rules and edge cases
+
+- Names are trimmed; an empty name is rejected (`createFolder` and
+  `renameFolder` throw, and the form cancels instead of saving). Max length in
+  the input is 120 characters.
+- **Deleting a folder never deletes chats.** Its subfolders and items move up
+  to the deleted folder's parent.
+- `moveFolder` refuses to move a folder into itself or one of its descendants.
+  It is ready for drag and drop but not wired to the UI yet.
+- Duplicate names are allowed.
+- Collapsed state is kept in memory only; it resets on page load.
+
+## Tests
+
+`tests/tree.test.ts` › "tree" and "folders from the panel": nesting and order,
+moving into a descendant, delete lifting content, empty names, missing parent,
+depth-first flattening.
+
+## Known limitations and next steps
+
+- No drag and drop yet (folders or chats).
+- No reordering among siblings from the UI.
+- `color` exists in the model but has no UI.
