@@ -19,5 +19,8 @@
   "chatFolder": {"message": "Folder:"},
   "expand": {"message": "Expand folder"},
   "collapse": {"message": "Collapse folder"},
-  "deleteConfirm": {"message": "Delete “$NAME$”?", "placeholders": {"name": {"content": "$1"}}}
+  "deleteConfirm": {"message": "Delete “$NAME$”?", "placeholders": {"name": {"content": "$1"}}},
+  "noFolder": {"message": "No folder"},
+  "untitledChat": {"message": "Untitled chat"},
+  "removeFromFolder": {"message": "Remove from folder"}
 }

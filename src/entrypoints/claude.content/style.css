@@ -226,15 +226,27 @@ button {
 }
 
 .chats li {
+  display: flex;
+  align-items: center;
   padding: 2px 4px 2px 20px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
 }
 
 .chats a {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   color: var(--muted);
   text-decoration: none;
+}
+
+.chats .remove {
+  visibility: hidden;
+}
+
+.chats li:hover .remove,
+.chats li:focus-within .remove {
+  visibility: visible;
 }
 
 .chats a:hover {

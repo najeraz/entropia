@@ -4,7 +4,7 @@ import { emptyData } from '@/lib/model';
 import {
   addItem, childFolders, createFolder, deleteFolder, findChat,
   itemsIn, moveFolder, moveItem, searchByTitle,
-  assignChat, flattenFolders, renameFolder,
+  assignChat, flattenFolders, renameFolder, unassignChat, updateChatTitle,
 } from '@/lib/tree';
 import { claude } from '@/lib/platforms/claude';
 
@@ -104,5 +104,42 @@ describe('claude adapter', () => {
     expect(claude.chatIdFromUrl(new URL(`https://claude.ai/chat/${id}#x`))).toBe(id);
     expect(claude.chatIdFromUrl(new URL('https://claude.ai/new'))).toBeNull();
     expect(claude.chatIdFromUrl(new URL(`https://example.com/chat/${id}`))).toBeNull();
+  });
+});
+
+describe('chat assignment (KAN-7)', () => {
+  const ref = (title = 'My chat') => ({
+    platform: 'claude' as const, externalId: 'abc', url: 'https://claude.ai/chat/abc', title,
+  });
+
+  it('a chat belongs to at most one folder', () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2, b] = createFolder(d1, 'B');
+    const [d3] = assignChat(d2, ref(), a.id);
+    const [d4, chat] = assignChat(d3, ref(), b.id);
+    expect(Object.keys(d4.items)).toHaveLength(1);
+    expect(chat.folderId).toBe(b.id);
+    expect(itemsIn(d4, a.id)).toHaveLength(0);
+  });
+
+  it('removes a chat from its folder', () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2] = assignChat(d1, ref(), a.id);
+    const d3 = unassignChat(d2, 'claude', 'abc');
+    expect(findChat(d3, 'claude', 'abc')).toBeUndefined();
+    expect(itemsIn(d3, a.id)).toHaveLength(0);
+    expect(d3.folders[a.id]).toBeDefined();
+    expect(unassignChat(d3, 'claude', 'abc')).toBe(d3);
+  });
+
+  it('stores the title and keeps it up to date', () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2, chat] = assignChat(d1, ref('Draft'), a.id);
+    expect(chat.title).toBe('Draft');
+    const d3 = updateChatTitle(d2, 'claude', 'abc', ' Final name ');
+    expect(findChat(d3, 'claude', 'abc')?.title).toBe('Final name');
+    expect(updateChatTitle(d3, 'claude', 'abc', 'Final name')).toBe(d3);
+    expect(updateChatTitle(d3, 'claude', 'abc', '  ')).toBe(d3);
+    expect(updateChatTitle(d3, 'claude', 'other', 'X')).toBe(d3);
   });
 });
