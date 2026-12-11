@@ -16,6 +16,13 @@ import {
 
 const now = () => Date.now();
 
+/** Nombre limpio de carpeta. Lanza si queda vacío. */
+function cleanName(name: string): string {
+  const n = name.trim();
+  if (!n) throw new Error('empty name');
+  return n;
+}
+
 function nextOrder(list: { order: number }[]): number {
   return list.reduce((max, x) => Math.max(max, x.order + 1), 0);
 }
@@ -51,7 +58,7 @@ export function createFolder(
   const t = now();
   const folder: Folder = {
     id: newId(),
-    name: name.trim(),
+    name: cleanName(name),
     parentId,
     order: nextOrder(childFolders(data, parentId)),
     createdAt: t,
@@ -65,7 +72,7 @@ export function renameFolder(data: EntropiaData, id: Id, name: string): Entropia
   if (!f) throw new Error('folder not found');
   return {
     ...data,
-    folders: { ...data.folders, [id]: { ...f, name: name.trim(), updatedAt: now() } },
+    folders: { ...data.folders, [id]: { ...f, name: cleanName(name), updatedAt: now() } },
   };
 }
 
@@ -165,6 +172,50 @@ export function removeItem(data: EntropiaData, id: Id): EntropiaData {
   const items = { ...data.items };
   delete items[id];
   return { ...data, items };
+}
+
+/** Carpeta con su profundidad, para pintar el árbol en una lista plana. */
+export interface FlatFolder {
+  folder: Folder;
+  depth: number;
+}
+
+/** Todas las carpetas en orden de árbol (padre antes que hijas). */
+export function flattenFolders(data: EntropiaData): FlatFolder[] {
+  const out: FlatFolder[] = [];
+  const walk = (parentId: Id | null, depth: number) => {
+    for (const folder of childFolders(data, parentId)) {
+      out.push({ folder, depth });
+      walk(folder.id, depth + 1);
+    }
+  };
+  walk(null, 0);
+  return out;
+}
+
+type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
+
+/**
+ * Pone un chat en una carpeta (null = sin carpeta). Si el chat ya estaba
+ * guardado lo mueve y actualiza su título; si no, lo crea.
+ */
+export function assignChat(
+  data: EntropiaData,
+  chat: ChatRef,
+  folderId: Id | null,
+): [EntropiaData, ChatItem] {
+  const existing = findChat(data, chat.platform, chat.externalId);
+  if (!existing) {
+    const [next, item] = addItem(data, { kind: 'chat', ...chat, folderId });
+    return [next, item as ChatItem];
+  }
+  const moved = existing.folderId === folderId ? data : moveItem(data, existing.id, folderId);
+  const item: ChatItem = {
+    ...(moved.items[existing.id] as ChatItem),
+    title: chat.title || existing.title,
+    url: chat.url,
+  };
+  return [{ ...moved, items: { ...moved.items, [item.id]: item } }, item];
 }
 
 /** Búsqueda por título (sin distinguir mayúsculas ni acentos). */

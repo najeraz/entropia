@@ -6,6 +6,14 @@
   --fg: #fafafa;
   --muted: #a3a3a3;
   --border: #3a3a3a;
+  --hover: #2c2c2c;
+  --accent: #d97757;
+  --danger: #ef6b6b;
+}
+
+button {
+  font: inherit;
+  color: inherit;
 }
 
 .toggle {
@@ -50,7 +58,12 @@
   border-bottom: 1px solid var(--border);
 }
 
+.panel-header {
+  gap: 8px;
+}
+
 .panel-header h1 {
+  flex: 1;
   margin: 0;
   font-size: 15px;
   font-weight: 600;
@@ -76,19 +89,195 @@
   color: var(--muted);
 }
 
-.folders {
+.tree,
+.chats {
   margin: 0;
-  padding-left: 18px;
+  padding: 0;
+  list-style: none;
+}
+
+.tree .tree,
+.tree .chats {
+  padding-left: 16px;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 26px;
+  padding: 0 4px;
+  border-radius: 6px;
+}
+
+.row:hover {
+  background: var(--hover);
+}
+
+.twisty {
+  width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.twisty:disabled {
+  cursor: default;
+}
+
+.name {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.actions {
+  display: flex;
+  gap: 2px;
+  visibility: hidden;
+}
+
+.row:hover .actions,
+.row:focus-within .actions {
+  visibility: visible;
+}
+
+.icon {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.icon:hover {
+  background: var(--border);
+  color: var(--fg);
+}
+
+.small {
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--hover);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.small:hover {
+  border-color: var(--muted);
+}
+
+.small.ghost {
+  border-color: transparent;
+  background: none;
+  color: var(--muted);
+}
+
+.small.danger {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.name-form {
+  display: flex;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+.name-input {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  outline: none;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
+}
+
+.confirm {
+  margin: 4px 0 6px 20px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.confirm p {
+  margin: 0 0 4px;
+}
+
+.confirm .hint {
+  margin-bottom: 8px;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.confirm button + button {
+  margin-left: 4px;
+}
+
+.chats li {
+  padding: 2px 4px 2px 20px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chats a {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.chats a:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+
+.chats .current a {
+  color: var(--accent);
 }
 
 .panel-footer {
   padding: 8px 12px;
   border-top: 1px solid var(--border);
   color: var(--muted);
-  font-size: 11px;
-  word-break: break-all;
+  font-size: 12px;
 }
 
-.panel-footer code {
+.current-title {
+  margin-bottom: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.current-title strong {
   color: var(--fg);
+  font-weight: 600;
+}
+
+.assign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.assign select {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: inherit;
 }

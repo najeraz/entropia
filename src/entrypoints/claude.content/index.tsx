@@ -24,7 +24,7 @@ export default defineContentScript({
       anchor: 'body',
       append: 'last',
       onMount(container) {
-        render(<App tracker={tracker} />, container);
+        render(<App tracker={tracker} adapter={claude} />, container);
         return container;
       },
       onRemove(container) {

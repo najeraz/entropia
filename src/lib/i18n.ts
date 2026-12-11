@@ -15,7 +15,18 @@ export type MessageKey =
   | 'noChatOpen'
   | 'uncategorized'
   | 'newFolder'
-  | 'searchPlaceholder';
+  | 'searchPlaceholder'
+  | 'newSubfolder'
+  | 'rename'
+  | 'delete'
+  | 'save'
+  | 'cancel'
+  | 'folderNamePlaceholder'
+  | 'deleteConfirm'
+  | 'deleteHint'
+  | 'chatFolder'
+  | 'expand'
+  | 'collapse';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

@@ -8,12 +8,12 @@ browser. First platform: claude.ai. English below.*
 
 ## Estado
 
-Esqueleto funcional (v0.1.0). En claude.ai aparece un botón fijo abajo a la
-derecha que abre y cierra un panel flotante propio (no se toca la interfaz de
-Claude). El panel muestra las carpetas guardadas, o "Aún no hay carpetas", y el
-ID del chat abierto, que se actualiza al cambiar de chat sin recargar. Crear y
-organizar carpetas desde la interfaz llega en los siguientes pasos; el layout
-definitivo se diseña aparte.
+En claude.ai aparece un botón fijo **E** abajo a la derecha que abre un panel
+flotante propio (no se toca la interfaz de Claude). Desde el panel puedes crear,
+renombrar y borrar carpetas y subcarpetas, y poner el chat abierto en una
+carpeta con el selector de abajo. Los chats guardados aparecen dentro de su
+carpeta como enlaces. Arrastrar y soltar y la búsqueda llegan después; el
+layout definitivo se diseña aparte.
 
 ## Probarla en Chrome
 
