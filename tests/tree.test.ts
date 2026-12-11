@@ -5,6 +5,7 @@ import {
   addItem, childFolders, createFolder, deleteFolder, findChat,
   itemsIn, moveFolder, moveItem, searchByTitle,
   assignChat, flattenFolders, renameFolder, unassignChat, updateChatTitle,
+  canDrop, drop,
 } from '@/lib/tree';
 import { claude } from '@/lib/platforms/claude';
 
@@ -141,5 +142,57 @@ describe('chat assignment (KAN-7)', () => {
     expect(updateChatTitle(d3, 'claude', 'abc', 'Final name')).toBe(d3);
     expect(updateChatTitle(d3, 'claude', 'abc', '  ')).toBe(d3);
     expect(updateChatTitle(d3, 'claude', 'other', 'X')).toBe(d3);
+  });
+});
+
+describe('drag and drop (KAN-13)', () => {
+  const setup = () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2, b] = createFolder(d1, 'B', a.id);
+    const [d3, c] = createFolder(d2, 'C');
+    const [d4, chat] = addItem(d3, {
+      kind: 'chat', platform: 'claude', externalId: 'x', url: 'u', title: 'Chat', folderId: a.id,
+    });
+    return { d: d4, a, b, c, chat };
+  };
+
+  it('moves a chat to another folder, last among its siblings', () => {
+    const { d, b, c, chat } = setup();
+    const [d1] = addItem(d, {
+      kind: 'chat', platform: 'claude', externalId: 'y', url: 'u2', title: 'Other', folderId: c.id,
+    });
+    const ref = { kind: 'item', id: chat.id } as const;
+    expect(canDrop(d1, ref, c.id)).toBe(true);
+    const moved = drop(d1, ref, c.id);
+    expect(moved.items[chat.id]?.folderId).toBe(c.id);
+    expect(itemsIn(moved, c.id).at(-1)?.id).toBe(chat.id);
+    expect(drop(moved, ref, b.id).items[chat.id]?.folderId).toBe(b.id);
+  });
+
+  it('never drops a chat outside a folder or where it already is', () => {
+    const { d, a, chat } = setup();
+    const ref = { kind: 'item', id: chat.id } as const;
+    expect(canDrop(d, ref, null)).toBe(false);
+    expect(canDrop(d, ref, a.id)).toBe(false);
+    expect(drop(d, ref, null)).toBe(d);
+  });
+
+  it('nests folders and moves them back to the top level', () => {
+    const { d, a, b, c } = setup();
+    const nested = drop(d, { kind: 'folder', id: c.id }, b.id);
+    expect(nested.folders[c.id]?.parentId).toBe(b.id);
+    const back = drop(nested, { kind: 'folder', id: c.id }, null);
+    expect(back.folders[c.id]?.parentId).toBeNull();
+    expect(childFolders(back, null).map((f) => f.id)).toEqual([a.id, c.id]);
+  });
+
+  it('refuses to drop a folder into itself, a descendant or its current parent', () => {
+    const { d, a, b } = setup();
+    expect(canDrop(d, { kind: 'folder', id: a.id }, a.id)).toBe(false);
+    expect(canDrop(d, { kind: 'folder', id: a.id }, b.id)).toBe(false);
+    expect(canDrop(d, { kind: 'folder', id: b.id }, a.id)).toBe(false);
+    expect(canDrop(d, { kind: 'folder', id: a.id }, null)).toBe(false);
+    expect(canDrop(d, { kind: 'folder', id: a.id }, 'missing')).toBe(false);
+    expect(drop(d, { kind: 'folder', id: a.id }, b.id)).toBe(d);
   });
 });

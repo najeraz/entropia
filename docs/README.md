@@ -11,6 +11,7 @@ each feature does and how it works inside.
 | Floating panel and open-chat detection | KAN-5 | Done (v0.1.0) | [floating-panel.md](features/floating-panel.md) |
 | Folders and subfolders | KAN-6 | Done (v0.2.0) | [folders.md](features/folders.md) |
 | Assign chats to folders | KAN-7 | Done (v0.3.0) | [assign-chats.md](features/assign-chats.md) |
+| Drag and drop chats and folders | KAN-13 | Done (v0.4.0) | [drag-and-drop.md](features/drag-and-drop.md) |
 
 ## Shared reference
 

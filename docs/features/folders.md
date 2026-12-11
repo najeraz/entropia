@@ -49,7 +49,7 @@ and expand or collapse them.
 - **Deleting a folder never deletes chats.** Its subfolders and items move up
   to the deleted folder's parent.
 - `moveFolder` refuses to move a folder into itself or one of its descendants.
-  It is ready for drag and drop but not wired to the UI yet.
+  Drag and drop uses it (see [drag-and-drop.md](drag-and-drop.md)).
 - Duplicate names are allowed.
 - Collapsed state is kept in memory only; it resets on page load.
 
@@ -61,6 +61,6 @@ depth-first flattening.
 
 ## Known limitations and next steps
 
-- No drag and drop yet (folders or chats).
+- Folders can be moved by drag and drop since 0.4.0 (KAN-13).
 - No reordering among siblings from the UI.
 - `color` exists in the model but has no UI.

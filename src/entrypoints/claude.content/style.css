@@ -293,3 +293,29 @@ button {
   color: var(--fg);
   font: inherit;
 }
+
+/* Arrastrar y soltar */
+.row[draggable='true'],
+.chats li[draggable='true'] {
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.drop-target {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  background: var(--hover);
+}
+
+.root-drop {
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px dashed var(--border);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: center;
+}
