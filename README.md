@@ -1,88 +1,73 @@
 # Entropía
 
-Carpetas para tus chats de IA. Extensión de Chrome, 100% local: sin cuentas,
-sin servidores, sin telemetría. Primera plataforma: [claude.ai](https://claude.ai).
+Folders for your AI chats. A Chrome extension that keeps everything in your
+browser: no accounts, no servers, no telemetry. First platform:
+[claude.ai](https://claude.ai).
 
-*Folders for your AI chats. A Chrome extension that keeps everything in your
-browser. First platform: claude.ai. English below.*
+## Status
 
-## Estado
+On claude.ai, a fixed **E** button in the bottom-right corner opens Entropía's
+own floating panel (Claude's interface is left untouched). From the panel you
+can create, rename and delete folders and subfolders, and put the open chat in
+a folder with the selector at the bottom. Saved chats show up inside their
+folder as links. Drag and drop and search come later; the final layout is
+being designed separately.
 
-En claude.ai aparece un botón fijo **E** abajo a la derecha que abre un panel
-flotante propio (no se toca la interfaz de Claude). Desde el panel puedes crear,
-renombrar y borrar carpetas y subcarpetas, y poner el chat abierto en una
-carpeta con el selector de abajo. Los chats guardados aparecen dentro de su
-carpeta como enlaces. Arrastrar y soltar y la búsqueda llegan después; el
-layout definitivo se diseña aparte.
+## Try it in Chrome
 
-## Probarla en Chrome
+1. Run `npm install` and `npm run build` (this creates `.output/chrome-mv3`).
+2. Open `chrome://extensions` and turn on "Developer mode" (top right).
+3. Click "Load unpacked" and pick the `.output/chrome-mv3` folder.
+4. Open or reload [claude.ai](https://claude.ai) and click the **E** button in the corner.
 
-1. `npm install` y `npm run build` (genera `.output/chrome-mv3`).
-2. Abre `chrome://extensions` y activa "Modo de desarrollador" (arriba a la derecha).
-3. Pulsa "Cargar descomprimida" y elige la carpeta `.output/chrome-mv3`.
-4. Abre o recarga [claude.ai](https://claude.ai) y pulsa el botón **E** de la esquina.
+After each `npm run build`, click the extension's reload icon in
+`chrome://extensions` and reload claude.ai. With `npm run dev` this happens
+automatically.
 
-Tras cada `npm run build`, pulsa el icono de recargar de la extensión en
-`chrome://extensions` y recarga claude.ai. Con `npm run dev` esto es automático.
+## Development
 
-## Desarrollo
-
-Requisitos: Node 20 o superior.
+Requirements: Node 20 or later.
 
 ```bash
 npm install
-npm run dev      # abre Chrome con la extensión cargada y recarga en caliente
-npm run build    # genera .output/chrome-mv3
-npm run zip      # empaqueta para Chrome Web Store
-npm test         # pruebas (Vitest)
-npm run compile  # comprobación de tipos
+npm run dev      # opens Chrome with the extension loaded and hot reload
+npm run build    # creates .output/chrome-mv3
+npm run zip      # packages it for the Chrome Web Store
+npm test         # tests (Vitest)
+npm run compile  # type check
 ```
 
-Permisos: solo `storage` y acceso a `https://claude.ai/*`.
+Permissions: only `storage` and access to `https://claude.ai/*`.
 
-## Estructura
+## Structure
 
 ```
 src/
-  entrypoints/claude.content/  content script de claude.ai (Preact en Shadow DOM)
-  entrypoints/background.ts    service worker mínimo
-  lib/chat-tracker.ts          sigue el chat abierto a partir de la URL (SPA)
-  lib/model.ts                 tipos: Folder e Item (chat | link | note)
-  lib/tree.ts                  operaciones puras: crear, mover, borrar, buscar
-  lib/storage.ts               persistencia en chrome.storage.local, versionada
-  lib/platforms/               un adaptador por plataforma (claude.ts; ChatGPT después)
-  lib/i18n.ts                  acceso a los textos traducidos
-public/_locales/{es,en}/       textos de la interfaz
-tests/                         pruebas unitarias
+  entrypoints/claude.content/  claude.ai content script (Preact in Shadow DOM)
+  entrypoints/background.ts    minimal service worker
+  lib/chat-tracker.ts          tracks the open chat from the URL (SPA)
+  lib/model.ts                 types: Folder and Item (chat | link | note)
+  lib/tree.ts                  pure operations: create, move, delete, search
+  lib/storage.ts               versioned persistence in chrome.storage.local
+  lib/platforms/               one adapter per platform (claude.ts; ChatGPT later)
+  lib/i18n.ts                  access to translated strings
+public/_locales/{es,en}/       UI strings
+tests/                         unit tests
 ```
 
-**Datos.** Todo se guarda en `chrome.storage.local` bajo la clave `entropia`.
-Borrar una carpeta nunca borra chats: su contenido sube a la carpeta padre.
-El modelo ya admite links a documentos y notas, aunque la interfaz para ellos
-llega en Core 1.1.
+**Data.** Everything is stored in `chrome.storage.local` under the `entropia`
+key. Deleting a folder never deletes chats: its content moves up to the parent
+folder. The model already supports links to documents and notes, although
+their UI arrives in Core 1.1.
 
-**Nueva plataforma.** Implementa `PlatformAdapter` en `src/lib/platforms/` y
-crea su content script en `src/entrypoints/`.
+**New platform.** Implement `PlatformAdapter` in `src/lib/platforms/` and
+create its content script in `src/entrypoints/`.
 
-## Contribuir
+## Contributing
 
-Por ahora no aceptamos pull requests. Abre un issue para reportar errores o
-proponer ideas.
+Pull requests are not accepted for now. Please open an issue to report bugs or
+suggest ideas.
 
-## Licencia
+## License
 
 [GPL-3.0-only](LICENSE). © 2026 Javier.
-
----
-
-## English
-
-Entropía adds folders to your AI chats. Everything is stored locally in
-`chrome.storage.local`; nothing leaves your browser.
-
-Development: `npm install`, then `npm run dev`, `npm run build`, `npm test`.
-To try it: run `npm run build`, open `chrome://extensions`, enable Developer
-mode, click "Load unpacked" and pick `.output/chrome-mv3`, then open claude.ai
-and click the **E** button in the bottom-right corner.
-See the structure above. Pull requests are not accepted yet; please open an
-issue for bugs or ideas. Licensed under GPL-3.0-only.
