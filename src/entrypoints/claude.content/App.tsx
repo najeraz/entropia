@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Panel flotante: árbol de carpetas y subcarpetas (crear, renombrar, borrar)
- * y selector para poner el chat abierto en una carpeta. Layout provisional y
+ * Panel flotante: árbol de carpetas y subcarpetas (crear, renombrar, borrar),
+ * chats guardados en cada carpeta (abrir, quitar) y selector para poner el
+ * chat abierto en una carpeta o sacarlo de ella. Layout provisional y
  * sencillo: el diseño definitivo se hace aparte. Sin arrastrar y soltar ni
  * búsqueda todavía.
  */
@@ -19,6 +20,8 @@ import {
   flattenFolders,
   itemsIn,
   renameFolder,
+  unassignChat,
+  updateChatTitle,
 } from '@/lib/tree';
 import { t } from '@/lib/i18n';
 
@@ -222,9 +225,18 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
             <ul class="chats">
               {chats.map((c) => (
                 <li key={c.id} class={c.externalId === p.chatId ? 'current' : undefined}>
-                  <a href={c.url} title={c.title}>
-                    {c.title}
+                  <a href={c.url} title={c.title || c.url}>
+                    {c.title || t('untitledChat')}
                   </a>
+                  <button
+                    type="button"
+                    class="icon remove"
+                    title={t('removeFromFolder')}
+                    aria-label={t('removeFromFolder')}
+                    onClick={() => update((d) => unassignChat(d, c.platform, c.externalId))}
+                  >
+                    ×
+                  </button>
                 </li>
               ))}
             </ul>
@@ -251,9 +263,16 @@ function CurrentChat({
     const timer = setInterval(() => setPageTitle(adapter.currentTitle(document)), 1000);
     return () => clearInterval(timer);
   }, [adapter]);
+  const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
+  // claude.ai pone o cambia el título después de crear el chat: se mantiene al
+  // día el que está guardado para mostrarlo en el árbol.
+  useEffect(() => {
+    if (chatId && saved && pageTitle && saved.title !== pageTitle) {
+      update((d) => updateChatTitle(d, adapter.id, chatId, pageTitle));
+    }
+  }, [chatId, saved?.title, pageTitle, adapter]);
   if (!chatId) return <>{t('noChatOpen')}</>;
-  const saved = findChat(data, adapter.id, chatId);
-  const title = pageTitle ?? saved?.title ?? chatId;
+  const title = pageTitle ?? (saved?.title || t('untitledChat'));
   const folders = flattenFolders(data);
   return (
     <>
@@ -267,22 +286,23 @@ function CurrentChat({
           disabled={folders.length === 0}
           onChange={async (e) => {
             const folderId = e.currentTarget.value || null;
-            await update(
-              (d) =>
-                assignChat(
-                  d,
-                  {
-                    platform: adapter.id,
-                    externalId: chatId,
-                    url: adapter.chatUrl(chatId),
-                    title: adapter.currentTitle(document) ?? '',
-                  },
-                  folderId,
-                )[0],
+            await update((d) =>
+              folderId === null
+                ? unassignChat(d, adapter.id, chatId)
+                : assignChat(
+                    d,
+                    {
+                      platform: adapter.id,
+                      externalId: chatId,
+                      url: adapter.chatUrl(chatId),
+                      title: adapter.currentTitle(document) ?? '',
+                    },
+                    folderId,
+                  )[0],
             );
           }}
         >
-          <option value="">{t('uncategorized')}</option>
+          <option value="">{t('noFolder')}</option>
           {folders.map(({ folder, depth }) => (
             <option key={folder.id} value={folder.id}>
               {'  '.repeat(depth) + folder.name}

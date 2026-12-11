@@ -226,3 +226,37 @@ export function searchByTitle(data: EntropiaData, query: string): Item[] {
   if (!q) return [];
   return Object.values(data.items).filter((i) => norm(i.title).includes(q));
 }
+
+/**
+ * Quita un chat de su carpeta. Fuera de una carpeta el chat no se muestra en
+ * ningún sitio, así que se borra su registro (el chat de la plataforma no se
+ * toca).
+ */
+export function unassignChat(
+  data: EntropiaData,
+  platform: ChatItem['platform'],
+  externalId: string,
+): EntropiaData {
+  const existing = findChat(data, platform, externalId);
+  return existing ? removeItem(data, existing.id) : data;
+}
+
+/**
+ * Actualiza el título guardado de un chat (claude.ai lo pone o lo cambia
+ * después de crearlo). Devuelve los mismos datos si no hay nada que cambiar,
+ * para no guardar en vano.
+ */
+export function updateChatTitle(
+  data: EntropiaData,
+  platform: ChatItem['platform'],
+  externalId: string,
+  title: string,
+): EntropiaData {
+  const existing = findChat(data, platform, externalId);
+  const clean = title.trim();
+  if (!existing || !clean || existing.title === clean) return data;
+  return {
+    ...data,
+    items: { ...data.items, [existing.id]: { ...existing, title: clean, updatedAt: now() } },
+  };
+}
