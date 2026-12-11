@@ -8,7 +8,22 @@ browser. First platform: claude.ai. English below.*
 
 ## Estado
 
-Estructura base (v0.1.0). La interfaz es un placeholder; el layout se diseña aparte.
+Esqueleto funcional (v0.1.0). En claude.ai aparece un botón fijo abajo a la
+derecha que abre y cierra un panel flotante propio (no se toca la interfaz de
+Claude). El panel muestra las carpetas guardadas, o "Aún no hay carpetas", y el
+ID del chat abierto, que se actualiza al cambiar de chat sin recargar. Crear y
+organizar carpetas desde la interfaz llega en los siguientes pasos; el layout
+definitivo se diseña aparte.
+
+## Probarla en Chrome
+
+1. `npm install` y `npm run build` (genera `.output/chrome-mv3`).
+2. Abre `chrome://extensions` y activa "Modo de desarrollador" (arriba a la derecha).
+3. Pulsa "Cargar descomprimida" y elige la carpeta `.output/chrome-mv3`.
+4. Abre o recarga [claude.ai](https://claude.ai) y pulsa el botón **E** de la esquina.
+
+Tras cada `npm run build`, pulsa el icono de recargar de la extensión en
+`chrome://extensions` y recarga claude.ai. Con `npm run dev` esto es automático.
 
 ## Desarrollo
 
@@ -23,14 +38,15 @@ npm test         # pruebas (Vitest)
 npm run compile  # comprobación de tipos
 ```
 
-Para cargarla a mano: `chrome://extensions` → Modo desarrollador →
-"Cargar descomprimida" → `.output/chrome-mv3`.
+Permisos: solo `storage` y acceso a `https://claude.ai/*`.
 
 ## Estructura
 
 ```
 src/
   entrypoints/claude.content/  content script de claude.ai (Preact en Shadow DOM)
+  entrypoints/background.ts    service worker mínimo
+  lib/chat-tracker.ts          sigue el chat abierto a partir de la URL (SPA)
   lib/model.ts                 tipos: Folder e Item (chat | link | note)
   lib/tree.ts                  operaciones puras: crear, mover, borrar, buscar
   lib/storage.ts               persistencia en chrome.storage.local, versionada
@@ -65,5 +81,8 @@ Entropía adds folders to your AI chats. Everything is stored locally in
 `chrome.storage.local`; nothing leaves your browser.
 
 Development: `npm install`, then `npm run dev`, `npm run build`, `npm test`.
+To try it: run `npm run build`, open `chrome://extensions`, enable Developer
+mode, click "Load unpacked" and pick `.output/chrome-mv3`, then open claude.ai
+and click the **E** button in the bottom-right corner.
 See the structure above. Pull requests are not accepted yet; please open an
 issue for bugs or ideas. Licensed under GPL-3.0-only.

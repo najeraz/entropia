@@ -61,6 +61,9 @@ describe('claude adapter', () => {
   it('reads chat id from URL', () => {
     const id = '0f8fad5b-d9cb-469f-a165-70867728950e';
     expect(claude.chatIdFromUrl(new URL(`https://claude.ai/chat/${id}`))).toBe(id);
+    expect(claude.chatIdFromUrl(new URL(`https://claude.ai/chat/${id}/`))).toBe(id);
+    expect(claude.chatIdFromUrl(new URL(`https://claude.ai/chat/${id}#x`))).toBe(id);
     expect(claude.chatIdFromUrl(new URL('https://claude.ai/new'))).toBeNull();
+    expect(claude.chatIdFromUrl(new URL(`https://example.com/chat/${id}`))).toBeNull();
   });
 });

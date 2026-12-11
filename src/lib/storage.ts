@@ -14,10 +14,13 @@ export const dataItem = storage.defineItem<EntropiaData>('local:entropia', {
 
 export const loadData = () => dataItem.getValue();
 
+/** Reemplaza el documento completo. */
+export const saveData = (data: EntropiaData) => dataItem.setValue(data);
+
 /** Lee, aplica `fn` y guarda. Uso: `await update(d => moveItem(d, id, folderId))`. */
 export async function update(fn: (data: EntropiaData) => EntropiaData): Promise<EntropiaData> {
-  const next = fn(await dataItem.getValue());
-  await dataItem.setValue(next);
+  const next = fn(await loadData());
+  await saveData(next);
   return next;
 }
 

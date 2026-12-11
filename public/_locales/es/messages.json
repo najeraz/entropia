@@ -1,10 +1,11 @@
 {
   "extName": { "message": "Entropía" },
   "extDescription": { "message": "Carpetas para tus chats de IA. Todo se guarda en tu navegador." },
-  "uiPlaceholder": {
-    "message": "$COUNT$ carpetas",
-    "placeholders": { "count": { "content": "$1" } }
-  },
+  "togglePanel": { "message": "Abrir o cerrar Entropía" },
+  "closePanel": { "message": "Cerrar" },
+  "emptyFolders": { "message": "Aún no hay carpetas" },
+  "currentChat": { "message": "Chat actual:" },
+  "noChatOpen": { "message": "Ningún chat abierto" },
   "uncategorized": { "message": "Sin clasificar" },
   "newFolder": { "message": "Nueva carpeta" },
   "searchPlaceholder": { "message": "Buscar por título" }
