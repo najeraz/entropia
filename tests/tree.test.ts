@@ -5,7 +5,7 @@ import {
   addItem, childFolders, createFolder, deleteFolder, findChat,
   itemsIn, moveFolder, moveItem, searchByTitle,
   assignChat, flattenFolders, renameFolder, unassignChat, updateChatTitle,
-  canDrop, drop,
+  canDrop, drop, folderPath, searchChats,
 } from '@/lib/tree';
 import { claude } from '@/lib/platforms/claude';
 
@@ -194,5 +194,44 @@ describe('drag and drop (KAN-13)', () => {
     expect(canDrop(d, { kind: 'folder', id: a.id }, null)).toBe(false);
     expect(canDrop(d, { kind: 'folder', id: a.id }, 'missing')).toBe(false);
     expect(drop(d, { kind: 'folder', id: a.id }, b.id)).toBe(d);
+  });
+});
+
+describe('search by title (KAN-14)', () => {
+  const setup = () => {
+    const [d1, a] = createFolder(emptyData(), 'Trabajo');
+    const [d2, b] = createFolder(d1, 'Clientes', a.id);
+    let d = d2;
+    const add = (title: string, folderId: string, platform: 'claude' | 'chatgpt' = 'claude') => {
+      [d] = addItem(d, { kind: 'chat', platform, externalId: title, url: 'u', title, folderId });
+    };
+    add('Presupuesto Acme', b.id);
+    add('Diseño del logo', a.id);
+    add('Acme kickoff', a.id);
+    add('Acme on ChatGPT', a.id, 'chatgpt');
+    [d] = addItem(d, { kind: 'note', title: 'Acme note', body: '', folderId: a.id });
+    return { d, a, b };
+  };
+
+  it('finds chats of the platform, ignoring case and accents, sorted by title', () => {
+    const { d } = setup();
+    expect(searchChats(d, 'claude', 'acme').map((c) => c.title)).toEqual([
+      'Acme kickoff',
+      'Presupuesto Acme',
+    ]);
+    expect(searchChats(d, 'claude', 'DISENO').map((c) => c.title)).toEqual(['Diseño del logo']);
+  });
+
+  it('returns nothing for a blank query or no match', () => {
+    const { d } = setup();
+    expect(searchChats(d, 'claude', '   ')).toEqual([]);
+    expect(searchChats(d, 'claude', 'zzz')).toEqual([]);
+  });
+
+  it('builds the folder path from the top level', () => {
+    const { d, a, b } = setup();
+    expect(folderPath(d, b.id)).toEqual(['Trabajo', 'Clientes']);
+    expect(folderPath(d, a.id)).toEqual(['Trabajo']);
+    expect(folderPath(d, null)).toEqual([]);
   });
 });
