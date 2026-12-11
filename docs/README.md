@@ -1,0 +1,24 @@
+# Entropía documentation
+
+Technical and usage notes for each feature. The [project README](../README.md)
+covers installation and the development workflow; this folder explains what
+each feature does and how it works inside.
+
+## Features
+
+| Feature | Jira | Status | Doc |
+| --- | --- | --- | --- |
+| Floating panel and open-chat detection | KAN-5 | Done (v0.1.0) | [floating-panel.md](features/floating-panel.md) |
+| Folders and subfolders | KAN-6 | Done (v0.2.0) | [folders.md](features/folders.md) |
+| Assign chats to folders | KAN-7 | Done (v0.3.0) | [assign-chats.md](features/assign-chats.md) |
+
+## Shared reference
+
+- [Architecture and data model](architecture.md): how the pieces fit, the
+  stored document and the rules every feature follows.
+
+## Writing a new feature doc
+
+Copy [`features/_template.md`](features/_template.md) to
+`features/<short-name>.md`, fill it in and add a row to the table above in the
+same pull request as the feature.

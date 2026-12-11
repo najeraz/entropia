@@ -1,0 +1,76 @@
+# Architecture and data model
+
+## Overview
+
+Entropía is a Chrome (Manifest V3) extension built with
+[WXT](https://wxt.dev), TypeScript and [Preact](https://preactjs.com). It runs
+entirely in the browser: no accounts, no servers, no telemetry. The only
+permissions are `storage` and host access to `https://claude.ai/*`.
+
+```
+claude.ai page
+ └─ content script (src/entrypoints/claude.content/)
+     ├─ ChatTracker ── reads the URL ──► PlatformAdapter (lib/platforms/claude.ts)
+     ├─ Preact UI in a Shadow DOM (App.tsx, style.css)
+     │    └─ calls pure functions in lib/tree.ts
+     └─ lib/storage.ts ──► chrome.storage.local["entropia"]
+background service worker (src/entrypoints/background.ts)
+ └─ creates the empty document on install
+```
+
+## Layers
+
+| Layer | Files | Rule |
+| --- | --- | --- |
+| Model | `src/lib/model.ts` | Types only, plus `emptyData()` and `newId()`. |
+| Logic | `src/lib/tree.ts` | Pure functions: take `EntropiaData`, return a new copy. No browser APIs, so they are unit tested with Vitest. |
+| Storage | `src/lib/storage.ts` | One versioned document read and written through WXT `storage.defineItem`. |
+| Platform | `src/lib/platforms/` | One `PlatformAdapter` per site: chat id from URL, chat URL from id, title from the DOM. |
+| Tracking | `src/lib/chat-tracker.ts` | Knows which chat is open; notifies subscribers when it changes. |
+| UI | `src/entrypoints/claude.content/` | Preact components mounted in a Shadow DOM so styles never leak either way. |
+| Strings | `src/lib/i18n.ts`, `public/_locales/{es,en}/messages.json` | Native Chrome i18n; falls back to English. |
+
+## Stored data
+
+Everything lives in `chrome.storage.local` under the key `entropia`
+(`local:entropia` in WXT notation). It is a single JSON document:
+
+```ts
+interface EntropiaData {
+  schemaVersion: number;          // currently 1
+  folders: Record<Id, Folder>;    // tree via parentId
+  items: Record<Id, Item>;        // flat list, each points to its folder
+}
+
+interface Folder {
+  id; name; parentId: Id | null;  // null = top level
+  order: number;                  // position among siblings
+  color?: string;
+  createdAt; updatedAt;
+}
+
+type Item = ChatItem | LinkItem | NoteItem;   // discriminated by `kind`
+// ChatItem: platform, externalId (the chat UUID), url, title, folderId, order
+```
+
+`LinkItem` and `NoteItem` exist in the model so Core 1.1 needs no migration;
+the UI only shows chats today.
+
+### Updating data
+
+UI code never mutates the document. It calls
+`update(d => someTreeFunction(d, ...))`, which loads, applies the pure
+function and saves. `watchData` pushes every change back to the UI, so all
+open claude.ai tabs stay in sync.
+
+### Schema changes
+
+Bump `SCHEMA_VERSION` in `model.ts` and add a migration under `migrations` in
+`storage.ts`. Never change the meaning of an existing field without one.
+
+## Adding a platform
+
+1. Add its id to `PlatformId` in `model.ts`.
+2. Implement `PlatformAdapter` in `src/lib/platforms/<name>.ts`.
+3. Create `src/entrypoints/<name>.content/` mounting the same `App`.
+4. Add the host to `host_permissions` in `wxt.config.ts`.
