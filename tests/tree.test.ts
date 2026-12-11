@@ -4,6 +4,7 @@ import { emptyData } from '@/lib/model';
 import {
   addItem, childFolders, createFolder, deleteFolder, findChat,
   itemsIn, moveFolder, moveItem, searchByTitle,
+  assignChat, flattenFolders, renameFolder,
 } from '@/lib/tree';
 import { claude } from '@/lib/platforms/claude';
 
@@ -54,6 +55,44 @@ describe('tree', () => {
     expect(d.items[it.id]?.folderId).toBe(f.id);
     expect(searchByTitle(d, 'REVISION').length).toBe(1);
     expect(searchByTitle(d, '  ').length).toBe(0);
+  });
+});
+
+describe('folders from the panel', () => {
+  it('rejects empty names on create and rename', () => {
+    const [d, a] = createFolder(emptyData(), 'A');
+    expect(() => createFolder(d, '   ')).toThrow();
+    expect(() => renameFolder(d, a.id, '')).toThrow();
+    expect(renameFolder(d, a.id, ' B ').folders[a.id]?.name).toBe('B');
+  });
+
+  it('refuses a subfolder under a missing parent', () => {
+    expect(() => createFolder(emptyData(), 'X', 'nope')).toThrow();
+  });
+
+  it('flattens the tree depth-first with depth', () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2, b] = createFolder(d1, 'B');
+    const [d3, a1] = createFolder(d2, 'A1', a.id);
+    const [d4, a1x] = createFolder(d3, 'A1x', a1.id);
+    expect(flattenFolders(d4).map((x) => [x.folder.id, x.depth])).toEqual([
+      [a.id, 0], [a1.id, 1], [a1x.id, 2], [b.id, 0],
+    ]);
+  });
+
+  it('assigns the current chat: creates it once, then moves it', () => {
+    const [d1, a] = createFolder(emptyData(), 'A');
+    const [d2, b] = createFolder(d1, 'B');
+    const ref = { platform: 'claude' as const, externalId: 'c1', url: 'u', title: 'Uno' };
+    const [d3, chat] = assignChat(d2, ref, a.id);
+    expect(chat.folderId).toBe(a.id);
+    const [d4, again] = assignChat(d3, { ...ref, title: 'Uno bis' }, b.id);
+    expect(again.id).toBe(chat.id);
+    expect(Object.keys(d4.items)).toHaveLength(1);
+    expect(d4.items[chat.id]).toMatchObject({ folderId: b.id, title: 'Uno bis' });
+    const [d5] = assignChat(d4, { ...ref, title: '' }, null);
+    expect(d5.items[chat.id]).toMatchObject({ folderId: null, title: 'Uno bis' });
+    expect(() => assignChat(d5, ref, 'nope')).toThrow();
   });
 });
 
