@@ -2,7 +2,7 @@
 
 - **Jira:** KAN-19
 - **Version:** 0.6.0
-- **Status:** In progress
+- **Status:** Done
 
 ## What it does
 
