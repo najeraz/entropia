@@ -13,7 +13,7 @@ Entropía organizes the user's AI chats on claude.ai and chatgpt.com: it adds a 
 
 ## Permission justifications
 
-Manifest (v0.6.1): `permissions: ["storage"]`,
+Manifest: `permissions: ["storage"]`,
 `host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*"]`.
 
 **storage**
