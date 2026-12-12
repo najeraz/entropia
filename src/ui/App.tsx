@@ -831,6 +831,19 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   return null;
 }
 
+/** Layers the site uses to draw its own drag preview of a chat titled `title`. */
+function siteDragPreviews(title: string): HTMLElement[] {
+  const found = new Set<HTMLElement>(document.querySelectorAll<HTMLElement>('[data-drag-chrome]'));
+  if (title)
+    for (const el of document.body.children) {
+      if (!(el instanceof HTMLElement) || el.localName === 'entropia-root') continue;
+      const style = getComputedStyle(el);
+      if (style.position === 'fixed' && style.pointerEvents === 'none' && el.textContent?.includes(title))
+        found.add(el);
+    }
+  return [...found];
+}
+
 export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
@@ -853,16 +866,21 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   // panel comes back on top so the preview row in that folder is visible.
   const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
   // Over a folder the preview row already shows where the chat lands, so the
-  // site's own preview is hidden. claude.ai draws it inside a fixed layer
-  // marked data-drag-chrome; if that changes, the preview simply stays.
+  // site's own drag preview is hidden. Both sites draw it as a fixed,
+  // non-interactive layer: claude.ai marks it data-drag-chrome; chatgpt.com
+  // adds a plain <div> to <body> holding a copy of the chat row. The layer is
+  // found by that shape and the chat's title, not by the sites' class names.
+  const draggedTitle = dnd.dragging?.kind === 'chat' ? dnd.dragging.chat.title : '';
   const overFolder = dnd.dragging?.kind === 'chat' && dnd.over !== undefined;
   useEffect(() => {
     if (!overFolder) return;
-    const style = document.createElement('style');
-    style.textContent = '[data-drag-chrome] { visibility: hidden !important; }';
-    document.head.append(style);
-    return () => style.remove();
-  }, [overFolder]);
+    const hidden = siteDragPreviews(draggedTitle).map((el) => {
+      const before = el.style.visibility;
+      el.style.visibility = 'hidden';
+      return () => (el.style.visibility = before);
+    });
+    return () => hidden.forEach((restore) => restore());
+  }, [overFolder, draggedTitle]);
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
