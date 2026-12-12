@@ -26,5 +26,17 @@
   "dropToTopLevel": {"message": "Suelta aquí para llevarla al nivel superior"},
   "noResults": {"message": "Ningún chat guardado coincide"},
   "clearSearch": {"message": "Borrar búsqueda"},
-  "searchResults": {"message": "Resultados de la búsqueda"}
+  "searchResults": {"message": "Resultados de la búsqueda"},
+  "exportLabel": {"message": "Exportar:"},
+  "exportChat": {"message": "Exportar chat"},
+  "exportMarkdown": {"message": "Markdown"},
+  "exportPdf": {"message": "PDF"},
+  "exporting": {"message": "Exportando…"},
+  "exportError": {"message": "No se pudo exportar el chat ($ERROR$). Recarga claude.ai e inténtalo de nuevo.", "placeholders": {"error": {"content": "$1"}}},
+  "roleUser": {"message": "Tú"},
+  "roleAssistant": {"message": "Claude"},
+  "exportSource": {"message": "Exportado de $URL$ el $DATE$ con Entropía.", "placeholders": {"url": {"content": "$1"}, "date": {"content": "$2"}}},
+  "printHint": {"message": "En el diálogo de impresión, elige “Guardar como PDF” como destino."},
+  "printAgain": {"message": "Imprimir o guardar como PDF"},
+  "printMissing": {"message": "No hay nada que mostrar. Vuelve a exportar el chat desde el panel de Entropía."}
 }

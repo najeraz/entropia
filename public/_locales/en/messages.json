@@ -26,5 +26,17 @@
   "dropToTopLevel": {"message": "Drop here to move to the top level"},
   "noResults": {"message": "No saved chats match"},
   "clearSearch": {"message": "Clear search"},
-  "searchResults": {"message": "Search results"}
+  "searchResults": {"message": "Search results"},
+  "exportLabel": {"message": "Export:"},
+  "exportChat": {"message": "Export chat"},
+  "exportMarkdown": {"message": "Markdown"},
+  "exportPdf": {"message": "PDF"},
+  "exporting": {"message": "Exporting…"},
+  "exportError": {"message": "Could not export the chat ($ERROR$). Reload claude.ai and try again.", "placeholders": {"error": {"content": "$1"}}},
+  "roleUser": {"message": "You"},
+  "roleAssistant": {"message": "Claude"},
+  "exportSource": {"message": "Exported from $URL$ on $DATE$ with Entropía.", "placeholders": {"url": {"content": "$1"}, "date": {"content": "$2"}}},
+  "printHint": {"message": "In the print dialog, choose “Save as PDF” as the destination."},
+  "printAgain": {"message": "Print or save as PDF"},
+  "printMissing": {"message": "Nothing to show. Export the chat again from the Entropía panel."}
 }

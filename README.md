@@ -16,9 +16,9 @@ own floating panel. Claude's interface is left untouched.
 | Put the open chat in a folder, move it or take it out | [assign-chats.md](docs/features/assign-chats.md) |
 | Drag chats between folders and folders into folders | [drag-and-drop.md](docs/features/drag-and-drop.md) |
 | Search saved chats by title | [search.md](docs/features/search.md) |
+| Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 
-Coming next: export to Markdown and PDF. The
-final layout is being designed separately.
+The final layout is being designed separately.
 
 ## Documentation
 
@@ -55,18 +55,23 @@ npm test         # tests (Vitest)
 npm run compile  # type check
 ```
 
-Permissions: only `storage` and access to `https://claude.ai/*`.
+Permissions: only `storage` and access to `https://claude.ai/*`. Exporting a
+chat reads it from claude.ai with your open session; nothing is sent anywhere
+else.
 
 ## Structure
 
 ```
 src/
   entrypoints/claude.content/  claude.ai content script (Preact in Shadow DOM)
-  entrypoints/background.ts    minimal service worker
+  entrypoints/background.ts    service worker: setup and opening the print page
+  entrypoints/print/           print page used to save a chat as PDF
   lib/chat-tracker.ts          tracks the open chat from the URL (SPA)
   lib/model.ts                 types: Folder and Item (chat | link | note)
   lib/tree.ts                  pure operations: create, move, delete, search
   lib/storage.ts               versioned persistence in chrome.storage.local
+  lib/conversation.ts          chat content for export, parsed from the platform
+  lib/export.ts                Markdown export and file names
   lib/platforms/               one adapter per platform (claude.ts; ChatGPT later)
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings

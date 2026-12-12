@@ -5,7 +5,8 @@
  * chat abierto en una carpeta o sacarlo de ella. Chats y carpetas se mueven
  * arrastrando y soltando (HTML5 nativo). Layout provisional y sencillo: el
  * diseño definitivo se hace aparte. Un buscador arriba filtra los chats
- * guardados por título.
+ * guardados por título. El chat abierto o cualquier chat guardado se exporta a
+ * Markdown (descarga) o a PDF (página de impresión de la extensión).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
@@ -30,6 +31,9 @@ import {
   updateChatTitle,
 } from '@/lib/tree';
 import { t } from '@/lib/i18n';
+import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
+import { exportLabels } from '@/lib/export-labels';
+import { requestPrint } from '@/lib/print';
 
 function useChatId(tracker: ChatTracker) {
   const [id, setId] = useState(tracker.current);
@@ -51,7 +55,68 @@ type Editing =
   | { kind: 'create'; parentId: Id | null }
   | { kind: 'rename'; id: Id }
   | { kind: 'delete'; id: Id }
+  /** Menú de exportación abierto bajo un chat guardado (id del item). */
+  | { kind: 'export'; id: Id }
   | null;
+
+type ExportState = { status: 'idle' } | { status: 'busy' } | { status: 'error'; message: string };
+
+interface Exporter {
+  state: ExportState;
+  /** Descarga el chat de la plataforma y lo exporta en el formato pedido. */
+  run: (externalId: string, format: ExportFormat, fallbackTitle?: string) => Promise<void>;
+}
+
+function useExporter(adapter: PlatformAdapter): Exporter {
+  const [state, setState] = useState<ExportState>({ status: 'idle' });
+  return {
+    state,
+    run: async (externalId, format, fallbackTitle) => {
+      if (state.status === 'busy') return;
+      setState({ status: 'busy' });
+      try {
+        const fetched = await adapter.fetchConversation(externalId);
+        const conv = { ...fetched, title: fetched.title || fallbackTitle || '' };
+        if (format === 'markdown') {
+          const labels = exportLabels(conv.url);
+          download(fileName(conv.title || labels.untitled, 'md'), toMarkdown(conv, labels));
+        } else {
+          await requestPrint(conv);
+        }
+        setState({ status: 'idle' });
+      } catch (e) {
+        setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
+      }
+    },
+  };
+}
+
+/** Botones Markdown / PDF. */
+function ExportButtons({
+  exporter,
+  externalId,
+  fallbackTitle,
+  onDone,
+}: {
+  exporter: Exporter;
+  externalId: string;
+  fallbackTitle?: string;
+  onDone?: () => void;
+}) {
+  const busy = exporter.state.status === 'busy';
+  const go = (format: ExportFormat) =>
+    exporter.run(externalId, format, fallbackTitle).then(() => onDone?.());
+  return (
+    <>
+      <button type="button" class="small" disabled={busy} onClick={() => go('markdown')}>
+        {t('exportMarkdown')}
+      </button>
+      <button type="button" class="small" disabled={busy} onClick={() => go('pdf')}>
+        {t('exportPdf')}
+      </button>
+    </>
+  );
+}
 
 /** Campo de texto que guarda con Enter y cancela con Escape. */
 function NameInput({
@@ -174,6 +239,7 @@ interface TreeProps {
   collapsed: Set<Id>;
   toggle: (id: Id) => void;
   dnd: Dnd;
+  exporter: Exporter;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -298,7 +364,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           <FolderList parentId={folder.id} {...p} />
           {chats.length > 0 && (
             <ul class="chats">
-              {chats.map((c) => (
+              {chats.map((c) => [
                 <li
                   key={c.id}
                   class={
@@ -316,15 +382,42 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   </a>
                   <button
                     type="button"
-                    class="icon remove"
+                    class="icon chat-action"
+                    title={t('exportChat')}
+                    aria-label={t('exportChat')}
+                    aria-expanded={editing?.kind === 'export' && editing.id === c.id}
+                    onClick={() =>
+                      setEditing(
+                        editing?.kind === 'export' && editing.id === c.id
+                          ? null
+                          : { kind: 'export', id: c.id },
+                      )
+                    }
+                  >
+                    ⤓
+                  </button>
+                  <button
+                    type="button"
+                    class="icon chat-action"
                     title={t('removeFromFolder')}
                     aria-label={t('removeFromFolder')}
                     onClick={() => update((d) => unassignChat(d, c.platform, c.externalId))}
                   >
                     ×
                   </button>
-                </li>
-              ))}
+                </li>,
+                editing?.kind === 'export' && editing.id === c.id && (
+                  <li key={`${c.id}-export`} class="export-menu">
+                    <span>{t('exportLabel')}</span>
+                    <ExportButtons
+                      exporter={p.exporter}
+                      externalId={c.externalId}
+                      fallbackTitle={c.title}
+                      onDone={() => setEditing(null)}
+                    />
+                  </li>
+                ),
+              ])}
             </ul>
           )}
         </>
@@ -399,10 +492,12 @@ function CurrentChat({
   data,
   chatId,
   adapter,
+  exporter,
 }: {
   data: EntropiaData;
   chatId: string | null;
   adapter: PlatformAdapter;
+  exporter: Exporter;
 }) {
   // claude.ai cambia <title> después de la URL; se relee cada segundo.
   const [pageTitle, setPageTitle] = useState(() => adapter.currentTitle(document));
@@ -457,8 +552,24 @@ function CurrentChat({
           ))}
         </select>
       </label>
+      <div class="export">
+        <span>{t('exportLabel')}</span>
+        <ExportButtons exporter={exporter} externalId={chatId} fallbackTitle={title} />
+      </div>
     </>
   );
+}
+
+/** Estado de la última exportación: en curso o error. */
+function ExportStatus({ state }: { state: ExportState }) {
+  if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
+  if (state.status === 'error')
+    return (
+      <p class="export-status error" role="alert">
+        {t('exportError', state.message)}
+      </p>
+    );
+  return null;
 }
 
 export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
@@ -469,6 +580,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const searching = query.trim() !== '';
   const chatId = useChatId(tracker);
   const data = useData();
+  const exporter = useExporter(adapter);
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
   const hasChats = !!data && Object.values(data.items).some((i) => i.kind === 'chat');
   // Al soltar dentro de una carpeta cerrada se abre para ver el resultado.
@@ -546,6 +658,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
                 collapsed={collapsed}
                 toggle={toggle}
                 dnd={dnd}
+                exporter={exporter}
               />
             )}
             {showRootZone && !searching && (
@@ -555,7 +668,10 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
             )}
           </div>
           <footer class="panel-footer">
-            {data && <CurrentChat data={data} chatId={chatId} adapter={adapter} />}
+            {data && (
+              <CurrentChat data={data} chatId={chatId} adapter={adapter} exporter={exporter} />
+            )}
+            <ExportStatus state={exporter.state} />
           </footer>
         </section>
       )}
