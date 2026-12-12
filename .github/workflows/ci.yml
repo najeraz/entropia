@@ -15,9 +15,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Tipos
+      - name: Types
         run: npm run compile
-      - name: Pruebas
+      - name: Unit tests
         run: npm test
       - name: Build
         run: npm run build
+      - name: Install Chromium for e2e
+        run: npx playwright install --with-deps chromium
+      - name: E2E tests
+        run: npm run e2e

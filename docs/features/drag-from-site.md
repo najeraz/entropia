@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, preview row in 0.6.14, site preview on top in 0.6.16, hidden over a folder in 0.6.17 and 0.6.18)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, preview row in 0.6.14, site preview on top in 0.6.16, hidden over a folder in 0.6.17–0.6.19)
 - **Status:** In progress
 
 ## What it does
@@ -84,24 +84,36 @@ chat first and use the **Folder** selector.
 
 ## Tests
 
-`tests/native-drag.test.ts`: recognising chat links on both platforms,
-ignoring other links, title extraction, uri-list parsing, drop effect, saving
-a new chat and moving a saved one.
+- `tests/native-drag.test.ts` (unit): recognising chat links on both
+  platforms, ignoring other links, title extraction, uri-list parsing, drop
+  effect, saving a new chat and moving a saved one.
+- `e2e/site-drag.spec.ts` (Playwright, `npm run build && npm run e2e`): loads
+  the built extension in Chromium on local copies of each site's sidebar
+  (`e2e/sites.ts`) that reproduce the real markup and the sites' own
+  pointer drags: chatgpt.com's fixed preview `<div>` and draggable="false"
+  links, claude.ai's `<li>` rows and full-page `data-drag-chrome` layer that
+  catches hit testing and cancels the native drag. Covers dropping with the
+  preview row, hiding and restoring the site's preview, opening the panel
+  from **E**, plain clicks, Esc, moving a saved chat, refusing its current
+  folder, non-chat links, and a native HTML5 link drag. Runs in CI.
 
-By hand on claude.ai and chatgpt.com: drag a chat from the sidebar to a
-folder; drag one that is already saved to another folder; hover **E** with
-the panel closed; check that a second tab updates.
+By hand on the real claude.ai and chatgpt.com: drag a chat from the sidebar
+to a folder, drag a saved one to another folder, hover **E** with the panel
+closed. If a site changes its markup, update `e2e/sites.ts` to match.
 
 ## Known limitations and next steps
 
 - During a drag from the site, the panel and **E** button drop to
   `z-index: 1` (`.site-drag`) so the site's own drag preview stays on top.
   Over a folder they come back on top, so the preview row is not covered.
-  The site's own preview is also hidden there, since the preview row already
-  shows the drop (`siteDragPreviews`): claude.ai's `[data-drag-chrome]`
-  layer, and on chatgpt.com any fixed, `pointer-events: none` child of
-  `<body>` that contains the chat's title. If a site changes how it draws
-  it, its preview just stays visible.
+  The site's own preview is also hidden there (opacity 0), since the preview
+  row already shows the drop. `siteDragPreviews` finds it by shape: a box
+  about one row high showing the chat's title inside a `position: fixed`
+  layer, skipping the dragged row itself and anything holding it (the
+  sidebar). If a site changes how it draws it, its preview just stays
+  visible.
+- If the site cancels the native `dragstart` (drag libraries do, to run
+  their own pointer drag), the pointer drag carries on.
 - While dragging over the site, the site may show its own drag feedback too
   (ChatGPT's project drag). Dropping on the panel leaves the site unchanged.
 - One chat at a time: no multi-select.

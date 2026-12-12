@@ -310,17 +310,20 @@ const isOwnUi = (n: EventTarget) => n instanceof Element && n.localName === 'ent
  * link inside the element that started it. The second case covers sites that
  * make the whole row draggable (claude.ai's list item) rather than the link.
  */
-function chatInEvent(e: Event): ChatRef | null {
+function chatInEvent(e: Event): { chat: ChatRef; link: HTMLAnchorElement } | null {
   const path = e.composedPath();
   if (path.some(isOwnUi)) return null;
-  const fromLink = (a: HTMLAnchorElement) =>
-    chatFromLink(a.href, a.innerText || a.title || a.getAttribute('aria-label') || '', location.href);
+  const fromLink = (link: HTMLAnchorElement) => {
+    const text = link.innerText || link.title || link.getAttribute('aria-label') || '';
+    const chat = chatFromLink(link.href, text, location.href);
+    return chat ? { chat, link } : null;
+  };
   const a = path.find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href);
   if (a) return fromLink(a);
   if (!(e.target instanceof Element)) return null;
   for (const link of e.target.querySelectorAll<HTMLAnchorElement>('a[href]')) {
-    const chat = fromLink(link);
-    if (chat) return chat;
+    const found = fromLink(link);
+    if (found) return found;
   }
   return null;
 }
@@ -345,6 +348,8 @@ function useSiteChatDrag(
   /** Any element of the panel's shadow root, to reach the drop targets. */
   anchor: { current: Element | null },
   openPanel: () => void,
+  /** Receives the site's link being dragged, so its row is never hidden. */
+  source: { current: Element | null },
 ) {
   const latest = useRef(dnd);
   latest.current = dnd;
@@ -394,8 +399,10 @@ function useSiteChatDrag(
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       if (!e.isPrimary || e.pointerType === 'touch') return;
-      const chat = chatInEvent(e);
-      if (chat) start = { x: e.clientX, y: e.clientY, chat, id: e.pointerId };
+      const found = chatInEvent(e);
+      if (!found) return;
+      start = { x: e.clientX, y: e.clientY, chat: found.chat, id: e.pointerId };
+      source.current = found.link;
     };
     const onPointerMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id || native) return;
@@ -436,12 +443,19 @@ function useSiteChatDrag(
       }
     };
     const onDragStart = (e: DragEvent) => {
-      const chat = chatInEvent(e);
-      if (!chat) return;
-      native = true;
-      resetPointer();
-      // Changing the DOM inside dragstart can cancel the drag in Chrome.
-      setTimeout(() => latest.current.setExternal({ kind: 'chat', chat }), 0);
+      const found = chatInEvent(e);
+      if (!found) return;
+      const { chat } = found;
+      source.current = found.link;
+      // Decide once the site has handled the event: drag libraries cancel the
+      // native drag to run their own, and then the pointer drag carries on.
+      // (Changing the DOM inside dragstart can also cancel the drag in Chrome.)
+      setTimeout(() => {
+        if (e.defaultPrevented) return;
+        native = true;
+        resetPointer();
+        latest.current.setExternal({ kind: 'chat', chat });
+      }, 0);
     };
     const onDragEnd = () => {
       if (!native) return;
@@ -831,17 +845,36 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   return null;
 }
 
-/** Layers the site uses to draw its own drag preview of a chat titled `title`. */
-function siteDragPreviews(title: string): HTMLElement[] {
-  const found = new Set<HTMLElement>(document.querySelectorAll<HTMLElement>('[data-drag-chrome]'));
-  if (title)
-    for (const el of document.body.children) {
-      if (!(el instanceof HTMLElement) || el.localName === 'entropia-root') continue;
-      const style = getComputedStyle(el);
-      if (style.position === 'fixed' && style.pointerEvents === 'none' && el.textContent?.includes(title))
-        found.add(el);
-    }
-  return [...found];
+/** Largest height (px) of a site's drag preview: about one sidebar row. */
+const PREVIEW_MAX_HEIGHT = 120;
+
+/**
+ * Elements the site uses to draw its own drag preview of a chat titled
+ * `title`, found by shape rather than by the sites' class names: a small box
+ * showing the title inside a position: fixed layer (chatgpt.com adds one to
+ * <body>; claude.ai draws it inside a full-page fixed layer). The row being
+ * dragged (`source`) and anything holding it, such as the sidebar, are skipped.
+ */
+export function siteDragPreviews(title: string, source: Element | null): HTMLElement[] {
+  if (!title) return [];
+  const found: HTMLElement[] = [];
+  const small = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.height <= PREVIEW_MAX_HEIGHT;
+  };
+  const skip = (el: Element) =>
+    el.localName === 'entropia-root' || (!!source && (el === source || el.contains(source)));
+  const collect = (el: Element) => {
+    if (skip(el) || !el.textContent?.includes(title)) return;
+    if (small(el) && el instanceof HTMLElement) found.push(el);
+    else for (const child of el.children) collect(child);
+  };
+  for (const el of document.body.querySelectorAll('*')) {
+    if (skip(el) || getComputedStyle(el).position !== 'fixed') continue;
+    if (found.some((f) => f.contains(el) || el.contains(f))) continue;
+    collect(el);
+  }
+  return found;
 }
 
 export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
@@ -860,24 +893,23 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
     if (target !== null && collapsed.has(target)) toggle(target);
   });
   const toggleButton = useRef<HTMLButtonElement>(null);
-  useSiteChatDrag(dnd, toggleButton, () => setOpen(true));
+  const dragSource = useRef<Element | null>(null);
+  useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
   // While a chat from the site is dragged and not over a folder, the site's own
   // drag preview stays on top of the panel (see .site-drag). Over a folder the
   // panel comes back on top so the preview row in that folder is visible.
   const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
   // Over a folder the preview row already shows where the chat lands, so the
-  // site's own drag preview is hidden. Both sites draw it as a fixed,
-  // non-interactive layer: claude.ai marks it data-drag-chrome; chatgpt.com
-  // adds a plain <div> to <body> holding a copy of the chat row. The layer is
-  // found by that shape and the chat's title, not by the sites' class names.
+  // site's own drag preview is hidden (see siteDragPreviews).
   const draggedTitle = dnd.dragging?.kind === 'chat' ? dnd.dragging.chat.title : '';
   const overFolder = dnd.dragging?.kind === 'chat' && dnd.over !== undefined;
   useEffect(() => {
     if (!overFolder) return;
-    const hidden = siteDragPreviews(draggedTitle).map((el) => {
-      const before = el.style.visibility;
-      el.style.visibility = 'hidden';
-      return () => (el.style.visibility = before);
+    // opacity, unlike visibility, cannot be undone by a child of the layer.
+    const hidden = siteDragPreviews(draggedTitle, dragSource.current).map((el) => {
+      const before = el.style.opacity;
+      el.style.opacity = '0';
+      return () => (el.style.opacity = before);
     });
     return () => hidden.forEach((restore) => restore());
   }, [overFolder, draggedTitle]);
