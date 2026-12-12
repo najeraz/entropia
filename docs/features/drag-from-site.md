@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag added in 0.6.6)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fix in 0.6.7)
 - **Status:** In progress
 
 ## What it does
@@ -31,20 +31,24 @@ chat first and use the **Folder** selector.
   - `src/lib/tree.ts`: new `DragRef` kind `chat`; `canDrop` accepts it on any
     folder where the chat is not already, and `drop` saves it with
     `assignChat`.
-  - `src/ui/App.tsx`: `usePointerChatDrag` is the main path: both sites mark
-    their sidebar links `draggable="false"` and sort with pointer events, so
-    there is no native drag. It listens to `pointerdown`/`pointermove`/
+  - `src/ui/App.tsx`: `usePointerChatDrag` is the only in-page path.
+    chatgpt.com marks its sidebar links `draggable="false"` and sorts with
+    pointer events, so there is no native drag there. It listens to `pointerdown`/`pointermove`/
     `pointerup` on the page (capture phase); after 6 px of movement from a
     chat link it shows a label with the chat title that follows the pointer,
     finds the folder under the pointer inside the panel's shadow root
     (`data-drop-folder`), and drops there on release. Hovering **E** opens the
-    panel. `useNativeChatDrag` covers links that do allow a native drag
-    (`dragstart`/`dragend`), and the **E** button also opens on `dragenter`.
+    panel. claude.ai's links do allow a native drag, and when it starts Chrome
+    sends `pointercancel`, which ended the pointer drag (the 0.6.6 bug).
+    `useBlockNativeChatLinkDrag` cancels `dragstart` only on chat links
+    outside the panel, so the pointer drag works the same on both sites.
+    Links dropped from another window still go through `useDnd`'s HTML5
+    `drop`, and the **E** button also opens on `dragenter`.
   - `src/ui/style.css`: `.drag-ghost`.
 - **Data:** creates or moves a `ChatItem` (same fields as assigning from the
   footer selector). No new fields.
-- **Flow:** on `pointerdown` (or `dragstart` for a native drag) the content
-  script finds the `<a>` in the event path and checks its href with every
+- **Flow:** on `pointerdown` the content script finds the `<a>` in the event
+  path and checks its href with every
   platform adapter; nothing else in the site's DOM is read, so layout changes
   do not break it. While the drag is over the panel the folders accept it like
   an internal drag. Links dragged in from another window or tab are not seen
@@ -83,6 +87,10 @@ the panel closed; check that a second tab updates.
 
 ## Known limitations and next steps
 
+- Chat links in the sidebar can no longer be dragged natively (for example to
+  the bookmarks bar or another tab); that is the price of a single drag that
+  works the same on both sites. Ctrl/middle click to open in a new tab still
+  works.
 - While dragging over the site, the site may show its own drag feedback too
   (ChatGPT's project drag). Dropping on the panel leaves the site unchanged.
 - One chat at a time: no multi-select.

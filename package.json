@@ -1,7 +1,7 @@
 {
   "name": "entropia",
   "description": "Carpetas para tus chats de IA. 100% local.",
-  "version": "0.6.6",
+  "version": "0.6.7",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",

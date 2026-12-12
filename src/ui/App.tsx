@@ -200,7 +200,7 @@ function NameInput({
  * Estado y manejadores de arrastrar y soltar. Lo arrastrado se guarda aquí y
  * no en dataTransfer porque durante dragover el navegador no deja leerlo.
  * También acepta chats arrastrados desde la lista propia del sitio: se
- * reconocen por el href del enlace (ver useNativeChatDrag).
+ * reconocen por el href del enlace (ver usePointerChatDrag).
  */
 interface Dnd {
   dragging: DragRef | null;
@@ -306,19 +306,12 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
   };
 }
 
-/**
- * Escucha en la página los arrastres que empiezan en un enlace a un chat (la
- * barra lateral del sitio, su lista de recientes...). Solo usa el href y el
- * texto visible del enlace, nunca selectores del sitio. Los arrastres que
- * nacen dentro del panel ya los maneja useDnd.
- */
 /** Movimiento mínimo (px) antes de que pulsar un enlace cuente como arrastre. */
 const DRAG_THRESHOLD = 6;
 
 /**
- * Los sitios marcan sus enlaces de la barra lateral como draggable="false"
- * (ChatGPT, Claude) y ordenan con eventos de puntero, así que no hay arrastre
- * HTML5 que escuchar. Esto hace un arrastre propio con eventos de puntero:
+ * chatgpt.com marca sus enlaces de la barra lateral como draggable="false" y
+ * ordena con eventos de puntero, así que no hay arrastre HTML5 que escuchar. Esto hace un arrastre propio con eventos de puntero:
  * al pulsar un enlace a un chat y moverlo, aparece una etiqueta con su título
  * que sigue al puntero; al soltarla sobre una carpeta del panel se guarda ahí.
  * Solo escucha: nunca cancela los eventos del sitio, salvo el clic que sigue
@@ -402,32 +395,39 @@ function usePointerChatDrag(
       setTimeout(() => window.removeEventListener('click', stop, true), 0);
     };
     const onCancel = () => {
-      // pointercancel también llega si empieza un arrastre HTML5 nativo: ese
-      // camino (useNativeChatDrag) sigue solo.
+      // pointercancel llega si empieza un arrastre HTML5 nativo (en los
+      // enlaces a chats lo evita useBlockNativeChatLinkDrag) o si el sistema
+      // corta el gesto.
       if (active) latest.current.setExternal(null);
       reset();
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' && active) onCancel();
     };
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('pointermove', onMove, true);
-    document.addEventListener('pointerup', onUp, true);
-    document.addEventListener('pointercancel', onCancel, true);
-    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('pointerdown', onDown, true);
+    window.addEventListener('pointermove', onMove, true);
+    window.addEventListener('pointerup', onUp, true);
+    window.addEventListener('pointercancel', onCancel, true);
+    window.addEventListener('keydown', onKey, true);
     return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('pointermove', onMove, true);
-      document.removeEventListener('pointerup', onUp, true);
-      document.removeEventListener('pointercancel', onCancel, true);
-      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('pointerdown', onDown, true);
+      window.removeEventListener('pointermove', onMove, true);
+      window.removeEventListener('pointerup', onUp, true);
+      window.removeEventListener('pointercancel', onCancel, true);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, []);
 }
 
-function useNativeChatDrag(dnd: Dnd) {
-  const latest = useRef(dnd);
-  latest.current = dnd;
+/**
+ * claude.ai deja arrastrar sus enlaces con el arrastre HTML5 nativo. Si ese
+ * arrastre empieza, Chrome cancela los eventos de puntero (pointercancel) y
+ * el arrastre propio de usePointerChatDrag se corta. Por eso, solo en los
+ * enlaces a chats de la página (no en el panel), se cancela el arrastre
+ * nativo y manda el de puntero, igual que en chatgpt.com. Los enlaces que
+ * llegan desde otra ventana siguen entrando por el drop HTML5 de useDnd.
+ */
+function useBlockNativeChatLinkDrag() {
   useEffect(() => {
     const onDragStart = (e: DragEvent) => {
       const path = e.composedPath();
@@ -435,22 +435,10 @@ function useNativeChatDrag(dnd: Dnd) {
       const a = path.find(
         (n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href,
       );
-      if (!a) return;
-      const text = a.innerText || a.title || a.getAttribute('aria-label') || '';
-      const chat = chatFromLink(a.href, text, location.href);
-      if (!chat) return;
-      // Cambiar el DOM dentro de dragstart puede cancelar el arrastre en Chrome.
-      setTimeout(() => latest.current.setExternal({ kind: 'chat', chat }), 0);
+      if (a && chatFromLink(a.href, '', location.href)) e.preventDefault();
     };
-    const onDragEnd = () => {
-      if (latest.current.dragging?.kind === 'chat') latest.current.setExternal(null);
-    };
-    document.addEventListener('dragstart', onDragStart, true);
-    document.addEventListener('dragend', onDragEnd, true);
-    return () => {
-      document.removeEventListener('dragstart', onDragStart, true);
-      document.removeEventListener('dragend', onDragEnd, true);
-    };
+    window.addEventListener('dragstart', onDragStart, true);
+    return () => window.removeEventListener('dragstart', onDragStart, true);
   }, []);
 }
 
@@ -827,7 +815,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
-  useNativeChatDrag(dnd);
+  useBlockNativeChatLinkDrag();
   const ghost = useRef<HTMLDivElement>(null);
   usePointerChatDrag(
     dnd,
