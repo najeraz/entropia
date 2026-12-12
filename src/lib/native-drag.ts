@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Chats arrastrados desde la lista propia del sitio (barra lateral de
- * claude.ai o chatgpt.com) hasta una carpeta del panel. Solo se mira el href
- * del enlace arrastrado, no la estructura del DOM del sitio: así sigue
- * funcionando aunque el sitio cambie su maquetación.
+ * Chats dragged from the site's own chat list (claude.ai or chatgpt.com
+ * sidebar) onto a folder of the panel. Only the dragged link's href is read,
+ * never the structure of the site's DOM, so it keeps working when the site
+ * changes its layout.
  */
 import type { ChatRef } from "./tree";
 import { platforms } from "./platforms";
 
 const MAX_TITLE = 200;
 
-/** Chat al que apunta un enlace (de cualquier plataforma), o null. */
+/** Chat a link points to (on any platform), or null. */
 export function chatFromLink(
   href: string,
   text: string,
@@ -36,8 +36,8 @@ export function chatFromLink(
 }
 
 /**
- * Título a partir del texto visible del enlace: la primera línea no vacía
- * (debajo puede haber fechas u otros datos), con los espacios normalizados.
+ * Title from the link's visible text: its first non-empty line (dates or other
+ * details may follow), with whitespace collapsed.
  */
 export function titleFromLinkText(text: string): string {
   const line = text
@@ -47,7 +47,7 @@ export function titleFromLinkText(text: string): string {
   return (line ?? "").slice(0, MAX_TITLE);
 }
 
-/** Primera URL de un text/uri-list (las líneas con # son comentarios). */
+/** First URL of a text/uri-list (lines starting with # are comments). */
 export function firstUri(uriList: string): string | null {
   const line = uriList
     .split(/\r?\n/)
@@ -56,14 +56,14 @@ export function firstUri(uriList: string): string | null {
   return line ?? null;
 }
 
-/** ¿Puede ser un enlace arrastrado? (durante dragover solo se ven los tipos). */
+/** Could this be a dragged link? (during dragover only the types are visible) */
 export function hasLink(types: readonly string[]): boolean {
   return types.includes("text/uri-list");
 }
 
 /**
- * Efecto de soltar compatible con lo que permite el origen. Si el sitio
- * limita effectAllowed y se pide otro efecto, Chrome no deja soltar.
+ * Drop effect compatible with what the source allows. If the site restricts
+ * effectAllowed and another effect is requested, Chrome refuses the drop.
  */
 export function dropEffectFor(effectAllowed: string): "link" | "copy" | "move" {
   const a = effectAllowed.toLowerCase();

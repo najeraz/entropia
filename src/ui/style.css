@@ -442,7 +442,7 @@ button {
   color: var(--muted);
 }
 
-/* Etiqueta que sigue al puntero al arrastrar un chat desde la lista del sitio */
+/* Label that follows the pointer while dragging a chat from the site's list */
 .drag-ghost {
   position: fixed;
   top: 0;

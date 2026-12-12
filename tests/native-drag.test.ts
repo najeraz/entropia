@@ -56,7 +56,7 @@ describe('drag chats from the site sidebar (KAN-32)', () => {
     expect(canDrop(d1, ref, a.id)).toBe(true);
     const d2 = drop(d1, ref, a.id);
     expect(itemsIn(d2, a.id).map((i) => i.title)).toEqual(['Trip plan']);
-    // Soltarlo otra vez en la misma carpeta no hace nada.
+    // Dropping it again on the same folder does nothing.
     expect(canDrop(d2, ref, a.id)).toBe(false);
     expect(drop(d2, ref, a.id)).toBe(d2);
   });

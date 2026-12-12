@@ -262,8 +262,8 @@ export function updateChatTitle(
 }
 
 /**
- * Lo que se está arrastrando: una carpeta o un elemento del panel, o un chat
- * que viene de la lista propia del sitio (aún puede no estar guardado).
+ * What is being dragged: a folder or an item of the panel, or a chat coming
+ * from the site's own chat list (it may not be saved yet).
  */
 export type DragRef =
   | { kind: 'folder'; id: Id }
@@ -275,7 +275,7 @@ export type DragRef =
  * - Una carpeta no puede entrar en sí misma ni en una descendiente.
  * - Un elemento necesita carpeta: fuera de una no se muestra en ningún sitio.
  * - Soltar donde ya está no cuenta como movimiento.
- * - Un chat del sitio va a una carpeta; si ya está guardado en otra, se mueve.
+ * - A chat from the site goes into a folder; if already saved elsewhere, it moves.
  */
 export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): boolean {
   if (target !== null && !data.folders[target]) return false;
