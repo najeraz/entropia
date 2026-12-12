@@ -2,7 +2,8 @@
 /**
  * Generates the Chrome Web Store assets in docs/store/assets/:
  * screenshots (1280x800) in English and Spanish and the small promo tile
- * (440x280). It also renders the placeholder extension icons in public/icon/.
+ * (440x280). It also renders the extension icons in public/icon/ from
+ * design/logo/icon/2d/icon.svg.
  *
  * The extension runs for real (built from this repo); claude.ai and
  * chatgpt.com are replaced by neutral mock pages, so no account is needed and
@@ -13,6 +14,7 @@
  */
 import { createRequire } from 'node:module';
 import { mkdir, mkdtemp, rm } from 'node:fs/promises';
+import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
@@ -137,10 +139,9 @@ function mockPage({ title, site, accent, sidebar, conv, input, dark }) {
   <main><div class="top">${esc(sidebar[0])}</div><div class="conv">${msgs}</div><div class="inp"><span>${esc(input)}</span><span class="send"></span></div></main></body></html>`;
 }
 
-const ICON_SVG = (size) => `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 128 128">
-  <circle cx="64" cy="64" r="60" fill="#1f1f1f" stroke="#d97757" stroke-width="8"/>
-  <text x="64" y="66" text-anchor="middle" dominant-baseline="middle" fill="#fafafa"
-    font-family="DejaVu Sans, Arial, sans-serif" font-weight="700" font-size="70">E</text></svg>`;
+// The icon is the «E» from the wordmark, drawn flat (design/logo/icon/2d/icon.svg).
+const ICON_SOURCE = readFileSync(join(root, 'design/logo/icon/2d/icon.svg'), 'utf8').replace(/<!--.*?-->\s*/s, '');
+const ICON_SVG = (size) => ICON_SOURCE.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`);
 
 async function renderIcons(browser) {
   await mkdir(iconDir, { recursive: true });
@@ -156,10 +157,10 @@ async function renderIcons(browser) {
 async function renderTile(browser, lang) {
   const [title, sub] = TEXT[lang].tile;
   const page = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 1 });
-  await page.setContent(`<html><body style="margin:0;width:440px;height:280px;display:flex;align-items:center;gap:26px;padding:0 34px;box-sizing:border-box;background:#1f1f1f;color:#fafafa;font-family:system-ui,sans-serif">
-    ${ICON_SVG(104)}<div><div style="font-size:34px;font-weight:700;margin-bottom:8px">Entropía</div>
-    <div style="font-size:19px;line-height:1.3;margin-bottom:10px">${esc(title)}</div>
-    <div style="font-size:14px;color:#d97757">${esc(sub)}</div></div></body></html>`);
+  await page.setContent(`<html><body style="margin:0;width:440px;height:280px;display:flex;align-items:center;gap:22px;padding:0 30px;box-sizing:border-box;background:#0B0D11;color:#F7F9FB;font-family:system-ui,sans-serif">
+    ${ICON_SVG(120)}<div><div style="font-size:36px;font-weight:700;margin-bottom:8px">Entropía</div>
+    <div style="font-size:17px;line-height:1.3;margin-bottom:10px;white-space:nowrap">${esc(title)}</div>
+    <div style="font-size:14px;color:#3FE3EE">${esc(sub)}</div></div></body></html>`);
   await page.screenshot({ path: join(outDir, `promo-tile-440x280-${lang}.png`) });
   await page.close();
 }

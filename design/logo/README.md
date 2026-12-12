@@ -6,6 +6,7 @@ Tracked in KAN-31 (logo/icon work: KAN-21).
 | Type | Concept | What it is | Script | Preview |
 |------|---------|------------|--------|---------|
 | Wordmark | 1 | Horizontal tourmaline-style crystal with «Entropía» glowing inside, fractured by the facets | [wordmark_concept1.py](wordmark/concept-1/wordmark_concept1.py) | [preview](wordmark/concept-1/preview-50pct.png) |
+| Icon | 2D (chosen) | Flat «E» from the wordmark: horizontal bands shifted like the render, cyan accent above and pink below. Space Grotesk SemiBold outlined, no font needed. Used for the extension icons, the panel button and the store tile | [icon.svg](icon/2d/icon.svg) | [icon.svg](icon/2d/icon.svg) |
 | Icon | 1 | Emerald-cut silhouette with irregular tourmaline-style facets and a glowing «E» inside | [icon_concept1.py](icon/concept-1/icon_concept1.py) | [preview](icon/concept-1/preview-50pct.png) |
 
 ## How to render
@@ -23,4 +24,4 @@ Notes:
 - Blender 4.2–4.5 has no native dispersion in the Principled BSDF, so it is simulated
   with three Principled BSDFs at slightly different IORs (turquoise / amber / violet).
 - Previews were rendered at 50 % resolution with 256 samples.
-- Pending once the icon is final: exports at 16/32/48/128 px and the 440x280 store tile.
+- The 16/32/48/128 px exports and the 440x280 store tile are generated from `icon/2d/icon.svg` by `npm run store-assets` (see docs/store/README.md).

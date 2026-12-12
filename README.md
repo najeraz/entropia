@@ -86,7 +86,7 @@ src/
   lib/platforms/               one adapter per platform (claude.ts, chatgpt.ts)
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings
-public/icon/                   extension icons (placeholder until the final design)
+public/icon/                   extension icons, rendered from design/logo/icon/2d/icon.svg
 scripts/store-assets.mjs       generates the Chrome Web Store images
 tests/                         unit tests
 docs/                          feature docs and architecture

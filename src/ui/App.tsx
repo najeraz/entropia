@@ -39,6 +39,7 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
 function useChatId(tracker: ChatTracker) {
   const [id, setId] = useState(tracker.current);
@@ -724,9 +725,9 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         aria-label={t('togglePanel')}
         title={t('togglePanel')}
         onClick={() => setOpen((o) => !o)}
-      >
-        E
-      </button>
+        // Icono de la extensión (SVG propio, sin recursos externos).
+        dangerouslySetInnerHTML={{ __html: iconSvg }}
+      />
     </>
   );
 }

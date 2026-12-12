@@ -16,9 +16,10 @@ Everything needed to publish Entropía on the Chrome Web Store.
 
 The screenshots run the real extension on mock pages that stand in for
 claude.ai and chatgpt.com (no account and no real data), seeded with sample
-folders in each language. The same script renders the placeholder icon in
-`public/icon/` (an "E" like the panel button) until the final icon from KAN-21
-replaces it; when it does, remove `renderIcons` from the script.
+folders in each language. The same script renders the extension icons in
+`public/icon/` (16, 32, 48 and 128 px) from
+[`design/logo/icon/2d/icon.svg`](../../design/logo/icon/2d/icon.svg), the flat
+«E» from the wordmark, which is also the panel's toggle button.
 
 ```bash
 npm run build
