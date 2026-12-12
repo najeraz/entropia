@@ -342,7 +342,8 @@ function chatInEvent(e: Event): ChatRef | null {
  */
 function useSiteChatDrag(
   dnd: Dnd,
-  ghost: { current: HTMLDivElement | null },
+  /** Any element of the panel's shadow root, to reach the drop targets. */
+  anchor: { current: Element | null },
   openPanel: () => void,
 ) {
   const latest = useRef(dnd);
@@ -353,32 +354,20 @@ function useSiteChatDrag(
     let pointerTarget: Id | null | undefined;
     let native = false;
 
-    const hideGhost = () => {
-      if (ghost.current) ghost.current.hidden = true;
-      document.documentElement.style.removeProperty('cursor');
-    };
     const resetPointer = () => {
       start = null;
-      if (pointerRef) hideGhost();
+      if (pointerRef) document.documentElement.style.removeProperty('cursor');
       pointerRef = null;
       pointerTarget = undefined;
     };
     const shadow = () => {
-      const root = ghost.current?.getRootNode();
+      const root = anchor.current?.getRootNode();
       return root instanceof ShadowRoot ? root : null;
     };
     const inside = (el: Element | null | undefined, x: number, y: number) => {
       if (!el) return false;
       const r = el.getBoundingClientRect();
       return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    };
-    /** Is the point over Entropía's panel or its E button? */
-    const overUi = (x: number, y: number) => {
-      const root = shadow();
-      return (
-        inside(root?.querySelector('.panel'), x, y) ||
-        inside(root?.querySelector('button.toggle'), x, y)
-      );
     };
     /**
      * Folder of the panel under the point, by geometry rather than hit
@@ -414,18 +403,9 @@ function useSiteChatDrag(
         if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD) return;
         pointerRef = { kind: 'chat', chat: start.chat };
         latest.current.setExternal(pointerRef);
-        if (ghost.current) {
-          ghost.current.textContent = start.chat.title || t('untitledChat');
-        }
         document.documentElement.style.setProperty('cursor', 'grabbing');
       }
       window.getSelection()?.removeAllRanges();
-      if (ghost.current) {
-        // The site shows its own drag preview; ours only appears over the
-        // panel or the E button, so the chat is not drawn twice.
-        ghost.current.hidden = !overUi(e.clientX, e.clientY);
-        ghost.current.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
-      }
       pointerTarget = folderAt(e.clientX, e.clientY);
       latest.current.hoverAt(pointerTarget, pointerRef);
     };
@@ -532,6 +512,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const deleting = editing?.kind === 'delete' && editing.id === folder.id;
   const { dnd } = p;
   const isDragged = dnd.dragging?.kind === 'folder' && dnd.dragging.id === folder.id;
+  const preview = dnd.dragging?.kind === 'chat' && dnd.over === folder.id ? dnd.dragging.chat : null;
   const rowClass = ['row', dnd.over === folder.id && 'drop-target', isDragged && 'dragging']
     .filter(Boolean)
     .join(' ');
@@ -618,7 +599,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
       {isOpen && (
         <>
           <FolderList parentId={folder.id} {...p} />
-          {chats.length > 0 && (
+          {(chats.length > 0 || preview) && (
             <ul class="chats">
               {chats.map((c) => [
                 <li
@@ -686,6 +667,12 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   </li>
                 ),
               ])}
+              {preview && (
+                // Where a chat dragged from the site will land, before it is dropped.
+                <li class="drop-preview" aria-hidden="true">
+                  <span>{preview.title || t('untitledChat')}</span>
+                </li>
+              )}
             </ul>
           )}
         </>
@@ -859,8 +846,8 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
-  const ghost = useRef<HTMLDivElement>(null);
-  useSiteChatDrag(dnd, ghost, () => setOpen(true));
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  useSiteChatDrag(dnd, toggleButton, () => setOpen(true));
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
@@ -951,6 +938,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         </section>
       )}
       <button
+        ref={toggleButton}
         class="toggle"
         type="button"
         aria-expanded={open}
@@ -965,7 +953,6 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         // Extension icon (inline SVG, no external resources).
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
-      <div ref={ghost} class="drag-ghost" hidden aria-hidden="true" />
     </>
   );
 }

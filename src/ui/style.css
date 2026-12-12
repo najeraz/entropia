@@ -442,26 +442,17 @@ button {
   color: var(--muted);
 }
 
-/* Label that follows the pointer while dragging a chat from the site's list */
-.drag-ghost {
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 2147483647;
-  max-width: 240px;
-  padding: 4px 8px;
-  border: 1px solid var(--accent);
-  border-radius: 6px;
-  background: var(--bg);
-  color: var(--fg);
-  font: 13px/1.4 system-ui, sans-serif;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Translucent row showing where a chat dragged from the site will land */
+.chats li.drop-preview {
+  opacity: 0.45;
   pointer-events: none;
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
 }
 
-.drag-ghost[hidden] {
-  display: none;
+.drop-preview span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  font-style: italic;
 }

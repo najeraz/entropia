@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, single preview in 0.6.13)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, preview row in 0.6.14)
 - **Status:** In progress
 
 ## What it does
@@ -17,7 +17,8 @@ chat first and use the **Folder** selector.
 1. Open the panel with **E**, or start dragging and hover the **E** button:
    the panel opens by itself.
 2. Drag a chat from the site's sidebar and drop it on a folder (its row or
-   anywhere inside its area). A dashed outline shows where it will land.
+   anywhere inside its area). A dashed outline marks the folder and a
+   translucent copy of the chat appears at the end of it, where it will land.
 3. The chat appears last in that folder. Dropping into a collapsed folder
    expands it.
 
@@ -35,9 +36,9 @@ chat first and use the **Folder** selector.
     and has two paths, because the sites differ:
     - **Pointer drag** (chatgpt.com): its sidebar links are
       `draggable="false"` and it sorts with pointer events, so there is no
-      HTML5 drag. After 6 px of movement from a chat link, a label with the
-      chat title follows the pointer while it is over the panel or the **E**
-      button (elsewhere the site already shows its own drag preview), the folder under it is found inside the
+      HTML5 drag. After 6 px of movement from a chat link the drag starts
+      (the site shows its own preview, so Entropía draws none over the page),
+      the folder under it is found inside the
       panel's shadow root (`data-drop-folder`) by geometry, not by hit testing,
       because claude.ai covers the whole page with an invisible layer
       (`data-drag-chrome`) during its own pointer drag. The folder is
@@ -50,7 +51,7 @@ chat first and use the **Folder** selector.
       link inside the element that started it.
     - Links dropped from another window are read from `text/uri-list` on
       `drop`. The **E** button also opens on `dragenter`.
-  - `src/ui/style.css`: `.drag-ghost`.
+  - `src/ui/style.css`: `.drop-preview` (translucent row in the target folder).
 - **Data:** creates or moves a `ChatItem` (same fields as assigning from the
   footer selector). No new fields.
 - **Flow:** on `pointerdown` or `dragstart` the content script finds the
