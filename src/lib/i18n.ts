@@ -41,11 +41,12 @@ export type MessageKey =
   | 'exporting'
   | 'exportError'
   | 'roleUser'
-  | 'roleAssistant'
   | 'exportSource'
   | 'printHint'
   | 'printAgain'
-  | 'printMissing';
+  | 'printMissing'
+  | 'otherPlatformChat'
+  | 'exportOnOtherPlatform';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

@@ -222,6 +222,16 @@ describe('search by title (KAN-14)', () => {
     expect(searchChats(d, 'claude', 'DISENO').map((c) => c.title)).toEqual(['Diseño del logo']);
   });
 
+  it('searches every platform when no platform is given (shared folders)', () => {
+    const { d } = setup();
+    expect(searchChats(d, null, 'acme').map((c) => [c.title, c.platform])).toEqual([
+      ['Acme kickoff', 'claude'],
+      ['Acme on ChatGPT', 'chatgpt'],
+      ['Presupuesto Acme', 'claude'],
+    ]);
+    expect(searchChats(d, 'chatgpt', 'acme').map((c) => c.title)).toEqual(['Acme on ChatGPT']);
+  });
+
   it('returns nothing for a blank query or no match', () => {
     const { d } = setup();
     expect(searchChats(d, 'claude', '   ')).toEqual([]);

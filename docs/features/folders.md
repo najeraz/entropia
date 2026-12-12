@@ -27,7 +27,7 @@ and expand or collapse them.
 - **Key files**
   - `src/lib/tree.ts`: `createFolder`, `renameFolder`, `deleteFolder`,
     `moveFolder`, `childFolders`, `isWithin`, `flattenFolders`.
-  - `src/entrypoints/claude.content/App.tsx`: `FolderList` (one level),
+  - `src/ui/App.tsx`: `FolderList` (one level),
     `FolderNode` (a row plus its children), `NameInput` (inline create and
     rename form).
 - **Data:** `EntropiaData.folders`. Each `Folder` has `parentId` (`null` at

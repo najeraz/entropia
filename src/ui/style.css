@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Estilos aislados en el Shadow DOM: no afectan a claude.ai ni al revés.
+/* Estilos aislados en el Shadow DOM: no afectan a la plataforma ni al revés.
    Diseño provisional y deliberadamente sencillo. */
 :host {
   --bg: #1f1f1f;
@@ -413,4 +413,26 @@ button {
 
 .export-status.error {
   color: var(--danger);
+}
+
+/* Chat de otra plataforma (las carpetas son compartidas) */
+.badge {
+  flex: none;
+  margin: 0 4px;
+  padding: 0 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 16px;
+}
+
+.icon:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.icon:disabled:hover {
+  background: none;
+  color: var(--muted);
 }

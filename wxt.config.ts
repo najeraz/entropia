@@ -10,8 +10,9 @@ export default defineConfig({
     default_locale: 'en',
     // Solo almacenamiento local: sin servidor, sin cuentas, sin telemetría.
     permissions: ['storage'],
-    // Solo claude.ai. Cada plataforma nueva se añade aquí y en su content script.
-    host_permissions: ['https://claude.ai/*'],
+    // Solo las plataformas soportadas. Cada plataforma nueva se añade aquí y en
+    // su content script.
+    host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
   },
   vite: () => ({
     plugins: [preact()],

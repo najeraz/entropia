@@ -26,10 +26,10 @@ chats, each with the folder path where it lives.
   - `src/lib/tree.ts`: `searchByTitle` (case and accent insensitive match),
     `searchChats` (only chats of one platform, sorted by title) and
     `folderPath` (folder names from the top level down).
-  - `src/entrypoints/claude.content/App.tsx`: `SearchBox` and
+  - `src/ui/App.tsx`: `SearchBox` and
     `SearchResults`; `App` keeps the query and hides the tree while it is not
     blank.
-  - `src/entrypoints/claude.content/style.css`: `.search`, `.results`.
+  - `src/ui/style.css`: `.search`, `.results`.
 - **Data:** read only. Uses `Item.title`, `Item.folderId` and
   `Folder.name`/`parentId`.
 - **Flow:** the query lives in component state (not stored). Each keystroke

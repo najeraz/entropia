@@ -23,12 +23,13 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
 ## How it works
 
 - **Key files**
-  - `src/entrypoints/claude.content/index.tsx`: content script. Creates the
-    chat tracker and mounts the UI with `createShadowRootUi` (anchored at the
-    end of `<body>`, `position: 'inline'`).
-  - `src/entrypoints/claude.content/App.tsx`: the `App` component (button,
+  - `src/entrypoints/claude.content/index.tsx` (and `chatgpt.content/`):
+    content script; calls `mountPanel` from `src/ui/mount.tsx`, which creates
+    the chat tracker and mounts the UI with `createShadowRootUi` (anchored at
+    the end of `<body>`, `position: 'inline'`).
+  - `src/ui/App.tsx`: the `App` component (button,
     panel, header, body, footer).
-  - `src/entrypoints/claude.content/style.css`: styles, injected into the
+  - `src/ui/style.css`: styles, injected into the
     Shadow DOM only (`cssInjectionMode: 'ui'`). Both the button and the panel
     use `position: fixed` and the maximum `z-index`.
   - `src/lib/chat-tracker.ts`: `createChatTracker(adapter)` exposes

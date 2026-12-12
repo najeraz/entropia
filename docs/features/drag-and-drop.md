@@ -29,11 +29,11 @@ level.
   - `src/lib/tree.ts`: `DragRef` (what is being dragged), `canDrop` (is the
     target valid) and `drop` (applies the move through `moveItem` or
     `moveFolder`).
-  - `src/entrypoints/claude.content/App.tsx`: `useDnd` keeps the dragged
+  - `src/ui/App.tsx`: `useDnd` keeps the dragged
     reference and the highlighted target, and returns the props for drag
     sources (folder rows, chat rows) and drop targets (each folder `<li>`,
     the panel body for the top level).
-  - `src/entrypoints/claude.content/style.css`: `.dragging`, `.drop-target`,
+  - `src/ui/style.css`: `.dragging`, `.drop-target`,
     `.root-drop`.
 - **Data:** writes `Folder.parentId` and `Folder.order`, or `Item.folderId`
   and `Item.order`. No new fields.

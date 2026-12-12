@@ -142,6 +142,7 @@ describe('toMarkdown', () => {
       {
         title: 'Plan',
         url: URL_,
+        assistantName: 'Claude',
         messages: [
           { role: 'user', text: 'Hi' },
           { role: 'assistant', text: '```sh\nls\n```' },
@@ -155,7 +156,7 @@ describe('toMarkdown', () => {
   });
 
   it('uses the untitled label when the chat has no title', () => {
-    expect(toMarkdown({ title: '', url: URL_, messages: [] }, labels)).toMatch(/^# Untitled chat\n/);
+    expect(toMarkdown({ title: '', url: URL_, assistantName: 'Claude', messages: [] }, labels)).toMatch(/^# Untitled chat\n/);
   });
 });
 

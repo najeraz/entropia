@@ -27,6 +27,8 @@ async function organizationId(): Promise<string> {
 
 export const claude: PlatformAdapter = {
   id: 'claude',
+  name: 'Claude',
+  site: 'claude.ai',
   matches: ['https://claude.ai/*'],
   chatIdFromUrl(url) {
     if (url.hostname !== 'claude.ai') return null;
