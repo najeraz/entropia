@@ -3,7 +3,8 @@
  * Generates the Chrome Web Store assets in docs/store/assets/:
  * screenshots (1280x800) in English and Spanish and the small promo tile
  * (440x280). It also renders the extension icons in public/icon/ from
- * design/logo/icon/2d/icon.svg.
+ * design/logo/icon/2d/icon.svg. The tile uses the wordmark render
+ * design/logo/wordmark/concept-2/wordmark-color-a.png.
  *
  * The extension runs for real (built from this repo); claude.ai and
  * chatgpt.com are replaced by neutral mock pages, so no account is needed and
@@ -141,6 +142,8 @@ function mockPage({ title, site, accent, sidebar, conv, input, dark }) {
 
 // The icon is the «E» from the wordmark, drawn flat (design/logo/icon/2d/icon.svg).
 const ICON_SOURCE = readFileSync(join(root, 'design/logo/icon/2d/icon.svg'), 'utf8').replace(/<!--.*?-->\s*/s, '');
+// Wordmark render (concept 2, colour A) for the promo tile.
+const WORDMARK = 'data:image/png;base64,' + readFileSync(join(root, 'design/logo/wordmark/concept-2/wordmark-color-a.png')).toString('base64');
 const ICON_SVG = (size) => ICON_SOURCE.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`);
 
 async function renderIcons(browser) {
@@ -157,8 +160,8 @@ async function renderIcons(browser) {
 async function renderTile(browser, lang) {
   const [title, sub] = TEXT[lang].tile;
   const page = await browser.newPage({ viewport: { width: 440, height: 280 }, deviceScaleFactor: 1 });
-  await page.setContent(`<html><body style="margin:0;width:440px;height:280px;display:flex;align-items:center;gap:22px;padding:0 30px;box-sizing:border-box;background:#0B0D11;color:#F7F9FB;font-family:system-ui,sans-serif">
-    ${ICON_SVG(120)}<div><div style="font-size:36px;font-weight:700;margin-bottom:8px">Entropía</div>
+  await page.setContent(`<html><body style="margin:0;width:440px;height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#0B0D11;color:#F7F9FB;font-family:system-ui,sans-serif;text-align:center">
+    <img src="${WORDMARK}" style="width:340px;margin-bottom:18px"><div>
     <div style="font-size:17px;line-height:1.3;margin-bottom:10px;white-space:nowrap">${esc(title)}</div>
     <div style="font-size:14px;color:#3FE3EE">${esc(sub)}</div></div></body></html>`);
   await page.screenshot({ path: join(outDir, `promo-tile-440x280-${lang}.png`) });

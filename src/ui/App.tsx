@@ -40,6 +40,9 @@ import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export'
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
+// Wordmark (render del concepto 2A) embebido como data URL: el content script
+// no necesita recursos accesibles desde la web.
+import wordmarkUrl from './wordmark.png?inline';
 
 function useChatId(tracker: ChatTracker) {
   const [id, setId] = useState(tracker.current);
@@ -654,7 +657,9 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           onDrop={(e) => e.stopPropagation()}
         >
           <header class="panel-header">
-            <h1>{t('extName')}</h1>
+            <h1>
+              <img class="wordmark" src={wordmarkUrl} alt={t('extName')} />
+            </h1>
             <button
               type="button"
               class="small"
