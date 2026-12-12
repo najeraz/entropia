@@ -363,6 +363,23 @@ function useSiteChatDrag(
       pointerRef = null;
       pointerTarget = undefined;
     };
+    const shadow = () => {
+      const root = ghost.current?.getRootNode();
+      return root instanceof ShadowRoot ? root : null;
+    };
+    const inside = (el: Element | null | undefined, x: number, y: number) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    };
+    /** Is the point over Entropía's panel or its E button? */
+    const overUi = (x: number, y: number) => {
+      const root = shadow();
+      return (
+        inside(root?.querySelector('.panel'), x, y) ||
+        inside(root?.querySelector('button.toggle'), x, y)
+      );
+    };
     /**
      * Folder of the panel under the point, by geometry rather than hit
      * testing: claude.ai covers the whole page with its own invisible layer
@@ -371,21 +388,17 @@ function useSiteChatDrag(
      * contains the point is the innermost folder.
      */
     const folderAt = (x: number, y: number): Id | null | undefined => {
-      const root = ghost.current?.getRootNode();
-      if (!(root instanceof ShadowRoot)) return undefined;
-      const inside = (el: Element | null) => {
-        if (!el) return false;
-        const r = el.getBoundingClientRect();
-        return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-      };
-      if (inside(root.querySelector('button.toggle'))) {
+      const root = shadow();
+      if (!root) return undefined;
+      const insideHere = (el: Element | null) => inside(el, x, y);
+      if (insideHere(root.querySelector('button.toggle'))) {
         openPanel();
         return undefined;
       }
       // Folders scrolled out of the list still have boxes outside it.
-      if (!inside(root.querySelector('.panel-body'))) return undefined;
+      if (!insideHere(root.querySelector('.panel-body'))) return undefined;
       let hit: Element | null = null;
-      for (const el of root.querySelectorAll('[data-drop-folder]')) if (inside(el)) hit = el;
+      for (const el of root.querySelectorAll('[data-drop-folder]')) if (insideHere(el)) hit = el;
       if (!hit) return undefined;
       return hit.getAttribute('data-drop-folder') || null;
     };
@@ -403,13 +416,16 @@ function useSiteChatDrag(
         latest.current.setExternal(pointerRef);
         if (ghost.current) {
           ghost.current.textContent = start.chat.title || t('untitledChat');
-          ghost.current.hidden = false;
         }
         document.documentElement.style.setProperty('cursor', 'grabbing');
       }
       window.getSelection()?.removeAllRanges();
-      if (ghost.current)
+      if (ghost.current) {
+        // The site shows its own drag preview; ours only appears over the
+        // panel or the E button, so the chat is not drawn twice.
+        ghost.current.hidden = !overUi(e.clientX, e.clientY);
         ghost.current.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
+      }
       pointerTarget = folderAt(e.clientX, e.clientY);
       latest.current.hoverAt(pointerTarget, pointerRef);
     };

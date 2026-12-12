@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, single preview in 0.6.13)
 - **Status:** In progress
 
 ## What it does
@@ -36,7 +36,8 @@ chat first and use the **Folder** selector.
     - **Pointer drag** (chatgpt.com): its sidebar links are
       `draggable="false"` and it sorts with pointer events, so there is no
       HTML5 drag. After 6 px of movement from a chat link, a label with the
-      chat title follows the pointer, the folder under it is found inside the
+      chat title follows the pointer while it is over the panel or the **E**
+      button (elsewhere the site already shows its own drag preview), the folder under it is found inside the
       panel's shadow root (`data-drop-folder`) by geometry, not by hit testing,
       because claude.ai covers the whole page with an invisible layer
       (`data-drag-chrome`) during its own pointer drag. The folder is
