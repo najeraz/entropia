@@ -848,9 +848,10 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   });
   const toggleButton = useRef<HTMLButtonElement>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true));
-  // While a chat from the site is dragged, the site's own drag preview must
-  // stay visible on top of the panel (see .site-drag).
-  const siteDrag = dnd.dragging?.kind === 'chat';
+  // While a chat from the site is dragged and not over a folder, the site's own
+  // drag preview stays on top of the panel (see .site-drag). Over a folder the
+  // panel comes back on top so the preview row in that folder is visible.
+  const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
