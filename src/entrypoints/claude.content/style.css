@@ -240,12 +240,13 @@ button {
   text-decoration: none;
 }
 
-.chats .remove {
+.chats .chat-action {
   visibility: hidden;
 }
 
-.chats li:hover .remove,
-.chats li:focus-within .remove {
+.chats li:hover .chat-action,
+.chats li:focus-within .chat-action,
+.chats .chat-action[aria-expanded='true'] {
   visibility: visible;
 }
 
@@ -381,4 +382,35 @@ button {
 
 .results .current .result-title {
   color: var(--accent);
+}
+
+/* Exportar */
+.export,
+.chats .export-menu {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.export {
+  margin-top: 6px;
+}
+
+.chats .export-menu {
+  padding: 2px 4px 6px 20px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.small:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.export-status {
+  margin: 6px 0 0;
+}
+
+.export-status.error {
+  color: var(--danger);
 }

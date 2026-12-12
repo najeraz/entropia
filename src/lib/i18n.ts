@@ -33,7 +33,19 @@ export type MessageKey =
   | 'dropToTopLevel'
   | 'noResults'
   | 'clearSearch'
-  | 'searchResults';
+  | 'searchResults'
+  | 'exportLabel'
+  | 'exportChat'
+  | 'exportMarkdown'
+  | 'exportPdf'
+  | 'exporting'
+  | 'exportError'
+  | 'roleUser'
+  | 'roleAssistant'
+  | 'exportSource'
+  | 'printHint'
+  | 'printAgain'
+  | 'printMissing';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

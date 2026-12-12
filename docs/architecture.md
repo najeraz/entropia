@@ -15,7 +15,10 @@ claude.ai page
      │    └─ calls pure functions in lib/tree.ts
      └─ lib/storage.ts ──► chrome.storage.local["entropia"]
 background service worker (src/entrypoints/background.ts)
- └─ creates the empty document on install
+ ├─ creates the empty document on install
+ └─ opens print.html when the panel exports a chat to PDF
+print page (src/entrypoints/print/)
+ └─ renders the exported chat and opens Chrome's print dialog
 ```
 
 ## Layers
@@ -25,7 +28,8 @@ background service worker (src/entrypoints/background.ts)
 | Model | `src/lib/model.ts` | Types only, plus `emptyData()` and `newId()`. |
 | Logic | `src/lib/tree.ts` | Pure functions: take `EntropiaData`, return a new copy. No browser APIs, so they are unit tested with Vitest. |
 | Storage | `src/lib/storage.ts` | One versioned document read and written through WXT `storage.defineItem`. |
-| Platform | `src/lib/platforms/` | One `PlatformAdapter` per site: chat id from URL, chat URL from id, title from the DOM. |
+| Platform | `src/lib/platforms/` | One `PlatformAdapter` per site: chat id from URL, chat URL from id, title from the DOM, full conversation for export. |
+| Export | `src/lib/conversation.ts`, `src/lib/export.ts`, `src/lib/render.ts`, `src/lib/print.ts` | Platform-independent `Conversation`, Markdown output, HTML for the PDF page and the hand-off to it. Chat content is never stored in `EntropiaData`. |
 | Tracking | `src/lib/chat-tracker.ts` | Knows which chat is open; notifies subscribers when it changes. |
 | UI | `src/entrypoints/claude.content/` | Preact components mounted in a Shadow DOM so styles never leak either way. |
 | Strings | `src/lib/i18n.ts`, `public/_locales/{es,en}/messages.json` | Native Chrome i18n; falls back to English. |
@@ -71,6 +75,7 @@ Bump `SCHEMA_VERSION` in `model.ts` and add a migration under `migrations` in
 ## Adding a platform
 
 1. Add its id to `PlatformId` in `model.ts`.
-2. Implement `PlatformAdapter` in `src/lib/platforms/<name>.ts`.
+2. Implement `PlatformAdapter` in `src/lib/platforms/<name>.ts`, including
+   `fetchConversation`, which returns a `Conversation` for export.
 3. Create `src/entrypoints/<name>.content/` mounting the same `App`.
 4. Add the host to `host_permissions` in `wxt.config.ts`.

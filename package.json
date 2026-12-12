@@ -1,7 +1,7 @@
 {
   "name": "entropia",
   "description": "Carpetas para tus chats de IA. 100% local.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",
@@ -14,6 +14,7 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
+    "marked": "^18.4.1",
     "preact": "^10.29.0"
   },
   "devDependencies": {

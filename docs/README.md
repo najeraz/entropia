@@ -13,6 +13,7 @@ each feature does and how it works inside.
 | Assign chats to folders | KAN-7 | Done (v0.3.0) | [assign-chats.md](features/assign-chats.md) |
 | Drag and drop chats and folders | KAN-13 | Done (v0.4.0) | [drag-and-drop.md](features/drag-and-drop.md) |
 | Search saved chats by title | KAN-14 | Done (v0.4.0) | [search.md](features/search.md) |
+| Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
 
 ## Shared reference
 
