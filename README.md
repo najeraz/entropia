@@ -25,6 +25,9 @@ The final layout is being designed separately.
 
 ## Documentation
 
+- [Privacy policy](docs/privacy.md): nothing leaves your browser.
+- [docs/store/](docs/store/README.md): Chrome Web Store listing, privacy
+  answers, screenshots and how to publish.
 - [docs/](docs/README.md): index of feature docs and a template for new ones.
 - [docs/architecture.md](docs/architecture.md): layers, stored data model and
   how to add a platform.
@@ -57,6 +60,7 @@ npm run build    # creates .output/chrome-mv3
 npm run zip      # packages it for the Chrome Web Store
 npm test         # tests (Vitest)
 npm run compile  # type check
+npm run store-assets  # store screenshots and promo tile (after build)
 ```
 
 Permissions: only `storage` and access to `https://claude.ai/*` and
@@ -82,6 +86,8 @@ src/
   lib/platforms/               one adapter per platform (claude.ts, chatgpt.ts)
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings
+public/icon/                   extension icons, rendered from design/logo/icon/2d/icon.svg
+scripts/store-assets.mjs       generates the Chrome Web Store images
 tests/                         unit tests
 docs/                          feature docs and architecture
 ```

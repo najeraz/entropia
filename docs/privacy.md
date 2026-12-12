@@ -1,0 +1,158 @@
+---
+title: Entropía privacy policy
+---
+
+# Entropía privacy policy
+
+[English](#english) · [Español](#español)
+
+Last updated: December 12, 2026
+
+## English
+
+Entropía is a browser extension that adds folders, search and export to your
+chats on claude.ai and chatgpt.com. It is free, open source (GPL-3.0) and runs
+entirely in your browser.
+
+### Short version
+
+Entropía does not collect, send, sell or share any of your data. Everything it
+saves stays in your browser, on your device. There are no accounts, no servers,
+no analytics and no tracking.
+
+### What Entropía stores, and where
+
+To show your folders, Entropía saves in your browser's local extension storage
+(`chrome.storage.local`):
+
+- The folders you create (their names and order).
+- For each chat you put in a folder: its title, its address (URL), the site it
+  belongs to (Claude or ChatGPT) and when it was added.
+
+This data never leaves your device. It is not synced to your Google account and
+is not sent to the developer or to anyone else. You can delete it at any time
+by removing the extension.
+
+### What Entropía reads from the sites it supports
+
+Entropía only runs on `https://claude.ai/*` and `https://chatgpt.com/*`.
+
+- **The open chat.** It reads the page address and title to know which chat is
+  open and to name it in your folders.
+- **Exporting a chat.** When you click Markdown or PDF, Entropía asks the same
+  site (claude.ai or chatgpt.com) for that chat's messages, using the session
+  you already have open there, as the site's own page does. On chatgpt.com this
+  includes requesting the short-lived access token that the site uses for its
+  own requests; the token is used only for that request and is never saved.
+  The messages are turned into a file on your device (a Markdown download or a
+  print page for "Save as PDF"). For the PDF, the chat is kept in the browser's
+  session memory only until the print page opens, and then deleted.
+
+Entropía does not send this content anywhere else, does not keep a copy of your
+messages and does not read any other site.
+
+### What Entropía does not do
+
+- No analytics, telemetry, ads or tracking of any kind.
+- No remote code: all of its code ships inside the extension package.
+- No selling, sharing or transferring of user data to third parties.
+- No use of data for purposes unrelated to the extension's single purpose
+  (organizing your AI chats), and no use for creditworthiness or lending.
+
+### Permissions
+
+- `storage`: to save your folders in the browser.
+- Access to `https://claude.ai/*` and `https://chatgpt.com/*`: to show the
+  Entropía panel on those sites, detect the open chat and export it when you
+  ask.
+
+### Children
+
+Entropía is not directed at children and collects no data from anyone.
+
+### Changes
+
+If this policy changes, the new version will be published at this same address
+with a new date. The full history is public in the extension's source
+repository.
+
+### Contact
+
+Questions about privacy: open an issue at
+<https://github.com/najeraz/entropia/issues> or use the contact email shown on
+the extension's Chrome Web Store page.
+
+## Español
+
+Entropía es una extensión del navegador que añade carpetas, búsqueda y
+exportación a tus chats de claude.ai y chatgpt.com. Es gratuita, de código
+abierto (GPL-3.0) y funciona por completo en tu navegador.
+
+### En resumen
+
+Entropía no recoge, envía, vende ni comparte ninguno de tus datos. Todo lo que
+guarda se queda en tu navegador, en tu dispositivo. No hay cuentas, servidores,
+analíticas ni rastreo.
+
+### Qué guarda Entropía y dónde
+
+Para mostrar tus carpetas, Entropía guarda en el almacenamiento local de
+extensiones de tu navegador (`chrome.storage.local`):
+
+- Las carpetas que creas (sus nombres y su orden).
+- Por cada chat que pones en una carpeta: su título, su dirección (URL), el
+  sitio al que pertenece (Claude o ChatGPT) y cuándo se añadió.
+
+Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
+Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando
+quieras quitando la extensión.
+
+### Qué lee Entropía de los sitios que admite
+
+Entropía solo funciona en `https://claude.ai/*` y `https://chatgpt.com/*`.
+
+- **El chat abierto.** Lee la dirección y el título de la página para saber qué
+  chat está abierto y nombrarlo en tus carpetas.
+- **Exportar un chat.** Cuando pulsas Markdown o PDF, Entropía pide al mismo
+  sitio (claude.ai o chatgpt.com) los mensajes de ese chat, con la sesión que
+  ya tienes abierta allí, igual que hace la propia página del sitio. En
+  chatgpt.com esto incluye pedir el token de acceso temporal que el sitio usa
+  para sus propias peticiones; el token solo se usa para esa petición y nunca
+  se guarda. Los mensajes se convierten en un archivo en tu dispositivo (una
+  descarga Markdown o una página de impresión para "Guardar como PDF"). Para
+  el PDF, el chat se guarda en la memoria de sesión del navegador solo hasta
+  que se abre la página de impresión, y luego se borra.
+
+Entropía no envía este contenido a ningún otro sitio, no guarda copia de tus
+mensajes y no lee ningún otro sitio web.
+
+### Qué no hace Entropía
+
+- Sin analíticas, telemetría, anuncios ni rastreo de ningún tipo.
+- Sin código remoto: todo su código va dentro del paquete de la extensión.
+- No vende, comparte ni transfiere datos de usuarios a terceros.
+- No usa datos para fines ajenos a su único propósito (organizar tus chats de
+  IA), ni para evaluar solvencia o conceder créditos.
+
+### Permisos
+
+- `storage`: para guardar tus carpetas en el navegador.
+- Acceso a `https://claude.ai/*` y `https://chatgpt.com/*`: para mostrar el
+  panel de Entropía en esos sitios, detectar el chat abierto y exportarlo
+  cuando lo pides.
+
+### Menores
+
+Entropía no está dirigida a menores y no recoge datos de nadie.
+
+### Cambios
+
+Si esta política cambia, la nueva versión se publicará en esta misma dirección
+con una fecha nueva. El historial completo es público en el repositorio del
+código fuente de la extensión.
+
+### Contacto
+
+Preguntas sobre privacidad: abre un issue en
+<https://github.com/najeraz/entropia/issues> o usa el correo de contacto que
+aparece en la página de la extensión en la Chrome Web Store.

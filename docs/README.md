@@ -20,6 +20,10 @@ each feature does and how it works inside.
 
 - [Architecture and data model](architecture.md): how the pieces fit, the
   stored document and the rules every feature follows.
+- [Privacy policy](privacy.md): published with GitHub Pages for the Chrome Web
+  Store.
+- [Chrome Web Store](store/README.md): listing texts, privacy practices,
+  screenshots and publishing steps (KAN-22, KAN-23).
 
 ## Writing a new feature doc
 
