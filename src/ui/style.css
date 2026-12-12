@@ -456,3 +456,11 @@ button {
   color: var(--fg);
   font-style: italic;
 }
+
+/* While a chat from the site is dragged, drop below the site's drag preview
+   (claude.ai and chatgpt.com draw it as a page element). Drop targets are
+   found by geometry, so being covered does not matter. */
+.panel.site-drag,
+.toggle.site-drag {
+  z-index: 1;
+}

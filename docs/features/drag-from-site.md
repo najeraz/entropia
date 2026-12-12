@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, preview row in 0.6.14)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12, preview row in 0.6.14, site preview on top in 0.6.15)
 - **Status:** In progress
 
 ## What it does
@@ -94,6 +94,8 @@ the panel closed; check that a second tab updates.
 
 ## Known limitations and next steps
 
+- During a drag from the site, the panel and **E** button drop to
+  `z-index: 1` (`.site-drag`) so the site's own drag preview stays on top.
 - While dragging over the site, the site may show its own drag feedback too
   (ChatGPT's project drag). Dropping on the panel leaves the site unchanged.
 - One chat at a time: no multi-select.

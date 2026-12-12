@@ -848,6 +848,9 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   });
   const toggleButton = useRef<HTMLButtonElement>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true));
+  // While a chat from the site is dragged, the site's own drag preview must
+  // stay visible on top of the panel (see .site-drag).
+  const siteDrag = dnd.dragging?.kind === 'chat';
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
@@ -863,7 +866,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
     <>
       {open && (
         <section
-          class="panel"
+          class={siteDrag ? 'panel site-drag' : 'panel'}
           role="dialog"
           aria-label={t('extName')}
           // The panel's drags must not reach the platform (its file drop zone).
@@ -939,7 +942,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
       )}
       <button
         ref={toggleButton}
-        class="toggle"
+        class={siteDrag ? 'toggle site-drag' : 'toggle'}
         type="button"
         aria-expanded={open}
         aria-label={t('togglePanel')}
