@@ -441,3 +441,26 @@ button {
   background: none;
   color: var(--muted);
 }
+
+/* Translucent row showing where a chat dragged from the site will land */
+.chats li.drop-preview {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.drop-preview span {
+  flex: 1;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--fg);
+  font-style: italic;
+}
+
+/* While a chat from the site is dragged, drop below the site's drag preview
+   (claude.ai and chatgpt.com draw it as a page element). Drop targets are
+   found by geometry, so being covered does not matter. */
+.panel.site-drag,
+.toggle.site-drag {
+  z-index: 1;
+}

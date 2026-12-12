@@ -69,4 +69,4 @@ subfolder to the top-level zone; check that a second claude.ai tab updates.
 - No reordering among siblings: a drop always places the item last.
 - Mouse only. Chats can still be moved with the keyboard through the footer
   selector; folders cannot.
-- Chats cannot be dragged in from claude.ai's own sidebar.
+- Chats from the site's own sidebar: see [drag-from-site.md](drag-from-site.md) (KAN-32).

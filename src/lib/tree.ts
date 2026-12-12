@@ -193,7 +193,7 @@ export function flattenFolders(data: EntropiaData): FlatFolder[] {
   return out;
 }
 
-type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
+export type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
 
 /**
  * Puts a chat in a folder (null = no folder). If the chat was already saved
@@ -261,17 +261,29 @@ export function updateChatTitle(
   };
 }
 
-/** What is being dragged in the panel: a folder or an item. */
-export type DragRef = { kind: 'folder'; id: Id } | { kind: 'item'; id: Id };
+/**
+ * What is being dragged: a folder or an item of the panel, or a chat coming
+ * from the site's own chat list (it may not be saved yet).
+ */
+export type DragRef =
+  | { kind: 'folder'; id: Id }
+  | { kind: 'item'; id: Id }
+  | { kind: 'chat'; chat: ChatRef };
 
 /**
  * Can `ref` be dropped on folder `target`? (null = top level).
  * - A folder can't go into itself or one of its descendants.
  * - An item needs a folder: outside one it isn't shown anywhere.
  * - Dropping where it already is doesn't count as a move.
+ * - A chat from the site goes into a folder; if already saved elsewhere, it moves.
  */
 export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): boolean {
   if (target !== null && !data.folders[target]) return false;
+  if (ref.kind === 'chat') {
+    if (target === null) return false;
+    const existing = findChat(data, ref.chat.platform, ref.chat.externalId);
+    return existing?.folderId !== target;
+  }
   if (ref.kind === 'folder') {
     const f = data.folders[ref.id];
     if (!f || f.parentId === target) return false;
@@ -284,6 +296,7 @@ export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): bo
 /** Applies a drag and drop. Returns the same data if it isn't valid. */
 export function drop(data: EntropiaData, ref: DragRef, target: Id | null): EntropiaData {
   if (!canDrop(data, ref, target)) return data;
+  if (ref.kind === 'chat') return assignChat(data, ref.chat, target)[0];
   return ref.kind === 'folder'
     ? moveFolder(data, ref.id, target)
     : moveItem(data, ref.id, target);

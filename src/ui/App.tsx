@@ -14,6 +14,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
+import type { ChatRef } from '@/lib/tree';
 import type { ChatTracker } from '@/lib/chat-tracker';
 import type { PlatformAdapter } from '@/lib/platforms/types';
 import { platforms } from '@/lib/platforms';
@@ -39,6 +40,7 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
 function useChatId(tracker: ChatTracker) {
@@ -194,18 +196,38 @@ function NameInput({
 }
 
 /**
- * Drag and drop state and handlers. The dragged thing is kept here rather
- * than in dataTransfer because the browser doesn't allow reading it during
- * dragover.
+ * Drag and drop state and handlers. The dragged reference lives here, not in
+ * dataTransfer, because the browser does not let dragover read it. Chats
+ * dragged from the site's own chat list are accepted too: they are recognised
+ * by the link's href (see useSiteChatDrag).
  */
 interface Dnd {
   dragging: DragRef | null;
-  /** Folder highlighted as drop target; null = top level; undefined = none. */
+  /** Highlighted drop target; null = top level; undefined = none. */
   over: Id | null | undefined;
   sourceProps: (ref: DragRef, label: string) => Record<string, unknown>;
   targetProps: (target: Id | null) => Record<string, unknown>;
   /** Clears the highlight (the pointer left the panel). */
   clearOver: () => void;
+  /** Starts or ends a drag that did not start in the panel. */
+  setExternal: (ref: DragRef | null) => void;
+  /** Pointer drag: highlights the folder under the pointer if it accepts `ref`. */
+  hoverAt: (target: Id | null | undefined, ref: DragRef) => void;
+  /** Pointer drag: drops `ref` on `target` and ends the drag. */
+  dropOn: (ref: DragRef, target: Id | null | undefined) => void;
+}
+
+/** Chat carried in dataTransfer (e.g. a link dragged in from another window). */
+function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
+  if (!dt) return null;
+  const href = firstUri(dt.getData('text/uri-list')) ?? dt.getData('text/plain').trim();
+  if (!href) return null;
+  const html = dt.getData('text/html');
+  const text = html
+    ? (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '')
+    : '';
+  const chat = chatFromLink(href, text, location.href);
+  return chat ? { kind: 'chat', chat } : null;
 }
 
 function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => void): Dnd {
@@ -215,10 +237,18 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
     setDragging(null);
     setOver(undefined);
   };
+  const accepts = (ref: DragRef, target: Id | null | undefined): target is Id | null =>
+    target !== undefined && !!data && canDrop(data, ref, target);
   return {
     dragging,
     over,
     clearOver: () => setOver(undefined),
+    setExternal: (ref) => (ref ? setDragging(ref) : end()),
+    hoverAt: (target, ref) => setOver(accepts(ref, target) ? target : undefined),
+    dropOn: (ref, target) => {
+      end();
+      if (accepts(ref, target)) update((d) => drop(d, ref, target)).then(() => onDropped(target));
+    },
     sourceProps: (ref, label) => ({
       draggable: true,
       onDragStart: (e: DragEvent) => {
@@ -233,14 +263,26 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
       onDragEnd: end,
     }),
     targetProps: (target) => ({
+      // Lets the pointer drag find the folder under the pointer.
+      'data-drop-folder': target ?? '',
       onDragOver: (e: DragEvent) => {
-        if (!dragging) return;
-        // The innermost target decides, even if it refuses: that way the outer
-        // folder isn't highlighted while hovering over an invalid one.
+        const dt = e.dataTransfer;
+        // With no known drag it may be a link from another window: accept it
+        // on any folder and check it on drop.
+        const unknownLink = !dragging && !!dt && hasLink([...dt.types]);
+        if (!dragging && !unknownLink) return;
+        // The innermost target decides, even when it refuses, so the outer
+        // folder is not highlighted while passing over one that does not fit.
         e.stopPropagation();
-        if (data && canDrop(data, dragging, target)) {
+        const ok = dragging
+          ? !!data && canDrop(data, dragging, target)
+          : target !== null && !!data?.folders[target];
+        if (ok) {
           e.preventDefault();
-          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          if (dt) {
+            const internal = dragging?.kind === 'folder' || dragging?.kind === 'item';
+            dt.dropEffect = internal ? 'move' : dropEffectFor(dt.effectAllowed);
+          }
           setOver(target);
         } else {
           setOver(undefined);
@@ -249,12 +291,193 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
       onDrop: (e: DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        const ref = dragging;
+        const ref = dragging ?? chatFromTransfer(e.dataTransfer);
         end();
         if (ref) update((d) => drop(d, ref, target)).then(() => onDropped(target));
       },
     }),
   };
+}
+
+/** Minimum movement (px) before pressing a link counts as a drag. */
+const DRAG_THRESHOLD = 6;
+
+/** Is this node part of Entropía's own UI? */
+const isOwnUi = (n: EventTarget) => n instanceof Element && n.localName === 'entropia-root';
+
+/**
+ * Chat link where a gesture started: an <a> in the event path, or else a chat
+ * link inside the element that started it. The second case covers sites that
+ * make the whole row draggable (claude.ai's list item) rather than the link.
+ */
+function chatInEvent(e: Event): { chat: ChatRef; link: HTMLAnchorElement } | null {
+  const path = e.composedPath();
+  if (path.some(isOwnUi)) return null;
+  const fromLink = (link: HTMLAnchorElement) => {
+    const text = link.innerText || link.title || link.getAttribute('aria-label') || '';
+    const chat = chatFromLink(link.href, text, location.href);
+    return chat ? { chat, link } : null;
+  };
+  const a = path.find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href);
+  if (a) return fromLink(a);
+  if (!(e.target instanceof Element)) return null;
+  for (const link of e.target.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+    const found = fromLink(link);
+    if (found) return found;
+  }
+  return null;
+}
+
+/**
+ * Drags that start on a chat link of the site (sidebar, recents, project
+ * lists) and end on a folder of the panel. Two paths, because sites differ:
+ *
+ * - Pointer drag: chatgpt.com marks its links draggable="false" and sorts
+ *   with pointer events, so there is no HTML5 drag at all. After a few pixels
+ *   of movement a label with the chat title follows the pointer, the folder
+ *   under it is highlighted, and releasing drops the chat there.
+ * - Native HTML5 drag: claude.ai makes its rows draggable. Once that drag
+ *   starts, Chrome sends pointercancel and the pointer drag stops, so the
+ *   chat is handed to useDnd and the panel's HTML5 drop handles it.
+ *
+ * Only listens: the site's own events are never cancelled, except the click
+ * right after a pointer drop, so the dragged chat does not open.
+ */
+function useSiteChatDrag(
+  dnd: Dnd,
+  /** Any element of the panel's shadow root, to reach the drop targets. */
+  anchor: { current: Element | null },
+  openPanel: () => void,
+  /** Receives the site's link being dragged, so its row is never hidden. */
+  source: { current: Element | null },
+) {
+  const latest = useRef(dnd);
+  latest.current = dnd;
+  useEffect(() => {
+    let start: { x: number; y: number; chat: ChatRef; id: number } | null = null;
+    let pointerRef: DragRef | null = null;
+    let pointerTarget: Id | null | undefined;
+    let native = false;
+
+    const resetPointer = () => {
+      start = null;
+      if (pointerRef) document.documentElement.style.removeProperty('cursor');
+      pointerRef = null;
+      pointerTarget = undefined;
+    };
+    const shadow = () => {
+      const root = anchor.current?.getRootNode();
+      return root instanceof ShadowRoot ? root : null;
+    };
+    const inside = (el: Element | null | undefined, x: number, y: number) => {
+      if (!el) return false;
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+    };
+    /**
+     * Folder of the panel under the point, by geometry rather than hit
+     * testing: claude.ai covers the whole page with its own invisible layer
+     * while dragging (data-drag-chrome), so elementFromPoint never reaches
+     * the panel. Targets come in document order, so the last one that
+     * contains the point is the innermost folder.
+     */
+    const folderAt = (x: number, y: number): Id | null | undefined => {
+      const root = shadow();
+      if (!root) return undefined;
+      const insideHere = (el: Element | null) => inside(el, x, y);
+      if (insideHere(root.querySelector('button.toggle'))) {
+        openPanel();
+        return undefined;
+      }
+      // Folders scrolled out of the list still have boxes outside it.
+      if (!insideHere(root.querySelector('.panel-body'))) return undefined;
+      let hit: Element | null = null;
+      for (const el of root.querySelectorAll('[data-drop-folder]')) if (insideHere(el)) hit = el;
+      if (!hit) return undefined;
+      return hit.getAttribute('data-drop-folder') || null;
+    };
+    const onPointerDown = (e: PointerEvent) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!e.isPrimary || e.pointerType === 'touch') return;
+      const found = chatInEvent(e);
+      if (!found) return;
+      start = { x: e.clientX, y: e.clientY, chat: found.chat, id: e.pointerId };
+      source.current = found.link;
+    };
+    const onPointerMove = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id || native) return;
+      if (!pointerRef) {
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD) return;
+        pointerRef = { kind: 'chat', chat: start.chat };
+        latest.current.setExternal(pointerRef);
+        document.documentElement.style.setProperty('cursor', 'grabbing');
+      }
+      window.getSelection()?.removeAllRanges();
+      pointerTarget = folderAt(e.clientX, e.clientY);
+      latest.current.hoverAt(pointerTarget, pointerRef);
+    };
+    const onPointerUp = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const ref = pointerRef;
+      const target = folderAt(e.clientX, e.clientY) ?? pointerTarget;
+      resetPointer();
+      if (!ref) return;
+      latest.current.dropOn(ref, target);
+      // The click that follows the release must not open the dragged chat.
+      const stop = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      window.addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', stop, true), 0);
+    };
+    const onPointerCancel = () => {
+      // Also sent when a native drag starts: that path keeps the reference.
+      if (pointerRef && !native) latest.current.setExternal(null);
+      resetPointer();
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && pointerRef) {
+        latest.current.setExternal(null);
+        resetPointer();
+      }
+    };
+    const onDragStart = (e: DragEvent) => {
+      const found = chatInEvent(e);
+      if (!found) return;
+      const { chat } = found;
+      source.current = found.link;
+      // Decide once the site has handled the event: drag libraries cancel the
+      // native drag to run their own, and then the pointer drag carries on.
+      // (Changing the DOM inside dragstart can also cancel the drag in Chrome.)
+      setTimeout(() => {
+        if (e.defaultPrevented) return;
+        native = true;
+        resetPointer();
+        latest.current.setExternal({ kind: 'chat', chat });
+      }, 0);
+    };
+    const onDragEnd = () => {
+      if (!native) return;
+      native = false;
+      if (latest.current.dragging?.kind === 'chat') latest.current.setExternal(null);
+    };
+
+    const listeners: [string, (e: never) => void][] = [
+      ['pointerdown', onPointerDown],
+      ['pointermove', onPointerMove],
+      ['pointerup', onPointerUp],
+      ['pointercancel', onPointerCancel],
+      ['keydown', onKeyDown],
+      ['dragstart', onDragStart],
+      ['dragend', onDragEnd],
+    ];
+    for (const [type, fn] of listeners) window.addEventListener(type, fn as EventListener, true);
+    return () => {
+      for (const [type, fn] of listeners)
+        window.removeEventListener(type, fn as EventListener, true);
+    };
+  }, []);
 }
 
 interface TreeProps {
@@ -303,6 +526,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const deleting = editing?.kind === 'delete' && editing.id === folder.id;
   const { dnd } = p;
   const isDragged = dnd.dragging?.kind === 'folder' && dnd.dragging.id === folder.id;
+  const preview = dnd.dragging?.kind === 'chat' && dnd.over === folder.id ? dnd.dragging.chat : null;
   const rowClass = ['row', dnd.over === folder.id && 'drop-target', isDragged && 'dragging']
     .filter(Boolean)
     .join(' ');
@@ -389,7 +613,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
       {isOpen && (
         <>
           <FolderList parentId={folder.id} {...p} />
-          {chats.length > 0 && (
+          {(chats.length > 0 || preview) && (
             <ul class="chats">
               {chats.map((c) => [
                 <li
@@ -457,6 +681,12 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   </li>
                 ),
               ])}
+              {preview && (
+                // Where a chat dragged from the site will land, before it is dropped.
+                <li class="drop-preview" aria-hidden="true">
+                  <span>{preview.title || t('untitledChat')}</span>
+                </li>
+              )}
             </ul>
           )}
         </>
@@ -615,6 +845,38 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   return null;
 }
 
+/** Largest height (px) of a site's drag preview: about one sidebar row. */
+const PREVIEW_MAX_HEIGHT = 120;
+
+/**
+ * Elements the site uses to draw its own drag preview of a chat titled
+ * `title`, found by shape rather than by the sites' class names: a small box
+ * showing the title inside a position: fixed layer (chatgpt.com adds one to
+ * <body>; claude.ai draws it inside a full-page fixed layer). The row being
+ * dragged (`source`) and anything holding it, such as the sidebar, are skipped.
+ */
+export function siteDragPreviews(title: string, source: Element | null): HTMLElement[] {
+  if (!title) return [];
+  const found: HTMLElement[] = [];
+  const small = (el: Element) => {
+    const r = el.getBoundingClientRect();
+    return r.height > 0 && r.height <= PREVIEW_MAX_HEIGHT;
+  };
+  const skip = (el: Element) =>
+    el.localName === 'entropia-root' || (!!source && (el === source || el.contains(source)));
+  const collect = (el: Element) => {
+    if (skip(el) || !el.textContent?.includes(title)) return;
+    if (small(el) && el instanceof HTMLElement) found.push(el);
+    else for (const child of el.children) collect(child);
+  };
+  for (const el of document.body.querySelectorAll('*')) {
+    if (skip(el) || getComputedStyle(el).position !== 'fixed') continue;
+    if (found.some((f) => f.contains(el) || el.contains(f))) continue;
+    collect(el);
+  }
+  return found;
+}
+
 export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
@@ -630,6 +892,27 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
+  const toggleButton = useRef<HTMLButtonElement>(null);
+  const dragSource = useRef<Element | null>(null);
+  useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
+  // While a chat from the site is dragged and not over a folder, the site's own
+  // drag preview stays on top of the panel (see .site-drag). Over a folder the
+  // panel comes back on top so the preview row in that folder is visible.
+  const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
+  // Over a folder the preview row already shows where the chat lands, so the
+  // site's own drag preview is hidden (see siteDragPreviews).
+  const draggedTitle = dnd.dragging?.kind === 'chat' ? dnd.dragging.chat.title : '';
+  const overFolder = dnd.dragging?.kind === 'chat' && dnd.over !== undefined;
+  useEffect(() => {
+    if (!overFolder) return;
+    // opacity, unlike visibility, cannot be undone by a child of the layer.
+    const hidden = siteDragPreviews(draggedTitle, dragSource.current).map((el) => {
+      const before = el.style.opacity;
+      el.style.opacity = '0';
+      return () => (el.style.opacity = before);
+    });
+    return () => hidden.forEach((restore) => restore());
+  }, [overFolder, draggedTitle]);
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
@@ -645,7 +928,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
     <>
       {open && (
         <section
-          class="panel"
+          class={siteDrag ? 'panel site-drag' : 'panel'}
           role="dialog"
           aria-label={t('extName')}
           // The panel's drags must not reach the platform (its file drop zone).
@@ -720,12 +1003,18 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         </section>
       )}
       <button
-        class="toggle"
+        ref={toggleButton}
+        class={siteDrag ? 'toggle site-drag' : 'toggle'}
         type="button"
         aria-expanded={open}
         aria-label={t('togglePanel')}
         title={t('togglePanel')}
         onClick={() => setOpen((o) => !o)}
+        // Hovering the button with a dragged chat opens the panel to drop it.
+        onDragEnter={(e: DragEvent) => {
+          const dt = e.dataTransfer;
+          if (dnd.dragging?.kind === 'chat' || (dt && hasLink([...dt.types]))) setOpen(true);
+        }}
         // Extension icon (inline SVG, no external resources).
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
