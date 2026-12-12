@@ -15,6 +15,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
+import type { ChatRef } from '@/lib/tree';
 import type { ChatTracker } from '@/lib/chat-tracker';
 import type { PlatformAdapter } from '@/lib/platforms/types';
 import { platforms } from '@/lib/platforms';
@@ -211,6 +212,10 @@ interface Dnd {
   clearOver: () => void;
   /** Empieza o termina un arrastre que no nació en el panel. */
   setExternal: (ref: DragRef | null) => void;
+  /** Para el arrastre con puntero: resalta la carpeta bajo el puntero si acepta. */
+  hoverAt: (target: Id | null | undefined) => void;
+  /** Para el arrastre con puntero: suelta lo arrastrado en la carpeta resaltada. */
+  dropHere: () => void;
 }
 
 /** Chat que viene en el dataTransfer (p. ej. un enlace arrastrado desde otra ventana). */
@@ -238,6 +243,19 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
     over,
     clearOver: () => setOver(undefined),
     setExternal: (ref) => (ref ? setDragging(ref) : end()),
+    hoverAt: (target) =>
+      setOver(
+        target !== undefined && dragging && data && canDrop(data, dragging, target)
+          ? target
+          : undefined,
+      ),
+    dropHere: () => {
+      const ref = dragging;
+      const target = over;
+      end();
+      if (ref && target !== undefined && data && canDrop(data, ref, target))
+        update((d) => drop(d, ref, target)).then(() => onDropped(target));
+    },
     sourceProps: (ref, label) => ({
       draggable: true,
       onDragStart: (e: DragEvent) => {
@@ -252,6 +270,8 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
       onDragEnd: end,
     }),
     targetProps: (target) => ({
+      // Para encontrar la carpeta bajo el puntero en el arrastre con puntero.
+      'data-drop-folder': target ?? '',
       onDragOver: (e: DragEvent) => {
         const dt = e.dataTransfer;
         // Sin arrastre conocido puede ser un enlace de otra ventana: se acepta
@@ -292,6 +312,119 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
  * texto visible del enlace, nunca selectores del sitio. Los arrastres que
  * nacen dentro del panel ya los maneja useDnd.
  */
+/** Movimiento mínimo (px) antes de que pulsar un enlace cuente como arrastre. */
+const DRAG_THRESHOLD = 6;
+
+/**
+ * Los sitios marcan sus enlaces de la barra lateral como draggable="false"
+ * (ChatGPT, Claude) y ordenan con eventos de puntero, así que no hay arrastre
+ * HTML5 que escuchar. Esto hace un arrastre propio con eventos de puntero:
+ * al pulsar un enlace a un chat y moverlo, aparece una etiqueta con su título
+ * que sigue al puntero; al soltarla sobre una carpeta del panel se guarda ahí.
+ * Solo escucha: nunca cancela los eventos del sitio, salvo el clic que sigue
+ * a un arrastre (para que no abra el chat).
+ */
+function usePointerChatDrag(
+  dnd: Dnd,
+  ghost: { current: HTMLDivElement | null },
+  shadowHost: () => ShadowRoot | null,
+  openPanel: () => void,
+) {
+  const latest = useRef(dnd);
+  latest.current = dnd;
+  useEffect(() => {
+    let start: { x: number; y: number; chat: ChatRef; id: number } | null = null;
+    let active = false;
+
+    const reset = () => {
+      start = null;
+      if (active) {
+        active = false;
+        if (ghost.current) ghost.current.hidden = true;
+        document.documentElement.style.removeProperty('cursor');
+      }
+    };
+    const folderAt = (x: number, y: number): Id | null | undefined => {
+      const root = shadowHost();
+      const el = root?.elementFromPoint(x, y);
+      if (!el || !root?.host.contains(document.elementFromPoint(x, y))) return undefined;
+      if (el.closest('button.toggle')) {
+        openPanel();
+        return undefined;
+      }
+      const f = el.closest('[data-drop-folder]');
+      if (!f) return undefined;
+      const id = f.getAttribute('data-drop-folder');
+      return id ? id : null;
+    };
+    const onDown = (e: PointerEvent) => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      if (!e.isPrimary || e.pointerType === 'touch') return;
+      const path = e.composedPath();
+      if (path.some((n) => n instanceof Element && n.localName === 'entropia-root')) return;
+      const a = path.find(
+        (n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href,
+      );
+      if (!a) return;
+      const text = a.innerText || a.title || a.getAttribute('aria-label') || '';
+      const chat = chatFromLink(a.href, text, location.href);
+      if (chat) start = { x: e.clientX, y: e.clientY, chat, id: e.pointerId };
+    };
+    const onMove = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      if (!active) {
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD) return;
+        active = true;
+        latest.current.setExternal({ kind: 'chat', chat: start.chat });
+        if (ghost.current) {
+          ghost.current.textContent = start.chat.title || t('untitledChat');
+          ghost.current.hidden = false;
+        }
+        document.documentElement.style.setProperty('cursor', 'grabbing');
+      }
+      window.getSelection()?.removeAllRanges();
+      if (ghost.current)
+        ghost.current.style.transform = `translate(${e.clientX + 12}px, ${e.clientY + 12}px)`;
+      latest.current.hoverAt(folderAt(e.clientX, e.clientY));
+    };
+    const onUp = (e: PointerEvent) => {
+      if (!start || e.pointerId !== start.id) return;
+      const wasActive = active;
+      reset();
+      if (!wasActive) return;
+      latest.current.dropHere();
+      // El clic que sigue a soltar no debe abrir el chat arrastrado.
+      const stop = (ev: Event) => {
+        ev.preventDefault();
+        ev.stopPropagation();
+      };
+      window.addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener('click', stop, true), 0);
+    };
+    const onCancel = () => {
+      // pointercancel también llega si empieza un arrastre HTML5 nativo: ese
+      // camino (useNativeChatDrag) sigue solo.
+      if (active) latest.current.setExternal(null);
+      reset();
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && active) onCancel();
+    };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('pointermove', onMove, true);
+    document.addEventListener('pointerup', onUp, true);
+    document.addEventListener('pointercancel', onCancel, true);
+    document.addEventListener('keydown', onKey, true);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('pointermove', onMove, true);
+      document.removeEventListener('pointerup', onUp, true);
+      document.removeEventListener('pointercancel', onCancel, true);
+      document.removeEventListener('keydown', onKey, true);
+    };
+  }, []);
+}
+
 function useNativeChatDrag(dnd: Dnd) {
   const latest = useRef(dnd);
   latest.current = dnd;
@@ -695,6 +828,13 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
     if (target !== null && collapsed.has(target)) toggle(target);
   });
   useNativeChatDrag(dnd);
+  const ghost = useRef<HTMLDivElement>(null);
+  usePointerChatDrag(
+    dnd,
+    ghost,
+    () => (ghost.current?.getRootNode() as ShadowRoot | undefined) ?? null,
+    () => setOpen(true),
+  );
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
@@ -799,6 +939,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         // Icono de la extensión (SVG propio, sin recursos externos).
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
+      <div ref={ghost} class="drag-ghost" hidden aria-hidden="true" />
     </>
   );
 }

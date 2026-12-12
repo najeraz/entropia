@@ -441,3 +441,27 @@ button {
   background: none;
   color: var(--muted);
 }
+
+/* Etiqueta que sigue al puntero al arrastrar un chat desde la lista del sitio */
+.drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 2147483647;
+  max-width: 240px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  background: var(--bg);
+  color: var(--fg);
+  font: 13px/1.4 system-ui, sans-serif;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.35);
+}
+
+.drag-ghost[hidden] {
+  display: none;
+}

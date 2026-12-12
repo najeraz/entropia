@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5
+- **Version:** 0.6.5 (pointer drag added in 0.6.6)
 - **Status:** In progress
 
 ## What it does
@@ -31,13 +31,19 @@ chat first and use the **Folder** selector.
   - `src/lib/tree.ts`: new `DragRef` kind `chat`; `canDrop` accepts it on any
     folder where the chat is not already, and `drop` saves it with
     `assignChat`.
-  - `src/ui/App.tsx`: `useNativeChatDrag` listens to `dragstart`/`dragend` on
-    the page (capture phase) and, when the drag starts on a link to a chat,
-    hands it to `useDnd` as the dragged reference. The **E** button opens the
-    panel on `dragenter`.
+  - `src/ui/App.tsx`: `usePointerChatDrag` is the main path: both sites mark
+    their sidebar links `draggable="false"` and sort with pointer events, so
+    there is no native drag. It listens to `pointerdown`/`pointermove`/
+    `pointerup` on the page (capture phase); after 6 px of movement from a
+    chat link it shows a label with the chat title that follows the pointer,
+    finds the folder under the pointer inside the panel's shadow root
+    (`data-drop-folder`), and drops there on release. Hovering **E** opens the
+    panel. `useNativeChatDrag` covers links that do allow a native drag
+    (`dragstart`/`dragend`), and the **E** button also opens on `dragenter`.
+  - `src/ui/style.css`: `.drag-ghost`.
 - **Data:** creates or moves a `ChatItem` (same fields as assigning from the
   footer selector). No new fields.
-- **Flow:** the site's link drag is native HTML5. On `dragstart` the content
+- **Flow:** on `pointerdown` (or `dragstart` for a native drag) the content
   script finds the `<a>` in the event path and checks its href with every
   platform adapter; nothing else in the site's DOM is read, so layout changes
   do not break it. While the drag is over the panel the folders accept it like
@@ -59,7 +65,11 @@ chat first and use the **Folder** selector.
 - The drop effect follows what the site allows (`link`, `copy` or `move`), so
   the browser does not refuse the drop.
 - The site's own drag (for example ChatGPT's "move to project") keeps working:
-  Entropía only listens, it never cancels the site's events.
+  Entropía only listens and never cancels the site's pointer events. The only
+  thing it blocks is the click right after a drop, so the dragged chat does
+  not open. A plain click on a chat still opens it.
+- Only the left button with no modifier keys starts a drag, and touch is left
+  alone (it scrolls). **Esc** cancels the drag.
 
 ## Tests
 
@@ -73,6 +83,6 @@ the panel closed; check that a second tab updates.
 
 ## Known limitations and next steps
 
-- If a site marks its sidebar links as not draggable (`draggable="false"`),
-  there is no native drag to listen to and this does not work there.
+- While dragging over the site, the site may show its own drag feedback too
+  (ChatGPT's project drag). Dropping on the panel leaves the site unchanged.
 - One chat at a time: no multi-select.
