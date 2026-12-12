@@ -17,6 +17,7 @@ untouched.
 | Folders and subfolders: create, rename, delete | [folders.md](docs/features/folders.md) |
 | Put the open chat in a folder, move it or take it out | [assign-chats.md](docs/features/assign-chats.md) |
 | Drag chats between folders and folders into folders | [drag-and-drop.md](docs/features/drag-and-drop.md) |
+| Drag chats from the site's own chat list into a folder | [drag-from-site.md](docs/features/drag-from-site.md) |
 | Search saved chats by title | [search.md](docs/features/search.md) |
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |

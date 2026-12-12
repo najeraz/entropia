@@ -193,7 +193,7 @@ export function flattenFolders(data: EntropiaData): FlatFolder[] {
   return out;
 }
 
-type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
+export type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
 
 /**
  * Pone un chat en una carpeta (null = sin carpeta). Si el chat ya estaba
@@ -261,17 +261,29 @@ export function updateChatTitle(
   };
 }
 
-/** Lo que se está arrastrando en el panel: una carpeta o un elemento. */
-export type DragRef = { kind: 'folder'; id: Id } | { kind: 'item'; id: Id };
+/**
+ * Lo que se está arrastrando: una carpeta o un elemento del panel, o un chat
+ * que viene de la lista propia del sitio (aún puede no estar guardado).
+ */
+export type DragRef =
+  | { kind: 'folder'; id: Id }
+  | { kind: 'item'; id: Id }
+  | { kind: 'chat'; chat: ChatRef };
 
 /**
  * ¿Se puede soltar `ref` en la carpeta `target`? (null = nivel superior).
  * - Una carpeta no puede entrar en sí misma ni en una descendiente.
  * - Un elemento necesita carpeta: fuera de una no se muestra en ningún sitio.
  * - Soltar donde ya está no cuenta como movimiento.
+ * - Un chat del sitio va a una carpeta; si ya está guardado en otra, se mueve.
  */
 export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): boolean {
   if (target !== null && !data.folders[target]) return false;
+  if (ref.kind === 'chat') {
+    if (target === null) return false;
+    const existing = findChat(data, ref.chat.platform, ref.chat.externalId);
+    return existing?.folderId !== target;
+  }
   if (ref.kind === 'folder') {
     const f = data.folders[ref.id];
     if (!f || f.parentId === target) return false;
@@ -284,6 +296,7 @@ export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): bo
 /** Aplica un arrastrar y soltar. Devuelve los mismos datos si no es válido. */
 export function drop(data: EntropiaData, ref: DragRef, target: Id | null): EntropiaData {
   if (!canDrop(data, ref, target)) return data;
+  if (ref.kind === 'chat') return assignChat(data, ref.chat, target)[0];
   return ref.kind === 'folder'
     ? moveFolder(data, ref.id, target)
     : moveItem(data, ref.id, target);

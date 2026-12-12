@@ -3,7 +3,8 @@
  * Panel flotante: árbol de carpetas y subcarpetas (crear, renombrar, borrar),
  * chats guardados en cada carpeta (abrir, quitar) y selector para poner el
  * chat abierto en una carpeta o sacarlo de ella. Chats y carpetas se mueven
- * arrastrando y soltando (HTML5 nativo). Layout provisional y sencillo: el
+ * arrastrando y soltando (HTML5 nativo); también se pueden soltar en una carpeta
+ * los chats arrastrados desde la lista propia del sitio. Layout provisional y sencillo: el
  * diseño definitivo se hace aparte. Un buscador arriba filtra los chats
  * guardados por título. El chat abierto o cualquier chat guardado se exporta a
  * Markdown (descarga) o a PDF (página de impresión de la extensión).
@@ -39,6 +40,7 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
 function useChatId(tracker: ChatTracker) {
@@ -196,6 +198,8 @@ function NameInput({
 /**
  * Estado y manejadores de arrastrar y soltar. Lo arrastrado se guarda aquí y
  * no en dataTransfer porque durante dragover el navegador no deja leerlo.
+ * También acepta chats arrastrados desde la lista propia del sitio: se
+ * reconocen por el href del enlace (ver useNativeChatDrag).
  */
 interface Dnd {
   dragging: DragRef | null;
@@ -205,6 +209,21 @@ interface Dnd {
   targetProps: (target: Id | null) => Record<string, unknown>;
   /** Quita el resaltado (el puntero salió del panel). */
   clearOver: () => void;
+  /** Empieza o termina un arrastre que no nació en el panel. */
+  setExternal: (ref: DragRef | null) => void;
+}
+
+/** Chat que viene en el dataTransfer (p. ej. un enlace arrastrado desde otra ventana). */
+function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
+  if (!dt) return null;
+  const href = firstUri(dt.getData('text/uri-list')) ?? dt.getData('text/plain').trim();
+  if (!href) return null;
+  const html = dt.getData('text/html');
+  const text = html
+    ? (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '')
+    : '';
+  const chat = chatFromLink(href, text, location.href);
+  return chat ? { kind: 'chat', chat } : null;
 }
 
 function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => void): Dnd {
@@ -218,6 +237,7 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
     dragging,
     over,
     clearOver: () => setOver(undefined),
+    setExternal: (ref) => (ref ? setDragging(ref) : end()),
     sourceProps: (ref, label) => ({
       draggable: true,
       onDragStart: (e: DragEvent) => {
@@ -233,13 +253,23 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
     }),
     targetProps: (target) => ({
       onDragOver: (e: DragEvent) => {
-        if (!dragging) return;
+        const dt = e.dataTransfer;
+        // Sin arrastre conocido puede ser un enlace de otra ventana: se acepta
+        // en cualquier carpeta y se comprueba al soltar.
+        const unknownLink = !dragging && !!dt && hasLink([...dt.types]);
+        if (!dragging && !unknownLink) return;
         // El destino más interno decide, aunque no acepte: así no se resalta
         // la carpeta de fuera al pasar por una que no vale.
         e.stopPropagation();
-        if (data && canDrop(data, dragging, target)) {
+        const ok = dragging
+          ? !!data && canDrop(data, dragging, target)
+          : target !== null && !!data?.folders[target];
+        if (ok) {
           e.preventDefault();
-          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          if (dt) {
+            const internal = dragging?.kind === 'folder' || dragging?.kind === 'item';
+            dt.dropEffect = internal ? 'move' : dropEffectFor(dt.effectAllowed);
+          }
           setOver(target);
         } else {
           setOver(undefined);
@@ -248,12 +278,47 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
       onDrop: (e: DragEvent) => {
         e.preventDefault();
         e.stopPropagation();
-        const ref = dragging;
+        const ref = dragging ?? chatFromTransfer(e.dataTransfer);
         end();
         if (ref) update((d) => drop(d, ref, target)).then(() => onDropped(target));
       },
     }),
   };
+}
+
+/**
+ * Escucha en la página los arrastres que empiezan en un enlace a un chat (la
+ * barra lateral del sitio, su lista de recientes...). Solo usa el href y el
+ * texto visible del enlace, nunca selectores del sitio. Los arrastres que
+ * nacen dentro del panel ya los maneja useDnd.
+ */
+function useNativeChatDrag(dnd: Dnd) {
+  const latest = useRef(dnd);
+  latest.current = dnd;
+  useEffect(() => {
+    const onDragStart = (e: DragEvent) => {
+      const path = e.composedPath();
+      if (path.some((n) => n instanceof Element && n.localName === 'entropia-root')) return;
+      const a = path.find(
+        (n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href,
+      );
+      if (!a) return;
+      const text = a.innerText || a.title || a.getAttribute('aria-label') || '';
+      const chat = chatFromLink(a.href, text, location.href);
+      if (!chat) return;
+      // Cambiar el DOM dentro de dragstart puede cancelar el arrastre en Chrome.
+      setTimeout(() => latest.current.setExternal({ kind: 'chat', chat }), 0);
+    };
+    const onDragEnd = () => {
+      if (latest.current.dragging?.kind === 'chat') latest.current.setExternal(null);
+    };
+    document.addEventListener('dragstart', onDragStart, true);
+    document.addEventListener('dragend', onDragEnd, true);
+    return () => {
+      document.removeEventListener('dragstart', onDragStart, true);
+      document.removeEventListener('dragend', onDragEnd, true);
+    };
+  }, []);
 }
 
 interface TreeProps {
@@ -629,6 +694,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
+  useNativeChatDrag(dnd);
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
@@ -725,6 +791,11 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
         aria-label={t('togglePanel')}
         title={t('togglePanel')}
         onClick={() => setOpen((o) => !o)}
+        // Pasar un chat arrastrado por encima del botón abre el panel para soltarlo.
+        onDragEnter={(e: DragEvent) => {
+          const dt = e.dataTransfer;
+          if (dnd.dragging?.kind === 'chat' || (dt && hasLink([...dt.types]))) setOpen(true);
+        }}
         // Icono de la extensión (SVG propio, sin recursos externos).
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
