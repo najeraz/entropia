@@ -4,7 +4,8 @@
  * chats guardados en cada carpeta (abrir, quitar) y selector para poner el
  * chat abierto en una carpeta o sacarlo de ella. Chats y carpetas se mueven
  * arrastrando y soltando (HTML5 nativo). Layout provisional y sencillo: el
- * diseño definitivo se hace aparte. Sin búsqueda todavía.
+ * diseño definitivo se hace aparte. Un buscador arriba filtra los chats
+ * guardados por título.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
@@ -21,8 +22,10 @@ import {
   drop,
   findChat,
   flattenFolders,
+  folderPath,
   itemsIn,
   renameFolder,
+  searchChats,
   unassignChat,
   updateChatTitle,
 } from '@/lib/tree';
@@ -330,6 +333,67 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   );
 }
 
+/** Campo de búsqueda. Escape lo vacía. */
+function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
+  return (
+    <div class="search">
+      <input
+        type="search"
+        class="search-input"
+        value={value}
+        placeholder={t('searchPlaceholder')}
+        aria-label={t('searchPlaceholder')}
+        maxLength={200}
+        onInput={(e) => onChange(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          // Que claude.ai no reciba las teclas mientras se escribe aquí.
+          e.stopPropagation();
+          if (e.key === 'Escape') onChange('');
+        }}
+      />
+      {value && (
+        <button
+          type="button"
+          class="icon"
+          title={t('clearSearch')}
+          aria-label={t('clearSearch')}
+          onClick={() => onChange('')}
+        >
+          ×
+        </button>
+      )}
+    </div>
+  );
+}
+
+/** Resultados de la búsqueda: lista plana con la ruta de carpetas de cada chat. */
+function SearchResults({
+  data,
+  query,
+  chatId,
+  adapter,
+}: {
+  data: EntropiaData;
+  query: string;
+  chatId: string | null;
+  adapter: PlatformAdapter;
+}) {
+  const results = searchChats(data, adapter.id, query);
+  if (results.length === 0) return <p class="empty">{t('noResults')}</p>;
+  return (
+    <ul class="results" aria-label={t('searchResults')}>
+      {results.map((c) => (
+        <li key={c.id} class={c.externalId === chatId ? 'current' : undefined}>
+          <a href={c.url} title={c.title || c.url}>
+            <span class="result-title">{c.title || t('untitledChat')}</span>
+            <span class="result-path">{folderPath(data, c.folderId).join(' / ')}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** Pie del panel: chat abierto y en qué carpeta está. */
 function CurrentChat({
   data,
@@ -401,9 +465,12 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
+  const [query, setQuery] = useState('');
+  const searching = query.trim() !== '';
   const chatId = useChatId(tracker);
   const data = useData();
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
+  const hasChats = !!data && Object.values(data.items).some((i) => i.kind === 'chat');
   // Al soltar dentro de una carpeta cerrada se abre para ver el resultado.
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
@@ -437,7 +504,10 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
             <button
               type="button"
               class="small"
-              onClick={() => setEditing({ kind: 'create', parentId: null })}
+              onClick={() => {
+                setQuery('');
+                setEditing({ kind: 'create', parentId: null });
+              }}
             >
               + {t('newFolder')}
             </button>
@@ -459,8 +529,14 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               if (!to || !(e.currentTarget as Node).contains(to)) dnd.clearOver();
             }}
           >
-            {isEmpty && editing?.kind !== 'create' && <p class="empty">{t('emptyFolders')}</p>}
-            {data && (
+            {(hasChats || searching) && <SearchBox value={query} onChange={setQuery} />}
+            {data && searching && (
+              <SearchResults data={data} query={query} chatId={chatId} adapter={adapter} />
+            )}
+            {!searching && isEmpty && editing?.kind !== 'create' && (
+              <p class="empty">{t('emptyFolders')}</p>
+            )}
+            {data && !searching && (
               <FolderList
                 parentId={null}
                 data={data}
@@ -472,7 +548,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
                 dnd={dnd}
               />
             )}
-            {showRootZone && (
+            {showRootZone && !searching && (
               <div class={dnd.over === null ? 'root-drop drop-target' : 'root-drop'}>
                 {t('dropToTopLevel')}
               </div>

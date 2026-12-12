@@ -23,5 +23,8 @@
   "noFolder": {"message": "Sin carpeta"},
   "untitledChat": {"message": "Chat sin título"},
   "removeFromFolder": {"message": "Quitar de la carpeta"},
-  "dropToTopLevel": {"message": "Suelta aquí para llevarla al nivel superior"}
+  "dropToTopLevel": {"message": "Suelta aquí para llevarla al nivel superior"},
+  "noResults": {"message": "Ningún chat guardado coincide"},
+  "clearSearch": {"message": "Borrar búsqueda"},
+  "searchResults": {"message": "Resultados de la búsqueda"}
 }

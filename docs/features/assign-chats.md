@@ -61,4 +61,4 @@ chat": one folder per chat, removal, title updates.
   claude.ai's sidebar or by drag and drop yet.
 - No "Uncategorized" view: the model allows `folderId: null`, but the UI does
   not use it.
-- Search by title (`searchByTitle`) exists in `tree.ts` but has no UI yet.
+- Search by title arrived in 0.4.0 (KAN-14, see [search.md](search.md)).

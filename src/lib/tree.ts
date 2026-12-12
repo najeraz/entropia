@@ -288,3 +288,27 @@ export function drop(data: EntropiaData, ref: DragRef, target: Id | null): Entro
     ? moveFolder(data, ref.id, target)
     : moveItem(data, ref.id, target);
 }
+
+/** Nombres de las carpetas desde el nivel superior hasta `folderId` incluida. */
+export function folderPath(data: EntropiaData, folderId: Id | null): string[] {
+  const names: string[] = [];
+  let cur = folderId;
+  while (cur !== null) {
+    const f = data.folders[cur];
+    if (!f) break;
+    names.unshift(f.name);
+    cur = f.parentId;
+  }
+  return names;
+}
+
+/** Chats guardados de una plataforma cuyo título contiene `query`, por título. */
+export function searchChats(
+  data: EntropiaData,
+  platform: ChatItem['platform'],
+  query: string,
+): ChatItem[] {
+  return searchByTitle(data, query)
+    .filter((i): i is ChatItem => i.kind === 'chat' && i.platform === platform)
+    .sort((a, b) => a.title.localeCompare(b.title));
+}

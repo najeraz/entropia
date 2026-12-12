@@ -23,5 +23,8 @@
   "noFolder": {"message": "No folder"},
   "untitledChat": {"message": "Untitled chat"},
   "removeFromFolder": {"message": "Remove from folder"},
-  "dropToTopLevel": {"message": "Drop here to move to the top level"}
+  "dropToTopLevel": {"message": "Drop here to move to the top level"},
+  "noResults": {"message": "No saved chats match"},
+  "clearSearch": {"message": "Clear search"},
+  "searchResults": {"message": "Search results"}
 }
