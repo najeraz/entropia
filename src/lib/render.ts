@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Markdown → HTML para la página de impresión (PDF). Va aparte de export.ts
- * para que `marked` no entre en el content script de claude.ai.
+ * Markdown → HTML for the print page (PDF). Kept apart from export.ts so
+ * `marked` doesn't end up in the claude.ai content script.
  */
 import { Marked, type Tokens } from 'marked';
 
@@ -18,25 +18,25 @@ const md = new Marked({
   gfm: true,
   breaks: false,
   renderer: {
-    // El HTML crudo del chat se muestra como texto, nunca se interpreta.
+    // Raw HTML in the chat is shown as text, never interpreted.
     html({ text }: Tokens.HTML | Tokens.Tag) {
       return escapeHtml(text);
     },
-    // Solo enlaces http(s) y mailto; el resto queda como texto.
+    // Only http(s) and mailto links; anything else stays as text.
     link({ href, title, tokens }: Tokens.Link) {
       const text = this.parser.parseInline(tokens);
       if (!/^(https?:|mailto:)/i.test(href)) return text;
       const t = title ? ` title="${escapeHtml(title)}"` : '';
       return `<a href="${escapeHtml(href)}"${t}>${text}</a>`;
     },
-    // Las imágenes no se descargan (nada sale del navegador): se deja el enlace.
+    // Images are not downloaded (nothing leaves the browser): keep the link.
     image({ href, text }: Tokens.Image) {
       return escapeHtml(text ? `[${text}](${href})` : href);
     },
   },
 });
 
-/** Markdown → HTML seguro (sin HTML crudo) para la página de impresión. */
+/** Markdown → safe HTML (no raw HTML) for the print page. */
 export function renderMarkdown(text: string): string {
   return md.parse(text, { async: false }) as string;
 }

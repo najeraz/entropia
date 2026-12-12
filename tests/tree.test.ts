@@ -12,11 +12,11 @@ import { claude } from '@/lib/platforms/claude';
 describe('tree', () => {
   it('creates nested folders and keeps order', () => {
     let d = emptyData();
-    const [d1, a] = createFolder(d, ' Trabajo ');
+    const [d1, a] = createFolder(d, ' Work ');
     const [d2, b] = createFolder(d1, 'Personal');
-    const [d3, sub] = createFolder(d2, 'Clientes', a.id);
+    const [d3, sub] = createFolder(d2, 'Clients', a.id);
     d = d3;
-    expect(a.name).toBe('Trabajo');
+    expect(a.name).toBe('Work');
     expect(childFolders(d, null).map((f) => f.id)).toEqual([a.id, b.id]);
     expect(childFolders(d, a.id).map((f) => f.id)).toEqual([sub.id]);
   });
@@ -41,20 +41,20 @@ describe('tree', () => {
 
   it('supports chat, link and note items', () => {
     let d = emptyData();
-    [d] = addItem(d, { kind: 'chat', platform: 'claude', externalId: 'c1', url: 'u', title: 'Plan de marketing', folderId: null });
+    [d] = addItem(d, { kind: 'chat', platform: 'claude', externalId: 'c1', url: 'u', title: 'Marketing plan', folderId: null });
     [d] = addItem(d, { kind: 'link', url: 'https://example.com', title: 'Spec', folderId: null });
-    [d] = addItem(d, { kind: 'note', body: '# Nota', title: 'Ideas', folderId: null });
+    [d] = addItem(d, { kind: 'note', body: '# Note', title: 'Ideas', folderId: null });
     expect(itemsIn(d, null).map((i) => i.kind)).toEqual(['chat', 'link', 'note']);
-    expect(findChat(d, 'claude', 'c1')?.title).toBe('Plan de marketing');
+    expect(findChat(d, 'claude', 'c1')?.title).toBe('Marketing plan');
   });
 
   it('moves items and searches titles ignoring case and accents', () => {
     let d = emptyData();
     const [d1, f] = createFolder(d, 'F');
-    const [d2, it] = addItem(d1, { kind: 'note', body: '', title: 'Revisión técnica', folderId: null });
+    const [d2, it] = addItem(d1, { kind: 'note', body: '', title: 'Café review', folderId: null });
     d = moveItem(d2, it.id, f.id);
     expect(d.items[it.id]?.folderId).toBe(f.id);
-    expect(searchByTitle(d, 'REVISION').length).toBe(1);
+    expect(searchByTitle(d, 'CAFE REVIEW').length).toBe(1);
     expect(searchByTitle(d, '  ').length).toBe(0);
   });
 });
@@ -199,14 +199,14 @@ describe('drag and drop (KAN-13)', () => {
 
 describe('search by title (KAN-14)', () => {
   const setup = () => {
-    const [d1, a] = createFolder(emptyData(), 'Trabajo');
-    const [d2, b] = createFolder(d1, 'Clientes', a.id);
+    const [d1, a] = createFolder(emptyData(), 'Work');
+    const [d2, b] = createFolder(d1, 'Clients', a.id);
     let d = d2;
     const add = (title: string, folderId: string, platform: 'claude' | 'chatgpt' = 'claude') => {
       [d] = addItem(d, { kind: 'chat', platform, externalId: title, url: 'u', title, folderId });
     };
-    add('Presupuesto Acme', b.id);
-    add('Diseño del logo', a.id);
+    add('Budget for Acme', b.id);
+    add('Café logo design', a.id);
     add('Acme kickoff', a.id);
     add('Acme on ChatGPT', a.id, 'chatgpt');
     [d] = addItem(d, { kind: 'note', title: 'Acme note', body: '', folderId: a.id });
@@ -217,9 +217,9 @@ describe('search by title (KAN-14)', () => {
     const { d } = setup();
     expect(searchChats(d, 'claude', 'acme').map((c) => c.title)).toEqual([
       'Acme kickoff',
-      'Presupuesto Acme',
+      'Budget for Acme',
     ]);
-    expect(searchChats(d, 'claude', 'DISENO').map((c) => c.title)).toEqual(['Diseño del logo']);
+    expect(searchChats(d, 'claude', 'CAFE').map((c) => c.title)).toEqual(['Café logo design']);
   });
 
   it('searches every platform when no platform is given (shared folders)', () => {
@@ -227,7 +227,7 @@ describe('search by title (KAN-14)', () => {
     expect(searchChats(d, null, 'acme').map((c) => [c.title, c.platform])).toEqual([
       ['Acme kickoff', 'claude'],
       ['Acme on ChatGPT', 'chatgpt'],
-      ['Presupuesto Acme', 'claude'],
+      ['Budget for Acme', 'claude'],
     ]);
     expect(searchChats(d, 'chatgpt', 'acme').map((c) => c.title)).toEqual(['Acme on ChatGPT']);
   });
@@ -240,8 +240,8 @@ describe('search by title (KAN-14)', () => {
 
   it('builds the folder path from the top level', () => {
     const { d, a, b } = setup();
-    expect(folderPath(d, b.id)).toEqual(['Trabajo', 'Clientes']);
-    expect(folderPath(d, a.id)).toEqual(['Trabajo']);
+    expect(folderPath(d, b.id)).toEqual(['Work', 'Clients']);
+    expect(folderPath(d, a.id)).toEqual(['Work']);
     expect(folderPath(d, null)).toEqual([]);
   });
 });

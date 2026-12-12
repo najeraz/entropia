@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Traductor desde la respuesta JSON de chatgpt.com a una Conversation.
- * Función pura: se prueba sin navegador.
+ * Converts chatgpt.com's JSON response into a Conversation.
+ * Pure function: tested without a browser.
  *
- * Forma (parcial) de GET /backend-api/conversation/{id}. Es una API interna de
- * ChatGPT: todo se trata como opcional y se valida al leerlo. La conversación
- * es un árbol (`mapping`, cada nodo con `parent`); la rama visible va desde
- * `current_node` hacia arriba.
+ * (Partial) shape of GET /backend-api/conversation/{id}. It is an internal
+ * ChatGPT API: everything is treated as optional and validated when read. The
+ * conversation is a tree (`mapping`, each node with a `parent`); the visible
+ * branch goes up from `current_node`.
  */
 import { type Conversation, type Message, type Role, fence, str } from './conversation';
 
@@ -46,7 +46,7 @@ interface GptConversation {
   mapping?: Record<string, GptNode>;
 }
 
-/** Rama visible: desde current_node se sube por `parent` hasta la raíz. */
+/** Visible branch: walk up `parent` from current_node to the root. */
 function currentBranch(conv: GptConversation): GptMessage[] {
   const mapping = conv.mapping ?? {};
   const branch: GptMessage[] = [];
@@ -62,10 +62,10 @@ function currentBranch(conv: GptConversation): GptMessage[] {
 }
 
 /**
- * Citas de la búsqueda web: ChatGPT deja marcadores con caracteres de uso
- * privado (U+E200…U+E201) en el texto y explica cada uno en
- * content_references. Se cambian por su versión legible (`alt`, ya en
- * Markdown) o se quitan.
+ * Web search citations: ChatGPT leaves markers made of private-use
+ * characters (U+E200…U+E201) in the text and describes each one in
+ * content_references. They are replaced with their readable form (`alt`,
+ * already Markdown) or removed.
  */
 function cleanCitations(text: string, refs: GptContentReference[] = []): string {
   let out = text;
@@ -76,12 +76,12 @@ function cleanCitations(text: string, refs: GptContentReference[] = []): string 
   return out.replace(/[^]*/g, '').replace(/[-]/g, '');
 }
 
-/** Lienzo (Canvas): se crea con canmore.create_textdoc y se edita con update. */
+/** Canvas: created with canmore.create_textdoc and edited with update. */
 interface Canvas {
   name: string;
   type: string;
   content: string;
-  /** Mensaje que dejó el contenido final: ahí se muestra. */
+  /** Message that left the final content: it is shown there. */
   last: GptMessage;
 }
 
@@ -95,7 +95,7 @@ function parseJson(text: string | undefined): Record<string, unknown> | null {
   }
 }
 
-/** Reconstruye la versión final de cada lienzo, como los artefactos de Claude. */
+/** Rebuilds the final version of each canvas, like Claude's artifacts. */
 function collectCanvases(messages: GptMessage[]): Map<GptMessage, Canvas> {
   const byLast = new Map<GptMessage, Canvas>();
   const all: Canvas[] = [];
@@ -121,7 +121,7 @@ function collectCanvases(messages: GptMessage[]): Map<GptMessage, Canvas> {
           const re = new RegExp(pattern, u.multiple ? 'gs' : 's');
           active.content = active.content.replace(re, () => replacement);
         } catch {
-          // Patrón que JavaScript no entiende: se deja el contenido como estaba.
+          // Pattern JavaScript can't parse: leave the content as it was.
         }
       }
       active.last = m;
@@ -137,7 +137,7 @@ function canvasLang(type: string): string {
   return type === 'document' ? 'markdown' : '';
 }
 
-/** Mensajes que la persona no ve en ChatGPT y no se exportan. */
+/** Messages the person doesn't see in ChatGPT and that aren't exported. */
 function hidden(m: GptMessage): boolean {
   const role = m.author?.role;
   const type = m.content?.content_type;
@@ -152,7 +152,7 @@ function hidden(m: GptMessage): boolean {
 function messageText(m: GptMessage): string {
   const c = m.content ?? {};
   if (c.content_type === 'text' || c.content_type === 'multimodal_text') {
-    // Las partes que no son texto (imágenes, audio) no se exportan.
+    // Non-text parts (images, audio) are not exported.
     const parts = (c.parts ?? []).filter((p): p is string => typeof p === 'string');
     return cleanCitations(parts.join('\n\n'), m.metadata?.content_references);
   }
@@ -162,7 +162,7 @@ function messageText(m: GptMessage): string {
   return '';
 }
 
-/** Traduce la respuesta de chatgpt.com a una Conversation. */
+/** Converts chatgpt.com's response into a Conversation. */
 export function parseChatgptConversation(json: unknown, url: string): Conversation {
   const conv = (json ?? {}) as GptConversation;
   if (!conv.mapping || typeof conv.mapping !== 'object') throw new Error('unexpected response');
@@ -175,7 +175,7 @@ export function parseChatgptConversation(json: unknown, url: string): Conversati
     if (canvas) {
       text = canvas.content ? fence(`Canvas: ${canvas.name}`, canvas.content, canvasLang(canvas.type)) : '';
     } else if (m.recipient && m.recipient !== 'all') {
-      continue; // El modelo hablando con una herramienta (búsqueda, Python…).
+      continue; // The model talking to a tool (search, Python…).
     } else if (hidden(m)) {
       continue;
     } else {
@@ -185,7 +185,7 @@ export function parseChatgptConversation(json: unknown, url: string): Conversati
     const role: Role = m.author?.role === 'user' ? 'user' : 'assistant';
     const createdAt =
       typeof m.create_time === 'number' ? new Date(m.create_time * 1000).toISOString() : undefined;
-    // Una respuesta partida en varios mensajes seguidos se une en un turno.
+    // A reply split across consecutive messages is merged into one turn.
     const prev = messages[messages.length - 1];
     if (prev && prev.role === role && role === 'assistant') {
       prev.text += `\n\n${text}`;

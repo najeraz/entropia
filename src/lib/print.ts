@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Paso de una conversación desde el content script a la página de impresión
- * (print.html), que la muestra y abre el diálogo "Guardar como PDF" de Chrome.
- * El content script no puede abrir páginas de la extensión, así que lo hace el
- * service worker: guarda la conversación en storage.session (memoria, se borra
- * al cerrar el navegador) y abre la pestaña con la clave en el hash.
+ * Hands a conversation from the content script to the print page
+ * (print.html), which shows it and opens Chrome's "Save as PDF" dialog. The
+ * content script can't open extension pages, so the service worker does it:
+ * it stores the conversation in storage.session (in memory, cleared when the
+ * browser closes) and opens the tab with the key in the hash.
  */
 import { browser, storage } from '#imports';
 import type { Conversation } from './conversation';
@@ -25,7 +25,7 @@ export async function requestPrint(conversation: Conversation): Promise<void> {
   if (!res?.ok) throw new Error(res?.error ?? 'print failed');
 }
 
-/** Service worker: guarda la conversación y abre print.html. */
+/** Service worker: stores the conversation and opens print.html. */
 export async function openPrintTab(conversation: Conversation, openerTabId?: number): Promise<void> {
   const id = crypto.randomUUID();
   await storage.setItem(printKey(id), conversation);
@@ -35,7 +35,7 @@ export async function openPrintTab(conversation: Conversation, openerTabId?: num
   });
 }
 
-/** print.html: lee la conversación y la borra (se usa una sola vez). */
+/** print.html: reads the conversation and deletes it (single use). */
 export async function takePrintJob(id: string): Promise<Conversation | null> {
   if (!id) return null;
   const conv = await storage.getItem<Conversation>(printKey(id));

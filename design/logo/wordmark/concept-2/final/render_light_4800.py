@@ -14,7 +14,7 @@ for old, new in (("RES_X, RES_Y = 2400, 1520", "RES_X, RES_Y = 4800, 3040"),
 bpy.ops.wm.save_as_mainfile(filepath=blend)
 exec(compile(src, path, "exec"), {"__name__": "__main__", "__file__": path})
 
-im = bpy.data.images.load(os.path.splitext(blend)[0] + "_concepto2.png")
+im = bpy.data.images.load(os.path.splitext(blend)[0] + "_concept2.png")
 im.colorspace_settings.name = "Non-Color"
 w, h = im.size
 px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px)
@@ -33,7 +33,7 @@ def save(rgb, out):
     ch = lambda t, b: struct.pack(">I", len(b)) + t + b + struct.pack(">I", zlib.crc32(t + b))
     open(out, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 16, 2, 0, 0, 0))
         + ch(b"sRGB", b"\0") + ch(b"IDAT", zlib.compress(raw.tobytes(), 6)) + ch(b"IEND", b""))
-    print("[Entropía] Guardado:", out, w, h)
+    print("[Entropía] Saved:", out, w, h)
 
-save(rgb, out + "_claro.png")
-save(dark * (1 - cover) + hue * cover, out + "_oscuro_sin_cristal.png")
+save(rgb, out + "_light.png")
+save(dark * (1 - cover) + hue * cover, out + "_dark_no_crystal.png")

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Modelo de datos de Entropía.
+ * Entropía data model.
  *
- * Todo vive en chrome.storage.local. Un árbol de carpetas (parentId) y una
- * lista plana de elementos que apuntan a su carpeta. Los elementos pueden ser
- * chats, links a documentos o notas: Core 1.0 solo muestra chats, pero el
- * modelo ya admite los tres tipos para que Core 1.1 no requiera migración.
+ * Everything lives in chrome.storage.local: a folder tree (parentId) and a
+ * flat list of items pointing to their folder. Items can be chats, links to
+ * documents or notes: Core 1.0 only shows chats, but the model already
+ * supports all three kinds so Core 1.1 needs no migration.
  */
 
 export const SCHEMA_VERSION = 1;
@@ -17,9 +17,9 @@ export type Id = string;
 export interface Folder {
   id: Id;
   name: string;
-  /** null = carpeta raíz. */
+  /** null = root folder. */
   parentId: Id | null;
-  /** Orden entre hermanas (menor primero). */
+  /** Order among siblings (lowest first). */
   order: number;
   color?: string;
   createdAt: number;
@@ -28,7 +28,7 @@ export interface Folder {
 
 interface ItemBase {
   id: Id;
-  /** null = sin carpeta ("Sin clasificar"). */
+  /** null = no folder ("Uncategorized"). */
   folderId: Id | null;
   order: number;
   title: string;
@@ -39,7 +39,7 @@ interface ItemBase {
 export interface ChatItem extends ItemBase {
   kind: 'chat';
   platform: PlatformId;
-  /** Id del chat en la plataforma (p. ej. el UUID de claude.ai/chat/<id>). */
+  /** Chat id on the platform (e.g. the UUID in claude.ai/chat/<id>). */
   externalId: string;
   url: string;
 }
@@ -51,7 +51,7 @@ export interface LinkItem extends ItemBase {
 
 export interface NoteItem extends ItemBase {
   kind: 'note';
-  /** Texto en Markdown. */
+  /** Markdown text. */
   body: string;
 }
 

@@ -1,16 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Panel flotante: árbol de carpetas y subcarpetas (crear, renombrar, borrar),
- * chats guardados en cada carpeta (abrir, quitar) y selector para poner el
- * chat abierto en una carpeta o sacarlo de ella. Chats y carpetas se mueven
- * arrastrando y soltando (HTML5 nativo). Layout provisional y sencillo: el
- * diseño definitivo se hace aparte. Un buscador arriba filtra los chats
- * guardados por título. El chat abierto o cualquier chat guardado se exporta a
- * Markdown (descarga) o a PDF (página de impresión de la extensión).
+ * Floating panel: tree of folders and subfolders (create, rename, delete),
+ * saved chats in each folder (open, remove) and a picker to put the open chat
+ * in a folder or take it out. Chats and folders move by drag and drop (native
+ * HTML5). Simple, provisional layout: the final design is done separately. A
+ * search box at the top filters saved chats by title. The open chat or any
+ * saved chat can be exported to Markdown (download) or PDF (the extension's
+ * print page).
  *
- * El mismo panel sirve para todas las plataformas (claude.ai, chatgpt.com):
- * las carpetas son compartidas y cada chat lleva su plataforma. Los chats de
- * otra plataforma se marcan con su nombre y se abren en otra pestaña.
+ * The same panel serves every platform (claude.ai, chatgpt.com): folders are
+ * shared and each chat carries its platform. Chats from another platform are
+ * labeled with its name and open in a new tab.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
@@ -58,12 +58,12 @@ function useData() {
   return data;
 }
 
-/** Qué fila está editando el usuario ahora mismo (solo una a la vez). */
+/** Which row the user is editing right now (only one at a time). */
 type Editing =
   | { kind: 'create'; parentId: Id | null }
   | { kind: 'rename'; id: Id }
   | { kind: 'delete'; id: Id }
-  /** Menú de exportación abierto bajo un chat guardado (id del item). */
+  /** Export menu open under a saved chat (item id). */
   | { kind: 'export'; id: Id }
   | null;
 
@@ -71,7 +71,7 @@ type ExportState = { status: 'idle' } | { status: 'busy' } | { status: 'error'; 
 
 interface Exporter {
   state: ExportState;
-  /** Descarga el chat de la plataforma y lo exporta en el formato pedido. */
+  /** Downloads the chat from the platform and exports it in the requested format. */
   run: (externalId: string, format: ExportFormat, fallbackTitle?: string) => Promise<void>;
 }
 
@@ -99,7 +99,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
   };
 }
 
-/** Botones Markdown / PDF. */
+/** Markdown / PDF buttons. */
 function ExportButtons({
   exporter,
   externalId,
@@ -126,7 +126,7 @@ function ExportButtons({
   );
 }
 
-/** Nombre de la plataforma de un chat que no es de la página actual. */
+/** Platform name for a chat that isn't from the current page. */
 function PlatformBadge({ chat, adapter }: { chat: ChatItem; adapter: PlatformAdapter }) {
   if (chat.platform === adapter.id) return null;
   const name = platforms[chat.platform]?.name ?? chat.platform;
@@ -137,7 +137,7 @@ function PlatformBadge({ chat, adapter }: { chat: ChatItem; adapter: PlatformAda
   );
 }
 
-/** Enlace a un chat guardado: los de otra plataforma se abren en otra pestaña. */
+/** Link to a saved chat: chats from another platform open in a new tab. */
 function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
   return chat.platform === adapter.id ? {} : { target: '_blank', rel: 'noopener noreferrer' };
 }
@@ -145,7 +145,7 @@ function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
 const isCurrent = (chat: ChatItem, adapter: PlatformAdapter, chatId: string | null) =>
   chat.platform === adapter.id && chat.externalId === chatId;
 
-/** Campo de texto que guarda con Enter y cancela con Escape. */
+/** Text field that saves on Enter and cancels on Escape. */
 function NameInput({
   initial,
   onSave,
@@ -180,7 +180,7 @@ function NameInput({
         maxLength={120}
         onInput={(e) => setValue(e.currentTarget.value)}
         onKeyDown={(e) => {
-          // Que la plataforma no reciba las teclas mientras se escribe aquí.
+          // Keep the platform from receiving keystrokes while typing here.
           e.stopPropagation();
           if (e.key === 'Escape') onCancel();
         }}
@@ -618,7 +618,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   <button
                     type="button"
                     class="icon chat-action"
-                    // Solo se puede leer un chat desde su propia plataforma.
+                    // A chat can only be read from its own platform.
                     disabled={c.platform !== p.adapter.id}
                     title={
                       c.platform === p.adapter.id
@@ -667,7 +667,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   );
 }
 
-/** Campo de búsqueda. Escape lo vacía. */
+/** Search field. Escape clears it. */
 function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
   return (
     <div class="search">
@@ -680,7 +680,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
         maxLength={200}
         onInput={(e) => onChange(e.currentTarget.value)}
         onKeyDown={(e) => {
-          // Que la plataforma no reciba las teclas mientras se escribe aquí.
+          // Keep the platform from receiving keystrokes while typing here.
           e.stopPropagation();
           if (e.key === 'Escape') onChange('');
         }}
@@ -700,7 +700,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
   );
 }
 
-/** Resultados de la búsqueda: lista plana con la ruta de carpetas de cada chat. */
+/** Search results: flat list with each chat's folder path. */
 function SearchResults({
   data,
   query,
@@ -712,7 +712,7 @@ function SearchResults({
   chatId: string | null;
   adapter: PlatformAdapter;
 }) {
-  // Las carpetas son compartidas: se busca en los chats de todas las plataformas.
+  // Folders are shared: search chats from every platform.
   const results = searchChats(data, null, query);
   if (results.length === 0) return <p class="empty">{t('noResults')}</p>;
   return (
@@ -732,7 +732,7 @@ function SearchResults({
   );
 }
 
-/** Pie del panel: chat abierto y en qué carpeta está. */
+/** Panel footer: the open chat and which folder it is in. */
 function CurrentChat({
   data,
   chatId,
@@ -744,15 +744,15 @@ function CurrentChat({
   adapter: PlatformAdapter;
   exporter: Exporter;
 }) {
-  // La plataforma cambia <title> después de la URL; se relee cada segundo.
+  // The platform changes <title> after the URL; re-read it every second.
   const [pageTitle, setPageTitle] = useState(() => adapter.currentTitle(document));
   useEffect(() => {
     const timer = setInterval(() => setPageTitle(adapter.currentTitle(document)), 1000);
     return () => clearInterval(timer);
   }, [adapter]);
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
-  // La plataforma pone o cambia el título después de crear el chat: se mantiene al
-  // día el que está guardado para mostrarlo en el árbol.
+  // The platform sets or changes the title after creating the chat: keep the
+  // saved one up to date to show it in the tree.
   useEffect(() => {
     if (chatId && saved && pageTitle && saved.title !== pageTitle) {
       update((d) => updateChatTitle(d, adapter.id, chatId, pageTitle));
@@ -805,7 +805,7 @@ function CurrentChat({
   );
 }
 
-/** Estado de la última exportación: en curso o error. */
+/** State of the last export: in progress or error. */
 function ExportStatus({ state, adapter }: { state: ExportState; adapter: PlatformAdapter }) {
   if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
   if (state.status === 'error')
@@ -828,7 +828,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const exporter = useExporter(adapter);
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
   const hasChats = !!data && Object.values(data.items).some((i) => i.kind === 'chat');
-  // Al soltar dentro de una carpeta cerrada se abre para ver el resultado.
+  // Dropping into a collapsed folder expands it to show the result.
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
@@ -852,7 +852,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           class="panel"
           role="dialog"
           aria-label={t('extName')}
-          // Los arrastres del panel no deben llegar a la plataforma (su zona para soltar archivos).
+          // The panel's drags must not reach the platform (its file drop zone).
           onDragEnter={(e) => e.stopPropagation()}
           onDragOver={(e) => e.stopPropagation()}
           onDragLeave={(e) => e.stopPropagation()}
@@ -935,7 +935,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           const dt = e.dataTransfer;
           if (dnd.dragging?.kind === 'chat' || (dt && hasLink([...dt.types]))) setOpen(true);
         }}
-        // Icono de la extensión (SVG propio, sin recursos externos).
+        // Extension icon (inline SVG, no external resources).
         dangerouslySetInnerHTML={{ __html: iconSvg }}
       />
       <div ref={ghost} class="drag-ghost" hidden aria-hidden="true" />

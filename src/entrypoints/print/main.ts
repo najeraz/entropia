@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Página de impresión: muestra el chat exportado con estilo de documento y
- * abre el diálogo de impresión de Chrome, donde se elige "Guardar como PDF".
- * El título del documento es el del chat, así Chrome lo propone como nombre
- * del archivo.
+ * Print page: shows the exported chat styled as a document and opens
+ * Chrome's print dialog, where the user picks "Save as PDF". The document
+ * title is the chat's title, so Chrome suggests it as the file name.
  */
 import { browser } from '#imports';
 import type { Conversation } from '@/lib/conversation';
@@ -41,7 +40,7 @@ async function main() {
   button.textContent = t('printAgain');
   button.addEventListener('click', () => window.print());
   document.getElementById('toolbar')!.hidden = false;
-  // Un respiro para que el navegador maquete antes de abrir el diálogo.
+  // Give the browser a moment to lay out the page before opening the dialog.
   setTimeout(() => window.print(), 300);
 }
 

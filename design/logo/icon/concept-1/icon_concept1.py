@@ -1,21 +1,21 @@
 # -*- coding: utf-8 -*-
 """
-Entropía · Ícono «E» en talla esmeralda
-Una gema con silueta de talla esmeralda (rectangular, esquinas cortadas, escalones),
-vista de frente, cortada en facetas irregulares como el cristal del logotipo, con la
-letra «E» emisiva dentro. Blender 4.x · Cycles.
-Compañero del script entropia_logo_concepto1.py (mismo vidrio, fondo y luces).
+Entropía · Emerald-cut «E» icon
+A gem with an emerald-cut silhouette (rectangular, cut corners, steps), seen
+from the front, cut into irregular facets like the wordmark's crystal, with an
+emissive «E» inside. Blender 4.x · Cycles.
+Companion to wordmark_concept1.py (same glass, background and lights).
 
-CÓMO CORRERLO
-1. Instala Space Grotesk SemiBold (fonts.google.com/specimen/Space+Grotesk, en el zip:
-   static/SpaceGrotesk-SemiBold.ttf), o copia el .ttf junto a este .py, o pon su
-   ruta en FONT_PATH.
-2. En Blender crea un archivo nuevo y guárdalo donde quieras el PNG.
-3. Pestaña Scripting > Abrir > este archivo > ▶ (Run Script).
-4. Blender se congela mientras renderiza. El PNG queda junto al .blend.
-   Prueba rápida: RENDER_PERCENT = 25 y SAMPLES = 64.
+HOW TO RUN IT
+1. Install Space Grotesk SemiBold (fonts.google.com/specimen/Space+Grotesk, in the zip:
+   static/SpaceGrotesk-SemiBold.ttf), or copy the .ttf next to this .py, or put its
+   path in FONT_PATH.
+2. In Blender, create a new file and save it where you want the PNG.
+3. Scripting tab > Open > this file > ▶ (Run Script).
+4. Blender freezes while rendering. The PNG ends up next to the .blend.
+   Quick test: RENDER_PERCENT = 25 and SAMPLES = 64.
 
-ADVERTENCIA: el script borra todos los objetos de la escena actual.
+WARNING: the script deletes every object in the current scene.
 """
 
 import math
@@ -27,83 +27,83 @@ import bmesh
 from mathutils import Vector
 
 # =============================================================================
-# PARÁMETROS AJUSTABLES
+# ADJUSTABLE PARAMETERS
 # =============================================================================
 
-# --- Gema: silueta vista de frente ---------------------------------------
-GEM_HEIGHT = 1.0            # alto de la silueta (unidades de Blender)
-GEM_ASPECT = 0.74           # ancho / alto (0.74 = vertical como una esmeralda clásica;
-                            # 1.0 = cuadrada, tipo asscher)
-CORNER_CUT = 0.16           # tamaño del corte a 45° de las esquinas (fracción del alto)
-GIRDLE = 0.02               # grosor del filetín (el borde lateral de la gema)
+# --- Gem: silhouette seen from the front -----------------------------------
+GEM_HEIGHT = 1.0            # silhouette height (Blender units)
+GEM_ASPECT = 0.74           # width / height (0.74 = upright like a classic emerald;
+                            # 1.0 = square, asscher-like)
+CORNER_CUT = 0.16           # size of the 45° corner cut (fraction of the height)
+GIRDLE = 0.02               # girdle thickness (the gem's side edge)
 
-# --- Gema: facetas escalonadas ----------------------------------------------
-CROWN_STEPS = 3             # escalones de la corona (cara que mira a la cámara)
-CROWN_DEPTH = 0.16          # altura de la corona (fracción del alto)
-TABLE_INSET = 0.17          # cuánto entra la mesa (cara plana frontal) desde el borde
-PAVILION_STEPS = 4          # escalones del pabellón (parte de atrás)
-PAVILION_DEPTH = 0.42       # profundidad del pabellón (fracción del alto)
-STEP_JITTER = 0.15          # irregularidad de los escalones (0 = talla limpia)
+# --- Gem: step facets -------------------------------------------------------
+CROWN_STEPS = 3             # crown steps (the side facing the camera)
+CROWN_DEPTH = 0.16          # crown height (fraction of the height)
+TABLE_INSET = 0.17          # how far the table (flat front face) is inset from the edge
+PAVILION_STEPS = 4          # pavilion steps (the back)
+PAVILION_DEPTH = 0.42       # pavilion depth (fraction of the height)
+STEP_JITTER = 0.15          # step irregularity (0 = clean cut)
 
-# --- Facetas tipo turmalina (como el cristal del logotipo) -------------------
-# La gema se corta en tiras verticales y segmentos con cortes inclinados, y la
-# mesa se abomba en barril, para que la E se fracture como la palabra del logo.
-# Pon FRACTURE_STRIPS = 0 para una talla esmeralda limpia.
-FRACTURE_STRIPS = 7         # tiras verticales sobre la gema
-FRACTURE_SEGMENTS = 5       # cortes horizontales (segmentos por tira)
-FRACTURE_JITTER = 0.30      # irregularidad de la posición de los cortes
-CUT_TILT = 0.10             # inclinación de los cortes (0 = rectos)
-TABLE_BULGE = 0.05          # abombado en barril de la mesa (fracción del alto)
-FACET_BULGE = 0.012         # quiebre aleatorio de cada vértice de la mesa
-EDGE_BEVEL = 0.002          # bisel en las aristas para que atrapen luz (0 = sin bisel)
+# --- Tourmaline-style facets (like the wordmark's crystal) -------------------
+# The gem is cut into vertical strips and segments with tilted cuts, and the
+# table bulges like a barrel, so the E fractures like the word in the wordmark.
+# Set FRACTURE_STRIPS = 0 for a clean emerald cut.
+FRACTURE_STRIPS = 7         # vertical strips across the gem
+FRACTURE_SEGMENTS = 5       # horizontal cuts (segments per strip)
+FRACTURE_JITTER = 0.30      # irregularity of the cut positions
+CUT_TILT = 0.10             # cut tilt (0 = straight)
+TABLE_BULGE = 0.05          # barrel bulge of the table (fraction of the height)
+FACET_BULGE = 0.012         # random break of each table vertex
+EDGE_BEVEL = 0.002          # edge bevel so edges catch light (0 = no bevel)
 RANDOM_SEED = 7
 
-# --- Vidrio ----------------------------------------------------------------
-GLASS_IOR = 1.55            # índice de refracción
-GLASS_ROUGHNESS = 0.005     # rugosidad (casi 0 = vidrio pulido)
-GLASS_TINT = (0.96, 0.99, 1.0)  # tinte muy leve (1,1,1 = incoloro)
-DISPERSION = True           # dispersión de color (turquesa/violeta) en los bordes
-DISPERSION_SPREAD = 0.035   # separación de IOR entre colores (más = más arcoíris)
+# --- Glass -----------------------------------------------------------------
+GLASS_IOR = 1.55            # index of refraction
+GLASS_ROUGHNESS = 0.005     # roughness (near 0 = polished glass)
+GLASS_TINT = (0.96, 0.99, 1.0)  # very slight tint (1,1,1 = colorless)
+DISPERSION = True           # color dispersion (turquoise/violet) at the edges
+DISPERSION_SPREAD = 0.035   # IOR spread between colors (more = more rainbow)
 
-# --- Letra -------------------------------------------------------------------
+# --- Letter ------------------------------------------------------------------
 TEXT = "E"
-FONT_PATH = ""              # ruta a SpaceGrotesk-SemiBold.ttf; vacío = buscarla sola
-TEXT_HEIGHT = 0.50          # alto de la letra en fracción del alto de la gema
-TEXT_POSITION = 0.04        # profundidad de la letra (0 = en el filetín; + = más atrás)
-TEXT_DEPTH = 0.02           # grosor (extrusión) de la letra
-TEXT_COLOR = (0.82, 0.92, 1.0)  # blanco frío
-TEXT_EMISSION = 1.2         # intensidad de la emisión
-TEXT_INTERNAL_GLOW = 0.05   # cuánto ilumina la letra el interior por reflejos internos
-                            # (1 = físico, más lechoso; 0 = vidrio más oscuro)
+FONT_PATH = ""              # path to SpaceGrotesk-SemiBold.ttf; empty = find it automatically
+TEXT_HEIGHT = 0.50          # letter height as a fraction of the gem height
+TEXT_POSITION = 0.04        # letter depth (0 = at the girdle; + = further back)
+TEXT_DEPTH = 0.02           # letter thickness (extrusion)
+TEXT_COLOR = (0.82, 0.92, 1.0)  # cool white
+TEXT_EMISSION = 1.2         # emission strength
+TEXT_INTERNAL_GLOW = 0.05   # how much the letter lights the interior through internal reflections
+                            # (1 = physical, milkier; 0 = darker glass)
 
-# --- Escena y luces --------------------------------------------------------
-BACKGROUND_HEX = "#0B0D11"  # fondo
-ENV_REFLECTION = 0.0        # brillo extra del entorno que ve el vidrio (no se ve de fondo)
-KEY_LIGHT_POWER = 5.0       # luz principal suave desde arriba (W)
-KEY_LIGHT_SIZE = 3.0        # tamaño de la luz principal (más grande = más suave)
-RIM_LIGHT_POWER = 6.0       # cada una de las luces de contorno (W)
-RIM_LIGHT_SIZE = 0.8        # tamaño de las luces de contorno
+# --- Scene and lights ------------------------------------------------------
+BACKGROUND_HEX = "#0B0D11"  # background
+ENV_REFLECTION = 0.0        # extra environment brightness seen by the glass (not visible as background)
+KEY_LIGHT_POWER = 5.0       # soft key light from above (W)
+KEY_LIGHT_SIZE = 3.0        # key light size (bigger = softer)
+RIM_LIGHT_POWER = 6.0       # each of the rim lights (W)
+RIM_LIGHT_SIZE = 0.8        # rim light size
 RIM_LIGHT_COLOR = (0.85, 0.95, 1.0)
 
-# --- Cámara --------------------------------------------------------------
-CAMERA_ORTHO = True         # True = ortográfica; False = perspectiva con focal larga
-CAMERA_FOCAL_MM = 200.0     # focal si CAMERA_ORTHO = False
-FRAME_FILL = 0.80           # qué fracción del cuadro ocupa la gema (lado mayor)
+# --- Camera --------------------------------------------------------------
+CAMERA_ORTHO = True         # True = orthographic; False = perspective with a long focal length
+CAMERA_FOCAL_MM = 200.0     # focal length if CAMERA_ORTHO = False
+FRAME_FILL = 0.80           # fraction of the frame the gem fills (longer side)
 
 # --- Render --------------------------------------------------------------
-RES_X, RES_Y = 2048, 2048   # cuadrado, pensado para ícono
-RENDER_PERCENT = 100        # 25 = vista previa rápida
+RES_X, RES_Y = 2048, 2048   # square, meant for an icon
+RENDER_PERCENT = 100        # 25 = quick preview
 SAMPLES = 512
-USE_GPU = True              # intenta usar GPU (OptiX/CUDA/HIP/oneAPI/Metal)
-RENDER_AT_END = True        # False = solo arma la escena, sin renderizar
-OUTPUT_SUFFIX = "_icono_E.png"
+USE_GPU = True              # try to use the GPU (OptiX/CUDA/HIP/oneAPI/Metal)
+RENDER_AT_END = True        # False = only build the scene, no render
+OUTPUT_SUFFIX = "_icon_E.png"
 
 # =============================================================================
-# FIN DE PARÁMETROS
+# END OF PARAMETERS
 # =============================================================================
 
 CRYSTAL_HEIGHT = GEM_HEIGHT
-TOTAL_LENGTH = GEM_HEIGHT * GEM_ASPECT    # ancho de la gema
+TOTAL_LENGTH = GEM_HEIGHT * GEM_ASPECT    # gem width
 SPAN = max(TOTAL_LENGTH, CRYSTAL_HEIGHT)
 
 
@@ -121,7 +121,7 @@ def hex_to_linear(hex_str):
 
 
 # -----------------------------------------------------------------------------
-# Limpieza
+# Cleanup
 # -----------------------------------------------------------------------------
 def clear_scene():
     for ob in list(bpy.data.objects):
@@ -134,28 +134,28 @@ def clear_scene():
 
 
 # -----------------------------------------------------------------------------
-# Cristal
+# Crystal
 # -----------------------------------------------------------------------------
 def octagon(d):
-    """Silueta octagonal (rectángulo con esquinas a 45°) metida hacia adentro d."""
+    """Octagonal silhouette (rectangle with 45° corners) inset by d."""
     ha, hb = TOTAL_LENGTH / 2.0 - d, CRYSTAL_HEIGHT / 2.0 - d
     k = TOTAL_LENGTH / 2.0 + CRYSTAL_HEIGHT / 2.0 - CORNER_CUT * CRYSTAL_HEIGHT - d * math.sqrt(2.0)
     ha, hb = max(ha, 0.002), max(hb, 0.002)
     ka, kb = max(k - ha, 0.0), max(k - hb, 0.0)
     ka, kb = min(ka, hb), min(kb, ha)
-    # (x, z) en sentido antihorario, empezando abajo a la derecha
+    # (x, z) counterclockwise, starting at the bottom right
     return [(ha, -ka), (ha, ka), (kb, hb), (-kb, hb),
             (-ha, ka), (-ha, -ka), (-kb, -hb), (kb, -hb)]
 
 
 def build_crystal(rng):
     H = CRYSTAL_HEIGHT
-    rings = []   # (inset d, profundidad y); y negativo = hacia la cámara
+    rings = []   # (inset d, depth y); negative y = toward the camera
     crown_d = CROWN_DEPTH * H
     pav_d = PAVILION_DEPTH * H
     table = TABLE_INSET * H
     g = GIRDLE * H / 2.0
-    # Pabellón (de atrás hacia el filetín): converge a una quilla
+    # Pavilion (from the back to the girdle): converges to a keel
     keel = min(TOTAL_LENGTH, H) / 2.0 * 0.94
     for i in range(PAVILION_STEPS, 0, -1):
         t = i / PAVILION_STEPS
@@ -163,7 +163,7 @@ def build_crystal(rng):
         rings.append((keel * (t + j), g + pav_d * (t ** 1.25)))
     rings.append((0.0, g))
     rings.append((0.0, -g))
-    # Corona: más empinada junto al filetín, plana al llegar a la mesa
+    # Crown: steeper near the girdle, flat at the table
     for i in range(1, CROWN_STEPS + 1):
         t = i / CROWN_STEPS
         j = 0.0 if i == CROWN_STEPS else rng.uniform(-1, 1) * STEP_JITTER / CROWN_STEPS
@@ -179,14 +179,14 @@ def build_crystal(rng):
             i2 = (i + 1) % 8
             bm.faces.new((r0[i], r0[i2], r1[i2], r1[i]))
             faces += 1
-    bm.faces.new(vrings[0])           # quilla (atrás)
-    bm.faces.new(list(reversed(vrings[-1])))  # mesa (frente)
+    bm.faces.new(vrings[0])           # keel (back)
+    bm.faces.new(list(reversed(vrings[-1])))  # table (front)
     faces += 2
     bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
 
-    # Cortes tipo turmalina: planos casi verticales (tiras) y casi horizontales
-    # (segmentos), ligeramente inclinados, que atraviesan toda la gema.
+    # Tourmaline-style cuts: nearly vertical (strips) and nearly horizontal
+    # (segments) planes, slightly tilted, through the whole gem.
     W = TOTAL_LENGTH
     table_y = rings[-1][1]
     if FRACTURE_STRIPS > 0:
@@ -200,7 +200,7 @@ def build_crystal(rng):
             n = Vector((rng.uniform(-1, 1) * CUT_TILT * 2, rng.uniform(-1, 1) * CUT_TILT, 1.0))
             bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:],
                                    plane_co=(0, 0, z), plane_no=n.normalized(), dist=1e-5)
-        # Abombar la mesa en barril (como la columna del logo) y quebrar cada vértice
+        # Bulge the table like a barrel (like the wordmark's column) and break each vertex
         half_t = W / 2.0 - table
         for v in bm.verts:
             if v.co.y <= table_y + 1e-4 and half_t > 0:
@@ -208,26 +208,26 @@ def build_crystal(rng):
                 v.co.y -= TABLE_BULGE * H * u + rng.uniform(0, 1) * FACET_BULGE * H * u
         bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
         faces = len(bm.faces)
-    mesh = bpy.data.meshes.new("Gema")
+    mesh = bpy.data.meshes.new("Gem")
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
         p.use_smooth = False
-    ob = bpy.data.objects.new("Gema", mesh)
+    ob = bpy.data.objects.new("Gem", mesh)
     bpy.context.collection.objects.link(ob)
     if EDGE_BEVEL > 0:
-        bev = ob.modifiers.new("Bisel", "BEVEL")
+        bev = ob.modifiers.new("Bevel", "BEVEL")
         bev.width = EDGE_BEVEL
         bev.segments = 1
         bev.limit_method = "ANGLE"
         bev.angle_limit = math.radians(2.0)
-    log("Gema: %d facetas (corona %d escalones, pabellón %d, %d x %d cortes)"
+    log("Gem: %d facets (crown %d steps, pavilion %d, %d x %d cuts)"
         % (faces, CROWN_STEPS, PAVILION_STEPS, FRACTURE_STRIPS, FRACTURE_SEGMENTS))
     return ob
 
 
 def glass_material():
-    mat = bpy.data.materials.new("Vidrio")
+    mat = bpy.data.materials.new("Glass")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -241,8 +241,8 @@ def glass_material():
         p.inputs["Transmission Weight"].default_value = 1.0
         p.inputs["IOR"].default_value = ior
         p.inputs["Roughness"].default_value = GLASS_ROUGHNESS
-        # El reflejo se tiñe igual que la transmisión para que, al sumar
-        # los tres colores, el reflejo total siga siendo blanco.
+        # The reflection is tinted like the transmission so that, when the
+        # three colors add up, the total reflection stays white.
         if "Specular Tint" in p.inputs:
             p.inputs["Specular Tint"].default_value = (*color, 1.0)
         return p
@@ -256,20 +256,20 @@ def glass_material():
         p = principled(GLASS_TINT, GLASS_IOR, 300, 0)
         nt.links.new(p.outputs[0], out.inputs["Surface"])
     elif native:
-        # Blender con dispersión nativa en Principled BSDF
+        # Blender with native dispersion in Principled BSDF
         p = principled(GLASS_TINT, GLASS_IOR, 300, 0)
         p.inputs["Dispersion"].default_value = DISPERSION_SPREAD * 1.5
         nt.links.new(p.outputs[0], out.inputs["Surface"])
-        log("Dispersión: nativa (Principled BSDF)")
+        log("Dispersion: native (Principled BSDF)")
     else:
-        # Blender 4.x sin dispersión nativa: tres vidrios con IOR distinto,
-        # turquesa (IOR bajo), ámbar suave (medio) y violeta (IOR alto).
-        # Los tres colores suman blanco, así que solo se separan en los bordes.
+        # Blender 4.x without native dispersion: three glasses with different IORs,
+        # turquoise (low IOR), soft amber (middle) and violet (high IOR).
+        # The three colors add up to white, so they only split at the edges.
         t = GLASS_TINT
         lobes = [
-            ((0.02, 0.56, 0.52), GLASS_IOR - DISPERSION_SPREAD),   # turquesa
-            ((0.46, 0.40, 0.03), GLASS_IOR),                       # centro
-            ((0.52, 0.04, 0.45), GLASS_IOR + DISPERSION_SPREAD),   # violeta
+            ((0.02, 0.56, 0.52), GLASS_IOR - DISPERSION_SPREAD),   # turquoise
+            ((0.46, 0.40, 0.03), GLASS_IOR),                       # center
+            ((0.52, 0.04, 0.45), GLASS_IOR + DISPERSION_SPREAD),   # violet
         ]
         nodes = []
         for idx, (c, ior) in enumerate(lobes):
@@ -284,17 +284,17 @@ def glass_material():
         nt.links.new(add1.outputs[0], add2.inputs[0])
         nt.links.new(nodes[2].outputs[0], add2.inputs[1])
         nt.links.new(add2.outputs[0], out.inputs["Surface"])
-        log("Dispersión: simulada con 3 vidrios (Blender sin dispersión nativa)")
+        log("Dispersion: simulated with 3 glasses (Blender without native dispersion)")
     return mat
 
 
 # -----------------------------------------------------------------------------
-# Texto
+# Text
 # -----------------------------------------------------------------------------
 FONT_FILES = ["SpaceGrotesk-SemiBold.ttf", "SpaceGrotesk-SemiBold.otf",
               "Space Grotesk SemiBold.ttf"]
 FALLBACK_FONTS = [
-    # Sans-serif geométricas / limpias comunes en Windows, macOS y Linux
+    # Common geometric / clean sans-serifs on Windows, macOS and Linux
     "C:/Windows/Fonts/GOTHICB.TTF",          # Century Gothic Bold
     "C:/Windows/Fonts/GOTHIC.TTF",           # Century Gothic
     "C:/Windows/Fonts/seguisb.ttf",          # Segoe UI Semibold
@@ -340,57 +340,57 @@ def find_font():
 
 def build_text(rng):
     path, is_space = find_font()
-    curve = bpy.data.curves.new("Palabra", "FONT")
+    curve = bpy.data.curves.new("Word", "FONT")
     curve.body = TEXT
     if path:
         curve.font = bpy.data.fonts.load(path, check_existing=True)
     if is_space:
-        log("Fuente: " + path)
+        log("Font: " + path)
     else:
-        log("AVISO: no encontré Space Grotesk SemiBold. Uso: " + (path or "la fuente de Blender"))
-        log("  Descárgala de fonts.google.com/specimen/Space+Grotesk y pon")
-        log("  static/SpaceGrotesk-SemiBold.ttf junto a este .py, instálala")
-        log("  en Windows, o escribe su ruta en FONT_PATH.")
+        log("WARNING: Space Grotesk SemiBold not found. Using: " + (path or "Blender's font"))
+        log("  Download it from fonts.google.com/specimen/Space+Grotesk and put")
+        log("  static/SpaceGrotesk-SemiBold.ttf next to this .py, install it")
+        log("  on Windows, or write its path in FONT_PATH.")
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = TEXT_DEPTH / 2.0
     curve.resolution_u = 6
 
-    tmp = bpy.data.objects.new("PalabraCurva", curve)
+    tmp = bpy.data.objects.new("WordCurve", curve)
     bpy.context.collection.objects.link(tmp)
     deps = bpy.context.evaluated_depsgraph_get()
     mesh = bpy.data.meshes.new_from_object(tmp.evaluated_get(deps))
     bpy.data.objects.remove(tmp, do_unlink=True)
     bpy.data.curves.remove(curve)
 
-    # Escalar y centrar según la caja real de la palabra (incluye la tilde)
+    # Scale and center using the word's real bounding box (accent included)
     xs = [v.co.x for v in mesh.vertices]
     ys = [v.co.y for v in mesh.vertices]
     w, h = max(xs) - min(xs), max(ys) - min(ys)
     cx, cy = (max(xs) + min(xs)) / 2, (max(ys) + min(ys)) / 2
     s = TEXT_HEIGHT * CRYSTAL_HEIGHT / h
     for v in mesh.vertices:
-        # Plano del texto: XY -> XZ, mirando hacia la cámara (-Y)
+        # Text plane: XY -> XZ, facing the camera (-Y)
         x, y, z = (v.co.x - cx) * s, (v.co.y - cy) * s, v.co.z
         v.co = Vector((x, -z + TEXT_POSITION * CRYSTAL_HEIGHT, y))
     mesh.update()
 
-    ob = bpy.data.objects.new("Palabra", mesh)
+    ob = bpy.data.objects.new("Word", mesh)
     bpy.context.collection.objects.link(ob)
 
-    mat = bpy.data.materials.new("Emision")
+    mat = bpy.data.materials.new("Emission")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (*TEXT_COLOR, 1.0)
-    # Intensidad: completa para rayos que solo se refractaron (lo que lee el ojo),
-    # reducida para rayos que rebotaron dentro del cristal, y nula por detrás.
+    # Strength: full for rays that were only refracted (what the eye reads),
+    # reduced for rays that bounced inside the crystal, and zero from behind.
     lp = nt.nodes.new("ShaderNodeLightPath")
     lp.location = (-800, 0)
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     geo.location = (-800, -300)
-    # rebotes que no son refracción = profundidad total - profundidad de transmisión
+    # non-refraction bounces = total depth - transmission depth
     reflections = nt.nodes.new("ShaderNodeMath")
     reflections.operation = "SUBTRACT"
     reflections.location = (-650, 100)
@@ -421,15 +421,15 @@ def build_text(rng):
     out.location = (300, 0)
     nt.links.new(em.outputs[0], out.inputs["Surface"])
     ob.data.materials.append(mat)
-    log("Texto: %.2f x %.2f unidades" % (w * s, h * s))
+    log("Text: %.2f x %.2f units" % (w * s, h * s))
     return ob
 
 
 # -----------------------------------------------------------------------------
-# Mundo, luces, cámara
+# World, lights, camera
 # -----------------------------------------------------------------------------
 def setup_world():
-    world = bpy.context.scene.world or bpy.data.worlds.new("Mundo")
+    world = bpy.context.scene.world or bpy.data.worlds.new("World")
     bpy.context.scene.world = world
     world.use_nodes = True
     nt = world.node_tree
@@ -442,7 +442,7 @@ def setup_world():
     lp = nt.nodes.new("ShaderNodeLightPath")
     mix = nt.nodes.new("ShaderNodeMixShader")
     out = nt.nodes.new("ShaderNodeOutputWorld")
-    # La cámara ve el fondo exacto; los reflejos ven un entorno tenue
+    # The camera sees the exact background; reflections see a faint environment
     nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
     nt.links.new(bg_env.outputs[0], mix.inputs[1])
     nt.links.new(bg_cam.outputs[0], mix.inputs[2])
@@ -471,24 +471,24 @@ def add_area_light(name, power, size, loc, target, color=(1, 1, 1), size_y=None)
 
 def setup_lights():
     W, H = TOTAL_LENGTH, CRYSTAL_HEIGHT
-    # Principal: suave, desde arriba y un poco por delante
-    add_area_light("Luz principal", KEY_LIGHT_POWER, KEY_LIGHT_SIZE, (0, -0.8, 2.2),
+    # Key: soft, from above and slightly in front
+    add_area_light("Key light", KEY_LIGHT_POWER, KEY_LIGHT_SIZE, (0, -0.8, 2.2),
                    (0, 0, 0), size_y=KEY_LIGHT_SIZE * 0.5)
-    # Contorno: detrás, en diagonal, para que brillen las aristas de los escalones
-    add_area_light("Contorno arriba izq", RIM_LIGHT_POWER, RIM_LIGHT_SIZE,
+    # Rim: behind, diagonal, so the step edges shine
+    add_area_light("Rim top left", RIM_LIGHT_POWER, RIM_LIGHT_SIZE,
                    (-W * 1.2, 1.6, H * 1.1), (0, 0, 0), RIM_LIGHT_COLOR)
-    add_area_light("Contorno arriba der", RIM_LIGHT_POWER, RIM_LIGHT_SIZE,
+    add_area_light("Rim top right", RIM_LIGHT_POWER, RIM_LIGHT_SIZE,
                    (W * 1.2, 1.6, H * 1.1), (0, 0, 0), RIM_LIGHT_COLOR)
-    add_area_light("Contorno abajo", RIM_LIGHT_POWER * 0.6, RIM_LIGHT_SIZE * 2,
+    add_area_light("Rim bottom", RIM_LIGHT_POWER * 0.6, RIM_LIGHT_SIZE * 2,
                    (0, 1.6, -H * 1.2), (0, 0, 0), RIM_LIGHT_COLOR,
                    size_y=RIM_LIGHT_SIZE * 0.4)
 
 
 def setup_camera():
-    cam_data = bpy.data.cameras.new("Camara")
-    cam = bpy.data.objects.new("Camara", cam_data)
+    cam_data = bpy.data.cameras.new("Camera")
+    cam = bpy.data.objects.new("Camera", cam_data)
     bpy.context.collection.objects.link(cam)
-    cam.rotation_euler = (math.pi / 2, 0, 0)    # mira hacia +Y
+    cam.rotation_euler = (math.pi / 2, 0, 0)    # looks toward +Y
     aspect = RES_X / RES_Y
     frame_w = max(TOTAL_LENGTH, CRYSTAL_HEIGHT * aspect) / FRAME_FILL
     if CAMERA_ORTHO:
@@ -530,7 +530,7 @@ def setup_render():
     cy.caustics_refractive = True
     cy.caustics_reflective = True
     cy.sample_clamp_indirect = 20.0
-    # "Standard" para que el fondo salga exactamente #0B0D11
+    # "Standard" so the background comes out exactly #0B0D11
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     sc.view_settings.exposure = 0.0
@@ -551,19 +551,19 @@ def setup_render():
                     for d in prefs.devices:
                         d.use = d.type == backend
                     cy.device = "GPU"
-                    log("Render en GPU (%s)" % backend)
+                    log("Rendering on GPU (%s)" % backend)
                     break
         except Exception as e:  # noqa: BLE001
-            log("No pude activar la GPU (%s); uso CPU" % e)
+            log("Could not enable the GPU (%s); using CPU" % e)
     if cy.device == "CPU":
-        log("Render en CPU")
+        log("Rendering on CPU")
 
 
 def output_path():
     if not bpy.data.filepath:
         blend = os.path.join(os.path.expanduser("~"), "entropia_logo.blend")
         bpy.ops.wm.save_as_mainfile(filepath=blend)
-        log("El .blend no estaba guardado; lo guardé en " + blend)
+        log("The .blend was not saved; saved it to " + blend)
     base = os.path.splitext(bpy.data.filepath)[0]
     return base + OUTPUT_SUFFIX
 
@@ -582,12 +582,12 @@ def main():
     if RENDER_AT_END:
         path = output_path()
         bpy.context.scene.render.filepath = path
-        log("Renderizando %dx%d (%d%%), %d muestras..."
+        log("Rendering %dx%d (%d%%), %d samples..."
             % (RES_X, RES_Y, RENDER_PERCENT, SAMPLES))
         bpy.ops.render.render(write_still=True)
-        log("Listo: " + path)
+        log("Done: " + path)
     else:
-        log("Escena armada (RENDER_AT_END = False).")
+        log("Scene built (RENDER_AT_END = False).")
 
 
 main()

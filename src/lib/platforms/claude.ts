@@ -6,15 +6,15 @@ const CHAT_PATH = /^\/chat\/([0-9a-f-]{36})\/?$/i;
 const ORIGIN = 'https://claude.ai';
 
 async function getJson(path: string): Promise<unknown> {
-  // Misma sesión que la pestaña de claude.ai: la cookie va con la petición.
+  // Same session as the claude.ai tab: the cookie goes with the request.
   const res = await fetch(ORIGIN + path, { credentials: 'include' });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   return res.json();
 }
 
 /**
- * Organización activa: claude.ai la guarda en la cookie lastActiveOrg. Si no
- * está, se pide la lista de organizaciones y se usa la primera.
+ * Active organization: claude.ai keeps it in the lastActiveOrg cookie. If it
+ * is missing, fetch the organization list and use the first one.
  */
 async function organizationId(): Promise<string> {
   const fromCookie = /(?:^|;\s*)lastActiveOrg=([^;]+)/.exec(document.cookie)?.[1];
@@ -38,13 +38,13 @@ export const claude: PlatformAdapter = {
     return `${ORIGIN}/chat/${externalId}`;
   },
   currentTitle(doc) {
-    // claude.ai pone el título del chat en <title> como "<título> - Claude".
+    // claude.ai puts the chat title in <title> as "<title> - Claude".
     const t = doc.title.replace(/\s*[-–]\s*Claude\s*$/, '').trim();
     return t && t !== 'Claude' ? t : null;
   },
   async fetchConversation(externalId) {
-    // API interna de claude.ai (la misma que usa su web). Si cambia, la
-    // exportación falla con un mensaje y el resto del panel sigue igual.
+    // Internal claude.ai API (the one its web app uses). If it changes,
+    // export fails with a message and the rest of the panel keeps working.
     const org = encodeURIComponent(await organizationId());
     const id = encodeURIComponent(externalId);
     const json = await getJson(

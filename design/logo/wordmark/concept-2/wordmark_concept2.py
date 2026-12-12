@@ -1,30 +1,30 @@
 # -*- coding: utf-8 -*-
 """
-Entropía · Logotipo, concepto 2
-El cristal del concepto 1 casi invisible: solo se ve la refracción en «Entropía».
-Variantes (cambia estos parámetros):
-  1 casi invisible: valores por defecto de este archivo
-  2 invisible:      TEXT_INTERNAL_GLOW = 0.0
-  3 solo un filo:   RIM_LIGHT_POWER = 4.0, GLASS_SPECULAR = 0.2
-Con color (cian/rosa sin bordes blancos): DISPERSION = True y
+Entropía · Wordmark, concept 2
+Concept 1's crystal made almost invisible: only the refraction in «Entropía» shows.
+Variants (change these parameters):
+  1 almost invisible: this file's defaults
+  2 invisible:        TEXT_INTERNAL_GLOW = 0.0
+  3 just an edge:     RIM_LIGHT_POWER = 4.0, GLASS_SPECULAR = 0.2
+With color (cyan/pink without white edges): DISPERSION = True and
   A: DISPERSION_SPREAD = 0.12
   B: DISPERSION_SPREAD = 0.08, RIM_LIGHT_POWER = 3.0
   C: DISPERSION_SPREAD = 0.12, RIM_LIGHT_POWER = 6.0
 Blender 4.x · Cycles
 
-CÓMO CORRERLO
-1. Instala la fuente Space Grotesk SemiBold (fonts.google.com/specimen/Space+Grotesk,
-   dentro del zip está en static/SpaceGrotesk-SemiBold.ttf). Clic derecho > Instalar,
-   o copia el .ttf junto a este .py, o pon su ruta en FONT_PATH.
-2. Abre Blender, crea un archivo nuevo y guárdalo (Archivo > Guardar como...) en la
-   carpeta donde quieras el PNG. Si no lo guardas, el script lo guarda solo en
-   tu carpeta de usuario como entropia_logo.blend.
-3. Pestaña Scripting > Abrir > elige este archivo > botón ▶ (Run Script).
-4. Blender se congela mientras renderiza (es normal). Al terminar, el PNG queda
-   junto al .blend. Abre Window > Toggle System Console para ver el avance y avisos.
-   Para una prueba rápida pon RENDER_PERCENT = 25 y SAMPLES = 64.
+HOW TO RUN IT
+1. Install the Space Grotesk SemiBold font (fonts.google.com/specimen/Space+Grotesk;
+   in the zip it is static/SpaceGrotesk-SemiBold.ttf). Right-click > Install,
+   or copy the .ttf next to this .py, or put its path in FONT_PATH.
+2. Open Blender, create a new file and save it (File > Save As...) in the
+   folder where you want the PNG. If you don't save it, the script saves it in
+   your user folder as entropia_logo.blend.
+3. Scripting tab > Open > pick this file > ▶ (Run Script) button.
+4. Blender freezes while rendering (this is normal). When done, the PNG is next
+   to the .blend. Open Window > Toggle System Console to see progress and warnings.
+   For a quick test set RENDER_PERCENT = 25 and SAMPLES = 64.
 
-ADVERTENCIA: el script borra todos los objetos de la escena actual.
+WARNING: the script deletes every object in the current scene.
 """
 
 import math
@@ -36,73 +36,73 @@ import bmesh
 from mathutils import Vector
 
 # =============================================================================
-# PARÁMETROS AJUSTABLES
+# ADJUSTABLE PARAMETERS
 # =============================================================================
 
-# --- Cristal: forma y proporción -------------------------------------------
-CRYSTAL_HEIGHT = 1.0        # alto de la silueta vista de frente (unidades de Blender)
-CRYSTAL_ASPECT = 3.5        # largo / alto de la silueta (3.5 : 1)
-CORNER_CUT = 0.26           # tamaño del corte a 45° en cada esquina, en fracción del alto
+# --- Crystal: shape and proportion ----------------------------------------
+CRYSTAL_HEIGHT = 1.0        # height of the silhouette seen from the front (Blender units)
+CRYSTAL_ASPECT = 3.5        # silhouette length / height (3.5 : 1)
+CORNER_CUT = 0.26           # size of the 45° cut at each corner, as a fraction of the height
 
-# --- Cristal: facetas -------------------------------------------------------
-# Facetas totales = STRIPS * SEGMENTS_PER_STRIP + 2 * STRIPS (extremos) + 2 (tapas)
-# Con 16 y 8: 128 + 32 + 2 = 162 facetas.
-STRIPS = 16                 # tiras a lo largo del eje (alrededor de la columna)
-SEGMENTS_PER_STRIP = 8      # segmentos en que se corta cada tira
-STRIP_ANGLE_JITTER = 0.18   # irregularidad del ancho de las tiras (0 = todas iguales)
-SEGMENT_JITTER = 0.30       # irregularidad del largo de los segmentos (0 = iguales)
-CUT_TILT = 0.35             # inclinación de los cortes (0 = cortes rectos)
-FACET_BULGE = 0.030         # cuánto se "quiebra" cada segmento para que cada faceta
-                            # tenga su propio ángulo (en fracción del radio)
-EDGE_BEVEL = 0.003          # bisel en las aristas para que atrapen luz (0 = sin bisel)
-RANDOM_SEED = 7             # cambia la distribución irregular de cortes
+# --- Crystal: facets --------------------------------------------------------
+# Total facets = STRIPS * SEGMENTS_PER_STRIP + 2 * STRIPS (ends) + 2 (caps)
+# With 16 and 8: 128 + 32 + 2 = 162 facets.
+STRIPS = 16                 # strips along the axis (around the column)
+SEGMENTS_PER_STRIP = 8      # segments each strip is cut into
+STRIP_ANGLE_JITTER = 0.18   # irregularity of strip widths (0 = all equal)
+SEGMENT_JITTER = 0.30       # irregularity of segment lengths (0 = equal)
+CUT_TILT = 0.35             # cut tilt (0 = straight cuts)
+FACET_BULGE = 0.030         # how much each segment "breaks" so each facet
+                            # has its own angle (as a fraction of the radius)
+EDGE_BEVEL = 0.003          # edge bevel so edges catch light (0 = no bevel)
+RANDOM_SEED = 7             # changes the irregular cut layout
 
-# --- Vidrio ----------------------------------------------------------------
-GLASS_SPECULAR = 0.0         # reflejo de la superficie (0 = sin reflejos: vidrio invisible salvo la refracción)
-GLASS_IOR = 1.55            # índice de refracción
-GLASS_ROUGHNESS = 0.005     # rugosidad (casi 0 = vidrio pulido)
-GLASS_TINT = (0.96, 0.99, 1.0)  # tinte muy leve del vidrio (1,1,1 = incoloro)
-DISPERSION = False           # dispersión de color (turquesa/violeta) en los bordes
-DISPERSION_NORMALIZE = True # promedia los 3 vidrios (evita bordes blancos)
-DISPERSION_SPREAD = 0.035   # separación de IOR entre los colores (más = más arcoíris)
+# --- Glass -----------------------------------------------------------------
+GLASS_SPECULAR = 0.0         # surface reflection (0 = none: glass invisible except for refraction)
+GLASS_IOR = 1.55            # index of refraction
+GLASS_ROUGHNESS = 0.005     # roughness (near 0 = polished glass)
+GLASS_TINT = (0.96, 0.99, 1.0)  # very slight glass tint (1,1,1 = colorless)
+DISPERSION = False           # color dispersion (turquoise/violet) at the edges
+DISPERSION_NORMALIZE = True # averages the 3 glasses (avoids white edges)
+DISPERSION_SPREAD = 0.035   # IOR spread between colors (more = more rainbow)
 
-# --- Palabra -----------------------------------------------------------------
+# --- Word --------------------------------------------------------------------
 TEXT = "Entropía"
-FONT_PATH = ""              # ruta a SpaceGrotesk-SemiBold.ttf; vacío = buscarla sola
-TEXT_WIDTH = 0.74           # ancho del texto en fracción del largo del cristal
-TEXT_MAX_HEIGHT = 0.62      # alto máximo del texto (fracción del alto del cristal)
-TEXT_DEPTH = 0.02           # grosor (extrusión) de las letras
-TEXT_COLOR = (0.82, 0.92, 1.0)  # blanco frío
-TEXT_EMISSION = 1.5         # intensidad de la emisión del texto
-TEXT_FRONT_ONLY = 0.0       # 0.9-0.99: oculta la letra vista por las aristas (cristal casi invisible)
-TEXT_INTERNAL_GLOW = 0.15   # cuánto ilumina el texto el interior del cristal por reflejos
-                            # internos (1 = físico, más lechoso; 0 = vidrio más oscuro)
+FONT_PATH = ""              # path to SpaceGrotesk-SemiBold.ttf; empty = find it automatically
+TEXT_WIDTH = 0.74           # text width as a fraction of the crystal length
+TEXT_MAX_HEIGHT = 0.62      # maximum text height (fraction of the crystal height)
+TEXT_DEPTH = 0.02           # letter thickness (extrusion)
+TEXT_COLOR = (0.82, 0.92, 1.0)  # cool white
+TEXT_EMISSION = 1.5         # text emission strength
+TEXT_FRONT_ONLY = 0.0       # 0.9-0.99: hides the letter as seen through the edges (almost invisible crystal)
+TEXT_INTERNAL_GLOW = 0.15   # how much the text lights the crystal interior through internal
+                            # reflections (1 = physical, milkier; 0 = darker glass)
 
-# --- Escena y luces --------------------------------------------------------
-BACKGROUND_HEX = "#0B0D11"  # fondo
-ENV_REFLECTION = 0.0        # brillo extra del entorno que ve el vidrio (no se ve de fondo);
-                            # subirlo (0.005-0.02) aclara y "lechea" el cristal
-KEY_LIGHT_POWER = 0.0      # luz principal suave desde arriba (W)
-KEY_LIGHT_SIZE = 5.0        # tamaño de la luz principal (más grande = más suave)
-RIM_LIGHT_POWER = 0.0      # cada una de las luces de contorno (W)
-RIM_LIGHT_SIZE = 1.2        # tamaño de las luces de contorno
+# --- Scene and lights ------------------------------------------------------
+BACKGROUND_HEX = "#0B0D11"  # background
+ENV_REFLECTION = 0.0        # extra environment brightness seen by the glass (not visible as background);
+                            # raising it (0.005-0.02) lightens the crystal and makes it milky
+KEY_LIGHT_POWER = 0.0      # soft key light from above (W)
+KEY_LIGHT_SIZE = 5.0        # key light size (bigger = softer)
+RIM_LIGHT_POWER = 0.0      # each of the rim lights (W)
+RIM_LIGHT_SIZE = 1.2        # rim light size
 RIM_LIGHT_COLOR = (0.85, 0.95, 1.0)
 
-# --- Cámara --------------------------------------------------------------
-CAMERA_ORTHO = True         # True = ortográfica; False = perspectiva con focal larga
-CAMERA_FOCAL_MM = 200.0     # focal si CAMERA_ORTHO = False
-FRAME_FILL = 0.80           # qué fracción del ancho del cuadro ocupa el cristal
+# --- Camera --------------------------------------------------------------
+CAMERA_ORTHO = True         # True = orthographic; False = perspective with a long focal length
+CAMERA_FOCAL_MM = 200.0     # focal length if CAMERA_ORTHO = False
+FRAME_FILL = 0.80           # fraction of the frame width the crystal fills
 
 # --- Render --------------------------------------------------------------
 RES_X, RES_Y = 2400, 1520
-RENDER_PERCENT = 100        # 25 = vista previa rápida
+RENDER_PERCENT = 100        # 25 = quick preview
 SAMPLES = 512
-USE_GPU = True              # intenta usar GPU (OptiX/CUDA/HIP/oneAPI/Metal)
-RENDER_AT_END = True        # False = solo arma la escena, sin renderizar
-OUTPUT_SUFFIX = "_concepto2.png"
+USE_GPU = True              # try to use the GPU (OptiX/CUDA/HIP/oneAPI/Metal)
+RENDER_AT_END = True        # False = only build the scene, no render
+OUTPUT_SUFFIX = "_concept2.png"
 
 # =============================================================================
-# FIN DE PARÁMETROS
+# END OF PARAMETERS
 # =============================================================================
 
 TOTAL_LENGTH = CRYSTAL_HEIGHT * CRYSTAL_ASPECT
@@ -124,7 +124,7 @@ def hex_to_linear(hex_str):
 
 
 # -----------------------------------------------------------------------------
-# Limpieza
+# Cleanup
 # -----------------------------------------------------------------------------
 def clear_scene():
     for ob in list(bpy.data.objects):
@@ -137,11 +137,11 @@ def clear_scene():
 
 
 # -----------------------------------------------------------------------------
-# Cristal
+# Crystal
 # -----------------------------------------------------------------------------
 def strip_angles(rng):
-    """Ángulos de las aristas alrededor del eje X. Arista fija arriba y abajo
-    para que la silueta mida exactamente CRYSTAL_HEIGHT."""
+    """Edge angles around the X axis. Fixed edges at the top and bottom so the
+    silhouette is exactly CRYSTAL_HEIGHT tall."""
     step = 2.0 * math.pi / STRIPS
     angles = []
     for j in range(STRIPS):
@@ -159,7 +159,7 @@ def build_crystal(rng):
     body_end = TOTAL_LENGTH / 2.0 - CUT
     body_len = body_end - body_start
 
-    # Cortes interiores con espaciado irregular
+    # Inner cuts with irregular spacing
     k = SEGMENTS_PER_STRIP
     weights = [1.0 + rng.uniform(-1, 1) * SEGMENT_JITTER for _ in range(k)]
     total = sum(weights)
@@ -171,8 +171,8 @@ def build_crystal(rng):
     ring_x[-1] = body_end
     seg = body_len / k
 
-    # Cada anillo tiene un "quiebre" de radio propio para que las facetas
-    # consecutivas de una tira no queden coplanares.
+    # Each ring has its own radius "break" so consecutive facets in a strip
+    # aren't coplanar.
     ring_bulge = [rng.uniform(-1, 1) * FACET_BULGE for _ in ring_x]
 
     bm = bmesh.new()
@@ -181,14 +181,14 @@ def build_crystal(rng):
         row = []
         edge_ring = i in (0, len(ring_x) - 1)
         for j, a in enumerate(angles):
-            # Corte inclinado: cada arista desplaza el corte un poco en X
+            # Tilted cut: each edge shifts the cut slightly in X
             dx = 0.0 if edge_ring else rng.uniform(-1, 1) * CUT_TILT * seg * 0.5
             r = RADIUS * (1.0 + (0.0 if edge_ring else ring_bulge[i])
                           + rng.uniform(-0.3, 0.3) * FACET_BULGE)
             row.append(bm.verts.new((x0 + dx, r * math.cos(a), r * math.sin(a))))
         grid.append(row)
 
-    # Extremos: anillo de punta (radio menor, corte a 45°) rotado media faceta
+    # Ends: tip ring (smaller radius, 45° cut) rotated by half a facet
     tip_r = RADIUS - CUT
     tips = []
     for side, xt in ((0, -TOTAL_LENGTH / 2.0), (1, TOTAL_LENGTH / 2.0)):
@@ -204,39 +204,39 @@ def build_crystal(rng):
             j2 = (j + 1) % n
             bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j2], grid[i][j2]))
             faces += 1
-    # Facetas de los extremos
+    # End facets
     for j in range(n):
         j2 = (j + 1) % n
         bm.faces.new((tips[0][j], grid[0][j], grid[0][j2], tips[0][j2]))
         bm.faces.new((grid[-1][j], tips[1][j], tips[1][j2], grid[-1][j2]))
         faces += 2
-    # Tapas
+    # Caps
     bm.faces.new(list(reversed(tips[0])))
     bm.faces.new(tips[1])
     faces += 2
 
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    mesh = bpy.data.meshes.new("Cristal")
+    mesh = bpy.data.meshes.new("Crystal")
     bm.to_mesh(mesh)
     bm.free()
     for p in mesh.polygons:
         p.use_smooth = False
 
-    ob = bpy.data.objects.new("Cristal", mesh)
+    ob = bpy.data.objects.new("Crystal", mesh)
     bpy.context.collection.objects.link(ob)
     if EDGE_BEVEL > 0:
-        bev = ob.modifiers.new("Bisel", "BEVEL")
+        bev = ob.modifiers.new("Bevel", "BEVEL")
         bev.width = EDGE_BEVEL
         bev.segments = 1
         bev.limit_method = "ANGLE"
         bev.angle_limit = math.radians(2.0)
-    log("Cristal: %d facetas (%d tiras x %d segmentos + extremos)"
+    log("Crystal: %d facets (%d strips x %d segments + ends)"
         % (faces, STRIPS, SEGMENTS_PER_STRIP))
     return ob
 
 
 def glass_material():
-    mat = bpy.data.materials.new("Vidrio")
+    mat = bpy.data.materials.new("Glass")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -252,8 +252,8 @@ def glass_material():
         p.inputs["Roughness"].default_value = GLASS_ROUGHNESS
         if "Specular IOR Level" in p.inputs:
             p.inputs["Specular IOR Level"].default_value = GLASS_SPECULAR
-        # El reflejo se tiñe igual que la transmisión para que, al sumar
-        # los tres colores, el reflejo total siga siendo blanco.
+        # The reflection is tinted like the transmission so that, when the
+        # three colors add up, the total reflection stays white.
         if "Specular Tint" in p.inputs:
             p.inputs["Specular Tint"].default_value = (*color, 1.0)
         return p
@@ -267,20 +267,20 @@ def glass_material():
         p = principled(GLASS_TINT, GLASS_IOR, 300, 0)
         nt.links.new(p.outputs[0], out.inputs["Surface"])
     elif native:
-        # Blender con dispersión nativa en Principled BSDF
+        # Blender with native dispersion in Principled BSDF
         p = principled(GLASS_TINT, GLASS_IOR, 300, 0)
         p.inputs["Dispersion"].default_value = DISPERSION_SPREAD * 1.5
         nt.links.new(p.outputs[0], out.inputs["Surface"])
-        log("Dispersión: nativa (Principled BSDF)")
+        log("Dispersion: native (Principled BSDF)")
     else:
-        # Blender 4.x sin dispersión nativa: tres vidrios con IOR distinto,
-        # turquesa (IOR bajo), ámbar suave (medio) y violeta (IOR alto).
-        # Los tres colores suman blanco, así que solo se separan en los bordes.
+        # Blender 4.x without native dispersion: three glasses with different IORs,
+        # turquoise (low IOR), soft amber (middle) and violet (high IOR).
+        # The three colors add up to white, so they only split at the edges.
         t = GLASS_TINT
         lobes = [
-            ((0.02, 0.56, 0.52), GLASS_IOR - DISPERSION_SPREAD),   # turquesa
-            ((0.46, 0.40, 0.03), GLASS_IOR),                       # centro
-            ((0.52, 0.04, 0.45), GLASS_IOR + DISPERSION_SPREAD),   # violeta
+            ((0.02, 0.56, 0.52), GLASS_IOR - DISPERSION_SPREAD),   # turquoise
+            ((0.46, 0.40, 0.03), GLASS_IOR),                       # center
+            ((0.52, 0.04, 0.45), GLASS_IOR + DISPERSION_SPREAD),   # violet
         ]
         nodes = []
         k = 3.0 if DISPERSION_NORMALIZE else 1.0
@@ -288,8 +288,8 @@ def glass_material():
             col = tuple(c[i] * t[i] * k for i in range(3))
             nodes.append(principled(col, ior, -200, 300 - idx * 450))
         if DISPERSION_NORMALIZE:
-            # Promedio (no suma) de los tres vidrios: la reflexión interna total
-            # no se triplica, así que los bordes no se vuelven blancos.
+            # Average (not sum) of the three glasses: total internal reflection
+            # isn't tripled, so the edges don't turn white.
             m1 = nt.nodes.new("ShaderNodeMixShader")
             m1.inputs["Fac"].default_value = 0.5
             nt.links.new(nodes[0].outputs[0], m1.inputs[1])
@@ -299,7 +299,7 @@ def glass_material():
             nt.links.new(m1.outputs[0], m2.inputs[1])
             nt.links.new(nodes[1].outputs[0], m2.inputs[2])
             nt.links.new(m2.outputs[0], out.inputs["Surface"])
-            log("Dispersión: simulada con 3 vidrios promediados")
+            log("Dispersion: simulated with 3 averaged glasses")
             return mat
         add1 = nt.nodes.new("ShaderNodeAddShader")
         add1.location = (150, 150)
@@ -310,17 +310,17 @@ def glass_material():
         nt.links.new(add1.outputs[0], add2.inputs[0])
         nt.links.new(nodes[2].outputs[0], add2.inputs[1])
         nt.links.new(add2.outputs[0], out.inputs["Surface"])
-        log("Dispersión: simulada con 3 vidrios (Blender sin dispersión nativa)")
+        log("Dispersion: simulated with 3 glasses (Blender without native dispersion)")
     return mat
 
 
 # -----------------------------------------------------------------------------
-# Texto
+# Text
 # -----------------------------------------------------------------------------
 FONT_FILES = ["SpaceGrotesk-SemiBold.ttf", "SpaceGrotesk-SemiBold.otf",
               "Space Grotesk SemiBold.ttf"]
 FALLBACK_FONTS = [
-    # Sans-serif geométricas / limpias comunes en Windows, macOS y Linux
+    # Common geometric / clean sans-serifs on Windows, macOS and Linux
     "C:/Windows/Fonts/GOTHICB.TTF",          # Century Gothic Bold
     "C:/Windows/Fonts/GOTHIC.TTF",           # Century Gothic
     "C:/Windows/Fonts/seguisb.ttf",          # Segoe UI Semibold
@@ -366,30 +366,30 @@ def find_font():
 
 def build_text(rng):
     path, is_space = find_font()
-    curve = bpy.data.curves.new("Palabra", "FONT")
+    curve = bpy.data.curves.new("Word", "FONT")
     curve.body = TEXT
     if path:
         curve.font = bpy.data.fonts.load(path, check_existing=True)
     if is_space:
-        log("Fuente: " + path)
+        log("Font: " + path)
     else:
-        log("AVISO: no encontré Space Grotesk SemiBold. Uso: " + (path or "la fuente de Blender"))
-        log("  Descárgala de fonts.google.com/specimen/Space+Grotesk y pon")
-        log("  static/SpaceGrotesk-SemiBold.ttf junto a este .py, instálala")
-        log("  en Windows, o escribe su ruta en FONT_PATH.")
+        log("WARNING: Space Grotesk SemiBold not found. Using: " + (path or "Blender's font"))
+        log("  Download it from fonts.google.com/specimen/Space+Grotesk and put")
+        log("  static/SpaceGrotesk-SemiBold.ttf next to this .py, install it")
+        log("  on Windows, or write its path in FONT_PATH.")
     curve.align_x = "CENTER"
     curve.align_y = "CENTER"
     curve.extrude = TEXT_DEPTH / 2.0
     curve.resolution_u = 6
 
-    tmp = bpy.data.objects.new("PalabraCurva", curve)
+    tmp = bpy.data.objects.new("WordCurve", curve)
     bpy.context.collection.objects.link(tmp)
     deps = bpy.context.evaluated_depsgraph_get()
     mesh = bpy.data.meshes.new_from_object(tmp.evaluated_get(deps))
     bpy.data.objects.remove(tmp, do_unlink=True)
     bpy.data.curves.remove(curve)
 
-    # Escalar y centrar según la caja real de la palabra (incluye la tilde)
+    # Scale and center using the word's real bounding box (accent included)
     xs = [v.co.x for v in mesh.vertices]
     ys = [v.co.y for v in mesh.vertices]
     w, h = max(xs) - min(xs), max(ys) - min(ys)
@@ -397,29 +397,29 @@ def build_text(rng):
     s = TEXT_WIDTH * TOTAL_LENGTH / w
     if h * s > TEXT_MAX_HEIGHT * CRYSTAL_HEIGHT:
         s = TEXT_MAX_HEIGHT * CRYSTAL_HEIGHT / h
-        log("Texto limitado por TEXT_MAX_HEIGHT")
+        log("Text limited by TEXT_MAX_HEIGHT")
     for v in mesh.vertices:
-        # Plano del texto: XY -> XZ, mirando hacia la cámara (-Y)
+        # Text plane: XY -> XZ, facing the camera (-Y)
         x, y, z = (v.co.x - cx) * s, (v.co.y - cy) * s, v.co.z
         v.co = Vector((x, -z, y))
     mesh.update()
 
-    ob = bpy.data.objects.new("Palabra", mesh)
+    ob = bpy.data.objects.new("Word", mesh)
     bpy.context.collection.objects.link(ob)
 
-    mat = bpy.data.materials.new("Emision")
+    mat = bpy.data.materials.new("Emission")
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = (*TEXT_COLOR, 1.0)
-    # Intensidad: completa para rayos que solo se refractaron (lo que lee el ojo),
-    # reducida para rayos que rebotaron dentro del cristal, y nula por detrás.
+    # Strength: full for rays that were only refracted (what the eye reads),
+    # reduced for rays that bounced inside the crystal, and zero from behind.
     lp = nt.nodes.new("ShaderNodeLightPath")
     lp.location = (-800, 0)
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     geo.location = (-800, -300)
-    # rebotes que no son refracción = profundidad total - profundidad de transmisión
+    # non-refraction bounces = total depth - transmission depth
     reflections = nt.nodes.new("ShaderNodeMath")
     reflections.operation = "SUBTRACT"
     reflections.location = (-650, 100)
@@ -445,9 +445,9 @@ def build_text(rng):
     mult.location = (-200, 0)
     nt.links.new(level.outputs[0], mult.inputs[0])
     nt.links.new(front.outputs[0], mult.inputs[1])
-    # Solo se ve la letra por rayos casi de frente (a través de la cara frontal):
-    # las imágenes de la letra en las aristas y facetas laterales, que dibujan el
-    # contorno del cristal, se apagan. 0 = sin filtro.
+    # The letter is only seen by near-frontal rays (through the front face):
+    # images of the letter in the edges and side facets, which draw the
+    # crystal's outline, are turned off. 0 = no filter.
     final = mult
     if TEXT_FRONT_ONLY > 0:
         sep = nt.nodes.new("ShaderNodeSeparateXYZ")
@@ -466,15 +466,15 @@ def build_text(rng):
     out.location = (300, 0)
     nt.links.new(em.outputs[0], out.inputs["Surface"])
     ob.data.materials.append(mat)
-    log("Texto: %.2f x %.2f unidades" % (w * s, h * s))
+    log("Text: %.2f x %.2f units" % (w * s, h * s))
     return ob
 
 
 # -----------------------------------------------------------------------------
-# Mundo, luces, cámara
+# World, lights, camera
 # -----------------------------------------------------------------------------
 def setup_world():
-    world = bpy.context.scene.world or bpy.data.worlds.new("Mundo")
+    world = bpy.context.scene.world or bpy.data.worlds.new("World")
     bpy.context.scene.world = world
     world.use_nodes = True
     nt = world.node_tree
@@ -487,7 +487,7 @@ def setup_world():
     lp = nt.nodes.new("ShaderNodeLightPath")
     mix = nt.nodes.new("ShaderNodeMixShader")
     out = nt.nodes.new("ShaderNodeOutputWorld")
-    # La cámara ve el fondo exacto; los reflejos ven un entorno tenue
+    # The camera sees the exact background; reflections see a faint environment
     nt.links.new(lp.outputs["Is Camera Ray"], mix.inputs["Fac"])
     nt.links.new(bg_env.outputs[0], mix.inputs[1])
     nt.links.new(bg_cam.outputs[0], mix.inputs[2])
@@ -516,25 +516,25 @@ def add_area_light(name, power, size, loc, target, color=(1, 1, 1), size_y=None)
 
 def setup_lights():
     L = TOTAL_LENGTH
-    # Principal: suave, desde arriba y un poco por delante
-    add_area_light("Luz principal", KEY_LIGHT_POWER, KEY_LIGHT_SIZE, (0, -0.6, 3.0),
+    # Key: soft, from above and slightly in front
+    add_area_light("Key light", KEY_LIGHT_POWER, KEY_LIGHT_SIZE, (0, -0.6, 3.0),
                    (0, 0, 0), size_y=KEY_LIGHT_SIZE * 0.5)
-    # Contorno: detrás, arriba y abajo, y en los extremos
-    add_area_light("Contorno arriba", RIM_LIGHT_POWER, RIM_LIGHT_SIZE * 3,
+    # Rim: behind, above and below, and at the ends
+    add_area_light("Rim top", RIM_LIGHT_POWER, RIM_LIGHT_SIZE * 3,
                    (0, 2.2, 1.4), (0, 0, 0.2), RIM_LIGHT_COLOR, size_y=RIM_LIGHT_SIZE * 0.4)
-    add_area_light("Contorno abajo", RIM_LIGHT_POWER * 0.6, RIM_LIGHT_SIZE * 3,
+    add_area_light("Rim bottom", RIM_LIGHT_POWER * 0.6, RIM_LIGHT_SIZE * 3,
                    (0, 2.2, -1.4), (0, 0, -0.2), RIM_LIGHT_COLOR, size_y=RIM_LIGHT_SIZE * 0.4)
-    add_area_light("Contorno izquierda", RIM_LIGHT_POWER * 0.7, RIM_LIGHT_SIZE,
+    add_area_light("Rim left", RIM_LIGHT_POWER * 0.7, RIM_LIGHT_SIZE,
                    (-L * 0.75, 1.6, 0.6), (-L * 0.4, 0, 0), RIM_LIGHT_COLOR)
-    add_area_light("Contorno derecha", RIM_LIGHT_POWER * 0.7, RIM_LIGHT_SIZE,
+    add_area_light("Rim right", RIM_LIGHT_POWER * 0.7, RIM_LIGHT_SIZE,
                    (L * 0.75, 1.6, 0.6), (L * 0.4, 0, 0), RIM_LIGHT_COLOR)
 
 
 def setup_camera():
-    cam_data = bpy.data.cameras.new("Camara")
-    cam = bpy.data.objects.new("Camara", cam_data)
+    cam_data = bpy.data.cameras.new("Camera")
+    cam = bpy.data.objects.new("Camera", cam_data)
     bpy.context.collection.objects.link(cam)
-    cam.rotation_euler = (math.pi / 2, 0, 0)    # mira hacia +Y
+    cam.rotation_euler = (math.pi / 2, 0, 0)    # looks toward +Y
     frame_w = TOTAL_LENGTH / FRAME_FILL
     if CAMERA_ORTHO:
         cam_data.type = "ORTHO"
@@ -575,7 +575,7 @@ def setup_render():
     cy.caustics_refractive = True
     cy.caustics_reflective = True
     cy.sample_clamp_indirect = 20.0
-    # "Standard" para que el fondo salga exactamente #0B0D11
+    # "Standard" so the background comes out exactly #0B0D11
     sc.view_settings.view_transform = "Standard"
     sc.view_settings.look = "None"
     sc.view_settings.exposure = 0.0
@@ -596,19 +596,19 @@ def setup_render():
                     for d in prefs.devices:
                         d.use = d.type == backend
                     cy.device = "GPU"
-                    log("Render en GPU (%s)" % backend)
+                    log("Rendering on GPU (%s)" % backend)
                     break
         except Exception as e:  # noqa: BLE001
-            log("No pude activar la GPU (%s); uso CPU" % e)
+            log("Could not enable the GPU (%s); using CPU" % e)
     if cy.device == "CPU":
-        log("Render en CPU")
+        log("Rendering on CPU")
 
 
 def output_path():
     if not bpy.data.filepath:
         blend = os.path.join(os.path.expanduser("~"), "entropia_logo.blend")
         bpy.ops.wm.save_as_mainfile(filepath=blend)
-        log("El .blend no estaba guardado; lo guardé en " + blend)
+        log("The .blend was not saved; saved it to " + blend)
     base = os.path.splitext(bpy.data.filepath)[0]
     return base + OUTPUT_SUFFIX
 
@@ -627,12 +627,12 @@ def main():
     if RENDER_AT_END:
         path = output_path()
         bpy.context.scene.render.filepath = path
-        log("Renderizando %dx%d (%d%%), %d muestras..."
+        log("Rendering %dx%d (%d%%), %d samples..."
             % (RES_X, RES_Y, RENDER_PERCENT, SAMPLES))
         bpy.ops.render.render(write_still=True)
-        log("Listo: " + path)
+        log("Done: " + path)
     else:
-        log("Escena armada (RENDER_AT_END = False).")
+        log("Scene built (RENDER_AT_END = False).")
 
 
 main()

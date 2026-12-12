@@ -1,24 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Conversación lista para exportar, independiente de la plataforma, y el
- * traductor desde la respuesta JSON de claude.ai. Funciones puras: se prueban
- * sin navegador.
+ * Platform-independent conversation ready to export, and the converter from
+ * claude.ai's JSON response. Pure functions: tested without a browser.
  */
 
 export type Role = 'user' | 'assistant';
 
 export interface Message {
   role: Role;
-  /** Texto en Markdown, tal como lo escribió la persona o el modelo. */
+  /** Markdown text, as the person or the model wrote it. */
   text: string;
-  /** Marca de tiempo ISO, si la plataforma la da. */
+  /** ISO timestamp, if the platform provides one. */
   createdAt?: string;
 }
 
 export interface Conversation {
   title: string;
   url: string;
-  /** Nombre del modelo en los encabezados del archivo ("Claude", "ChatGPT"). */
+  /** Model name used in the file's headings ("Claude", "ChatGPT"). */
   assistantName: string;
   messages: Message[];
 }
@@ -26,9 +25,9 @@ export interface Conversation {
 /* ---------- claude.ai ---------- */
 
 /**
- * Forma (parcial) de GET /api/organizations/{org}/chat_conversations/{id}
- * ?tree=true&rendering_mode=messages. Es una API interna de claude.ai: todo se
- * trata como opcional y se valida al leerlo.
+ * (Partial) shape of GET /api/organizations/{org}/chat_conversations/{id}
+ * ?tree=true&rendering_mode=messages. It is an internal claude.ai API:
+ * everything is treated as optional and validated when read.
  */
 interface ClaudeBlock {
   type?: string;
@@ -55,9 +54,9 @@ interface ClaudeConversation {
 export const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
 /**
- * Rama visible de la conversación: desde la hoja actual se sube por
- * parent_message_uuid. Si no se puede (falta la hoja o hay un hueco), se usa el
- * orden en que vienen los mensajes.
+ * Visible branch of the conversation: walk up parent_message_uuid from the
+ * current leaf. If that fails (missing leaf or a gap), fall back to the order
+ * the messages come in.
  */
 function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
   const all = conv.chat_messages ?? [];
@@ -76,7 +75,7 @@ function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
 }
 
 export function fence(label: string, body: string, lang = ''): string {
-  // Una valla más larga que cualquier secuencia de ``` que haya dentro.
+  // A fence longer than any run of ``` inside.
   const longest = Math.max(2, ...[...body.matchAll(/`+/g)].map((m) => m[0].length));
   const ticks = '`'.repeat(longest + 1);
   return `**${label}**\n\n${ticks}${lang}\n${body.replace(/\n$/, '')}\n${ticks}`;
@@ -86,14 +85,14 @@ interface Artifact {
   content: string;
   title?: string;
   language?: string;
-  /** Bloque que dejó el contenido final: ahí se muestra el artefacto. */
+  /** Block that left the final content: the artifact is shown there. */
   last?: ClaudeBlock;
 }
 
 /**
- * Los artefactos se crean y luego se editan con bloques "update" (old_str →
- * new_str). Se reconstruye su versión final y se muestra una sola vez, en el
- * último bloque que lo tocó.
+ * Artifacts are created and then edited with "update" blocks (old_str →
+ * new_str). Their final version is rebuilt and shown once, in the last block
+ * that touched it.
  */
 function collectArtifacts(messages: ClaudeMessage[]): Map<string, Artifact> {
   const map = new Map<string, Artifact>();
@@ -135,11 +134,11 @@ function blockText(b: ClaudeBlock, artifacts: Map<string, Artifact>): string {
     const ext = /\.([a-z0-9]+)$/i.exec(path)?.[1]?.toLowerCase() ?? '';
     return fence(`File: ${path.split('/').pop()}`, text, ext === 'md' ? 'markdown' : ext);
   }
-  // Búsquedas web, ejecución de código, razonamiento, etc. no se exportan.
+  // Web searches, code execution, reasoning, etc. are not exported.
   return '';
 }
 
-/** Traduce la respuesta de claude.ai a una Conversation. */
+/** Converts claude.ai's response into a Conversation. */
 export function parseClaudeConversation(json: unknown, url: string): Conversation {
   const conv = (json ?? {}) as ClaudeConversation;
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');

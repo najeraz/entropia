@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Operaciones puras sobre EntropiaData. No tocan el almacenamiento: reciben
- * los datos y devuelven una copia nueva. Así se prueban sin navegador.
+ * Pure operations on EntropiaData. They don't touch storage: they take the
+ * data and return a new copy, so they can be tested without a browser.
  */
 import {
   type ChatItem,
@@ -16,7 +16,7 @@ import {
 
 const now = () => Date.now();
 
-/** Nombre limpio de carpeta. Lanza si queda vacío. */
+/** Clean folder name. Throws if it ends up empty. */
 function cleanName(name: string): string {
   const n = name.trim();
   if (!n) throw new Error('empty name');
@@ -39,7 +39,7 @@ export function itemsIn(data: EntropiaData, folderId: Id | null): Item[] {
     .sort((a, b) => a.order - b.order);
 }
 
-/** true si `folderId` es `ancestorId` o está dentro de él. */
+/** true if `folderId` is `ancestorId` or is inside it. */
 export function isWithin(data: EntropiaData, folderId: Id | null, ancestorId: Id): boolean {
   let cur = folderId;
   while (cur !== null) {
@@ -76,7 +76,7 @@ export function renameFolder(data: EntropiaData, id: Id, name: string): Entropia
   };
 }
 
-/** Mueve una carpeta (drag & drop). Impide meter una carpeta dentro de sí misma. */
+/** Moves a folder (drag & drop). Prevents moving a folder into itself. */
 export function moveFolder(
   data: EntropiaData,
   id: Id,
@@ -99,8 +99,8 @@ export function moveFolder(
 }
 
 /**
- * Borra una carpeta. Su contenido (subcarpetas y elementos) sube a la carpeta
- * padre: borrar una carpeta nunca borra chats.
+ * Deletes a folder. Its contents (subfolders and items) move up to the parent
+ * folder: deleting a folder never deletes chats.
  */
 export function deleteFolder(data: EntropiaData, id: Id): EntropiaData {
   const f = data.folders[id];
@@ -174,13 +174,13 @@ export function removeItem(data: EntropiaData, id: Id): EntropiaData {
   return { ...data, items };
 }
 
-/** Carpeta con su profundidad, para pintar el árbol en una lista plana. */
+/** Folder with its depth, to render the tree as a flat list. */
 export interface FlatFolder {
   folder: Folder;
   depth: number;
 }
 
-/** Todas las carpetas en orden de árbol (padre antes que hijas). */
+/** All folders in tree order (parent before children). */
 export function flattenFolders(data: EntropiaData): FlatFolder[] {
   const out: FlatFolder[] = [];
   const walk = (parentId: Id | null, depth: number) => {
@@ -196,8 +196,8 @@ export function flattenFolders(data: EntropiaData): FlatFolder[] {
 export type ChatRef = Pick<ChatItem, 'platform' | 'externalId' | 'url' | 'title'>;
 
 /**
- * Pone un chat en una carpeta (null = sin carpeta). Si el chat ya estaba
- * guardado lo mueve y actualiza su título; si no, lo crea.
+ * Puts a chat in a folder (null = no folder). If the chat was already saved
+ * it is moved and its title updated; otherwise it is created.
  */
 export function assignChat(
   data: EntropiaData,
@@ -218,7 +218,7 @@ export function assignChat(
   return [{ ...moved, items: { ...moved.items, [item.id]: item } }, item];
 }
 
-/** Búsqueda por título (sin distinguir mayúsculas ni acentos). */
+/** Title search (case- and accent-insensitive). */
 export function searchByTitle(data: EntropiaData, query: string): Item[] {
   const norm = (s: string) =>
     s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -228,9 +228,9 @@ export function searchByTitle(data: EntropiaData, query: string): Item[] {
 }
 
 /**
- * Quita un chat de su carpeta. Fuera de una carpeta el chat no se muestra en
- * ningún sitio, así que se borra su registro (el chat de la plataforma no se
- * toca).
+ * Removes a chat from its folder. Outside a folder the chat isn't shown
+ * anywhere, so its record is deleted (the chat on the platform is left
+ * untouched).
  */
 export function unassignChat(
   data: EntropiaData,
@@ -242,9 +242,9 @@ export function unassignChat(
 }
 
 /**
- * Actualiza el título guardado de un chat (claude.ai lo pone o lo cambia
- * después de crearlo). Devuelve los mismos datos si no hay nada que cambiar,
- * para no guardar en vano.
+ * Updates a chat's saved title (claude.ai sets or changes it after the chat
+ * is created). Returns the same data if nothing changed, to avoid a needless
+ * save.
  */
 export function updateChatTitle(
   data: EntropiaData,
@@ -271,10 +271,10 @@ export type DragRef =
   | { kind: 'chat'; chat: ChatRef };
 
 /**
- * ¿Se puede soltar `ref` en la carpeta `target`? (null = nivel superior).
- * - Una carpeta no puede entrar en sí misma ni en una descendiente.
- * - Un elemento necesita carpeta: fuera de una no se muestra en ningún sitio.
- * - Soltar donde ya está no cuenta como movimiento.
+ * Can `ref` be dropped on folder `target`? (null = top level).
+ * - A folder can't go into itself or one of its descendants.
+ * - An item needs a folder: outside one it isn't shown anywhere.
+ * - Dropping where it already is doesn't count as a move.
  * - A chat from the site goes into a folder; if already saved elsewhere, it moves.
  */
 export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): boolean {
@@ -293,7 +293,7 @@ export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): bo
   return !!it && target !== null && it.folderId !== target;
 }
 
-/** Aplica un arrastrar y soltar. Devuelve los mismos datos si no es válido. */
+/** Applies a drag and drop. Returns the same data if it isn't valid. */
 export function drop(data: EntropiaData, ref: DragRef, target: Id | null): EntropiaData {
   if (!canDrop(data, ref, target)) return data;
   if (ref.kind === 'chat') return assignChat(data, ref.chat, target)[0];
@@ -302,7 +302,7 @@ export function drop(data: EntropiaData, ref: DragRef, target: Id | null): Entro
     : moveItem(data, ref.id, target);
 }
 
-/** Nombres de las carpetas desde el nivel superior hasta `folderId` incluida. */
+/** Folder names from the top level down to `folderId`, inclusive. */
 export function folderPath(data: EntropiaData, folderId: Id | null): string[] {
   const names: string[] = [];
   let cur = folderId;
@@ -316,9 +316,8 @@ export function folderPath(data: EntropiaData, folderId: Id | null): string[] {
 }
 
 /**
- * Chats guardados cuyo título contiene `query`, por título. Con `platform`
- * solo los de esa plataforma; con null, los de todas (las carpetas son
- * compartidas).
+ * Saved chats whose title contains `query`, sorted by title. With `platform`,
+ * only that platform's chats; with null, all of them (folders are shared).
  */
 export function searchChats(
   data: EntropiaData,

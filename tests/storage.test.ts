@@ -12,14 +12,14 @@ it('returns an empty, versioned model when nothing is stored', async () => {
 });
 
 it('persists data in storage.local under the entropia key', async () => {
-  await update((d) => createFolder(d, 'Trabajo')[0]);
+  await update((d) => createFolder(d, 'Work')[0]);
   const raw = await fakeBrowser.storage.local.get('entropia');
   expect(Object.values((raw.entropia as any).folders)).toHaveLength(1);
 });
 
 it('round-trips folders and items of every kind', async () => {
   let d = emptyData();
-  const [d1, f] = createFolder(d, 'Trabajo');
+  const [d1, f] = createFolder(d, 'Work');
   d = d1;
   [d] = addItem(d, { kind: 'chat', platform: 'claude', externalId: 'c1', url: 'u', title: 'Chat', folderId: f.id });
   [d] = addItem(d, { kind: 'link', url: 'https://example.com', title: 'Doc', folderId: f.id });

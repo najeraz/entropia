@@ -1,17 +1,17 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Sigue el chat abierto a partir de la URL. Las plataformas son SPAs (cambian
- * de chat sin recargar), así que quien lo use debe llamar a `check()` cuando
- * cambie la URL. No toca el DOM de la plataforma: solo lee la URL.
+ * Tracks the open chat from the URL. The platforms are SPAs (they switch
+ * chats without reloading), so callers must call `check()` whenever the URL
+ * changes. It never touches the platform's DOM: it only reads the URL.
  */
 import type { PlatformAdapter } from './platforms/types';
 
 export interface ChatTracker {
-  /** Id del chat abierto, o null si no hay ninguno. */
+  /** Id of the open chat, or null if there is none. */
   current(): string | null;
   /**
-   * Relee la URL (o usa `href` si se pasa); avisa a los suscriptores solo si
-   * cambió el chat.
+   * Re-reads the URL (or uses `href` if given); notifies subscribers only if
+   * the chat changed.
    */
   check(href?: string): void;
   subscribe(cb: (chatId: string | null) => void): () => void;
