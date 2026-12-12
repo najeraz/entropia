@@ -852,6 +852,17 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   // drag preview stays on top of the panel (see .site-drag). Over a folder the
   // panel comes back on top so the preview row in that folder is visible.
   const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
+  // Over a folder the preview row already shows where the chat lands, so the
+  // site's own preview is hidden. claude.ai draws it inside a fixed layer
+  // marked data-drag-chrome; if that changes, the preview simply stays.
+  const overFolder = dnd.dragging?.kind === 'chat' && dnd.over !== undefined;
+  useEffect(() => {
+    if (!overFolder) return;
+    const style = document.createElement('style');
+    style.textContent = '[data-drag-chrome] { visibility: hidden !important; }';
+    document.head.append(style);
+    return () => style.remove();
+  }, [overFolder]);
   const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
