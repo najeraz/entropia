@@ -2,9 +2,9 @@
 /**
  * Panel flotante: árbol de carpetas y subcarpetas (crear, renombrar, borrar),
  * chats guardados en cada carpeta (abrir, quitar) y selector para poner el
- * chat abierto en una carpeta o sacarlo de ella. Layout provisional y
- * sencillo: el diseño definitivo se hace aparte. Sin arrastrar y soltar ni
- * búsqueda todavía.
+ * chat abierto en una carpeta o sacarlo de ella. Chats y carpetas se mueven
+ * arrastrando y soltando (HTML5 nativo). Layout provisional y sencillo: el
+ * diseño definitivo se hace aparte. Sin búsqueda todavía.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
@@ -12,10 +12,13 @@ import type { ChatTracker } from '@/lib/chat-tracker';
 import type { PlatformAdapter } from '@/lib/platforms/types';
 import { loadData, update, watchData } from '@/lib/storage';
 import {
+  type DragRef,
   assignChat,
+  canDrop,
   childFolders,
   createFolder,
   deleteFolder,
+  drop,
   findChat,
   flattenFolders,
   itemsIn,
@@ -97,6 +100,69 @@ function NameInput({
   );
 }
 
+/**
+ * Estado y manejadores de arrastrar y soltar. Lo arrastrado se guarda aquí y
+ * no en dataTransfer porque durante dragover el navegador no deja leerlo.
+ */
+interface Dnd {
+  dragging: DragRef | null;
+  /** Carpeta resaltada como destino; null = nivel superior; undefined = ninguna. */
+  over: Id | null | undefined;
+  sourceProps: (ref: DragRef, label: string) => Record<string, unknown>;
+  targetProps: (target: Id | null) => Record<string, unknown>;
+  /** Quita el resaltado (el puntero salió del panel). */
+  clearOver: () => void;
+}
+
+function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => void): Dnd {
+  const [dragging, setDragging] = useState<DragRef | null>(null);
+  const [over, setOver] = useState<Id | null | undefined>(undefined);
+  const end = () => {
+    setDragging(null);
+    setOver(undefined);
+  };
+  return {
+    dragging,
+    over,
+    clearOver: () => setOver(undefined),
+    sourceProps: (ref, label) => ({
+      draggable: true,
+      onDragStart: (e: DragEvent) => {
+        e.stopPropagation();
+        if (e.dataTransfer) {
+          e.dataTransfer.effectAllowed = 'move';
+          e.dataTransfer.setData('text/plain', label);
+        }
+        // Cambiar el DOM dentro de dragstart puede cancelar el arrastre en Chrome.
+        setTimeout(() => setDragging(ref), 0);
+      },
+      onDragEnd: end,
+    }),
+    targetProps: (target) => ({
+      onDragOver: (e: DragEvent) => {
+        if (!dragging) return;
+        // El destino más interno decide, aunque no acepte: así no se resalta
+        // la carpeta de fuera al pasar por una que no vale.
+        e.stopPropagation();
+        if (data && canDrop(data, dragging, target)) {
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          setOver(target);
+        } else {
+          setOver(undefined);
+        }
+      },
+      onDrop: (e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const ref = dragging;
+        end();
+        if (ref) update((d) => drop(d, ref, target)).then(() => onDropped(target));
+      },
+    }),
+  };
+}
+
 interface TreeProps {
   data: EntropiaData;
   chatId: string | null;
@@ -104,6 +170,7 @@ interface TreeProps {
   setEditing: (e: Editing) => void;
   collapsed: Set<Id>;
   toggle: (id: Id) => void;
+  dnd: Dnd;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -138,9 +205,14 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const hasContent = chats.length > 0 || childFolders(data, folder.id).length > 0;
   const renaming = editing?.kind === 'rename' && editing.id === folder.id;
   const deleting = editing?.kind === 'delete' && editing.id === folder.id;
+  const { dnd } = p;
+  const isDragged = dnd.dragging?.kind === 'folder' && dnd.dragging.id === folder.id;
+  const rowClass = ['row', dnd.over === folder.id && 'drop-target', isDragged && 'dragging']
+    .filter(Boolean)
+    .join(' ');
 
   return (
-    <li>
+    <li {...dnd.targetProps(folder.id)}>
       {renaming ? (
         <NameInput
           initial={folder.name}
@@ -151,7 +223,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           onCancel={() => setEditing(null)}
         />
       ) : (
-        <div class="row">
+        <div class={rowClass} {...dnd.sourceProps({ kind: 'folder', id: folder.id }, folder.name)}>
           <button
             type="button"
             class="twisty"
@@ -224,8 +296,19 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           {chats.length > 0 && (
             <ul class="chats">
               {chats.map((c) => (
-                <li key={c.id} class={c.externalId === p.chatId ? 'current' : undefined}>
-                  <a href={c.url} title={c.title || c.url}>
+                <li
+                  key={c.id}
+                  class={
+                    [
+                      c.externalId === p.chatId && 'current',
+                      dnd.dragging?.kind === 'item' && dnd.dragging.id === c.id && 'dragging',
+                    ]
+                      .filter(Boolean)
+                      .join(' ') || undefined
+                  }
+                  {...dnd.sourceProps({ kind: 'item', id: c.id }, c.title || c.url)}
+                >
+                  <a href={c.url} title={c.title || c.url} draggable={false}>
                     {c.title || t('untitledChat')}
                   </a>
                   <button
@@ -321,6 +404,12 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const chatId = useChatId(tracker);
   const data = useData();
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
+  // Al soltar dentro de una carpeta cerrada se abre para ver el resultado.
+  const dnd = useDnd(data, (target) => {
+    if (target !== null && collapsed.has(target)) toggle(target);
+  });
+  const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
+  const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
   const toggle = (id: Id) =>
     setCollapsed((prev) => {
@@ -333,7 +422,16 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   return (
     <>
       {open && (
-        <section class="panel" role="dialog" aria-label={t('extName')}>
+        <section
+          class="panel"
+          role="dialog"
+          aria-label={t('extName')}
+          // Los arrastres del panel no deben llegar a claude.ai (su zona para soltar archivos).
+          onDragEnter={(e) => e.stopPropagation()}
+          onDragOver={(e) => e.stopPropagation()}
+          onDragLeave={(e) => e.stopPropagation()}
+          onDrop={(e) => e.stopPropagation()}
+        >
           <header class="panel-header">
             <h1>{t('extName')}</h1>
             <button
@@ -353,7 +451,14 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               ×
             </button>
           </header>
-          <div class="panel-body">
+          <div
+            class="panel-body"
+            {...dnd.targetProps(null)}
+            onDragLeave={(e: DragEvent) => {
+              const to = e.relatedTarget as Node | null;
+              if (!to || !(e.currentTarget as Node).contains(to)) dnd.clearOver();
+            }}
+          >
             {isEmpty && editing?.kind !== 'create' && <p class="empty">{t('emptyFolders')}</p>}
             {data && (
               <FolderList
@@ -364,7 +469,13 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
                 setEditing={setEditing}
                 collapsed={collapsed}
                 toggle={toggle}
+                dnd={dnd}
               />
+            )}
+            {showRootZone && (
+              <div class={dnd.over === null ? 'root-drop drop-target' : 'root-drop'}>
+                {t('dropToTopLevel')}
+              </div>
             )}
           </div>
           <footer class="panel-footer">

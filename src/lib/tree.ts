@@ -260,3 +260,31 @@ export function updateChatTitle(
     items: { ...data.items, [existing.id]: { ...existing, title: clean, updatedAt: now() } },
   };
 }
+
+/** Lo que se está arrastrando en el panel: una carpeta o un elemento. */
+export type DragRef = { kind: 'folder'; id: Id } | { kind: 'item'; id: Id };
+
+/**
+ * ¿Se puede soltar `ref` en la carpeta `target`? (null = nivel superior).
+ * - Una carpeta no puede entrar en sí misma ni en una descendiente.
+ * - Un elemento necesita carpeta: fuera de una no se muestra en ningún sitio.
+ * - Soltar donde ya está no cuenta como movimiento.
+ */
+export function canDrop(data: EntropiaData, ref: DragRef, target: Id | null): boolean {
+  if (target !== null && !data.folders[target]) return false;
+  if (ref.kind === 'folder') {
+    const f = data.folders[ref.id];
+    if (!f || f.parentId === target) return false;
+    return target === null || !isWithin(data, target, ref.id);
+  }
+  const it = data.items[ref.id];
+  return !!it && target !== null && it.folderId !== target;
+}
+
+/** Aplica un arrastrar y soltar. Devuelve los mismos datos si no es válido. */
+export function drop(data: EntropiaData, ref: DragRef, target: Id | null): EntropiaData {
+  if (!canDrop(data, ref, target)) return data;
+  return ref.kind === 'folder'
+    ? moveFolder(data, ref.id, target)
+    : moveItem(data, ref.id, target);
+}

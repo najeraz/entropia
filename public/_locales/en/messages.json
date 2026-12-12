@@ -22,5 +22,6 @@
   "deleteConfirm": {"message": "Delete “$NAME$”?", "placeholders": {"name": {"content": "$1"}}},
   "noFolder": {"message": "No folder"},
   "untitledChat": {"message": "Untitled chat"},
-  "removeFromFolder": {"message": "Remove from folder"}
+  "removeFromFolder": {"message": "Remove from folder"},
+  "dropToTopLevel": {"message": "Drop here to move to the top level"}
 }
