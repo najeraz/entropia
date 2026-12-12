@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Textos de la interfaz. Viven en public/_locales/{es,en}/messages.json;
- * Chrome elige el idioma del navegador y cae a inglés si no hay traducción.
+ * UI strings. They live in public/_locales/{es,en}/messages.json; Chrome
+ * picks the browser's language and falls back to English when a translation
+ * is missing.
  */
 import { browser } from '#imports';
 

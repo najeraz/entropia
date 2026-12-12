@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/** Textos traducidos que llevan los archivos exportados. */
+/** Translated strings included in exported files. */
 import { browser } from '#imports';
 import type { Conversation } from './conversation';
 import type { ExportLabels } from './export';
@@ -14,7 +14,7 @@ export function exportLabels(
     timeStyle: 'short',
   });
   return {
-    // El nombre del modelo es una marca: va tal cual, sin traducir.
+    // The model name is a brand: used as is, not translated.
     roles: { user: t('roleUser'), assistant: conv.assistantName },
     untitled: t('untitledChat'),
     source: t('exportSource', [conv.url, date]),

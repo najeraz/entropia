@@ -2,22 +2,23 @@
 import type { PlatformId } from '../model';
 import type { Conversation } from '../conversation';
 
-/** Lo que cada plataforma (Claude, ChatGPT) tiene que saber resolver. */
+/** What each platform (Claude, ChatGPT) must be able to resolve. */
 export interface PlatformAdapter {
   id: PlatformId;
-  /** Nombre de la plataforma tal como se muestra (marca: no se traduce). */
+  /** Platform name as displayed (a brand: not translated). */
   name: string;
-  /** Sitio donde vive, para los mensajes de error ("claude.ai"). */
+  /** Site it lives on, for error messages ("claude.ai"). */
   site: string;
   matches: string[];
-  /** Id del chat abierto según la URL, o null si no hay chat abierto. */
+  /** Id of the open chat from the URL, or null if no chat is open. */
   chatIdFromUrl(url: URL): string | null;
   chatUrl(externalId: string): string;
-  /** Título del chat abierto, leído del DOM. */
+  /** Title of the open chat, read from the DOM. */
   currentTitle(doc: Document): string | null;
   /**
-   * Descarga la conversación completa (rama visible) para exportarla. Usa la
-   * sesión que la persona ya tiene abierta en el sitio; nada sale a terceros.
+   * Downloads the full conversation (visible branch) for export. Uses the
+   * session the person already has open on the site; nothing goes to third
+   * parties.
    */
   fetchConversation(externalId: string): Promise<Conversation>;
 }

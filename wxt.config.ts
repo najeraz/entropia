@@ -8,10 +8,10 @@ export default defineConfig({
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    // Solo almacenamiento local: sin servidor, sin cuentas, sin telemetría.
+    // Local storage only: no server, no accounts, no telemetry.
     permissions: ['storage'],
-    // Solo las plataformas soportadas. Cada plataforma nueva se añade aquí y en
-    // su content script.
+    // Supported platforms only. Each new platform is added here and in its
+    // content script.
     host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
   },
   vite: () => ({

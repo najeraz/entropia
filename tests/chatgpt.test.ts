@@ -40,7 +40,7 @@ describe('ChatGPT adapter (KAN-19)', () => {
 
 type Node = { id: string; parent: string | null; message: unknown };
 
-/** Árbol de ChatGPT a partir de una lista lineal de mensajes (cada uno hijo del anterior). */
+/** ChatGPT tree from a linear list of messages (each one a child of the previous). */
 function conversation(messages: unknown[], title = 'Plan') {
   const mapping: Record<string, Node> = { root: { id: 'root', parent: null, message: null } };
   let parent = 'root';

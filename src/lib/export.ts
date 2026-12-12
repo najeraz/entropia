@@ -1,24 +1,23 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Exportación de una conversación: Markdown (descarga directa) y el HTML que
- * la página de impresión convierte en PDF (render.ts). Funciones puras, salvo
- * download().
+ * Conversation export: Markdown (direct download) and the HTML that the print
+ * page turns into a PDF (render.ts). Pure functions, except download().
  */
 import type { Conversation, Role } from './conversation';
 
 export type ExportFormat = 'markdown' | 'pdf';
 
 export interface ExportLabels {
-  /** Encabezado de cada turno según quién habla. */
+  /** Heading for each turn, by speaker. */
   roles: Record<Role, string>;
   untitled: string;
-  /** "Exported from <url> on <date>" ya traducido. */
+  /** "Exported from <url> on <date>", already translated. */
   source: string;
 }
 
 /**
- * Markdown del chat. Cada turno es un encabezado de nivel 2 y el contenido del
- * modelo se deja tal cual (ya es Markdown: bloques de código incluidos).
+ * Chat as Markdown. Each turn is a level-2 heading and the model's content is
+ * left as is (it is already Markdown, code blocks included).
  */
 export function toMarkdown(conv: Conversation, labels: ExportLabels): string {
   const out = [`# ${conv.title || labels.untitled}`, '', `> ${labels.source}`, ''];
@@ -28,7 +27,7 @@ export function toMarkdown(conv: Conversation, labels: ExportLabels): string {
   return out.join('\n');
 }
 
-/** Nombre de archivo válido en Windows, macOS y Linux. */
+/** File name valid on Windows, macOS and Linux. */
 export function fileName(title: string, ext: string, fallback = 'chat'): string {
   const base =
     title
@@ -41,7 +40,7 @@ export function fileName(title: string, ext: string, fallback = 'chat'): string 
   return `${base}.${ext}`;
 }
 
-/** Descarga un texto como archivo desde la página actual. */
+/** Downloads a text as a file from the current page. */
 export function download(name: string, text: string, type = 'text/markdown'): void {
   const url = URL.createObjectURL(new Blob([text], { type: `${type};charset=utf-8` }));
   const a = document.createElement('a');
