@@ -302,13 +302,19 @@ export function folderPath(data: EntropiaData, folderId: Id | null): string[] {
   return names;
 }
 
-/** Chats guardados de una plataforma cuyo título contiene `query`, por título. */
+/**
+ * Chats guardados cuyo título contiene `query`, por título. Con `platform`
+ * solo los de esa plataforma; con null, los de todas (las carpetas son
+ * compartidas).
+ */
 export function searchChats(
   data: EntropiaData,
-  platform: ChatItem['platform'],
+  platform: ChatItem['platform'] | null,
   query: string,
 ): ChatItem[] {
   return searchByTitle(data, query)
-    .filter((i): i is ChatItem => i.kind === 'chat' && i.platform === platform)
+    .filter(
+      (i): i is ChatItem => i.kind === 'chat' && (platform === null || i.platform === platform),
+    )
     .sort((a, b) => a.title.localeCompare(b.title));
 }

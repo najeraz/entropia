@@ -2,9 +2,13 @@
 import type { PlatformId } from '../model';
 import type { Conversation } from '../conversation';
 
-/** Lo que cada plataforma (Claude, luego ChatGPT) tiene que saber resolver. */
+/** Lo que cada plataforma (Claude, ChatGPT) tiene que saber resolver. */
 export interface PlatformAdapter {
   id: PlatformId;
+  /** Nombre de la plataforma tal como se muestra (marca: no se traduce). */
+  name: string;
+  /** Sitio donde vive, para los mensajes de error ("claude.ai"). */
+  site: string;
   matches: string[];
   /** Id del chat abierto según la URL, o null si no hay chat abierto. */
   chatIdFromUrl(url: URL): string | null;

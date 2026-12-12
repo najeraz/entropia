@@ -32,11 +32,12 @@
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
   "exporting": {"message": "Exporting…"},
-  "exportError": {"message": "Could not export the chat ($ERROR$). Reload claude.ai and try again.", "placeholders": {"error": {"content": "$1"}}},
+  "exportError": {"message": "Could not export the chat ($ERROR$). Reload $SITE$ and try again.", "placeholders": {"error": {"content": "$1"}, "site": {"content": "$2"}}},
   "roleUser": {"message": "You"},
-  "roleAssistant": {"message": "Claude"},
   "exportSource": {"message": "Exported from $URL$ on $DATE$ with Entropía.", "placeholders": {"url": {"content": "$1"}, "date": {"content": "$2"}}},
   "printHint": {"message": "In the print dialog, choose “Save as PDF” as the destination."},
   "printAgain": {"message": "Print or save as PDF"},
-  "printMissing": {"message": "Nothing to show. Export the chat again from the Entropía panel."}
+  "printMissing": {"message": "Nothing to show. Export the chat again from the Entropía panel."},
+  "otherPlatformChat": {"message": "Chat on $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
+  "exportOnOtherPlatform": {"message": "Open it on $PLATFORM$ to export it", "placeholders": {"platform": {"content": "$1"}}}
 }

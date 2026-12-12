@@ -25,7 +25,7 @@ time, and its saved title follows the title claude.ai gives it.
 - **Key files**
   - `src/lib/tree.ts`: `assignChat`, `unassignChat`, `updateChatTitle`,
     `findChat`, `itemsIn`.
-  - `src/entrypoints/claude.content/App.tsx`: `CurrentChat` (footer and
+  - `src/ui/App.tsx`: `CurrentChat` (footer and
     selector) and the chat list inside `FolderNode`.
   - `src/lib/platforms/claude.ts`: `chatUrl(id)` and `currentTitle(doc)`.
 - **Data:** a `ChatItem` in `EntropiaData.items` with `kind: 'chat'`,

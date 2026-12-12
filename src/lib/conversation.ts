@@ -18,6 +18,8 @@ export interface Message {
 export interface Conversation {
   title: string;
   url: string;
+  /** Nombre del modelo en los encabezados del archivo ("Claude", "ChatGPT"). */
+  assistantName: string;
   messages: Message[];
 }
 
@@ -50,7 +52,7 @@ interface ClaudeConversation {
   chat_messages?: ClaudeMessage[];
 }
 
-const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
+export const str = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
 /**
  * Rama visible de la conversación: desde la hoja actual se sube por
@@ -73,7 +75,7 @@ function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
   return branch.reverse();
 }
 
-function fence(label: string, body: string, lang = ''): string {
+export function fence(label: string, body: string, lang = ''): string {
   // Una valla más larga que cualquier secuencia de ``` que haya dentro.
   const longest = Math.max(2, ...[...body.matchAll(/`+/g)].map((m) => m[0].length));
   const ticks = '`'.repeat(longest + 1);
@@ -155,5 +157,5 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       .join('\n\n');
     if (text) messages.push({ role, text, createdAt: str(m.created_at) });
   }
-  return { title: str(conv.name)?.trim() ?? '', url, messages };
+  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages };
 }

@@ -13,7 +13,7 @@ import { takePrintJob } from '@/lib/print';
 import { t } from '@/lib/i18n';
 
 function render(conv: Conversation): string {
-  const labels = exportLabels(conv.url);
+  const labels = exportLabels(conv);
   const title = escapeHtml(conv.title || labels.untitled);
   const turns = conv.messages
     .map(

@@ -1,13 +1,15 @@
 # Entropía
 
 Folders for your AI chats. A Chrome extension that keeps everything in your
-browser: no accounts, no servers, no telemetry. First platform:
-[claude.ai](https://claude.ai).
+browser: no accounts, no servers, no telemetry. Works on
+[claude.ai](https://claude.ai) and [chatgpt.com](https://chatgpt.com), with one
+set of folders shared by both.
 
 ## Features
 
-On claude.ai, a fixed **E** button in the bottom-right corner opens Entropía's
-own floating panel. Claude's interface is left untouched.
+On claude.ai and chatgpt.com, a fixed **E** button in the bottom-right corner
+opens Entropía's own floating panel. The sites' own interfaces are left
+untouched.
 
 | Feature | Docs |
 | --- | --- |
@@ -17,6 +19,7 @@ own floating panel. Claude's interface is left untouched.
 | Drag chats between folders and folders into folders | [drag-and-drop.md](docs/features/drag-and-drop.md) |
 | Search saved chats by title | [search.md](docs/features/search.md) |
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
+| ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
 
 The final layout is being designed separately.
 
@@ -36,10 +39,11 @@ From source:
 1. Run `npm install` and `npm run build` (this creates `.output/chrome-mv3`).
 2. Open `chrome://extensions` and turn on "Developer mode" (top right).
 3. Click "Load unpacked" and pick the `.output/chrome-mv3` folder.
-4. Open or reload [claude.ai](https://claude.ai) and click the **E** button in the corner.
+4. Open or reload [claude.ai](https://claude.ai) or
+   [chatgpt.com](https://chatgpt.com) and click the **E** button in the corner.
 
 After each `npm run build`, click the extension's reload icon in
-`chrome://extensions` and reload claude.ai. With `npm run dev` this happens
+`chrome://extensions` and reload the site. With `npm run dev` this happens
 automatically.
 
 ## Development
@@ -55,24 +59,27 @@ npm test         # tests (Vitest)
 npm run compile  # type check
 ```
 
-Permissions: only `storage` and access to `https://claude.ai/*`. Exporting a
-chat reads it from claude.ai with your open session; nothing is sent anywhere
-else.
+Permissions: only `storage` and access to `https://claude.ai/*` and
+`https://chatgpt.com/*`. Exporting a chat reads it from its own site with your
+open session; nothing is sent anywhere else.
 
 ## Structure
 
 ```
 src/
-  entrypoints/claude.content/  claude.ai content script (Preact in Shadow DOM)
+  entrypoints/claude.content/  claude.ai content script (mounts the shared panel)
+  entrypoints/chatgpt.content/ chatgpt.com content script (mounts the shared panel)
   entrypoints/background.ts    service worker: setup and opening the print page
   entrypoints/print/           print page used to save a chat as PDF
+  ui/                          the panel: Preact in a Shadow DOM, shared by all platforms
   lib/chat-tracker.ts          tracks the open chat from the URL (SPA)
   lib/model.ts                 types: Folder and Item (chat | link | note)
   lib/tree.ts                  pure operations: create, move, delete, search
   lib/storage.ts               versioned persistence in chrome.storage.local
-  lib/conversation.ts          chat content for export, parsed from the platform
+  lib/conversation.ts          chat content for export, parsed from claude.ai
+  lib/chatgpt-conversation.ts  the same, parsed from chatgpt.com
   lib/export.ts                Markdown export and file names
-  lib/platforms/               one adapter per platform (claude.ts; ChatGPT later)
+  lib/platforms/               one adapter per platform (claude.ts, chatgpt.ts)
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings
 tests/                         unit tests

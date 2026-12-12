@@ -7,11 +7,16 @@
  * diseño definitivo se hace aparte. Un buscador arriba filtra los chats
  * guardados por título. El chat abierto o cualquier chat guardado se exporta a
  * Markdown (descarga) o a PDF (página de impresión de la extensión).
+ *
+ * El mismo panel sirve para todas las plataformas (claude.ai, chatgpt.com):
+ * las carpetas son compartidas y cada chat lleva su plataforma. Los chats de
+ * otra plataforma se marcan con su nombre y se abren en otra pestaña.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
 import type { ChatTracker } from '@/lib/chat-tracker';
 import type { PlatformAdapter } from '@/lib/platforms/types';
+import { platforms } from '@/lib/platforms';
 import { loadData, update, watchData } from '@/lib/storage';
 import {
   type DragRef,
@@ -78,7 +83,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
         const fetched = await adapter.fetchConversation(externalId);
         const conv = { ...fetched, title: fetched.title || fallbackTitle || '' };
         if (format === 'markdown') {
-          const labels = exportLabels(conv.url);
+          const labels = exportLabels(conv);
           download(fileName(conv.title || labels.untitled, 'md'), toMarkdown(conv, labels));
         } else {
           await requestPrint(conv);
@@ -118,6 +123,25 @@ function ExportButtons({
   );
 }
 
+/** Nombre de la plataforma de un chat que no es de la página actual. */
+function PlatformBadge({ chat, adapter }: { chat: ChatItem; adapter: PlatformAdapter }) {
+  if (chat.platform === adapter.id) return null;
+  const name = platforms[chat.platform]?.name ?? chat.platform;
+  return (
+    <span class="badge" title={t('otherPlatformChat', name)}>
+      {name}
+    </span>
+  );
+}
+
+/** Enlace a un chat guardado: los de otra plataforma se abren en otra pestaña. */
+function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
+  return chat.platform === adapter.id ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+}
+
+const isCurrent = (chat: ChatItem, adapter: PlatformAdapter, chatId: string | null) =>
+  chat.platform === adapter.id && chat.externalId === chatId;
+
 /** Campo de texto que guarda con Enter y cancela con Escape. */
 function NameInput({
   initial,
@@ -153,7 +177,7 @@ function NameInput({
         maxLength={120}
         onInput={(e) => setValue(e.currentTarget.value)}
         onKeyDown={(e) => {
-          // Que claude.ai no reciba las teclas mientras se escribe aquí.
+          // Que la plataforma no reciba las teclas mientras se escribe aquí.
           e.stopPropagation();
           if (e.key === 'Escape') onCancel();
         }}
@@ -240,6 +264,7 @@ interface TreeProps {
   toggle: (id: Id) => void;
   dnd: Dnd;
   exporter: Exporter;
+  adapter: PlatformAdapter;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -369,7 +394,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   key={c.id}
                   class={
                     [
-                      c.externalId === p.chatId && 'current',
+                      isCurrent(c, p.adapter, p.chatId) && 'current',
                       dnd.dragging?.kind === 'item' && dnd.dragging.id === c.id && 'dragging',
                     ]
                       .filter(Boolean)
@@ -377,13 +402,25 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   }
                   {...dnd.sourceProps({ kind: 'item', id: c.id }, c.title || c.url)}
                 >
-                  <a href={c.url} title={c.title || c.url} draggable={false}>
+                  <a
+                    href={c.url}
+                    title={c.title || c.url}
+                    draggable={false}
+                    {...chatLinkProps(c, p.adapter)}
+                  >
                     {c.title || t('untitledChat')}
                   </a>
+                  <PlatformBadge chat={c} adapter={p.adapter} />
                   <button
                     type="button"
                     class="icon chat-action"
-                    title={t('exportChat')}
+                    // Solo se puede leer un chat desde su propia plataforma.
+                    disabled={c.platform !== p.adapter.id}
+                    title={
+                      c.platform === p.adapter.id
+                        ? t('exportChat')
+                        : t('exportOnOtherPlatform', platforms[c.platform]?.name ?? c.platform)
+                    }
                     aria-label={t('exportChat')}
                     aria-expanded={editing?.kind === 'export' && editing.id === c.id}
                     onClick={() =>
@@ -439,7 +476,7 @@ function SearchBox({ value, onChange }: { value: string; onChange: (q: string) =
         maxLength={200}
         onInput={(e) => onChange(e.currentTarget.value)}
         onKeyDown={(e) => {
-          // Que claude.ai no reciba las teclas mientras se escribe aquí.
+          // Que la plataforma no reciba las teclas mientras se escribe aquí.
           e.stopPropagation();
           if (e.key === 'Escape') onChange('');
         }}
@@ -471,14 +508,18 @@ function SearchResults({
   chatId: string | null;
   adapter: PlatformAdapter;
 }) {
-  const results = searchChats(data, adapter.id, query);
+  // Las carpetas son compartidas: se busca en los chats de todas las plataformas.
+  const results = searchChats(data, null, query);
   if (results.length === 0) return <p class="empty">{t('noResults')}</p>;
   return (
     <ul class="results" aria-label={t('searchResults')}>
       {results.map((c) => (
-        <li key={c.id} class={c.externalId === chatId ? 'current' : undefined}>
-          <a href={c.url} title={c.title || c.url}>
-            <span class="result-title">{c.title || t('untitledChat')}</span>
+        <li key={c.id} class={isCurrent(c, adapter, chatId) ? 'current' : undefined}>
+          <a href={c.url} title={c.title || c.url} {...chatLinkProps(c, adapter)}>
+            <span class="result-title">
+              {c.title || t('untitledChat')}
+              <PlatformBadge chat={c} adapter={adapter} />
+            </span>
             <span class="result-path">{folderPath(data, c.folderId).join(' / ')}</span>
           </a>
         </li>
@@ -499,14 +540,14 @@ function CurrentChat({
   adapter: PlatformAdapter;
   exporter: Exporter;
 }) {
-  // claude.ai cambia <title> después de la URL; se relee cada segundo.
+  // La plataforma cambia <title> después de la URL; se relee cada segundo.
   const [pageTitle, setPageTitle] = useState(() => adapter.currentTitle(document));
   useEffect(() => {
     const timer = setInterval(() => setPageTitle(adapter.currentTitle(document)), 1000);
     return () => clearInterval(timer);
   }, [adapter]);
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
-  // claude.ai pone o cambia el título después de crear el chat: se mantiene al
+  // La plataforma pone o cambia el título después de crear el chat: se mantiene al
   // día el que está guardado para mostrarlo en el árbol.
   useEffect(() => {
     if (chatId && saved && pageTitle && saved.title !== pageTitle) {
@@ -561,12 +602,12 @@ function CurrentChat({
 }
 
 /** Estado de la última exportación: en curso o error. */
-function ExportStatus({ state }: { state: ExportState }) {
+function ExportStatus({ state, adapter }: { state: ExportState; adapter: PlatformAdapter }) {
   if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
   if (state.status === 'error')
     return (
       <p class="export-status error" role="alert">
-        {t('exportError', state.message)}
+        {t('exportError', [state.message, adapter.site])}
       </p>
     );
   return null;
@@ -605,7 +646,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           class="panel"
           role="dialog"
           aria-label={t('extName')}
-          // Los arrastres del panel no deben llegar a claude.ai (su zona para soltar archivos).
+          // Los arrastres del panel no deben llegar a la plataforma (su zona para soltar archivos).
           onDragEnter={(e) => e.stopPropagation()}
           onDragOver={(e) => e.stopPropagation()}
           onDragLeave={(e) => e.stopPropagation()}
@@ -659,6 +700,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
                 toggle={toggle}
                 dnd={dnd}
                 exporter={exporter}
+                adapter={adapter}
               />
             )}
             {showRootZone && !searching && (
@@ -671,7 +713,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
             {data && (
               <CurrentChat data={data} chatId={chatId} adapter={adapter} exporter={exporter} />
             )}
-            <ExportStatus state={exporter.state} />
+            <ExportStatus state={exporter.state} adapter={adapter} />
           </footer>
         </section>
       )}

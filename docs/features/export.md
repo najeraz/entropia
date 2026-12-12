@@ -54,7 +54,7 @@ with the session that is already open, and the file is created locally.
     conversation, renders it with a light document style, sets the tab title
     to the chat title (Chrome suggests it as the PDF file name) and opens the
     print dialog.
-  - `src/entrypoints/claude.content/App.tsx`: `useExporter`,
+  - `src/ui/App.tsx`: `useExporter`,
     `ExportButtons`, `ExportStatus`, the footer row and the **⤓** menu on
     saved chats (a new `export` kind in `Editing`).
 - **Data:** nothing new in `EntropiaData`. Chat content is never stored;
