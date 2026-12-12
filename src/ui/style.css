@@ -74,19 +74,6 @@ button {
   font-weight: 600;
 }
 
-.panel-header .brand-icon {
-  display: block;
-  width: 26px;
-  height: 26px;
-}
-
-.panel-header .brand-icon svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 20%;
-}
-
 .close {
   border: 0;
   background: none;
