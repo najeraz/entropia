@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Service worker mínimo: deja inicializado el almacenamiento al instalar y
- * abre la página de impresión cuando el panel exporta un chat a PDF.
+ * Minimal service worker: initializes storage on install and opens the
+ * print page when the panel exports a chat to PDF.
  */
 import { dataItem } from '@/lib/storage';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
@@ -9,7 +9,7 @@ import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     if (reason === 'install') {
-      // Escribe el documento vacío para que exista desde el primer momento.
+      // Write the empty document so it exists from the start.
       await dataItem.setValue(await dataItem.getValue());
     }
   });
@@ -21,6 +21,6 @@ export default defineBackground(() => {
       () => sendResponse({ ok: true }),
       (e: unknown) => sendResponse({ ok: false, error: String(e) }),
     );
-    return true; // respuesta asíncrona
+    return true; // async response
   });
 });

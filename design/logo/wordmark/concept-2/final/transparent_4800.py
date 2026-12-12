@@ -18,5 +18,5 @@ def save(rgb, path):
     raw = np.zeros((h, 1 + w * 8), np.uint8); raw[:, 1:] = np.frombuffer(d.tobytes(), np.uint8).reshape(h, w * 8)
     open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 16, 6, 0, 0, 0))
         + ch(b"sRGB", b"\0") + ch(b"IDAT", zlib.compress(raw.tobytes(), 6)) + ch(b"IEND", b""))
-save(hue, out + "_oscuro_transparente.png")
-save(ink, out + "_claro_transparente.png")
+save(hue, out + "_dark_transparent.png")
+save(ink, out + "_light_transparent.png")

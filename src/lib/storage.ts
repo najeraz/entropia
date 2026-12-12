@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Persistencia en chrome.storage.local (nunca sync ni servidores).
- * Un único documento versionado; las migraciones futuras van en `migrations`.
+ * Persistence in chrome.storage.local (never sync, never servers).
+ * A single versioned document; future migrations go in `migrations`.
  */
 import { storage } from '#imports';
 import { type EntropiaData, SCHEMA_VERSION, emptyData } from './model';
@@ -14,10 +14,10 @@ export const dataItem = storage.defineItem<EntropiaData>('local:entropia', {
 
 export const loadData = () => dataItem.getValue();
 
-/** Reemplaza el documento completo. */
+/** Replaces the whole document. */
 export const saveData = (data: EntropiaData) => dataItem.setValue(data);
 
-/** Lee, aplica `fn` y guarda. Uso: `await update(d => moveItem(d, id, folderId))`. */
+/** Reads, applies `fn` and saves. Usage: `await update(d => moveItem(d, id, folderId))`. */
 export async function update(fn: (data: EntropiaData) => EntropiaData): Promise<EntropiaData> {
   const next = fn(await loadData());
   await saveData(next);

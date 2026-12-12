@@ -16,16 +16,16 @@ def run(name, params, glass_only=False):
         assert src.count("\n    build_text(rng)\n") == 1
         src = src.replace("\n    build_text(rng)\n", "\n")
     blend = os.path.join(work, os.path.basename(out) + name + ".blend")
-    if not (os.environ.get("REUSE") and os.path.isfile(blend[:-6] + "_concepto2.png")):
+    if not (os.environ.get("REUSE") and os.path.isfile(blend[:-6] + "_concept2.png")):
       bpy.ops.wm.save_as_mainfile(filepath=blend)
       exec(compile(src, path, "exec"), {"__name__": "__main__", "__file__": path})
-    im = bpy.data.images.load(blend[:-6] + "_concepto2.png")
+    im = bpy.data.images.load(blend[:-6] + "_concept2.png")
     im.colorspace_settings.name = "Non-Color"
     w, h = im.size
     px = np.empty(w * h * 4, np.float32); im.pixels.foreach_get(px)
     return np.clip(px.reshape(h, w, 4)[::-1, :, :3], 0, 1)
-m = run("_letras", {"BACKGROUND_HEX": '"#000000"', "TEXT_INTERNAL_GLOW": "0.0"})
-g = run("_vidrio", {"BACKGROUND_HEX": '"#FFFFFF"'}, glass_only=True)
+m = run("_letters", {"BACKGROUND_HEX": '"#000000"', "TEXT_INTERNAL_GLOW": "0.0"})
+g = run("_glass", {"BACKGROUND_HEX": '"#FFFFFF"'}, glass_only=True)
 glass = 1 - np.clip((1 - g) - 0.02, 0, 1) / 0.98 * strength   # lighter glass; background exactly white
 step = lambda x, lo, hi: (lambda t: t * t * (3 - 2 * t))(np.clip((x - lo) / (hi - lo), 0, 1))
 mx = m.max(2, keepdims=True); mn = m.min(2, keepdims=True)
@@ -55,6 +55,6 @@ def save(a, path):
     raw = np.zeros((h, 1 + w * 2 * c), np.uint8); raw[:, 1:] = np.frombuffer(d.tobytes(), np.uint8).reshape(h, w * 2 * c)
     open(path, "wb").write(b"\x89PNG\r\n\x1a\n" + ch(b"IHDR", struct.pack(">IIBBBBB", w, h, 16, 2 if c == 3 else 6, 0, 0, 0))
         + ch(b"sRGB", b"\0") + ch(b"IDAT", zlib.compress(raw.tobytes(), 6)) + ch(b"IEND", b""))
-    print("[Entropía] Guardado:", path, w, h)
+    print("[Entropía] Saved:", path, w, h)
 save(glass * (1 - cover) + ink * cover, out + ".png")
-save(rgba, out + "_transparente.png")
+save(rgba, out + "_transparent.png")

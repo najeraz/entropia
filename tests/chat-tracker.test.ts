@@ -17,7 +17,7 @@ it('tracks the open chat across SPA navigations', () => {
   tracker.check();
   expect(tracker.current()).toBe(A);
 
-  href = `https://claude.ai/chat/${A}?foo=1`; // misma conversación: sin aviso
+  href = `https://claude.ai/chat/${A}?foo=1`; // same conversation: no notification
   tracker.check();
 
   href = `https://claude.ai/chat/${B}`;

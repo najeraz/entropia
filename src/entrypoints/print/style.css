@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: GPL-3.0-only */
-/* Estilo de documento para el PDF: claro, legible y sin adornos. */
+/* Document style for the PDF: light, readable and unadorned. */
 :root {
   color-scheme: light;
   --fg: #1a1a1a;

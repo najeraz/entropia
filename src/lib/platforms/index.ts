@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/** Todas las plataformas, por id: para mostrar de dónde es un chat guardado. */
+/** All platforms, by id: used to show where a saved chat comes from. */
 import type { PlatformId } from '../model';
 import { chatgpt } from './chatgpt';
 import { claude } from './claude';
