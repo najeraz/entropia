@@ -72,12 +72,6 @@ button {
   margin: 0;
   font-size: 15px;
   font-weight: 600;
-  line-height: 0;
-}
-
-.panel-header .wordmark {
-  height: 24px;
-  width: auto;
 }
 
 .close {
