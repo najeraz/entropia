@@ -654,7 +654,9 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           onDrop={(e) => e.stopPropagation()}
         >
           <header class="panel-header">
-            <h1>{t('extName')}</h1>
+            <h1 class="brand" title={t('extName')} aria-label={t('extName')}>
+              <span class="brand-icon" dangerouslySetInnerHTML={{ __html: iconSvg }} />
+            </h1>
             <button
               type="button"
               class="small"
