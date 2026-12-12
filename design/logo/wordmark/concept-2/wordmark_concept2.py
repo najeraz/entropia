@@ -6,6 +6,10 @@ Variantes (cambia estos parámetros):
   1 casi invisible: valores por defecto de este archivo
   2 invisible:      TEXT_INTERNAL_GLOW = 0.0
   3 solo un filo:   RIM_LIGHT_POWER = 4.0, GLASS_SPECULAR = 0.2
+Con color (cian/rosa sin bordes blancos): DISPERSION = True y
+  A: DISPERSION_SPREAD = 0.12
+  B: DISPERSION_SPREAD = 0.08, RIM_LIGHT_POWER = 3.0
+  C: DISPERSION_SPREAD = 0.12, RIM_LIGHT_POWER = 6.0
 Blender 4.x · Cycles
 
 CÓMO CORRERLO
@@ -59,6 +63,7 @@ GLASS_IOR = 1.55            # índice de refracción
 GLASS_ROUGHNESS = 0.005     # rugosidad (casi 0 = vidrio pulido)
 GLASS_TINT = (0.96, 0.99, 1.0)  # tinte muy leve del vidrio (1,1,1 = incoloro)
 DISPERSION = False           # dispersión de color (turquesa/violeta) en los bordes
+DISPERSION_NORMALIZE = True # promedia los 3 vidrios (evita bordes blancos)
 DISPERSION_SPREAD = 0.035   # separación de IOR entre los colores (más = más arcoíris)
 
 # --- Palabra -----------------------------------------------------------------
@@ -278,9 +283,24 @@ def glass_material():
             ((0.52, 0.04, 0.45), GLASS_IOR + DISPERSION_SPREAD),   # violeta
         ]
         nodes = []
+        k = 3.0 if DISPERSION_NORMALIZE else 1.0
         for idx, (c, ior) in enumerate(lobes):
-            col = tuple(c[i] * t[i] for i in range(3))
+            col = tuple(c[i] * t[i] * k for i in range(3))
             nodes.append(principled(col, ior, -200, 300 - idx * 450))
+        if DISPERSION_NORMALIZE:
+            # Promedio (no suma) de los tres vidrios: la reflexión interna total
+            # no se triplica, así que los bordes no se vuelven blancos.
+            m1 = nt.nodes.new("ShaderNodeMixShader")
+            m1.inputs["Fac"].default_value = 0.5
+            nt.links.new(nodes[0].outputs[0], m1.inputs[1])
+            nt.links.new(nodes[2].outputs[0], m1.inputs[2])
+            m2 = nt.nodes.new("ShaderNodeMixShader")
+            m2.inputs["Fac"].default_value = 1.0 / 3.0
+            nt.links.new(m1.outputs[0], m2.inputs[1])
+            nt.links.new(nodes[1].outputs[0], m2.inputs[2])
+            nt.links.new(m2.outputs[0], out.inputs["Surface"])
+            log("Dispersión: simulada con 3 vidrios promediados")
+            return mat
         add1 = nt.nodes.new("ShaderNodeAddShader")
         add1.location = (150, 150)
         add2 = nt.nodes.new("ShaderNodeAddShader")
