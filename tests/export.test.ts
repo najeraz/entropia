@@ -65,7 +65,7 @@ describe('parseClaudeConversation (KAN-15)', () => {
       URL_,
     );
     expect(conv.messages).toHaveLength(1);
-    expect(conv.messages[0].text).toBe(code);
+    expect(conv.messages[0]!.text).toBe(code);
   });
 
   it('shows each artifact once, in its final version, where it was last edited', () => {
@@ -99,8 +99,8 @@ describe('parseClaudeConversation (KAN-15)', () => {
       },
       URL_,
     );
-    expect(conv.messages[0].text).toBe('Draft:');
-    expect(conv.messages[2].text).toBe('**Artifact: Script**\n\n```python\nprint(2)\n```\n\nDone.');
+    expect(conv.messages[0]!.text).toBe('Draft:');
+    expect(conv.messages[2]!.text).toBe('**Artifact: Script**\n\n```python\nprint(2)\n```\n\nDone.');
   });
 
   it('renders created files with a fence longer than any backticks inside', () => {
@@ -121,7 +121,7 @@ describe('parseClaudeConversation (KAN-15)', () => {
       },
       URL_,
     );
-    expect(conv.messages[0].text).toBe('**File: notes.md**\n\n````markdown\n# T\n\n```js\nx\n```\n````');
+    expect(conv.messages[0]!.text).toBe('**File: notes.md**\n\n````markdown\n# T\n\n```js\nx\n```\n````');
   });
 
   it('rejects responses without messages', () => {
