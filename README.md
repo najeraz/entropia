@@ -15,8 +15,9 @@ own floating panel. Claude's interface is left untouched.
 | Folders and subfolders: create, rename, delete | [folders.md](docs/features/folders.md) |
 | Put the open chat in a folder, move it or take it out | [assign-chats.md](docs/features/assign-chats.md) |
 | Drag chats between folders and folders into folders | [drag-and-drop.md](docs/features/drag-and-drop.md) |
+| Search saved chats by title | [search.md](docs/features/search.md) |
 
-Coming next: search by title, export to Markdown and PDF. The
+Coming next: export to Markdown and PDF. The
 final layout is being designed separately.
 
 ## Documentation
