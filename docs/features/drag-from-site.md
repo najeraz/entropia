@@ -1,7 +1,7 @@
 # Drag chats from the site's chat list
 
 - **Jira:** KAN-32
-- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fix in 0.6.8)
+- **Version:** 0.6.5 (pointer drag in 0.6.6, claude.ai fixes in 0.6.8 and 0.6.12)
 - **Status:** In progress
 
 ## What it does
@@ -37,7 +37,10 @@ chat first and use the **Folder** selector.
       `draggable="false"` and it sorts with pointer events, so there is no
       HTML5 drag. After 6 px of movement from a chat link, a label with the
       chat title follows the pointer, the folder under it is found inside the
-      panel's shadow root (`data-drop-folder`) and highlighted, and releasing
+      panel's shadow root (`data-drop-folder`) by geometry, not by hit testing,
+      because claude.ai covers the whole page with an invisible layer
+      (`data-drag-chrome`) during its own pointer drag. The folder is
+      highlighted, and releasing
       drops the chat there. Hovering **E** opens the panel.
     - **Native HTML5 drag** (claude.ai): its rows are draggable. Once that
       drag starts, Chrome sends `pointercancel`, so the chat is handed to

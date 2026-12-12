@@ -363,21 +363,32 @@ function useSiteChatDrag(
       pointerRef = null;
       pointerTarget = undefined;
     };
+    /**
+     * Folder of the panel under the point, by geometry rather than hit
+     * testing: claude.ai covers the whole page with its own invisible layer
+     * while dragging (data-drag-chrome), so elementFromPoint never reaches
+     * the panel. Targets come in document order, so the last one that
+     * contains the point is the innermost folder.
+     */
     const folderAt = (x: number, y: number): Id | null | undefined => {
       const root = ghost.current?.getRootNode();
       if (!(root instanceof ShadowRoot)) return undefined;
-      if (!root.host.contains(document.elementFromPoint(x, y))) return undefined;
-      const el = root.elementFromPoint(x, y);
-      if (!el) return undefined;
-      if (el.closest('button.toggle')) {
+      const inside = (el: Element | null) => {
+        if (!el) return false;
+        const r = el.getBoundingClientRect();
+        return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      };
+      if (inside(root.querySelector('button.toggle'))) {
         openPanel();
         return undefined;
       }
-      const f = el.closest('[data-drop-folder]');
-      if (!f) return undefined;
-      return f.getAttribute('data-drop-folder') || null;
+      // Folders scrolled out of the list still have boxes outside it.
+      if (!inside(root.querySelector('.panel-body'))) return undefined;
+      let hit: Element | null = null;
+      for (const el of root.querySelectorAll('[data-drop-folder]')) if (inside(el)) hit = el;
+      if (!hit) return undefined;
+      return hit.getAttribute('data-drop-folder') || null;
     };
-
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
       if (!e.isPrimary || e.pointerType === 'touch') return;
