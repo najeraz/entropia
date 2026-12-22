@@ -14,9 +14,10 @@ dashboard, in English (default locale) and Spanish. The images are in
 | Language | English (default); add Spanish as a second listing language |
 | Store icon (128x128) | [`public/icon/128.png`](../../public/icon/128.png) |
 | Small promo tile (440x280) | [`assets/promo-tile-440x280-en.png`](assets/promo-tile-440x280-en.png) / [`-es`](assets/promo-tile-440x280-es.png) |
-| Screenshots (1280x800) | `assets/screenshot-{1,2,3}-{en,es}.png` |
+| Screenshots (1280x800) | `assets/screenshot-{1,2,3,4}-{en,es}.png` |
 | Homepage URL | <https://github.com/najeraz/entropia> (or the landing page, KAN-25) |
 | Support URL | <https://github.com/najeraz/entropia/issues> |
+| Promo video (optional) | YouTube link; see [Demo video](#demo-video) |
 | Mature content | No |
 
 The summary under the name comes from the manifest description
@@ -28,6 +29,7 @@ Screenshot captions, in order:
 1. Folders and subfolders for your chats, with the open chat already filed.
 2. Search every saved chat by title, on Claude and ChatGPT at once.
 3. The same folders on chatgpt.com: one set shared by both sites.
+4. Dragging a chat from the site's own chat list straight into a folder.
 
 ## English
 
@@ -46,7 +48,7 @@ Entropía adds a small floating panel to claude.ai and chatgpt.com where you org
 WHAT YOU CAN DO
 • Create folders and subfolders, rename them and delete them (deleting a folder never deletes a chat; its content moves up one level).
 • Put the chat you have open in a folder with one click, or move it to another one.
-• Drag and drop chats between folders and folders into other folders.
+• Drag a chat from the site's own chat list straight into a folder, or drag chats between folders and folders into other folders.
 • Search all your saved chats by title.
 • Export any chat to Markdown or PDF.
 • Use one set of folders for both Claude and ChatGPT: a chat from the other site is labeled and opens in a new tab.
@@ -82,7 +84,7 @@ Entropía añade un pequeño panel flotante a claude.ai y chatgpt.com donde orga
 QUÉ PUEDES HACER
 • Crear carpetas y subcarpetas, renombrarlas y borrarlas (borrar una carpeta nunca borra un chat: su contenido sube un nivel).
 • Guardar el chat que tienes abierto en una carpeta con un clic, o moverlo a otra.
-• Arrastrar y soltar chats entre carpetas, y carpetas dentro de otras.
+• Arrastrar un chat desde la lista de chats del propio sitio directo a una carpeta, o arrastrar chats entre carpetas y carpetas dentro de otras.
 • Buscar entre todos tus chats guardados por título.
 • Exportar cualquier chat a Markdown o PDF.
 • Usar las mismas carpetas en Claude y en ChatGPT: un chat del otro sitio aparece etiquetado y se abre en una pestaña nueva.
@@ -100,3 +102,11 @@ Entropía es un proyecto independiente y no está afiliado, respaldado ni patroc
 Política de privacidad: https://najeraz.github.io/entropia/privacy
 Código fuente e incidencias: https://github.com/najeraz/entropia
 ```
+
+## Demo video
+
+Optional promo video: the store takes a YouTube link, so upload
+`entropia-demo.mp4` (about 40 s, no audio) to YouTube as *Unlisted* or
+*Public* and paste the link in the **Promo video** field. Regenerate it with
+`npm run build && node scripts/demo-video.mjs`; it films the real extension on
+the same mock pages as the screenshots.
