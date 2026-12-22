@@ -11,6 +11,7 @@
  * no real data appears.
  *
  * Usage: npm run build && node scripts/store-assets.mjs
+ * (scripts/demo-video.mjs imports the mock pages from here.)
  * Requires Playwright with Chromium (not a project dependency).
  */
 import { createRequire } from 'node:module';
@@ -18,6 +19,7 @@ import { mkdir, mkdtemp, rm } from 'node:fs/promises';
 import { readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // Playwright is resolved like require() so a globally installed copy works too.
 const { chromium } = createRequire(import.meta.url)('playwright');
@@ -28,12 +30,12 @@ const outDir = join(root, 'docs/store/assets');
 const iconDir = join(root, 'public/icon');
 
 // Fixed ids so the mock URLs and the seeded data match.
-const ID = {
+export const ID = {
   claude: ['3f1c2a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c', '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d', 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', 'c9d8e7f6-a5b4-4c3d-9e2f-1a0b9c8d7e6f'],
   chatgpt: ['5e4d3c2b-1a09-4f8e-b7d6-c5b4a3928170', '6f5e4d3c-2b1a-4098-8f7e-d6c5b4a39281', '0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d'],
 };
 
-const TEXT = {
+export const TEXT = {
   en: {
     folders: { work: 'Work', clients: 'Clients', research: 'Research', personal: 'Personal', recipes: 'Recipes', learning: 'Learning' },
     chats: {
@@ -82,7 +84,7 @@ const TEXT = {
   },
 };
 
-function seedData(tx) {
+export function seedData(tx) {
   const now = Date.now();
   const f = (id, name, parentId, order) => ({ id, name, parentId, order, createdAt: now, updatedAt: now });
   const folders = {
@@ -112,7 +114,7 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const para = (s) => esc(s).split('\n\n').map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
 
 /** Neutral chat page: sidebar, conversation and input. No logos or brand art. */
-function mockPage({ title, site, accent, sidebar, conv, input, dark }) {
+export function mockPage({ title, site, accent, sidebar, ids, conv, input, dark }) {
   const bg = dark ? '#212121' : '#f7f6f2';
   const side = dark ? '#171717' : '#efede6';
   const fg = dark ? '#ececec' : '#2b2a27';
@@ -126,7 +128,7 @@ function mockPage({ title, site, accent, sidebar, conv, input, dark }) {
   aside{width:260px;background:${side};padding:16px 12px;display:flex;flex-direction:column;gap:4px}
   .site{font-weight:600;padding:6px 10px 14px;color:${muted};font-size:13px;letter-spacing:.02em}
   .new{border:1px solid ${muted}55;border-radius:8px;padding:8px 10px;margin-bottom:10px}
-  .s{padding:7px 10px;border-radius:8px;color:${fg};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
+  .s{display:block;text-decoration:none;padding:7px 10px;border-radius:8px;color:${fg};white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}
   .s.on{background:${bubble}}
   main{flex:1;display:flex;flex-direction:column;align-items:center}
   .top{align-self:stretch;padding:14px 24px;font-weight:600;border-bottom:1px solid ${muted}22}
@@ -136,7 +138,7 @@ function mockPage({ title, site, accent, sidebar, conv, input, dark }) {
   .inp{width:100%;max-width:720px;margin:0 24px 28px;border:1px solid ${muted}55;border-radius:18px;padding:16px 18px;color:${muted};display:flex;justify-content:space-between}
   .send{width:28px;height:28px;border-radius:50%;background:${accent}}
   </style></head><body><aside><div class="site">${esc(site)}</div><div class="new">+</div>
-  ${sidebar.map((s, i) => `<div class="s${i === 0 ? ' on' : ''}">${esc(s)}</div>`).join('')}</aside>
+  ${sidebar.map((s, i) => `<a class="s${i === 0 ? ' on' : ''}" href="${ids[i]}" data-chat="${i}" draggable="false">${esc(s)}</a>`).join('')}</aside>
   <main><div class="top">${esc(sidebar[0])}</div><div class="conv">${msgs}</div><div class="inp"><span>${esc(input)}</span><span class="send"></span></div></main></body></html>`;
 }
 
@@ -189,11 +191,11 @@ async function shoot(lang) {
     const gptTitles = tx.chats.chatgpt;
     await ctx.route('https://claude.ai/**', (route) => route.fulfill({
       contentType: 'text/html',
-      body: mockPage({ title: `${tx.openClaude} - Claude`, site: 'claude.ai', accent: '#d97757', sidebar: claudeTitles, conv: tx.conv.claude, input: tx.input, dark: false }),
+      body: mockPage({ title: `${tx.openClaude} - Claude`, site: 'claude.ai', accent: '#d97757', sidebar: claudeTitles, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }),
     }));
     await ctx.route('https://chatgpt.com/**', (route) => route.fulfill({
       contentType: 'text/html',
-      body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#ececec', sidebar: gptTitles, conv: tx.conv.chatgpt, input: tx.input, dark: true }),
+      body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#ececec', sidebar: gptTitles, ids: ID.chatgpt.map((id) => `/c/${id}`), conv: tx.conv.chatgpt, input: tx.input, dark: true }),
     }));
 
     const page = ctx.pages()[0] ?? (await ctx.newPage());
@@ -215,16 +217,30 @@ async function shoot(lang) {
     // 3. Same folders on chatgpt.com, export menu open on the current chat.
     await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
     await shot(3);
+    // 4. Dragging a chat from the site's own sidebar onto a folder.
+    await page.goto(`https://claude.ai/chat/${ID.claude[0]}`);
+    await page.locator('button.toggle').click();
+    await page.locator('section.panel').waitFor();
+    const from = await page.locator('aside a[data-chat="1"]').boundingBox();
+    const to = await page.locator('.panel .row', { hasText: tx.folders.research }).first().boundingBox();
+    await page.mouse.move(from.x + 60, from.y + from.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(to.x + 60, to.y + to.height / 2, { steps: 25 });
+    await page.waitForTimeout(400);
+    await shot(4);
+    await page.mouse.up();
   } finally {
     await ctx.close();
     await rm(profile, { recursive: true, force: true });
   }
 }
 
-await mkdir(outDir, { recursive: true });
-const browser = await chromium.launch();
-await renderIcons(browser);
-for (const lang of ['en', 'es']) await renderTile(browser, lang);
-await browser.close();
-for (const lang of ['en', 'es']) await shoot(lang);
-console.log('Assets written to', outDir, 'and', iconDir);
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  await mkdir(outDir, { recursive: true });
+  const browser = await chromium.launch();
+  await renderIcons(browser);
+  for (const lang of ['en', 'es']) await renderTile(browser, lang);
+  await browser.close();
+  for (const lang of ['en', 'es']) await shoot(lang);
+  console.log('Assets written to', outDir, 'and', iconDir);
+}
