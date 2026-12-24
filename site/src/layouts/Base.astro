@@ -1,0 +1,86 @@
+---
+import { content, type Lang } from '../content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = content[lang];
+const site = Astro.site!.origin;
+const canonical = site + (lang === 'es' ? '/es/' : '/');
+const ogImage = `${site}/img/screenshot-1-${lang}.png`;
+---
+<!doctype html>
+<html lang={t.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="en" href={site + '/'} />
+    <link rel="alternate" hreflang="es" href={site + '/es/'} />
+    <link rel="alternate" hreflang="x-default" href={site + '/'} />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={ogImage} />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
+
+<style is:global>
+  :root {
+    --bg: #0b0d11; --panel: #141821; --line: #232a36; --text: #e8ebf0; --muted: #98a2b3;
+    --cyan: #3fe0e8; --pink: #ff5fa8;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  a { color: var(--cyan); }
+  img, video { max-width: 100%; height: auto; display: block; }
+  .top, main, footer { max-width: 1080px; margin: 0 auto; padding-inline: 1.25rem; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
+  .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
+  .brand img { border-radius: 6px; }
+  .top nav { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap; }
+  .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
+  .top nav a:hover { color: var(--text); }
+  .top nav .lang { border: 1px solid var(--line); border-radius: 999px; padding: .15rem .75rem; color: var(--text); }
+  section { padding-block: 3.5rem; }
+  h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; margin: .3rem 0 1rem; letter-spacing: -.02em; }
+  h2 { font-size: 1.8rem; margin: 0 0 1.5rem; letter-spacing: -.01em; }
+  h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
+  .hero { text-align: center; padding-top: 3rem; }
+  .kicker { color: var(--cyan); font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
+  .lead { color: var(--muted); font-size: 1.15rem; max-width: 46rem; margin-inline: auto; }
+  .actions { display: flex; gap: .8rem; justify-content: center; margin: 1.8rem 0 .8rem; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: .75rem 1.5rem; border-radius: 10px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-weight: 600; background: var(--panel); }
+  .btn:hover { border-color: var(--muted); }
+  .btn.primary { background: linear-gradient(90deg, var(--cyan), var(--pink)); color: #0b0d11; border: 0; }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .note { color: var(--muted); font-size: .9rem; margin: 0 0 2.5rem; }
+  .hero-shot, .shots img, video { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+  .hero-shot { margin-inline: auto; }
+  .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; }
+  .card p { margin: 0; color: var(--muted); font-size: .97rem; }
+  .shots { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 2.5rem; }
+  figure { margin: 0; }
+  figcaption { color: var(--muted); font-size: .9rem; margin-top: .6rem; }
+  video { width: 100%; max-width: 860px; margin-inline: auto; }
+  #demo h2, .final { text-align: center; }
+  .privacy { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 2.5rem; }
+  .privacy .lead { margin-inline: 0; }
+  .privacy ul { padding-left: 1.2rem; }
+  .privacy li { margin: .4rem 0; }
+  details { border-bottom: 1px solid var(--line); padding: .9rem 0; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: .6rem 0 0; }
+  .final h2 { margin-bottom: 1.2rem; }
+  footer { color: var(--muted); font-size: .85rem; padding-block: 2.5rem 3rem; border-top: 1px solid var(--line); }
+  footer a { color: var(--muted); }
+  @media (max-width: 600px) { .privacy { padding: 1.5rem; } }
+</style>

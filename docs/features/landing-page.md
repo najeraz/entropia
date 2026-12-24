@@ -1,0 +1,20 @@
+# Landing page
+
+Static site in [`site/`](../../site) (Astro + TypeScript) in English (`/`) and
+Spanish (`/es/`), with an install button for the Chrome Web Store.
+
+- **Jira:** KAN-25
+- **Hosting:** Cloudflare Workers, static assets (`site/wrangler.jsonc`),
+  planned at `entropia.javiernajera.com`. Nothing is deployed yet.
+- **Texts:** `site/src/content.ts`. They describe only what the published
+  extension does; update them when a new version reaches the store.
+- **Images and video:** copied from `docs/store/assets/` into `site/public/`.
+- **Privacy policy:** the page links to the GitHub Pages one
+  (`https://najeraz.github.io/entropia/privacy`), which the store listing uses.
+
+```bash
+cd site
+npm install
+npm run dev     # local preview
+npm run build   # output in site/dist
+```
