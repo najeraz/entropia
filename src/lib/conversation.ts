@@ -173,6 +173,23 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   }
   return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages,
     partial,
-    debug: `received ${conv.chat_messages.length}, exported ${messages.length}, leaf ${leafFound}, root ${reachesRoot(branch)}, keys ${Object.keys(conv).join(',')}`,
+    debug: `branch ${branch.length}, blocks ${JSON.stringify(blockStats(conv.chat_messages))}, parents ${JSON.stringify(parentStats(conv.chat_messages))}, received ${conv.chat_messages.length}, exported ${messages.length}, leaf ${leafFound}, root ${reachesRoot(branch)}, keys ${Object.keys(conv).join(',')}`,
+  };
+}
+
+function blockStats(all: ClaudeMessage[]): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const m of all)
+    for (const b of m.content ?? []) out[`${m.sender}/${b.type}`] = (out[`${m.sender}/${b.type}`] ?? 0) + 1;
+  return out;
+}
+
+function parentStats(all: ClaudeMessage[]): Record<string, number> {
+  const ids = new Set(all.map((m) => m.uuid));
+  const kids = new Map<string, number>();
+  for (const m of all) kids.set(m.parent_message_uuid ?? '', (kids.get(m.parent_message_uuid ?? '') ?? 0) + 1);
+  return {
+    missingParent: all.filter((m) => m.parent_message_uuid && !ids.has(m.parent_message_uuid)).length,
+    forks: [...kids.values()].filter((n) => n > 1).length,
   };
 }
