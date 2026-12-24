@@ -156,3 +156,18 @@ test('accepts a native HTML5 drag of a chat link', async () => {
   // Title from the link's first visible line, not the date under it.
   await expect(savedChats(page)).toHaveText(['Native drag chat']);
 });
+
+test('shows the JSON export only once a chat is saved; import is always there', async () => {
+  await start('https://claude.ai', 'Claude', claudePage, '/');
+  await openPanel(page);
+  const exportBtn = page.locator('.backup button', { hasText: /export|exportar/i });
+  const importBtn = page.locator('.backup button', { hasText: /import/i });
+  await expect(importBtn).toBeVisible();
+  await expect(exportBtn).toHaveCount(0);
+  await createFolder(page, 'Work');
+  await expect(exportBtn).toHaveCount(0);
+  await dragTo(page, await center(page, '#chat'), await center(page, '.panel .row'));
+  await page.mouse.up();
+  await expect(savedChats(page)).toHaveCount(1);
+  await expect(exportBtn).toBeVisible();
+});

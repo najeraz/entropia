@@ -884,8 +884,12 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   return null;
 }
 
-/** Export / import the folders as a JSON file. Import only adds, never overwrites. */
-function BackupControls() {
+/**
+ * Export / import the folders as a JSON file. Import only adds, never overwrites.
+ * Export is hidden until at least one chat is saved; import is always there so a
+ * backup can be restored into an empty install.
+ */
+function BackupControls({ hasItems }: { hasItems: boolean }) {
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   const exportJson = async () => {
@@ -910,9 +914,11 @@ function BackupControls() {
   };
   return (
     <div class="backup">
-      <button type="button" class="small" onClick={exportJson}>
-        {t('backupExport')}
-      </button>
+      {hasItems && (
+        <button type="button" class="small" onClick={exportJson}>
+          {t('backupExport')}
+        </button>
+      )}
       <button type="button" class="small" onClick={() => input.current?.click()}>
         {t('backupImport')}
       </button>
@@ -1106,7 +1112,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               <CurrentChat data={data} chatId={chatId} adapter={adapter} exporter={exporter} />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
-            <BackupControls />
+            <BackupControls hasItems={!!data && Object.keys(data.items).length > 0} />
           </footer>
         </section>
       )}
