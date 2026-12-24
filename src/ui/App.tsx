@@ -40,6 +40,7 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import { onTogglePanel } from '@/lib/toolbar';
 import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
@@ -892,6 +893,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
   });
+  useEffect(() => onTogglePanel(() => setOpen((o) => !o)), []);
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
