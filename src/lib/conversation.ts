@@ -22,8 +22,6 @@ export interface Conversation {
   messages: Message[];
   /** True when the platform's response did not contain the whole chat. */
   partial?: boolean;
-  /** Temporary diagnostics. */
-  debug?: string;
 }
 
 /* ---------- claude.ai ---------- */
@@ -73,7 +71,7 @@ function reachesRoot(branch: ClaudeMessage[]): boolean {
 function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
   const all = conv.chat_messages ?? [];
   const byUuid = new Map(all.filter((m) => m.uuid).map((m) => [m.uuid!, m]));
-  const leaf = conv.current_leaf_message_uuid && byUuid.get(conv.current_leaf_message_uuid);
+  const leaf = newestLeaf(all, byUuid, conv.current_leaf_message_uuid);
   if (!leaf) return all;
   const branch: ClaudeMessage[] = [];
   const seen = new Set<string>();
@@ -84,6 +82,29 @@ function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
     cur = cur.parent_message_uuid ? byUuid.get(cur.parent_message_uuid) : undefined;
   }
   return branch.reverse();
+}
+
+/**
+ * Leaf of the branch to export: the newest message that nobody replies to.
+ * current_leaf_message_uuid is not trusted on its own: in long chats with a
+ * retried or edited message it can point to a short, abandoned branch while
+ * the real conversation continues on another one (seen in a real chat: 246
+ * messages, the "current" leaf reached only 12). Branches are never mixed.
+ */
+function newestLeaf(
+  all: ClaudeMessage[],
+  byUuid: Map<string, ClaudeMessage>,
+  declaredUuid?: string,
+): ClaudeMessage | undefined {
+  const parents = new Set(all.map((m) => m.parent_message_uuid).filter(Boolean));
+  const leaves = all.filter((m) => m.uuid && !parents.has(m.uuid));
+  const time = (m: ClaudeMessage) => Date.parse(m.created_at ?? '') || 0;
+  let best: ClaudeMessage | undefined;
+  for (const m of leaves) if (!best || time(m) >= time(best)) best = m;
+  const declared = declaredUuid ? byUuid.get(declaredUuid) : undefined;
+  // Same time (or no timestamps): keep the one the platform declares.
+  if (declared && best && time(declared) >= time(best)) return declared;
+  return best ?? declared;
 }
 
 export function fence(label: string, body: string, lang = ''): string {
@@ -156,8 +177,7 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');
   const branch = currentBranch(conv);
   // A gap in the parent chain means older messages are missing from the response.
-  const leafFound = !!conv.chat_messages.find((m) => m.uuid === conv.current_leaf_message_uuid);
-  const partial = !leafFound || !reachesRoot(branch);
+  const partial = !reachesRoot(branch);
   const artifacts = collectArtifacts(branch);
   const messages: Message[] = [];
   for (const m of branch) {
@@ -173,23 +193,6 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   }
   return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages,
     partial,
-    debug: `branch ${branch.length}, blocks ${JSON.stringify(blockStats(conv.chat_messages))}, parents ${JSON.stringify(parentStats(conv.chat_messages))}, received ${conv.chat_messages.length}, exported ${messages.length}, leaf ${leafFound}, root ${reachesRoot(branch)}, keys ${Object.keys(conv).join(',')}`,
   };
 }
 
-function blockStats(all: ClaudeMessage[]): Record<string, number> {
-  const out: Record<string, number> = {};
-  for (const m of all)
-    for (const b of m.content ?? []) out[`${m.sender}/${b.type}`] = (out[`${m.sender}/${b.type}`] ?? 0) + 1;
-  return out;
-}
-
-function parentStats(all: ClaudeMessage[]): Record<string, number> {
-  const ids = new Set(all.map((m) => m.uuid));
-  const kids = new Map<string, number>();
-  for (const m of all) kids.set(m.parent_message_uuid ?? '', (kids.get(m.parent_message_uuid ?? '') ?? 0) + 1);
-  return {
-    missingParent: all.filter((m) => m.parent_message_uuid && !ids.has(m.parent_message_uuid)).length,
-    forks: [...kids.values()].filter((n) => n > 1).length,
-  };
-}

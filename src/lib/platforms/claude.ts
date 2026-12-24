@@ -51,13 +51,6 @@ export const claude: PlatformAdapter = {
       `/api/organizations/${org}/chat_conversations/${id}?tree=true&rendering_mode=messages&render_all_tools=true`,
     );
     const conv = parseClaudeConversation(json, this.chatUrl(externalId));
-    const raw = json as { chat_messages?: unknown[] };
-    console.info('[Entropia] export', {
-      keys: Object.keys(raw ?? {}),
-      received: raw.chat_messages?.length,
-      exported: conv.messages.length,
-      partial: conv.partial,
-    });
     return conv;
   },
 };

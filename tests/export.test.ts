@@ -219,3 +219,32 @@ describe('partial detection', () => {
     expect(parseClaudeConversation(json, 'u').partial).toBe(false);
   });
 });
+
+describe('stale current leaf (long chat with a fork)', () => {
+  const ROOT = '00000000-0000-4000-8000-000000000000';
+  const msg = (uuid: string, parent: string, text: string, at: string, sender = 'human') => ({
+    uuid,
+    parent_message_uuid: parent,
+    sender,
+    created_at: at,
+    content: [{ type: 'text', text }],
+  });
+  const json = (leaf: string) => ({
+    current_leaf_message_uuid: leaf,
+    chat_messages: [
+      msg('a1', ROOT, 'abandoned', '2026-01-01T00:00:00Z'),
+      msg('b1', ROOT, 'first', '2026-01-01T00:01:00Z'),
+      msg('b2', 'b1', 'second', '2026-01-01T00:02:00Z', 'assistant'),
+      msg('b3', 'b2', 'third', '2026-01-01T00:03:00Z'),
+    ],
+  });
+  it('exports the long newer branch even if the declared leaf is a short one', () => {
+    const conv = parseClaudeConversation(json('a1'), 'u');
+    expect(conv.messages.map((m) => m.text)).toEqual(['first', 'second', 'third']);
+    expect(conv.partial).toBe(false);
+  });
+  it('does not mix branches when the declared leaf is right', () => {
+    const conv = parseClaudeConversation(json('b3'), 'u');
+    expect(conv.messages.map((m) => m.text)).toEqual(['first', 'second', 'third']);
+  });
+});
