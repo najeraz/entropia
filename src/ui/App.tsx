@@ -71,7 +71,11 @@ type Editing =
   | { kind: 'export'; id: Id }
   | null;
 
-type ExportState = { status: 'idle' } | { status: 'busy' } | { status: 'error'; message: string };
+type ExportState =
+  | { status: 'idle' }
+  | { status: 'busy' }
+  | { status: 'partial' }
+  | { status: 'error'; message: string };
 
 interface Exporter {
   state: ExportState;
@@ -95,7 +99,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
         } else {
           await requestPrint(conv);
         }
-        setState({ status: 'idle' });
+        setState(conv.partial ? { status: 'partial' } : { status: 'idle' });
       } catch (e) {
         setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
       }
@@ -870,6 +874,7 @@ function LongChatLight({ adapter, chatId }: { adapter: PlatformAdapter; chatId: 
 /** State of the last export: in progress or error. */
 function ExportStatus({ state, adapter }: { state: ExportState; adapter: PlatformAdapter }) {
   if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
+  if (state.status === 'partial') return <p class="export-status">{t('exportPartial')}</p>;
   if (state.status === 'error')
     return (
       <p class="export-status error" role="alert">

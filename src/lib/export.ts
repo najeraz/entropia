@@ -13,6 +13,8 @@ export interface ExportLabels {
   untitled: string;
   /** "Exported from <url> on <date>", already translated. */
   source: string;
+  /** "Branch 2 of 5" note where a sibling branch starts. */
+  branch: (n: number, total: number) => string;
 }
 
 /**
@@ -22,6 +24,7 @@ export interface ExportLabels {
 export function toMarkdown(conv: Conversation, labels: ExportLabels): string {
   const out = [`# ${conv.title || labels.untitled}`, '', `> ${labels.source}`, ''];
   for (const m of conv.messages) {
+    if (m.branch) out.push(`> ${labels.branch(m.branch.n, m.branch.total)}`, '');
     out.push(`## ${labels.roles[m.role]}`, '', m.text, '');
   }
   return out.join('\n');

@@ -16,7 +16,7 @@ function render(conv: Conversation): string {
   const title = escapeHtml(conv.title || labels.untitled);
   const turns = conv.messages
     .map(
-      (m) => `<section class="turn ${m.role}">
+      (m) => `${m.branch ? `<p class="branch">${escapeHtml(labels.branch(m.branch.n, m.branch.total))}</p>` : ''}<section class="turn ${m.role}">
   <h2>${escapeHtml(labels.roles[m.role])}</h2>
   <div class="body">${renderMarkdown(m.text)}</div>
 </section>`,

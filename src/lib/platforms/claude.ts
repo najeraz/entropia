@@ -53,6 +53,7 @@ export const claude: PlatformAdapter = {
     const json = await getJson(
       `/api/organizations/${org}/chat_conversations/${id}?tree=true&rendering_mode=messages&render_all_tools=true`,
     );
-    return parseClaudeConversation(json, this.chatUrl(externalId));
+    const conv = parseClaudeConversation(json, this.chatUrl(externalId));
+    return conv;
   },
 };

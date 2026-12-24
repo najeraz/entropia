@@ -177,3 +177,10 @@ h1 {
     margin: 18mm 16mm;
   }
 }
+
+.branch {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 9pt;
+  font-style: italic;
+}
