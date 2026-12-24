@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
+import fixture from './fixtures/long-chat-structure.json';
 import { describe, expect, it } from 'vitest';
 import { parseClaudeConversation } from '@/lib/conversation';
 import { fileName, toMarkdown } from '@/lib/export';
@@ -9,8 +10,8 @@ const URL_ = 'https://claude.ai/chat/0f8fad5b-d9cb-469f-a165-70867728950e';
 const text = (t: string) => ({ type: 'text', text: t });
 
 describe('parseClaudeConversation (KAN-15)', () => {
-  it('follows the visible branch from the current leaf', () => {
-    // a → b1 (regenerated as b2) → c; the leaf is c under b2.
+  it('keeps a regenerated answer too, with its follow-up, marked as a branch', () => {
+    // a → b1 (regenerated as b2) → c; both versions are exported.
     const json = {
       name: 'Plan',
       current_leaf_message_uuid: 'c',
@@ -26,12 +27,13 @@ describe('parseClaudeConversation (KAN-15)', () => {
     expect(conv.url).toBe(URL_);
     expect(conv.messages.map((m) => [m.role, m.text])).toEqual([
       ['user', 'Hi'],
+      ['assistant', 'Old'],
       ['assistant', 'New'],
       ['user', 'Thanks'],
     ]);
   });
 
-  it('falls back to list order without a usable leaf, and to the plain text field', () => {
+  it('keeps list order without dates, and to the plain text field', () => {
     const json = {
       chat_messages: [
         { sender: 'human', text: 'Question', created_at: '2026-12-01T10:00:00Z' },
@@ -135,6 +137,7 @@ describe('toMarkdown', () => {
     roles: { user: 'You', assistant: 'Claude' },
     untitled: 'Untitled chat',
     source: `Exported from ${URL_}`,
+    branch: (n: number, total: number) => `Branch ${n} of ${total}`,
   };
 
   it('writes a title, a source line and one heading per turn, in order', () => {
@@ -194,5 +197,81 @@ describe('renderMarkdown (PDF page)', () => {
     expect(html).not.toContain('javascript:');
     expect(html).not.toContain('<img');
     expect(html).toContain('[pic](https://example.com/p.png)');
+  });
+});
+
+interface Row {
+  sender: string;
+  parent: string;
+  created: string;
+  len: number;
+}
+
+/** Real long chat (structure only, no text): one message with 5 sibling branches. */
+describe('chat spread over sibling branches', () => {
+  const rows = fixture as Row[];
+  const ROOT = '00000000-0000-4000-8000-000000000000';
+  const response = (leaf: number) => ({
+    name: 'Long',
+    current_leaf_message_uuid: `m${leaf}`,
+    chat_messages: rows.map((r, i) => ({
+      uuid: `m${i}`,
+      parent_message_uuid: r.parent === 'ROOT0' ? ROOT : `m${r.parent}`,
+      sender: r.sender,
+      created_at: r.created,
+      content: [{ type: 'text', text: `msg ${i}` }],
+    })),
+  });
+
+  it('exports all 246 messages whichever leaf the platform declares', () => {
+    for (const leaf of [244, 245, 15]) {
+      const conv = parseClaudeConversation(response(leaf), URL_);
+      expect(conv.messages).toHaveLength(246);
+      expect(conv.partial).toBe(false);
+    }
+  });
+
+  it('keeps each branch whole, oldest first, with a branch note', () => {
+    const conv = parseClaudeConversation(response(244), URL_);
+    const order = conv.messages.map((m) => Number(m.text.slice(4)));
+    expect(order.slice(0, 9)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(order.indexOf(16)).toBe(order.indexOf(15) + 1);
+    expect(order.indexOf(125)).toBe(order.indexOf(124) + 1);
+    expect(conv.messages.filter((m) => m.branch).map((m) => m.branch)).toEqual(
+      [1, 2, 3, 4, 5].map((n) => ({ n, total: 5 })),
+    );
+    const md = toMarkdown(conv, {
+      roles: { user: 'You', assistant: 'Claude' },
+      untitled: 'Untitled',
+      source: 'src',
+      branch: (n, total) => `Branch ${n} of ${total}`,
+    });
+    expect(md).toContain('> Branch 3 of 5');
+    expect(md.match(/^## /gm)).toHaveLength(246);
+  });
+
+  it('flags a response with a parent that is missing', () => {
+    const json = response(244);
+    json.chat_messages = json.chat_messages.filter((m) => m.uuid !== 'm100');
+    expect(parseClaudeConversation(json, URL_).partial).toBe(true);
+  });
+});
+
+describe('retried answer', () => {
+  it('keeps both versions in order, marked as branches', () => {
+    const R = '00000000-0000-4000-8000-000000000000';
+    const m = (uuid: string, parent: string, text: string, at: string, sender = 'human') => ({
+      uuid, parent_message_uuid: parent, sender, created_at: at, content: [{ type: 'text', text }],
+    });
+    const conv = parseClaudeConversation(
+      { chat_messages: [
+        m('a', R, 'question', '2026-01-01T00:00:00Z'),
+        m('b', 'a', 'answer 1', '2026-01-01T00:01:00Z', 'assistant'),
+        m('c', 'a', 'answer 2', '2026-01-01T00:02:00Z', 'assistant'),
+      ] },
+      URL_,
+    );
+    expect(conv.messages.map((x) => x.text)).toEqual(['question', 'answer 1', 'answer 2']);
+    expect(conv.messages[2]!.branch).toEqual({ n: 2, total: 2 });
   });
 });
