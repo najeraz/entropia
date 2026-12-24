@@ -5,7 +5,8 @@
  * extension runs for real on the mock claude.ai and chatgpt.com pages used
  * for the screenshots, starting from an empty profile.
  *
- * Usage: npm run build && node scripts/demo-video.mjs
+ * Usage: npm run build && node scripts/demo-video.mjs [en|es]
+ * (default en; es films the Spanish UI and writes entropia-demo-es.mp4)
  * Requires Playwright with Chromium (not a project dependency) and ffmpeg.
  */
 import { createRequire } from 'node:module';
@@ -18,16 +19,20 @@ import { ID, TEXT, mockPage } from './store-assets.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(import.meta.dirname, '..');
 const extPath = join(root, '.output/chrome-mv3');
-const out = join(root, 'docs/store/assets/entropia-demo.mp4');
-const tx = TEXT.en;
+const lang = process.argv[2] ?? 'en';
+const out = join(root, `docs/store/assets/entropia-demo${lang === 'en' ? '' : `-${lang}`}.mp4`);
+const tx = TEXT[lang];
+const newFolderLabel = { en: /New folder/, es: /Nueva carpeta/ }[lang];
+const searchTerm = { en: 'report', es: 'informe' }[lang];
 
 const profile = await mkdtemp(join(tmpdir(), 'entropia-demo-'));
 const videos = await mkdtemp(join(tmpdir(), 'entropia-demo-video-'));
 const ctx = await chromium.launchPersistentContext(profile, {
   channel: 'chromium',
+  locale: lang,
   viewport: { width: 1280, height: 800 },
   recordVideo: { dir: videos, size: { width: 1280, height: 800 } },
-  args: [`--disable-extensions-except=${extPath}`, `--load-extension=${extPath}`],
+  args: [`--disable-extensions-except=${extPath}`, `--load-extension=${extPath}`, `--lang=${lang}`],
 });
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
@@ -58,7 +63,7 @@ try {
     await page.mouse.click(b.x + b.width / 2, b.y + b.height / 2);
   };
   const newFolder = async (name) => {
-    await page.getByRole('button', { name: /New folder/ }).click();
+    await page.getByRole('button', { name: newFolderLabel }).click();
     await page.keyboard.type(name, { delay: 90 });
     await page.keyboard.press('Enter');
     await pause(900);
@@ -69,15 +74,15 @@ try {
   await click('button.toggle');
   await page.locator('section.panel').waitFor();
   await pause(1500);
-  await newFolder('Work');
-  await newFolder('Research');
+  await newFolder(tx.folders.work);
+  await newFolder(tx.folders.research);
   await pause(500);
-  await drag('aside a[data-chat="0"]', '.panel .row:has-text("Work")');
-  await drag('aside a[data-chat="1"]', '.panel .row:has-text("Work")');
-  await drag('aside a[data-chat="2"]', '.panel .row:has-text("Research")');
+  await drag('aside a[data-chat="0"]', `.panel .row:has-text("${tx.folders.work}")`);
+  await drag('aside a[data-chat="1"]', `.panel .row:has-text("${tx.folders.work}")`);
+  await drag('aside a[data-chat="2"]', `.panel .row:has-text("${tx.folders.research}")`);
   await pause(1200);
   await page.locator('input.search-input').click();
-  await page.keyboard.type('report', { delay: 120 });
+  await page.keyboard.type(searchTerm, { delay: 120 });
   await pause(2000);
   await page.locator('input.search-input').fill('');
   await pause(800);
@@ -87,7 +92,7 @@ try {
   await click('button.toggle');
   await page.locator('section.panel').waitFor();
   await pause(1500);
-  await drag('aside a[data-chat="0"]', '.panel .row:has-text("Work")');
+  await drag('aside a[data-chat="0"]', `.panel .row:has-text("${tx.folders.work}")`);
   await pause(3000);
   await ctx.close();
   const [webm] = (await readdir(videos)).filter((f) => f.endsWith('.webm'));
