@@ -22,6 +22,8 @@ export interface Conversation {
   messages: Message[];
   /** True when the platform's response did not contain the whole chat. */
   partial?: boolean;
+  /** Diagnostics: shape of the response, without any chat text. */
+  structure?: string;
 }
 
 /* ---------- claude.ai ---------- */
@@ -193,6 +195,31 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   }
   return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages,
     partial,
+    structure: describeStructure(conv, branch),
   };
 }
 
+
+/** Shape of the response (no chat text), to diagnose incomplete exports. */
+export function describeStructure(conv: ClaudeConversation, branch: ClaudeMessage[]): string {
+  const all = conv.chat_messages ?? [];
+  const index = new Map(all.map((m, i) => [m.uuid, i]));
+  const kids = new Map<string, number>();
+  for (const m of all) kids.set(m.parent_message_uuid ?? '', (kids.get(m.parent_message_uuid ?? '') ?? 0) + 1);
+  const inBranch = new Set(branch.map((m) => m.uuid));
+  const leafIdx = index.get(conv.current_leaf_message_uuid);
+  const lines = [
+    `total=${all.length} currentLeaf=${leafIdx ?? 'not-in-response'} branch=${branch.length}`,
+    'idx|sender|parent|created|siblings|blocks|textLen|inBranch',
+  ];
+  all.forEach((m, i) => {
+    const p = m.parent_message_uuid;
+    const parent = !p ? 'none' : /^0{8}-/.test(p) ? 'ROOT0' : (index.get(p) ?? 'MISSING');
+    const blocks = (m.content ?? []).map((b) => b.type).join('+');
+    const len = (m.content ?? []).reduce((n, b) => n + (b.text?.length ?? 0), 0) + (m.text?.length ?? 0);
+    lines.push(
+      [i, m.sender, parent, m.created_at ?? '', kids.get(p ?? '') ?? 0, blocks, len, inBranch.has(m.uuid) ? 1 : 0].join('|'),
+    );
+  });
+  return lines.join('\n');
+}
