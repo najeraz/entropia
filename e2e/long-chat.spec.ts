@@ -23,7 +23,7 @@ const conversation = {
     parent_message_uuid: r.parent === 'ROOT0' ? ROOT : `m${r.parent}`,
     sender: r.sender,
     created_at: r.created,
-    content: [{ type: 'text', text: 'x'.repeat(Math.max(1, r.len) * 4) }],
+    content: [{ type: 'text', text: 'x'.repeat(r.len) }],
   })),
 };
 
@@ -60,7 +60,8 @@ test('gray until clicked, then shows the branch and the whole chat', async () =>
 
   await light.click();
   await expect(light).toContainText(/in this branch|en esta rama/);
-  await expect(light).toContainText(/246/);
+  // Exact: 8,877 characters on the branch and 59,312 in all, at 3.5 per token.
+  await expect(light).toContainText(/~2\.5K tokens in this branch, ~17K in the whole chat \(245 messages\)|~2\.5K tokens en esta rama, ~17K en todo el chat \(245 mensajes\)/);
   await expect(light.locator('.light')).not.toHaveClass(/light-gray/);
   expect(requests).toBeGreaterThan(0);
 });

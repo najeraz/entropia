@@ -1,7 +1,7 @@
 # Long-chat light
 
 - **Jira:** KAN-33 (usage lights epic)
-- **Version:** 0.7.1
+- **Version:** 0.7.2
 - **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
 
 ## What it does
@@ -16,7 +16,7 @@ start a new one before it gets expensive.
   the threshold, that colour is true (what is visible is a minimum).
 - **Click the light** to read the whole chat once, the same way export does.
   Then it shows two figures, the current branch and the whole chat, for example
-  "~10K tokens in this branch, ~68K in the whole chat (246 messages)". The
+  "~2.5K tokens in this branch, ~17K in the whole chat (245 messages)". The
   colour comes from the current branch, which is what Claude most likely has in
   context (inferred, not confirmed in Anthropic's documentation).
 
@@ -50,7 +50,9 @@ anywhere. Session and weekly usage are not included.
   .font-claude-message`. These are claude.ai's own markup, not a documented
   API: if they change, no message is found and the light is gray.
 - Claude removes messages that are off screen from the page, so the count of
-  the page alone goes up and down while scrolling: it is only a minimum.
+  the page alone goes up and down while scrolling: it is only a minimum. The
+  highest estimate seen for the chat is kept, so the light does not flicker
+  from yellow back to gray; it resets when the chat changes.
 - Images and attached files are not counted, so the estimate can be low.
 - The current branch is found from the platform's current leaf; if it is
   missing, the whole chat counts as the current branch.

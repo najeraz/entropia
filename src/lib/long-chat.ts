@@ -45,6 +45,17 @@ export function measureChat(doc: MessageSource, messageSelector: string): ChatSi
   return { messages: nodes.length, tokens, level: levelFor(tokens) };
 }
 
+/**
+ * claude.ai drops messages that are off screen, so the count of what the page
+ * holds goes up and down while scrolling. What was seen once was there, so the
+ * highest estimate for the chat is kept (until the chat changes or a full read).
+ */
+export function keepHighest(prev: ChatSize | null, next: ChatSize | null): ChatSize | null {
+  if (!prev) return next;
+  if (!next) return prev;
+  return next.tokens >= prev.tokens ? next : prev;
+}
+
 /** Result of reading the whole chat: the level comes from the current branch. */
 export interface FullChatSize {
   branchTokens: number;
@@ -73,9 +84,10 @@ export function measureConversation(conv: {
   };
 }
 
-/** 84_300 -> "84K", 1_240_000 -> "1.2M". */
+/** 2_536 -> "2.5K", 84_300 -> "84K", 1_240_000 -> "1.2M". */
 export function formatTokens(tokens: number): string {
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(1)}M`;
-  if (tokens >= 1000) return `${Math.round(tokens / 1000)}K`;
+  if (tokens >= 10_000) return `${Math.round(tokens / 1000)}K`;
+  if (tokens >= 1000) return `${(tokens / 1000).toFixed(1)}K`;
   return String(tokens);
 }

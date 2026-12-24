@@ -45,6 +45,7 @@ import {
   type ChatSize,
   type FullChatSize,
   formatTokens,
+  keepHighest,
   measureChat,
   measureConversation,
 } from '@/lib/long-chat';
@@ -868,9 +869,10 @@ function LongChatLight({ adapter, chatId }: { adapter: PlatformAdapter; chatId: 
   const [size, setSize] = useState<ChatSize | null>(read);
   const [full, setFull] = useState<FullRead>({ status: 'idle' });
   useEffect(() => {
+    // A new chat starts from what its page holds now; later readings can only
+    // raise it (the site unloads off-screen messages).
     setSize(read());
-    // Messages arrive while Claude answers and chats load late: re-read.
-    const timer = setInterval(() => setSize(read()), 3000);
+    const timer = setInterval(() => setSize((prev) => keepHighest(prev, read())), 3000);
     return () => clearInterval(timer);
   }, [adapter, chatId]);
   // A reading belongs to its chat: switching chats starts over.
