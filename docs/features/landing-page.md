@@ -5,7 +5,7 @@ Spanish (`/es/`), with an install button for the Chrome Web Store.
 
 - **Jira:** KAN-25
 - **Hosting:** Cloudflare Workers, static assets (`site/wrangler.jsonc`),
-  planned at `entropia.javiernajera.com`. Nothing is deployed yet.
+  planned at `entropia.javiernajera.com`. Deployed by `.github/workflows/site-deploy.yml` on pushes to `main` that touch `site/`; it needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (without them it only builds).
 - **Texts:** `site/src/content.ts`. They describe only what the published
   extension does; update them when a new version reaches the store.
 - **Images and video:** copied from `docs/store/assets/` into `site/public/`.
