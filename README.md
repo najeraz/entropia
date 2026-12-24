@@ -5,6 +5,8 @@ browser: no accounts, no servers, no telemetry. Works on
 [claude.ai](https://claude.ai) and [chatgpt.com](https://chatgpt.com), with one
 set of folders shared by both.
 
+**[Install Entropía from the Chrome Web Store](https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco)**
+
 ## Features
 
 On claude.ai and chatgpt.com, a fixed **E** button in the bottom-right corner
