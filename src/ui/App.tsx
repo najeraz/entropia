@@ -845,16 +845,28 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
   if (state.status === 'partial')
     return (
-      <p class="export-status">
-        {t('exportPartial')}{' '}
+      <div class="export-status">
+        <p>{t('exportPartial')}</p>
+        <textarea
+          readOnly
+          rows={4}
+          style={{ width: '100%' }}
+          value={state.structure ?? ''}
+          onFocus={(e) => (e.currentTarget as HTMLTextAreaElement).select()}
+        />
         <button
           type="button"
           class="small"
-          onClick={() => void navigator.clipboard.writeText(state.structure ?? '')}
+          onClick={(e) => {
+            const ta = (e.currentTarget as HTMLElement).previousElementSibling as HTMLTextAreaElement;
+            ta.focus();
+            ta.select();
+            document.execCommand('copy');
+          }}
         >
           Copy structure (no chat text)
         </button>
-      </p>
+      </div>
     );
   if (state.status === 'error')
     return (
