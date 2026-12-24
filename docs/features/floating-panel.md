@@ -77,3 +77,10 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
 - Fixed position; the button cannot be moved yet.
 - Layout is provisional; the final design is done separately.
 - Only claude.ai; ChatGPT needs its own adapter and content script.
+
+## Remembering the panel state (KAN-8, 0.6.22)
+
+Whether the panel is open is saved in `chrome.storage.local` (`panelOpen`,
+see `src/lib/panel-state.ts`) and restored when a page loads, on both sites.
+A toggle by the user always wins over the restored value.
+

@@ -39,5 +39,10 @@
   "printAgain": {"message": "Print or save as PDF"},
   "printMissing": {"message": "Nothing to show. Export the chat again from the Entropía panel."},
   "otherPlatformChat": {"message": "Chat on $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "Open it on $PLATFORM$ to export it", "placeholders": {"platform": {"content": "$1"}}}
+  "exportOnOtherPlatform": {"message": "Open it on $PLATFORM$ to export it", "placeholders": {"platform": {"content": "$1"}}},
+  "backupExport": {"message": "Export folders (JSON)"},
+  "backupImport": {"message": "Import folders (JSON)"},
+  "importDone": {"message": "Imported $F$ folders and $C$ items. Skipped $S$ already saved. Nothing existing was changed.", "placeholders": {"f": {"content": "$1"}, "c": {"content": "$2"}, "s": {"content": "$3"}}},
+  "importInvalid": {"message": "That file is not an Entropía backup."},
+  "importNewer": {"message": "This backup comes from a newer version of Entropía. Update the extension first."}
 }

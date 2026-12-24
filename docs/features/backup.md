@@ -1,0 +1,49 @@
+# Back up and restore folders (JSON)
+
+- **Jira:** KAN-9
+- **Version:** 0.6.22
+- **Status:** Done
+
+## What it does
+
+Saves all your folders and saved chats to a JSON file and brings them back
+from such a file, for example on a new computer. Everything happens in the
+browser: the file is created and read locally, nothing is uploaded.
+
+## How to use it
+
+1. Open the panel and scroll to the footer.
+2. **Export folders (JSON)** downloads `entropia-backup-YYYY-MM-DD.json`.
+3. **Import folders (JSON)** asks for such a file and adds its contents.
+
+## How it works
+
+- **Key files:** `src/lib/backup.ts` (build, validate and merge, pure
+  functions), `src/ui/App.tsx` (`BackupControls` in the panel footer).
+- **Data:** reads the whole `EntropiaData`; import writes it through `update`.
+  The file is `{ format: "entropia-backup", exportedAt, data }`.
+- **Flow:** import parses the file, drops invalid entries, merges, saves, and
+  the panel refreshes through the storage watcher.
+- **Strings:** `backupExport`, `backupImport`, `importDone`, `importInvalid`,
+  `importNewer`.
+
+## Rules and edge cases
+
+- Import only adds. On an id clash the existing folder or item wins, and a
+  chat already saved (same platform and chat id) is skipped, so importing the
+  same file twice changes nothing and nothing is ever lost.
+- Folders pointing to a missing or looping parent go to the top level; items
+  pointing to a missing folder become uncategorized.
+- Entries with a missing field or a non-http(s) URL are dropped.
+- A file from a newer schema version is refused.
+- No new permission: the file is read with a file picker and written as a
+  normal download.
+
+## Tests
+
+`tests/backup.test.ts`. By hand: export, delete a folder, import, and check
+the folder is back and the others are untouched.
+
+## Known limitations and next steps
+
+No "replace everything" mode on purpose. No automatic backups.
