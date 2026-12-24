@@ -98,6 +98,14 @@ function useExporter(adapter: PlatformAdapter): Exporter {
         } else {
           await requestPrint(conv);
         }
+        if (conv.structure) {
+          // Diagnostic: shape of the response (no chat text), saved as a file.
+          download(
+            'entropia-structure.json',
+            JSON.stringify({ structure: conv.structure.split('\n') }, null, 1),
+            'application/json',
+          );
+        }
         setState({ status: 'partial', structure: conv.structure });
       } catch (e) {
         setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
