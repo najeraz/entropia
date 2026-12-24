@@ -58,5 +58,7 @@
   "longChatAdviceMedium": {"message": "Conviene abrir un chat nuevo pronto."},
   "longChatAdviceLong": {"message": "Abre un chat nuevo y pega un resumen."},
   "longChatIncomplete": {"message": "La respuesta puede no traer el chat completo."},
-  "longChatReadError": {"message": "No se pudo leer el chat completo. Haz clic para reintentar."}
+  "longChatReadError": {"message": "No se pudo leer el chat completo. Haz clic para reintentar."},
+  "longChatRestored": {"message": "De tu última lectura; puede estar desactualizado. Haz clic para leerlo de nuevo."},
+  "longChatChanged": {"message": "El chat cambió (edición o reintento), así que la cifra está desactualizada. Haz clic para medirlo de nuevo."}
 }

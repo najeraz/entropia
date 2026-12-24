@@ -58,5 +58,7 @@
   "longChatAdviceMedium": {"message": "Consider starting a new chat soon."},
   "longChatAdviceLong": {"message": "Start a new chat and paste a summary."},
   "longChatIncomplete": {"message": "The response may not hold the whole chat."},
-  "longChatReadError": {"message": "Could not read the whole chat. Click to try again."}
+  "longChatReadError": {"message": "Could not read the whole chat. Click to try again."},
+  "longChatRestored": {"message": "From your last reading; it may be out of date. Click to read it again."},
+  "longChatChanged": {"message": "The chat changed (edit or retry), so the figure is out of date. Click to measure it again."}
 }

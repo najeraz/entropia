@@ -28,62 +28,6 @@ export function levelFor(tokens: number): ChatSize['level'] {
   return 'green';
 }
 
-/** Minimal part of Document the reader needs (easy to fake in tests). */
-export interface MessageSource {
-  querySelectorAll(selector: string): ArrayLike<{ textContent: string | null }>;
-}
-
-/**
- * Size of the chat from the messages in the page, or null when none are found
- * (not a chat page, or the site changed its markup): the light then turns gray.
- */
-export function measureChat(doc: MessageSource, messageSelector: string): ChatSize | null {
-  const nodes = Array.from(doc.querySelectorAll(messageSelector));
-  if (nodes.length === 0) return null;
-  const chars = nodes.reduce((sum, n) => sum + (n.textContent?.length ?? 0), 0);
-  const tokens = Math.round(chars / CHARS_PER_TOKEN);
-  return { messages: nodes.length, tokens, level: levelFor(tokens) };
-}
-
-/**
- * claude.ai drops messages that are off screen, so the count of what the page
- * holds goes up and down while scrolling. What was seen once was there, so the
- * highest estimate for the chat is kept (until the chat changes or a full read).
- */
-export function keepHighest(prev: ChatSize | null, next: ChatSize | null): ChatSize | null {
-  if (!prev) return next;
-  if (!next) return prev;
-  return next.tokens >= prev.tokens ? next : prev;
-}
-
-/** Result of reading the whole chat: the level comes from the current branch. */
-export interface FullChatSize {
-  branchTokens: number;
-  totalTokens: number;
-  messages: number;
-  level: ChatSize['level'];
-  /** The platform's response may not hold the whole chat. */
-  incomplete: boolean;
-}
-
-const toTokens = (chars: number) => Math.round(chars / CHARS_PER_TOKEN);
-
-/** Size from a downloaded conversation (see Conversation.size). */
-export function measureConversation(conv: {
-  size?: { total: { messages: number; chars: number }; branch: { messages: number; chars: number } };
-  partial?: boolean;
-}): FullChatSize | null {
-  if (!conv.size || conv.size.total.messages === 0) return null;
-  const branchTokens = toTokens(conv.size.branch.chars);
-  return {
-    branchTokens,
-    totalTokens: toTokens(conv.size.total.chars),
-    messages: conv.size.total.messages,
-    level: levelFor(branchTokens),
-    incomplete: !!conv.partial,
-  };
-}
-
 /** 2_536 -> "2.5K", 84_300 -> "84K", 1_240_000 -> "1.2M". */
 export function formatTokens(tokens: number): string {
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(1)}M`;

@@ -1,7 +1,7 @@
 # Long-chat light
 
 - **Jira:** KAN-33 (usage lights epic)
-- **Version:** 0.7.2
+- **Version:** 0.7.3
 - **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
 
 ## What it does
@@ -19,6 +19,13 @@ start a new one before it gets expensive.
   "~2.5K tokens in this branch, ~17K in the whole chat (245 messages)". The
   colour comes from the current branch, which is what Claude most likely has in
   context (inferred, not confirmed in Anthropic's documentation).
+
+- **After a read, it grows by itself.** New questions and replies that appear
+  on the page are added to the figure, with no new request. A chat watched from
+  its very first message (opened from a blank page) is counted from the start
+  without a click. The last figure of each chat is kept in local storage
+  (numbers and hashes only, no text) so a reload does not lose it; it is
+  checked against the page and marked "may be out of date" until it lines up.
 
 It never reads the chat by itself: the full read happens only on a click,
 because Anthropic's terms restrict automated access. Nothing is stored or sent
@@ -41,7 +48,16 @@ anywhere. Session and weekly usage are not included.
   resends the whole history and Claude summarizes old messages near the limit.
   Expect an error of 30-40%. See [long-chat-formula-watch.md](long-chat-formula-watch.md)
   for the official facts it rests on.
-- **Data:** nothing is stored.
+- **Data:** per chat, the last figure: characters, message counts and hashes
+  of the last messages (`local:longChat`, at most 100 chats). No chat text.
+- **Growing:** `src/lib/long-chat-live.ts`. claude.ai pages have no message
+  ids, so a message is recognised by the hash of its first and last 40 letters
+  and digits (markdown and punctuation ignored). The last 8 messages read are
+  aligned with the messages on the page and only what comes after the last one
+  recognised is added. Messages the site loads or drops while scrolling are
+  never counted twice; a reply is added once it stops changing (and is not
+  flagged `data-is-streaming="true"`); scrolled up with no known message on
+  the page, the figure is kept as it is.
 - **Strings:** the `longChat*` keys (es and en).
 
 ## Rules and edge cases
@@ -54,6 +70,14 @@ anywhere. Session and weekly usage are not included.
   highest estimate seen for the chat is kept, so the light does not flicker
   from yellow back to gray; it resets when the chat changes.
 - Images and attached files are not counted, so the estimate can be low.
+- Edits and retries are noticed when the page continues differently after a
+  message already read (the user messages are plain text, so they match well).
+  A retry of the very last reply is not noticed, because a reply rendered with
+  links or tables can differ from its source. The light then goes back to
+  "unknown" and asks for a click.
+- `[data-testid="user-message"]` and `.font-claude-response` are also used by
+  other open userscripts; `data-is-streaming` is not confirmed, so a reply
+  also has to keep the same length for two polls (6 seconds) before it counts.
 - The current branch is found from the platform's current leaf; if it is
   missing, the whole chat counts as the current branch.
 - If the response has a message whose parent is missing, the reading says it
@@ -64,6 +88,7 @@ anywhere. Session and weekly usage are not included.
 
 `tests/long-chat.test.ts` covers the formula, the levels and the branch vs
 whole-chat figures on the real chat structure. `e2e/long-chat.spec.ts` checks
-the gray light, that nothing is requested before a click, and the two figures
-after it. By hand: open a long
+the gray light, that nothing is requested before a click, the two figures
+after it, growth with rendered markdown, streaming, scrolling that loads and
+drops messages, an edit, a reload and a chat counted from its first message. By hand: open a long
 chat on claude.ai and compare the number with how long the chat feels.

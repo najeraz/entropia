@@ -26,6 +26,8 @@ export interface Conversation {
   partial?: boolean;
   /** Size of the chat: all branches, and the branch the person is on. */
   size?: { total: ChatCount; branch: ChatCount };
+  /** Last messages of the current branch (kept in memory to recognise them on the page). */
+  branchTail?: { role: Role; text: string }[];
 }
 
 export interface ChatCount {
@@ -218,6 +220,7 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   const onBranch = currentBranchIds(conv);
   const total: ChatCount = { messages: 0, chars: 0 };
   const current: ChatCount = { messages: 0, chars: 0 };
+  const branchTail: { role: Role; text: string }[] = [];
   const messages: Message[] = [];
   // A branch marker on a message without text moves to the next exported one.
   let pending: Message['branch'];
@@ -239,6 +242,7 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       if (!onBranch || (m.uuid && onBranch.has(m.uuid))) {
         current.messages += 1;
         current.chars += text.length;
+        branchTail.push({ role, text });
       }
     }
   }
@@ -250,6 +254,7 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
     messages,
     partial: hole,
     size: { total, branch: current },
+    branchTail: branchTail.slice(-8),
   };
 }
 
