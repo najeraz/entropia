@@ -15,7 +15,7 @@ dashboard, in English (default locale) and Spanish. The images are in
 | Store icon (128x128) | [`public/icon/128.png`](../../public/icon/128.png) |
 | Small promo tile (440x280) | [`assets/promo-tile-440x280-en.png`](assets/promo-tile-440x280-en.png) / [`-es`](assets/promo-tile-440x280-es.png) |
 | Screenshots (1280x800) | `assets/screenshot-{1,2,3,4}-{en,es}.png` |
-| Homepage URL | <https://entropia.javiernajera.com> (landing page, KAN-25; the repo is <https://github.com/najeraz/entropia>) |
+| Homepage URL | <https://github.com/najeraz/entropia> (or the landing page, KAN-25) |
 | Support URL | <https://github.com/najeraz/entropia/issues> |
 | Promo video (optional) | YouTube link; see [Demo video](#demo-video) |
 | Mature content | No |
