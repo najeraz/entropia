@@ -119,6 +119,8 @@ test('grows with new messages after a full read, ignoring scrolling and streamin
   await expect(light).toContainText(/Click to measure|Haz clic para medirlo/);
   await light.click();
   await expect(light).toContainText(/\(4 messages\)|\(4 mensajes\)/);
+  // The baseline is what the page shows once it is calm (two polls after the click).
+  await page.waitForTimeout(7000);
 
   // A new question and a reply that is still streaming: only the question counts.
   const addTurn = (streaming: boolean, replyHtml: string) =>
@@ -202,4 +204,96 @@ test('keeps the figure after a reload, and counts a chat from its first message 
   await expect(page.locator('.panel')).toBeVisible();
   await expect(light).toContainText(/\(2 messages\)|\(2 mensajes\)/);
   await expect(light).not.toContainText(/may be out of date|puede estar desactualizado/, { timeout: 10_000 });
+});
+
+/**
+ * The page and the API do not describe a message the same way (attachments,
+ * tool summaries, replies that follow replies, two human messages in a row,
+ * another branch on screen). None of that may be read as "the chat changed".
+ */
+const ROOT_ID = '00000000-0000-4000-8000-000000000000';
+type Turn = [string, string, string, string]; // uuid, parent, sender, text ('' = tools only)
+const turns: Turn[] = [
+  ['b0', ROOT_ID, 'human', 'Hello, I need help with a report'],
+  ['b1', 'b0', 'assistant', 'Sure, tell me what you need.'],
+  ['b2', 'b1', 'human', 'Look at this screenshot please'],
+  ['b3', 'b2', 'assistant', ''],
+  ['b4', 'b3', 'assistant', 'The chart shows sales going up every month.'],
+  ['b5', 'b4', 'human', 'First question about the chart'],
+  ['b6', 'b5', 'human', 'Second question right after it'],
+  ['b7', 'b6', 'assistant', 'Both answers: yes, and in March.'],
+  // Another branch from b1 (an edit of the third message), not the current one.
+  ['c2', 'b1', 'human', 'Actually, just summarise the report'],
+  ['c3', 'c2', 'assistant', 'Here is a short summary of the report.'],
+];
+
+async function startOddChat(leaf: string, pageHtml: string) {
+  context = await launch();
+  await serve(context, 'https://claude.ai', 'Odd - Claude', '<main id="chat"></main>');
+  const api = {
+    current_leaf_message_uuid: leaf,
+    chat_messages: turns.map(([uuid, parent, sender, text], i) => ({
+      uuid,
+      parent_message_uuid: parent,
+      sender,
+      created_at: `2026-12-24T10:00:0${i}.${i}00Z`,
+      content: text ? [{ type: 'text', text }] : [{ type: 'tool_use', name: 'bash', input: {} }],
+    })),
+  };
+  await context.route('https://claude.ai/api/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(route.request().url().includes('/chat_conversations/') ? api : [{ uuid: 'org-1' }]),
+    }),
+  );
+  const page = await context.newPage();
+  await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
+  await page.evaluate((html) => (document.getElementById('chat')!.innerHTML = html), pageHtml);
+  await openPanel(page);
+  return page;
+}
+
+const user = (t: string) => `<div data-testid="user-message">${t}</div>`;
+const reply = (t: string) => `<div data-is-streaming="false"><div class="font-claude-response">${t}</div></div>`;
+
+test('odd renderings after a click are not a change', async () => {
+  test.setTimeout(60_000);
+  const page = await startOddChat(
+    'b7',
+    user('Hello, I need help with a report') +
+      reply('<p>Sure, tell me what you need.</p>') +
+      user('<span>screenshot-2026-12-24.png</span> Look at this screenshot please') +
+      reply('<p>Ran 2 commands</p>') +
+      reply('<p>The chart shows sales going <em>up</em> every month.</p>') +
+      user('First question about the chart') +
+      user('Second question right after it') +
+      reply('<p>Both answers: yes, and in March.</p>'),
+  );
+  const light = page.locator('.long-chat');
+  await light.click();
+  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await page.waitForTimeout(10_000); // several polls
+  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).not.toContainText(/another branch|otra rama distinta/);
+  await expect(light).not.toContainText(/edit or retry|edición o reintento/);
+});
+
+test('the page showing another branch than the current leaf is not a change either', async () => {
+  test.setTimeout(60_000);
+  const page = await startOddChat(
+    'b7',
+    user('Hello, I need help with a report') +
+      reply('<p>Sure, tell me what you need.</p>') +
+      user('Actually, just summarise the report') +
+      reply('<p>Here is a short summary of the report.</p>'),
+  );
+  const light = page.locator('.long-chat');
+  await light.click();
+  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await page.waitForTimeout(10_000);
+  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).not.toContainText(/edit or retry|edición o reintento/);
+  // Said plainly, with positive evidence: that message is in the chat, on another branch.
+  await expect(light).toContainText(/another branch|otra rama distinta/);
+
 });

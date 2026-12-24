@@ -1,7 +1,7 @@
 # Long-chat light
 
 - **Jira:** KAN-33 (usage lights epic)
-- **Version:** 0.7.3
+- **Version:** 0.7.4
 - **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
 
 ## What it does
@@ -70,11 +70,22 @@ anywhere. Session and weekly usage are not included.
   highest estimate seen for the chat is kept, so the light does not flicker
   from yellow back to gray; it resets when the chat changes.
 - Images and attached files are not counted, so the estimate can be low.
-- Edits and retries are noticed when the page continues differently after a
-  message already read (the user messages are plain text, so they match well).
-  A retry of the very last reply is not noticed, because a reply rendered with
-  links or tables can differ from its source. The light then goes back to
-  "unknown" and asks for a click.
+- **Baseline from the page.** The page and the API describe messages
+  differently (attachment names, tool summaries, a reply after a reply, two
+  user messages in a row, another branch on screen). So right after a click,
+  whatever the page shows once it is calm (nothing streaming, two polls) is
+  taken as already counted, whether or not it matches the API text, and only
+  messages that appear below it are added.
+- **A change needs positive evidence**: the user message right after a message
+  already read is a different one (an edit). Anything else that does not line
+  up (different replies, other rendering, nothing recognisable on the page)
+  keeps the figure and its colour. A retry is not noticed. After an edit the
+  light goes back to "unknown" and asks for a click.
+- If the page shows a message that belongs to the chat but not to Claude's
+  current branch, the light says so: the branch figure is for Claude's current
+  branch, not for what is on screen.
+- Debug build (`VITE_ENTROPIA_DEBUG=1 npm run zip`): the light also prints which
+  check ran, with positions and lengths only, no chat text.
 - `[data-testid="user-message"]` and `.font-claude-response` are also used by
   other open userscripts; `data-is-streaming` is not confirmed, so a reply
   also has to keep the same length for two polls (6 seconds) before it counts.

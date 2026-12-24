@@ -864,6 +864,9 @@ function CurrentChat({
  * long-chat-live.ts), so it needs no more requests. The colour comes from the
  * branch the person is on; both figures are shown.
  */
+/** Build with VITE_ENTROPIA_DEBUG=1 to show which check ran (numbers only, no chat text). */
+const DEBUG = import.meta.env.VITE_ENTROPIA_DEBUG === '1';
+
 type FullRead = { status: 'idle' } | { status: 'busy' } | { status: 'error' };
 
 function LongChatLight({
@@ -882,6 +885,7 @@ function LongChatLight({
   const [live, setLiveState] = useState<LiveState | null>(null);
   const [read, setRead] = useState<FullRead>({ status: 'idle' });
   const [note, setNote] = useState<'none' | 'restored' | 'changed' | 'incomplete'>('none');
+  const [debug, setDebug] = useState('');
   const seen = useRef<Seen>(new Map());
   const lengths = useRef<number[]>([]);
   const liveRef = useRef<LiveState | null>(null);
@@ -932,6 +936,7 @@ function LongChatLight({
         return;
       }
       const step = advance(current, page);
+      if (DEBUG) setDebug(step.info);
       if (step.status === 'conflict') {
         setLive(null);
         setNote('changed');
@@ -987,7 +992,8 @@ function LongChatLight({
       ]) +
       advice +
       (note === 'incomplete' ? ` ${t('longChatIncomplete')}` : '') +
-      (note === 'restored' ? ` ${t('longChatRestored')}` : '');
+      (note === 'restored' ? ` ${t('longChatRestored')}` : '') +
+      (live?.otherBranch ? ` ${t('longChatOtherBranch')}` : '');
   } else if (!size) {
     text = note === 'changed' ? t('longChatChanged') : t('longChatUnknown');
   } else if (size.level === 'green') {
@@ -1008,7 +1014,10 @@ function LongChatLight({
       onClick={readAll}
     >
       <span class={`light light-${level}`} aria-hidden="true" />
-      <span class="long-chat-text">{text}</span>
+      <span class="long-chat-text">
+        {text}
+        {DEBUG && <small class="debug-line"> [debug: {debug}]</small>}
+      </span>
     </button>
   );
 }

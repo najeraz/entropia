@@ -60,5 +60,6 @@
   "longChatIncomplete": {"message": "The response may not hold the whole chat."},
   "longChatReadError": {"message": "Could not read the whole chat. Click to try again."},
   "longChatRestored": {"message": "From your last reading; it may be out of date. Click to read it again."},
-  "longChatChanged": {"message": "The chat changed (edit or retry), so the figure is out of date. Click to measure it again."}
+  "longChatChanged": {"message": "The chat changed (edit or retry), so the figure is out of date. Click to measure it again."},
+  "longChatOtherBranch": {"message": "The page may show another branch than the one Claude counts as current; the branch figure is for Claude's current branch."}
 }

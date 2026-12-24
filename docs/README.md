@@ -16,7 +16,7 @@ each feature does and how it works inside.
 | Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
 | ChatGPT support, with folders shared across platforms | KAN-19 | Done (v0.6.0) | [chatgpt.md](features/chatgpt.md) |
 | Landing page (static site in `site/`) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
-| Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.3) | [long-chat-light.md](features/long-chat-light.md) |
+| Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.4) | [long-chat-light.md](features/long-chat-light.md) |
 | Long-chat formula watch (weekly check of official pages) | n/a | Done (tooling, no release) | [long-chat-formula-watch.md](features/long-chat-formula-watch.md) |
 
 ## Shared reference

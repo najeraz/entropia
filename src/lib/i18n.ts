@@ -68,7 +68,8 @@ export type MessageKey =
   | 'longChatIncomplete'
   | 'longChatReadError'
   | 'longChatRestored'
-  | 'longChatChanged';
+  | 'longChatChanged'
+  | 'longChatOtherBranch';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

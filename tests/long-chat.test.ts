@@ -135,12 +135,12 @@ describe('growing after a full read (no extra requests)', () => {
     expect(advance(base, [chat[0]!, chat[1]!, U('Something else entirely'), A('A different answer.')]).status).toBe('conflict');
   });
 
-  it('does not notice a retry of the very last reply, but does notice one further back', () => {
+  it('only an edited user message counts as a change; a different reply does not', () => {
     const base = readOf(chat);
-    // Last reply retried: indistinguishable from a differently rendered reply.
+    // The last reply is different: could be a retry or just another rendering.
     expect(advance(base, [chat[0]!, chat[1]!, chat[2]!, A('Sure: sorted(x, reverse=True) does it in one call.')]).status).toBe('ok');
-    // A reply further back retried: the user messages after it are gone.
-    expect(advance(base, [chat[0]!, A('Use sorted(x) or x.sort() in place.'), U('And with a custom key?'), A('Pass key equals a function.')]).status).toBe('conflict');
+    // A reply further back is different, but the user messages are the same: keep the figure.
+    expect(advance(base, [chat[0]!, A('Use sorted(x) or x.sort() in place.'), chat[2]!, chat[3]!]).status).not.toBe('conflict');
   });
 
   it('survives being saved and restored as plain data', () => {
@@ -170,5 +170,66 @@ describe('before a full read', () => {
     expect(grown.tokens).toBeGreaterThan(a.tokens);
     expect(accumulate(seen, [chat[3]!, U('A brand new question about sets')])!.tokens).toBe(grown.tokens);
     expect(accumulate(new Map(), [])).toBeNull();
+  });
+});
+
+describe('baseline from the page after a full read', () => {
+  // What the API read and what the page shows differ in many ways.
+  const apiState = () => {
+    const conv = {
+      size: { total: { messages: 9, chars: 900 }, branch: { messages: 9, chars: 900 } },
+      branchTail: [
+        { role: 'user' as const, text: 'Look at this screenshot please' },
+        { role: 'assistant' as const, text: 'The chart shows sales going up every month.' },
+        { role: 'user' as const, text: 'Second question right after it' },
+        { role: 'assistant' as const, text: 'Both answers: yes, and in March.' },
+      ],
+      messages: [{ text: 'Look at this screenshot please' }, { text: 'Hello from a branch not on screen' }],
+    };
+    return stateFromConversation(conv)!;
+  };
+  const odd = [
+    U('screenshot-2026-12-24.png Look at this screenshot please'), // attachment chip
+    A('Ran 2 commands'), // tool summary
+    A('The chart shows sales going up every month.'), // reply after a reply
+    U('First question about the chart'),
+    U('Second question right after it'), // human after human
+    A('Both answers: yes, and in March.'),
+  ];
+
+  it('waits for a calm page, then takes everything visible as already counted', () => {
+    const base = apiState();
+    expect(base.pending).toBe(true);
+    const streaming = advance(base, [...odd.slice(0, 5), A('Both answ', false)]);
+    expect(streaming.status).toBe('hold');
+    const r = advance(base, odd);
+    expect(r.status).toBe('ok');
+    if (r.status !== 'ok') return;
+    expect(r.state.messages).toBe(base.messages); // nothing added by the baseline
+    expect(r.state.branchChars).toBe(base.branchChars);
+    // Later polls: no change alarm, and new messages are added.
+    expect(advance(r.state, odd).status).toBe('ok');
+    const more = advance(r.state, [...odd, U('One more question')]);
+    expect(more.status === 'ok' && more.state.messages).toBe(base.messages + 1);
+  });
+
+  it('keeps the figure when the page does not line up with what was read', () => {
+    const baseline = advance(apiState(), odd);
+    if (baseline.status !== 'ok') throw new Error('baseline');
+    const other = [U('A completely different message'), A('And a different reply'), U('Another one')];
+    const r = advance(baseline.state, other);
+    expect(r.status).toBe('hold');
+  });
+
+  it('flags another branch on screen only with positive evidence', () => {
+    // The page shows a message the chat has, but not on Claude's current branch.
+    const elsewhere = advance(apiState(), [U('Hello from a branch not on screen'), A('A reply')]);
+    expect(elsewhere.status === 'ok' && elsewhere.state.otherBranch).toBe(true);
+    // A message nobody has read (other rendering): unknown, not flagged.
+    const unknown = advance(apiState(), [U('Text the API never had'), A('A reply')]);
+    expect(unknown.status === 'ok' && unknown.state.otherBranch).toBe(false);
+    // The current branch on screen: not flagged.
+    const same = advance(apiState(), odd);
+    expect(same.status === 'ok' && same.state.otherBranch).toBe(false);
   });
 });

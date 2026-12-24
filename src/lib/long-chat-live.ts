@@ -13,8 +13,14 @@
  * - messages the site loads or drops while scrolling are never counted twice;
  * - a reply is added once it stopped growing (final length);
  * - if no tail message is on the page (scrolled up) nothing changes;
- * - if the page continues differently after a tail message (an edit or a
- *   retry), the figure is no longer reliable: the caller starts over.
+ * - only positive evidence (the user message right after a message read is a
+ *   different one) means an edit: the caller then starts over. Anything else
+ *   that does not line up keeps the figure.
+ *
+ * After a full read, the tail is taken from the page itself at that moment
+ * (everything visible then is already counted, whatever its text), not from
+ * the API text, because the page and the API describe messages differently
+ * (attachments, tool summaries, other branch on screen).
  */
 import type { Role } from './conversation';
 import { CHARS_PER_TOKEN, type ChatLevel, type ChatSize, levelFor } from './long-chat';
@@ -33,6 +39,12 @@ export interface LiveState {
   totalChars: number;
   messages: number;
   tail: Piece[];
+  /** After a full read: waiting for a calm page to take the baseline from. */
+  pending?: boolean;
+  /** The last messages of Claude's current branch, as the API gave them (hashes only). */
+  apiTail?: Piece[];
+  /** The page shows another branch than the one Claude counts as current. */
+  otherBranch?: boolean;
   /** Hashes of every message read, to tell "scrolled up" from "something else is at the bottom". */
   seen: string[];
 }
@@ -75,28 +87,38 @@ function aligned(page: Piece[], j: number, tail: Piece[], t: number, lenient: bo
     const b = page[j - d]!;
     if (a.role !== b.role) return 0;
     if (sameText(a, b)) {
-      strong += 1;
-      if (a.role === 'assistant') replyMatched = true;
+      if (a.role === 'user') strong += 1;
+      else replyMatched = true;
     } else if (!(lenient && a.role === 'assistant')) return 0;
   }
   return strong === 0 ? 0 : replyMatched ? 2 : 1;
 }
 
 export type Advance =
-  | { status: 'ok'; state: LiveState }
-  | { status: 'hold'; state: LiveState }
-  | { status: 'conflict' };
+  | { status: 'ok'; state: LiveState; info: string }
+  | { status: 'hold'; state: LiveState; info: string }
+  | { status: 'conflict'; info: string };
 
 /** Adds what the page shows after the last message already counted. */
 export function advance(state: LiveState, page: PageMessage[]): Advance {
-  if (state.tail.length === 0 || page.length === 0) return { status: 'hold', state };
+  const n = page.length;
   const pieces = page.map((m) => pieceOf(m.role, m.text));
+  if (state.pending) {
+    // Take the baseline from a calm page: everything visible now counts as read.
+    const unsettled = page.filter((m) => !m.settled).length;
+    if (n === 0 || unsettled > 0) return { status: 'hold', state, info: `baseline waiting page=${n} unsettled=${unsettled}` };
+    const bottomUser = [...pieces].reverse().find((p) => p.role === 'user');
+    const inApi = (p: Piece) => (state.apiTail ?? []).some((q) => q.role === 'user' && sameText(p, q));
+    const knownElsewhere = !!bottomUser && (state.seen.includes(bottomUser.start) || state.seen.includes(bottomUser.end));
+    const otherBranch = !!bottomUser && !inApi(bottomUser) && knownElsewhere;
+    const next = { ...state, pending: false, tail: pieces.slice(-TAIL), otherBranch };
+    return { status: 'ok', state: next, info: `baseline taken page=${n} otherBranch=${otherBranch}` };
+  }
+  if (state.tail.length === 0 || n === 0) return { status: 'hold', state, info: `hold empty page=${n} tail=${state.tail.length}` };
   const last = state.tail.length - 1;
   // Replies rendered as HTML often differ from their markdown source (links,
   // tables), so when they do not match by text, only the user messages (plain
-  // text) have to line up. A retry of the very last reply cannot be told
-  // apart from that, so it is not noticed; edits and retries further back
-  // change the user messages after them and are.
+  // text) have to line up.
   const modes = [false, true];
   const find = (t: number, lenient: boolean) => {
     for (let j = pieces.length - 1; j >= 0; j--) {
@@ -108,35 +130,28 @@ export function advance(state: LiveState, page: PageMessage[]): Advance {
   // 1. The last message read is on the page: add what follows it.
   for (const lenient of modes) {
     const hit = find(last, lenient);
-    if (hit) return { status: 'ok', state: addAfter(state, page, pieces, hit.j) };
+    if (hit) {
+      const next = addAfter(state, page, pieces, hit.j);
+      return { status: 'ok', state: next, info: `ok j=${hit.j} page=${n} added=${next.messages - state.messages}` };
+    }
   }
-  // 2. Only an older one is: what follows it must be the next message read,
-  //    otherwise the branch changed. If the page ends there, the bottom is
-  //    just not loaded (scrolled up).
+  // 2. Only an older one is: look at the message right after it. A different
+  //    user message there is an edit. Anything else (the bottom not loaded,
+  //    other rendering) is not evidence: the figure stays.
   for (const lenient of modes) {
     for (let t = last - 1; t >= 0; t--) {
       const hit = find(t, lenient);
       if (!hit) continue;
-      if (!pieces[hit.j + 1]) return { status: 'hold', state };
-      // Compare what follows, as far as the page goes. A different user
-      // message means the branch changed; replies are only judged when
-      // replies in this window matched by text.
-      for (let k = 1; hit.j + k < pieces.length && t + k < state.tail.length; k++) {
-        const next = pieces[hit.j + k]!;
-        const expected = state.tail[t + k]!;
-        const differs = !sameText(next, expected) && (expected.role === 'user' || hit.fit === 2);
-        if (next.role !== expected.role || differs) return { status: 'conflict' };
+      const next = pieces[hit.j + 1];
+      const expected = state.tail[t + 1]!;
+      if (!next) return { status: 'hold', state, info: `hold cut t=${t} j=${hit.j} page=${n}` };
+      if (next.role === 'user' && expected.role === 'user' && page[hit.j + 1]!.settled && !sameText(next, expected)) {
+        return { status: 'conflict', info: `edit t=${t}/${last} j=${hit.j}/${n - 1} chars ${expected.chars}->${next.chars}` };
       }
-      return { status: 'hold', state };
+      return { status: 'hold', state, info: `hold older t=${t}/${last} j=${hit.j}/${n - 1} next=${next.role}/${expected.role}` };
     }
   }
-  // No tail message on the page. If what is at the bottom was never read, the
-  // chat changed (edit, retry); if it was, the page is just scrolled up.
-  // Only a user message at the bottom says so: rendered replies may not match.
-  const bottom = pieces[pieces.length - 1]!;
-  const known = state.seen.includes(bottom.start) || state.seen.includes(bottom.end);
-  const changed = bottom.role === 'user' && page[page.length - 1]!.settled && !known;
-  return changed ? { status: 'conflict' } : { status: 'hold', state };
+  return { status: 'hold', state, info: `hold absent page=${n} tail=${state.tail.length}` };
 }
 
 function addAfter(state: LiveState, page: PageMessage[], pieces: Piece[], j: number): LiveState {
@@ -174,7 +189,9 @@ export function stateFrom(
     branchChars: size.branch.chars,
     totalChars: size.total.chars,
     messages: size.total.messages,
-    tail,
+    tail: [],
+    pending: true,
+    apiTail: tail,
     seen: [...new Set(seen)],
   };
 }
