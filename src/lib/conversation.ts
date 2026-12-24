@@ -22,6 +22,8 @@ export interface Conversation {
   messages: Message[];
   /** True when the platform's response did not contain the whole chat. */
   partial?: boolean;
+  /** Temporary diagnostics. */
+  debug?: string;
 }
 
 /* ---------- claude.ai ---------- */
@@ -154,7 +156,8 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');
   const branch = currentBranch(conv);
   // A gap in the parent chain means older messages are missing from the response.
-  const partial = !reachesRoot(branch);
+  const leafFound = !!conv.chat_messages.find((m) => m.uuid === conv.current_leaf_message_uuid);
+  const partial = !leafFound || !reachesRoot(branch);
   const artifacts = collectArtifacts(branch);
   const messages: Message[] = [];
   for (const m of branch) {
@@ -168,5 +171,8 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       .join('\n\n');
     if (text) messages.push({ role, text, createdAt: str(m.created_at) });
   }
-  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages, partial };
+  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages,
+    partial,
+    debug: `received ${conv.chat_messages.length}, exported ${messages.length}, leaf ${leafFound}, root ${reachesRoot(branch)}, keys ${Object.keys(conv).join(',')}`,
+  };
 }
