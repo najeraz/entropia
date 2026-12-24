@@ -1,0 +1,48 @@
+name: Formula watch
+
+# Weekly check of the official pages the long-chat formula relies on.
+on:
+  schedule:
+    - cron: '0 14 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check sources
+        id: check
+        run: |
+          set +e
+          node scripts/check-formula-sources.mjs | tee report.txt
+          echo "code=${PIPESTATUS[0]}" >> "$GITHUB_OUTPUT"
+      - name: Open or update an issue
+        if: steps.check.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CODE: ${{ steps.check.outputs.code }}
+        run: |
+          if [ "$CODE" = "1" ]; then
+            title="Long-chat formula: official pages changed"
+          else
+            title="Long-chat formula: official pages could not be read"
+          fi
+          gh label create formula-watch --color BFD4F2 --repo "$GITHUB_REPOSITORY" 2>/dev/null || true
+          body="$(printf 'Weekly check [run](%s/%s/actions/runs/%s).\n\n```\n%s\n```\n' "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$(cat report.txt)")"
+          existing="$(gh issue list --repo "$GITHUB_REPOSITORY" --label formula-watch --state open --search "$title in:title" --json number --jq '.[0].number')"
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" --body "$body"
+          else
+            gh issue create --repo "$GITHUB_REPOSITORY" --label formula-watch --title "$title" --body "$body"
+          fi
+      - name: Fail the run
+        if: steps.check.outputs.code != '0'
+        run: exit ${{ steps.check.outputs.code }}
