@@ -1,0 +1,14 @@
+{
+  "note": "Snapshot of the facts the long-chat formula depends on. Refresh with `node scripts/check-formula-sources.mjs --update` after reviewing a change.",
+  "pages": {
+    "context-window": [
+      "1M",
+      "200K",
+      "500K"
+    ],
+    "usage-and-length-limits": [
+      "1M",
+      "200K"
+    ]
+  }
+}
