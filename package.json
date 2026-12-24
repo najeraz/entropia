@@ -1,7 +1,7 @@
 {
   "name": "entropia",
   "description": "Folders for your AI chats. 100% local.",
-  "version": "0.6.29",
+  "version": "0.6.30",
   "private": true,
   "type": "module",
   "license": "GPL-3.0-only",

@@ -18,5 +18,6 @@ export function exportLabels(
     roles: { user: t('roleUser'), assistant: conv.assistantName },
     untitled: t('untitledChat'),
     source: t('exportSource', [conv.url, date]),
+    branch: (n, total) => t('exportBranch', [String(n), String(total)]),
   };
 }

@@ -12,6 +12,8 @@ export interface Message {
   text: string;
   /** ISO timestamp, if the platform provides one. */
   createdAt?: string;
+  /** First message of a sibling branch (edit, retry or continuation): its position. */
+  branch?: { n: number; total: number };
 }
 
 export interface Conversation {
@@ -22,8 +24,6 @@ export interface Conversation {
   messages: Message[];
   /** True when the platform's response did not contain the whole chat. */
   partial?: boolean;
-  /** Diagnostics: shape of the response, without any chat text. */
-  structure?: string;
 }
 
 /* ---------- claude.ai ---------- */
@@ -64,49 +64,60 @@ export const str = (v: unknown): string | undefined => (typeof v === 'string' ? 
  */
 const NO_PARENT = /^0{8}-0{4}-[0-9a-f]{4}-[0-9a-f]{4}-0{12}$/i;
 
-/** True if the first message of the branch is really the start of the chat. */
-function reachesRoot(branch: ClaudeMessage[]): boolean {
-  const p = branch[0]?.parent_message_uuid;
-  return !p || NO_PARENT.test(p);
-}
-
-function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
-  const all = conv.chat_messages ?? [];
-  const byUuid = new Map(all.filter((m) => m.uuid).map((m) => [m.uuid!, m]));
-  const leaf = newestLeaf(all, byUuid, conv.current_leaf_message_uuid);
-  if (!leaf) return all;
-  const branch: ClaudeMessage[] = [];
-  const seen = new Set<string>();
-  let cur: ClaudeMessage | undefined = leaf;
-  while (cur && cur.uuid && !seen.has(cur.uuid)) {
-    seen.add(cur.uuid);
-    branch.push(cur);
-    cur = cur.parent_message_uuid ? byUuid.get(cur.parent_message_uuid) : undefined;
-  }
-  return branch.reverse();
+interface Ordered {
+  messages: ClaudeMessage[];
+  /** First message of a sibling branch, with its position among its siblings. */
+  branches: Map<ClaudeMessage, { n: number; total: number }>;
+  /** A message points to a parent that is not in the response. */
+  hole: boolean;
 }
 
 /**
- * Leaf of the branch to export: the newest message that nobody replies to.
- * current_leaf_message_uuid is not trusted on its own: in long chats with a
- * retried or edited message it can point to a short, abandoned branch while
- * the real conversation continues on another one (seen in a real chat: 246
- * messages, the "current" leaf reached only 12). Branches are never mixed.
+ * Every message of the chat, as a depth-first walk of the tree: a message is
+ * followed by its replies; when it has several (an edit, a retry, or the chat
+ * continued from an earlier point) each branch is kept whole, oldest first.
+ * The platform's "current leaf" is not used: in a real long chat it pointed
+ * to a 12-message branch while the rest of the 246 messages hung from the
+ * same message as sibling branches, and no single path had them all.
  */
-function newestLeaf(
-  all: ClaudeMessage[],
-  byUuid: Map<string, ClaudeMessage>,
-  declaredUuid?: string,
-): ClaudeMessage | undefined {
-  const parents = new Set(all.map((m) => m.parent_message_uuid).filter(Boolean));
-  const leaves = all.filter((m) => m.uuid && !parents.has(m.uuid));
-  const time = (m: ClaudeMessage) => Date.parse(m.created_at ?? '') || 0;
-  let best: ClaudeMessage | undefined;
-  for (const m of leaves) if (!best || time(m) >= time(best)) best = m;
-  const declared = declaredUuid ? byUuid.get(declaredUuid) : undefined;
-  // Same time (or no timestamps): keep the one the platform declares.
-  if (declared && best && time(declared) >= time(best)) return declared;
-  return best ?? declared;
+function orderMessages(all: ClaudeMessage[]): Ordered {
+  const ids = new Set(all.map((m) => m.uuid).filter(Boolean));
+  const time = (m: ClaudeMessage) => Date.parse(m.created_at ?? '');
+  const position = new Map(all.map((m, i) => [m, i]));
+  // Oldest first; without dates for both, the order of the response.
+  const byTime = (a: ClaudeMessage, b: ClaudeMessage) => {
+    const d = time(a) - time(b);
+    return d || position.get(a)! - position.get(b)! || 0;
+  };
+  const kids = new Map<string, ClaudeMessage[]>();
+  const roots: ClaudeMessage[] = [];
+  let hole = false;
+  for (const m of all) {
+    const p = m.parent_message_uuid;
+    if (p && ids.has(p)) {
+      kids.set(p, [...(kids.get(p) ?? []), m]);
+    } else {
+      if (p && !NO_PARENT.test(p)) hole = true;
+      roots.push(m);
+    }
+  }
+  const messages: ClaudeMessage[] = [];
+  const branches = new Map<ClaudeMessage, { n: number; total: number }>();
+  const seen = new Set<ClaudeMessage>();
+  // Iterative (chats can be thousands of messages deep).
+  const stack: ClaudeMessage[] = roots.sort(byTime).reverse();
+  while (stack.length) {
+    const m = stack.pop()!;
+    if (seen.has(m)) continue;
+    seen.add(m);
+    messages.push(m);
+    const next = (kids.get(m.uuid ?? '') ?? []).sort(byTime);
+    if (next.length > 1) next.forEach((k, i) => branches.set(k, { n: i + 1, total: next.length }));
+    for (let i = next.length - 1; i >= 0; i--) stack.push(next[i]!);
+  }
+  // Messages in a parent cycle are unreachable from any root: keep them anyway.
+  for (const m of all) if (!seen.has(m)) messages.push(m);
+  return { messages, branches, hole };
 }
 
 export function fence(label: string, body: string, lang = ''): string {
@@ -173,16 +184,17 @@ function blockText(b: ClaudeBlock, artifacts: Map<string, Artifact>): string {
   return '';
 }
 
-/** Converts claude.ai's response into a Conversation. */
+/** Converts claude.ai's response into a Conversation (all branches, see orderMessages). */
 export function parseClaudeConversation(json: unknown, url: string): Conversation {
   const conv = (json ?? {}) as ClaudeConversation;
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');
-  const branch = currentBranch(conv);
-  // A gap in the parent chain means older messages are missing from the response.
-  const partial = !reachesRoot(branch);
+  const { messages: branch, branches, hole } = orderMessages(conv.chat_messages);
   const artifacts = collectArtifacts(branch);
   const messages: Message[] = [];
+  // A branch marker on a message without text moves to the next exported one.
+  let pending: Message['branch'];
   for (const m of branch) {
+    pending = branches.get(m) ?? pending;
     const role: Role = m.sender === 'human' ? 'user' : 'assistant';
     const parts = Array.isArray(m.content)
       ? m.content.map((b) => blockText(b, artifacts))
@@ -191,35 +203,13 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       .map((p) => p.trim())
       .filter(Boolean)
       .join('\n\n');
-    if (text) messages.push({ role, text, createdAt: str(m.created_at) });
+    if (text) {
+      messages.push({ role, text, createdAt: str(m.created_at), branch: pending });
+      pending = undefined;
+    }
   }
-  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages,
-    partial,
-    structure: describeStructure(conv, branch),
-  };
+  // `partial`: some message's parent is missing, so older messages may not be in the response.
+  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages, partial: hole };
 }
 
 
-/** Shape of the response (no chat text), to diagnose incomplete exports. */
-export function describeStructure(conv: ClaudeConversation, branch: ClaudeMessage[]): string {
-  const all = conv.chat_messages ?? [];
-  const index = new Map(all.map((m, i) => [m.uuid, i]));
-  const kids = new Map<string, number>();
-  for (const m of all) kids.set(m.parent_message_uuid ?? '', (kids.get(m.parent_message_uuid ?? '') ?? 0) + 1);
-  const inBranch = new Set(branch.map((m) => m.uuid));
-  const leafIdx = index.get(conv.current_leaf_message_uuid);
-  const lines = [
-    `total=${all.length} currentLeaf=${leafIdx ?? 'not-in-response'} branch=${branch.length}`,
-    'idx|sender|parent|created|siblings|blocks|textLen|inBranch',
-  ];
-  all.forEach((m, i) => {
-    const p = m.parent_message_uuid;
-    const parent = !p ? 'none' : /^0{8}-/.test(p) ? 'ROOT0' : (index.get(p) ?? 'MISSING');
-    const blocks = (m.content ?? []).map((b) => b.type).join('+');
-    const len = (m.content ?? []).reduce((n, b) => n + (b.text?.length ?? 0), 0) + (m.text?.length ?? 0);
-    lines.push(
-      [i, m.sender, parent, m.created_at ?? '', kids.get(p ?? '') ?? 0, blocks, len, inBranch.has(m.uuid) ? 1 : 0].join('|'),
-    );
-  });
-  return lines.join('\n');
-}

@@ -73,7 +73,7 @@ type Editing =
 type ExportState =
   | { status: 'idle' }
   | { status: 'busy' }
-  | { status: 'partial'; structure?: string }
+  | { status: 'partial' }
   | { status: 'error'; message: string };
 
 interface Exporter {
@@ -98,15 +98,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
         } else {
           await requestPrint(conv);
         }
-        if (conv.structure) {
-          // Diagnostic: shape of the response (no chat text), saved as a file.
-          download(
-            'entropia-structure.json',
-            JSON.stringify({ structure: conv.structure.split('\n') }, null, 1),
-            'application/json',
-          );
-        }
-        setState({ status: 'partial', structure: conv.structure });
+        setState(conv.partial ? { status: 'partial' } : { status: 'idle' });
       } catch (e) {
         setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
       }
@@ -851,31 +843,7 @@ function CurrentChat({
 /** State of the last export: in progress or error. */
 function ExportStatus({ state, adapter }: { state: ExportState; adapter: PlatformAdapter }) {
   if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
-  if (state.status === 'partial')
-    return (
-      <div class="export-status">
-        <p>{t('exportPartial')}</p>
-        <textarea
-          readOnly
-          rows={4}
-          style={{ width: '100%' }}
-          value={state.structure ?? ''}
-          onFocus={(e) => (e.currentTarget as HTMLTextAreaElement).select()}
-        />
-        <button
-          type="button"
-          class="small"
-          onClick={(e) => {
-            const ta = (e.currentTarget as HTMLElement).previousElementSibling as HTMLTextAreaElement;
-            ta.focus();
-            ta.select();
-            document.execCommand('copy');
-          }}
-        >
-          Copy structure (no chat text)
-        </button>
-      </div>
-    );
+  if (state.status === 'partial') return <p class="export-status">{t('exportPartial')}</p>;
   if (state.status === 'error')
     return (
       <p class="export-status error" role="alert">
