@@ -464,3 +464,14 @@ button {
 .toggle.site-drag {
   z-index: 1;
 }
+
+.backup {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.backup .export-status {
+  flex-basis: 100%;
+}
