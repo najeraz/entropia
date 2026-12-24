@@ -478,13 +478,31 @@ button {
 
 .long-chat {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
+  width: 100%;
   margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.long-chat:disabled {
+  cursor: default;
+}
+
+.long-chat-text {
+  flex: 1;
+  min-width: 0;
 }
 
 .light {
   flex: none;
+  margin-top: 3px;
   width: 10px;
   height: 10px;
   border-radius: 50%;

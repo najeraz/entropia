@@ -45,6 +45,34 @@ export function measureChat(doc: MessageSource, messageSelector: string): ChatSi
   return { messages: nodes.length, tokens, level: levelFor(tokens) };
 }
 
+/** Result of reading the whole chat: the level comes from the current branch. */
+export interface FullChatSize {
+  branchTokens: number;
+  totalTokens: number;
+  messages: number;
+  level: ChatSize['level'];
+  /** The platform's response may not hold the whole chat. */
+  incomplete: boolean;
+}
+
+const toTokens = (chars: number) => Math.round(chars / CHARS_PER_TOKEN);
+
+/** Size from a downloaded conversation (see Conversation.size). */
+export function measureConversation(conv: {
+  size?: { total: { messages: number; chars: number }; branch: { messages: number; chars: number } };
+  partial?: boolean;
+}): FullChatSize | null {
+  if (!conv.size || conv.size.total.messages === 0) return null;
+  const branchTokens = toTokens(conv.size.branch.chars);
+  return {
+    branchTokens,
+    totalTokens: toTokens(conv.size.total.chars),
+    messages: conv.size.total.messages,
+    level: levelFor(branchTokens),
+    incomplete: !!conv.partial,
+  };
+}
+
 /** 84_300 -> "84K", 1_240_000 -> "1.2M". */
 export function formatTokens(tokens: number): string {
   if (tokens >= 1_000_000) return `${(tokens / 1_000_000).toFixed(1)}M`;

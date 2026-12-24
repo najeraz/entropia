@@ -24,6 +24,13 @@ export interface Conversation {
   messages: Message[];
   /** True when the platform's response did not contain the whole chat. */
   partial?: boolean;
+  /** Size of the chat: all branches, and the branch the person is on. */
+  size?: { total: ChatCount; branch: ChatCount };
+}
+
+export interface ChatCount {
+  messages: number;
+  chars: number;
 }
 
 /* ---------- claude.ai ---------- */
@@ -184,12 +191,33 @@ function blockText(b: ClaudeBlock, artifacts: Map<string, Artifact>): string {
   return '';
 }
 
+/**
+ * Ids of the messages from the current leaf up to the root, or null when the
+ * leaf is missing (then the whole chat counts as the current branch).
+ */
+function currentBranchIds(conv: ClaudeConversation): Set<string> | null {
+  const all = conv.chat_messages ?? [];
+  const byUuid = new Map(all.filter((m) => m.uuid).map((m) => [m.uuid!, m]));
+  let cur = conv.current_leaf_message_uuid ? byUuid.get(conv.current_leaf_message_uuid) : undefined;
+  if (!cur) return null;
+  const ids = new Set<string>();
+  while (cur?.uuid && !ids.has(cur.uuid)) {
+    ids.add(cur.uuid);
+    cur = cur.parent_message_uuid ? byUuid.get(cur.parent_message_uuid) : undefined;
+  }
+  return ids;
+}
+
 /** Converts claude.ai's response into a Conversation (all branches, see orderMessages). */
 export function parseClaudeConversation(json: unknown, url: string): Conversation {
   const conv = (json ?? {}) as ClaudeConversation;
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');
   const { messages: branch, branches, hole } = orderMessages(conv.chat_messages);
   const artifacts = collectArtifacts(branch);
+  // Messages on the path from the platform's current leaf up to the root.
+  const onBranch = currentBranchIds(conv);
+  const total: ChatCount = { messages: 0, chars: 0 };
+  const current: ChatCount = { messages: 0, chars: 0 };
   const messages: Message[] = [];
   // A branch marker on a message without text moves to the next exported one.
   let pending: Message['branch'];
@@ -206,10 +234,23 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
     if (text) {
       messages.push({ role, text, createdAt: str(m.created_at), branch: pending });
       pending = undefined;
+      total.messages += 1;
+      total.chars += text.length;
+      if (!onBranch || (m.uuid && onBranch.has(m.uuid))) {
+        current.messages += 1;
+        current.chars += text.length;
+      }
     }
   }
   // `partial`: some message's parent is missing, so older messages may not be in the response.
-  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages, partial: hole };
+  return {
+    title: str(conv.name)?.trim() ?? '',
+    url,
+    assistantName: 'Claude',
+    messages,
+    partial: hole,
+    size: { total, branch: current },
+  };
 }
 
 

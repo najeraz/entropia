@@ -50,5 +50,13 @@
   "longChatShort": {"message": "Chat length: short"},
   "longChatMedium": {"message": "Chat length: ~$TOKENS$ tokens (estimate). Consider starting a new chat soon.", "placeholders": {"tokens": {"content": "$1"}}},
   "longChatLong": {"message": "Chat length: ~$TOKENS$ tokens (estimate). Start a new chat and paste a summary.", "placeholders": {"tokens": {"content": "$1"}}},
-  "longChatUnknown": {"message": "Chat length: can't be read on this page"}
+  "longChatUnknown": {"message": "Chat length: can't be read on this page"},
+  "longChatPartial": {"message": "Chat length: unknown (only what is loaded is visible). Click to measure it."},
+  "longChatPartialSuffix": {"message": "(partial: click to read it all)"},
+  "longChatReading": {"message": "Reading the whole chat…"},
+  "longChatFull": {"message": "Chat length: ~$BRANCH$ tokens in this branch, ~$TOTAL$ in the whole chat ($N$ messages).", "placeholders": {"branch": {"content": "$1"}, "total": {"content": "$2"}, "n": {"content": "$3"}}},
+  "longChatAdviceMedium": {"message": "Consider starting a new chat soon."},
+  "longChatAdviceLong": {"message": "Start a new chat and paste a summary."},
+  "longChatIncomplete": {"message": "The response may not hold the whole chat."},
+  "longChatReadError": {"message": "Could not read the whole chat. Click to try again."}
 }

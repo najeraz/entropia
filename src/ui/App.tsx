@@ -40,7 +40,14 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
-import { type ChatSize, formatTokens, measureChat } from '@/lib/long-chat';
+import {
+  type ChatLevel,
+  type ChatSize,
+  type FullChatSize,
+  formatTokens,
+  measureChat,
+  measureConversation,
+} from '@/lib/long-chat';
 import { onTogglePanel } from '@/lib/toolbar';
 import { panelOpenItem } from '@/lib/panel-state';
 import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
@@ -843,31 +850,90 @@ function CurrentChat({
 }
 
 /**
- * Long-chat light: size of the open chat, estimated from the messages the page
- * already shows. Gray when the page has none or the platform is unsupported.
+ * Long-chat light. The page only holds the messages Claude has loaded, so what
+ * it shows by itself is a minimum: below the yellow threshold the light is
+ * gray (unknown), above it that colour is already true. A click reads the
+ * whole chat once, the same way export does (never automatically). The colour
+ * then comes from the branch the person is on; both figures are shown.
  */
+type FullRead =
+  | { status: 'idle' }
+  | { status: 'busy' }
+  | { status: 'error' }
+  | { status: 'done'; chatId: string; size: FullChatSize };
+
 function LongChatLight({ adapter, chatId }: { adapter: PlatformAdapter; chatId: string }) {
   const read = () =>
     adapter.messageSelector ? measureChat(document, adapter.messageSelector) : null;
   const [size, setSize] = useState<ChatSize | null>(read);
+  const [full, setFull] = useState<FullRead>({ status: 'idle' });
   useEffect(() => {
     setSize(read());
     // Messages arrive while Claude answers and chats load late: re-read.
     const timer = setInterval(() => setSize(read()), 3000);
     return () => clearInterval(timer);
   }, [adapter, chatId]);
-  const level = size?.level ?? 'gray';
-  const tokens = size ? formatTokens(size.tokens) : '';
-  const text = !size
-    ? t('longChatUnknown')
-    : size.level === 'green'
-      ? t('longChatShort')
-      : t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', tokens);
+  // A reading belongs to its chat: switching chats starts over.
+  useEffect(() => setFull({ status: 'idle' }), [chatId]);
+
+  const readAll = async () => {
+    if (full.status === 'busy') return;
+    setFull({ status: 'busy' });
+    try {
+      const result = measureConversation(await adapter.fetchConversation(chatId));
+      setFull(result ? { status: 'done', chatId, size: result } : { status: 'error' });
+    } catch {
+      setFull({ status: 'error' });
+    }
+  };
+
+  const done = full.status === 'done' && full.chatId === chatId ? full.size : null;
+  let level: ChatLevel = size?.level ?? 'gray';
+  let text: string;
+  if (done) {
+    level = done.level;
+    const advice =
+      done.level === 'yellow'
+        ? ` ${t('longChatAdviceMedium')}`
+        : done.level === 'red'
+          ? ` ${t('longChatAdviceLong')}`
+          : '';
+    text =
+      t('longChatFull', [
+        formatTokens(done.branchTokens),
+        formatTokens(done.totalTokens),
+        String(done.messages),
+      ]) +
+      advice +
+      (done.incomplete ? ` ${t('longChatIncomplete')}` : '');
+  } else if (full.status === 'busy') {
+    text = t('longChatReading');
+  } else if (full.status === 'error') {
+    level = 'gray';
+    text = t('longChatReadError');
+  } else if (!size) {
+    text = t('longChatUnknown');
+  } else if (size.level === 'green') {
+    // What the page holds is only a lower bound: never claim "short".
+    level = 'gray';
+    text = t('longChatPartial');
+  } else {
+    text =
+      t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', formatTokens(size.tokens)) +
+      ` ${t('longChatPartialSuffix')}`;
+  }
+  const canRead = !!adapter.messageSelector;
   return (
-    <div class="long-chat" role="status" title={text}>
+    <button
+      type="button"
+      class="long-chat"
+      title={text}
+      disabled={!canRead || full.status === 'busy'}
+      onClick={readAll}
+    >
       <span class={`light light-${level}`} aria-hidden="true" />
-      <span>{text}</span>
-    </div>
+      <span class="long-chat-text">{text}</span>
+    </button>
   );
 }
 
