@@ -39,6 +39,7 @@ export type MessageKey =
   | 'exportChat'
   | 'exportMarkdown'
   | 'exportPdf'
+  | 'exportPartial'
   | 'exporting'
   | 'exportError'
   | 'roleUser'

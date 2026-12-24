@@ -31,6 +31,7 @@
   "exportChat": {"message": "Export chat"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
+  "exportPartial": {"message": "The chat came back incomplete: the oldest messages are missing from the file."},
   "exporting": {"message": "Exporting…"},
   "exportError": {"message": "Could not export the chat ($ERROR$). Reload $SITE$ and try again.", "placeholders": {"error": {"content": "$1"}, "site": {"content": "$2"}}},
   "roleUser": {"message": "You"},

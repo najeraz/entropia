@@ -196,3 +196,26 @@ describe('renderMarkdown (PDF page)', () => {
     expect(html).toContain('[pic](https://example.com/p.png)');
   });
 });
+
+describe('partial detection', () => {
+  const m = (uuid: string, parent: string | null, text: string) => ({
+    uuid,
+    parent_message_uuid: parent,
+    sender: 'human',
+    content: [{ type: 'text', text }],
+  });
+  it('marks a branch whose oldest parent is missing as partial', () => {
+    const json = {
+      current_leaf_message_uuid: 'c',
+      chat_messages: [m('b', 'a', 'x'), m('c', 'b', 'y')],
+    };
+    expect(parseClaudeConversation(json, 'u').partial).toBe(true);
+  });
+  it('is complete when the branch reaches the root', () => {
+    const json = {
+      current_leaf_message_uuid: 'b',
+      chat_messages: [m('a', '00000000-0000-4000-8000-000000000000', 'x'), m('b', 'a', 'y')],
+    };
+    expect(parseClaudeConversation(json, 'u').partial).toBe(false);
+  });
+});

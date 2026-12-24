@@ -20,6 +20,8 @@ export interface Conversation {
   /** Model name used in the file's headings ("Claude", "ChatGPT"). */
   assistantName: string;
   messages: Message[];
+  /** True when the platform's response did not contain the whole chat. */
+  partial?: boolean;
 }
 
 /* ---------- claude.ai ---------- */
@@ -58,6 +60,14 @@ export const str = (v: unknown): string | undefined => (typeof v === 'string' ? 
  * current leaf. If that fails (missing leaf or a gap), fall back to the order
  * the messages come in.
  */
+const NO_PARENT = /^0{8}-0{4}-[0-9a-f]{4}-[0-9a-f]{4}-0{12}$/i;
+
+/** True if the first message of the branch is really the start of the chat. */
+function reachesRoot(branch: ClaudeMessage[]): boolean {
+  const p = branch[0]?.parent_message_uuid;
+  return !p || NO_PARENT.test(p);
+}
+
 function currentBranch(conv: ClaudeConversation): ClaudeMessage[] {
   const all = conv.chat_messages ?? [];
   const byUuid = new Map(all.filter((m) => m.uuid).map((m) => [m.uuid!, m]));
@@ -143,6 +153,8 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
   const conv = (json ?? {}) as ClaudeConversation;
   if (!Array.isArray(conv.chat_messages)) throw new Error('unexpected response');
   const branch = currentBranch(conv);
+  // A gap in the parent chain means older messages are missing from the response.
+  const partial = !reachesRoot(branch);
   const artifacts = collectArtifacts(branch);
   const messages: Message[] = [];
   for (const m of branch) {
@@ -156,5 +168,5 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       .join('\n\n');
     if (text) messages.push({ role, text, createdAt: str(m.created_at) });
   }
-  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages };
+  return { title: str(conv.name)?.trim() ?? '', url, assistantName: 'Claude', messages, partial };
 }

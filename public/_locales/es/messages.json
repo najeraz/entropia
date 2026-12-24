@@ -31,6 +31,7 @@
   "exportChat": {"message": "Exportar chat"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
+  "exportPartial": {"message": "El chat llegó incompleto: faltan los mensajes más antiguos en el archivo."},
   "exporting": {"message": "Exportando…"},
   "exportError": {"message": "No se pudo exportar el chat ($ERROR$). Recarga $SITE$ e inténtalo de nuevo.", "placeholders": {"error": {"content": "$1"}, "site": {"content": "$2"}}},
   "roleUser": {"message": "Tú"},
