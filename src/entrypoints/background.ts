@@ -4,6 +4,7 @@
  * print page when the panel exports a chat to PDF.
  */
 import { dataItem } from '@/lib/storage';
+import { TOGGLE_PANEL_MESSAGE, isSupportedUrl } from '@/lib/toolbar';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
@@ -12,6 +13,22 @@ export default defineBackground(() => {
       // Write the empty document so it exists from the start.
       await dataItem.setValue(await dataItem.getValue());
     }
+  });
+
+  // Toolbar icon: toggle the panel on the supported sites; anywhere else
+  // there is no panel, so open claude.ai.
+  browser.action.onClicked.addListener(async (tab) => {
+    if (tab.id !== undefined && isSupportedUrl(tab.url)) {
+      try {
+        await browser.tabs.sendMessage(tab.id, { type: TOGGLE_PANEL_MESSAGE });
+        return;
+      } catch {
+        // Content script not there yet (tab opened before install/update).
+      }
+      await browser.tabs.reload(tab.id);
+      return;
+    }
+    await browser.tabs.create({ url: 'https://claude.ai/' });
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {

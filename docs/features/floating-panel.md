@@ -18,7 +18,10 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
 
 1. Open [claude.ai](https://claude.ai).
 2. Click **E** in the bottom-right corner to open the panel.
-3. Click **E** again, or the **×** in the panel header, to close it.
+3. Clicking Entropía's icon in the Chrome toolbar does the same as **E**: it
+   toggles the panel on claude.ai and chatgpt.com. On any other site it opens
+   claude.ai in a new tab (there is no panel there).
+4. Click **E** again, or the **×** in the panel header, to close it.
 
 ## How it works
 
@@ -36,7 +39,11 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
     `current()`, `check(href?)` and `subscribe(cb)`.
   - `src/lib/platforms/claude.ts`: the claude.ai adapter. A chat URL is
     `https://claude.ai/chat/<uuid>`; anything else means no chat is open.
-  - `src/entrypoints/background.ts`: on first install, writes the empty data
+  - `src/lib/toolbar.ts`: toolbar click message (`entropia:toggle-panel`)
+    and `isSupportedUrl`. The service worker sends it to the active tab; if
+    the content script is absent (tab opened before an update) the tab is
+    reloaded.
+  - `src/entrypoints/background.ts`: handles the toolbar click; on first install, writes the empty data
     document so it exists from the start.
 - **Data:** none written by this feature (besides the initial empty document).
 - **Flow:** WXT fires `wxt:locationchange` when the SPA changes URL. The
