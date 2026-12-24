@@ -23,6 +23,7 @@ untouched.
 | Search saved chats by title | [search.md](docs/features/search.md) |
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
+| Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
 
 The final layout is being designed separately.
 

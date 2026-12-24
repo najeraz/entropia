@@ -41,6 +41,8 @@ import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export'
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
 import { onTogglePanel } from '@/lib/toolbar';
+import { panelOpenItem } from '@/lib/panel-state';
+import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
 import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
@@ -846,6 +848,58 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
   return null;
 }
 
+/** Export / import the folders as a JSON file. Import only adds, never overwrites. */
+function BackupControls() {
+  const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+  const exportJson = async () => {
+    const data = await loadData();
+    download(backupFileName(), toBackupJson(data), 'application/json');
+    setMsg(null);
+  };
+  const importFile = async (file: File) => {
+    try {
+      const incoming = parseBackup(await file.text());
+      let result: ReturnType<typeof mergeBackup> | undefined;
+      await update((d) => (result = mergeBackup(d, incoming)).data);
+      const r = result!;
+      setMsg({
+        text: t('importDone', [String(r.addedFolders), String(r.addedItems), String(r.skippedItems)]),
+        error: false,
+      });
+    } catch (e) {
+      const key = e instanceof BackupError && e.message === 'newer-version' ? 'importNewer' : 'importInvalid';
+      setMsg({ text: t(key), error: true });
+    }
+  };
+  return (
+    <div class="backup">
+      <button type="button" class="small" onClick={exportJson}>
+        {t('backupExport')}
+      </button>
+      <button type="button" class="small" onClick={() => input.current?.click()}>
+        {t('backupImport')}
+      </button>
+      <input
+        ref={input}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={(e) => {
+          const f = e.currentTarget.files?.[0];
+          e.currentTarget.value = '';
+          if (f) void importFile(f);
+        }}
+      />
+      {msg && (
+        <p class={msg.error ? 'export-status error' : 'export-status'} role={msg.error ? 'alert' : 'status'}>
+          {msg.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
 /** Largest height (px) of a site's drag preview: about one sidebar row. */
 const PREVIEW_MAX_HEIGHT = 120;
 
@@ -879,7 +933,22 @@ export function siteDragPreviews(title: string, source: Element | null): HTMLEle
 }
 
 export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpenState] = useState(false);
+  // Remember the panel state across pages and reloads.
+  const userChoice = useRef(false);
+  const setOpen = (next: boolean | ((o: boolean) => boolean)) => {
+    userChoice.current = true;
+    setOpenState((o) => {
+      const v = typeof next === 'function' ? next(o) : next;
+      if (v !== o) void panelOpenItem.setValue(v);
+      return v;
+    });
+  };
+  useEffect(() => {
+    panelOpenItem.getValue().then((v) => {
+      if (!userChoice.current) setOpenState(v);
+    });
+  }, []);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQuery] = useState('');
@@ -1001,6 +1070,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               <CurrentChat data={data} chatId={chatId} adapter={adapter} exporter={exporter} />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
+            <BackupControls />
           </footer>
         </section>
       )}
