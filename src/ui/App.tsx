@@ -40,6 +40,7 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import { type ChatSize, formatTokens, measureChat } from '@/lib/long-chat';
 import { onTogglePanel } from '@/lib/toolbar';
 import { panelOpenItem } from '@/lib/panel-state';
 import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
@@ -797,6 +798,7 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t('currentChat')} <strong>{title}</strong>
       </div>
+      <LongChatLight adapter={adapter} chatId={chatId} />
       <label class="assign">
         {t('chatFolder')}
         <select
@@ -833,6 +835,35 @@ function CurrentChat({
         <ExportButtons exporter={exporter} externalId={chatId} fallbackTitle={title} />
       </div>
     </>
+  );
+}
+
+/**
+ * Long-chat light: size of the open chat, estimated from the messages the page
+ * already shows. Gray when the page has none or the platform is unsupported.
+ */
+function LongChatLight({ adapter, chatId }: { adapter: PlatformAdapter; chatId: string }) {
+  const read = () =>
+    adapter.messageSelector ? measureChat(document, adapter.messageSelector) : null;
+  const [size, setSize] = useState<ChatSize | null>(read);
+  useEffect(() => {
+    setSize(read());
+    // Messages arrive while Claude answers and chats load late: re-read.
+    const timer = setInterval(() => setSize(read()), 3000);
+    return () => clearInterval(timer);
+  }, [adapter, chatId]);
+  const level = size?.level ?? 'gray';
+  const tokens = size ? formatTokens(size.tokens) : '';
+  const text = !size
+    ? t('longChatUnknown')
+    : size.level === 'green'
+      ? t('longChatShort')
+      : t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', tokens);
+  return (
+    <div class="long-chat" role="status" title={text}>
+      <span class={`light light-${level}`} aria-hidden="true" />
+      <span>{text}</span>
+    </div>
   );
 }
 

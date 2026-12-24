@@ -475,3 +475,30 @@ button {
 .backup .export-status {
   flex-basis: 100%;
 }
+
+.long-chat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.light {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8a8f98;
+}
+
+.light-green {
+  background: #2f9e44;
+}
+
+.light-yellow {
+  background: #f0b429;
+}
+
+.light-red {
+  background: #e03131;
+}

@@ -44,5 +44,9 @@
   "backupImport": {"message": "Importar carpetas (JSON)"},
   "importDone": {"message": "Importadas $F$ carpetas y $C$ elementos. Omitidos $S$ ya guardados. No se cambió nada de lo existente.", "placeholders": {"f": {"content": "$1"}, "c": {"content": "$2"}, "s": {"content": "$3"}}},
   "importInvalid": {"message": "Ese archivo no es una copia de seguridad de Entropía."},
-  "importNewer": {"message": "Esta copia viene de una versión más nueva de Entropía. Actualiza la extensión primero."}
+  "importNewer": {"message": "Esta copia viene de una versión más nueva de Entropía. Actualiza la extensión primero."},
+  "longChatShort": {"message": "Tamaño del chat: corto"},
+  "longChatMedium": {"message": "Tamaño del chat: ~$TOKENS$ tokens (estimado). Conviene abrir un chat nuevo pronto.", "placeholders": {"tokens": {"content": "$1"}}},
+  "longChatLong": {"message": "Tamaño del chat: ~$TOKENS$ tokens (estimado). Abre un chat nuevo y pega un resumen.", "placeholders": {"tokens": {"content": "$1"}}},
+  "longChatUnknown": {"message": "Tamaño del chat: no se puede leer en esta página"}
 }
