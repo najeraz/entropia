@@ -16,6 +16,11 @@ export interface PlatformAdapter {
   /** Title of the open chat, read from the DOM. */
   currentTitle(doc: Document): string | null;
   /**
+   * CSS selector for the message elements in the open chat, to estimate its
+   * length from the page itself. Absent when the platform is not supported.
+   */
+  messageSelector?: string;
+  /**
    * Downloads the full conversation (visible branch) for export. Uses the
    * session the person already has open on the site; nothing goes to third
    * parties.

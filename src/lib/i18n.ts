@@ -54,7 +54,22 @@ export type MessageKey =
   | 'backupImport'
   | 'importDone'
   | 'importInvalid'
-  | 'importNewer';
+  | 'importNewer'
+  | 'longChatShort'
+  | 'longChatMedium'
+  | 'longChatLong'
+  | 'longChatUnknown'
+  | 'longChatPartial'
+  | 'longChatPartialSuffix'
+  | 'longChatReading'
+  | 'longChatFull'
+  | 'longChatAdviceMedium'
+  | 'longChatAdviceLong'
+  | 'longChatIncomplete'
+  | 'longChatReadError'
+  | 'longChatRestored'
+  | 'longChatChanged'
+  | 'longChatOtherBranch';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

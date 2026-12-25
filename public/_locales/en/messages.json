@@ -46,5 +46,20 @@
   "backupImport": {"message": "Import folders (JSON)"},
   "importDone": {"message": "Imported $F$ folders and $C$ items. Skipped $S$ already saved. Nothing existing was changed.", "placeholders": {"f": {"content": "$1"}, "c": {"content": "$2"}, "s": {"content": "$3"}}},
   "importInvalid": {"message": "That file is not an Entropía backup."},
-  "importNewer": {"message": "This backup comes from a newer version of Entropía. Update the extension first."}
+  "importNewer": {"message": "This backup comes from a newer version of Entropía. Update the extension first."},
+  "longChatShort": {"message": "Chat length: short"},
+  "longChatMedium": {"message": "Chat length: ~$TOKENS$ tokens (estimate). Consider starting a new chat soon.", "placeholders": {"tokens": {"content": "$1"}}},
+  "longChatLong": {"message": "Chat length: ~$TOKENS$ tokens (estimate). Start a new chat and paste a summary.", "placeholders": {"tokens": {"content": "$1"}}},
+  "longChatUnknown": {"message": "Chat length: can't be read on this page"},
+  "longChatPartial": {"message": "Chat length: unknown (only what is loaded is visible). Click to measure it."},
+  "longChatPartialSuffix": {"message": "(partial: click to read it all)"},
+  "longChatReading": {"message": "Reading the whole chat…"},
+  "longChatFull": {"message": "Chat length: ~$BRANCH$ tokens in this branch, ~$TOTAL$ in the whole chat ($N$ messages).", "placeholders": {"branch": {"content": "$1"}, "total": {"content": "$2"}, "n": {"content": "$3"}}},
+  "longChatAdviceMedium": {"message": "Consider starting a new chat soon."},
+  "longChatAdviceLong": {"message": "Start a new chat and paste a summary."},
+  "longChatIncomplete": {"message": "The response may not hold the whole chat."},
+  "longChatReadError": {"message": "Could not read the whole chat. Click to try again."},
+  "longChatRestored": {"message": "From your last reading; it may be out of date. Click to read it again."},
+  "longChatChanged": {"message": "The chat changed (edit or retry), so the figure is out of date. Click to measure it again."},
+  "longChatOtherBranch": {"message": "The page may show another branch than the one Claude counts as current; the branch figure is for Claude's current branch."}
 }

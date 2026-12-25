@@ -40,6 +40,18 @@ import { t } from '@/lib/i18n';
 import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
 import { exportLabels } from '@/lib/export-labels';
 import { requestPrint } from '@/lib/print';
+import { type ChatLevel, type ChatSize, formatTokens } from '@/lib/long-chat';
+import {
+  type LiveState,
+  type Seen,
+  accumulate,
+  advance,
+  readPage,
+  sizeOf,
+  stateFromConversation,
+  stateFromPage,
+} from '@/lib/long-chat-live';
+import { loadLive, saveLive } from '@/lib/long-chat-store';
 import { onTogglePanel } from '@/lib/toolbar';
 import { panelOpenItem } from '@/lib/panel-state';
 import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
@@ -773,11 +785,13 @@ function CurrentChat({
   chatId,
   adapter,
   exporter,
+  startedHere,
 }: {
   data: EntropiaData;
   chatId: string | null;
   adapter: PlatformAdapter;
   exporter: Exporter;
+  startedHere: boolean;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
   const [pageTitle, setPageTitle] = useState(() => adapter.currentTitle(document));
@@ -801,6 +815,7 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t('currentChat')} <strong>{title}</strong>
       </div>
+      <LongChatLight adapter={adapter} chatId={chatId} startedHere={startedHere} />
       <label class="assign">
         {t('chatFolder')}
         <select
@@ -837,6 +852,173 @@ function CurrentChat({
         <ExportButtons exporter={exporter} externalId={chatId} fallbackTitle={title} />
       </div>
     </>
+  );
+}
+
+/**
+ * Long-chat light. The page only holds the messages Claude has loaded, so what
+ * it shows by itself is a minimum: below the yellow threshold the light is
+ * gray (unknown), above it that colour is already true. A click reads the
+ * whole chat once, the same way export does (never automatically). From then
+ * on the figure grows with the messages that appear on the page (see
+ * long-chat-live.ts), so it needs no more requests. The colour comes from the
+ * branch the person is on; both figures are shown.
+ */
+/** Build with VITE_ENTROPIA_DEBUG=1 to show which check ran (numbers only, no chat text). */
+const DEBUG = import.meta.env.VITE_ENTROPIA_DEBUG === '1';
+
+type FullRead = { status: 'idle' } | { status: 'busy' } | { status: 'error' };
+
+function LongChatLight({
+  adapter,
+  chatId,
+  startedHere,
+}: {
+  adapter: PlatformAdapter;
+  chatId: string;
+  /** The chat was created in this tab (came from a blank page): everything was seen. */
+  startedHere: boolean;
+}) {
+  const selector = adapter.messageSelector;
+  const key = `${adapter.id}:${chatId}`;
+  const [size, setSize] = useState<ChatSize | null>(null);
+  const [live, setLiveState] = useState<LiveState | null>(null);
+  const [read, setRead] = useState<FullRead>({ status: 'idle' });
+  const [note, setNote] = useState<'none' | 'restored' | 'changed' | 'incomplete'>('none');
+  const [debug, setDebug] = useState('');
+  const seen = useRef<Seen>(new Map());
+  const lengths = useRef<number[]>([]);
+  const liveRef = useRef<LiveState | null>(null);
+  const checkedStart = useRef(false);
+  const setLive = (state: LiveState | null) => {
+    liveRef.current = state;
+    setLiveState(state);
+    void saveLive(key, state);
+  };
+
+  useEffect(() => {
+    // A new chat starts over (nothing from the previous one carries across).
+    seen.current = new Map();
+    lengths.current = [];
+    checkedStart.current = false;
+    liveRef.current = null;
+    setLiveState(null);
+    setSize(null);
+    setRead({ status: 'idle' });
+    setNote('none');
+    let alive = true;
+    loadLive(key).then((saved) => {
+      if (!alive || !saved || liveRef.current) return;
+      liveRef.current = saved;
+      setLiveState(saved);
+      setNote('restored');
+    });
+    if (!selector) return;
+    const poll = () => {
+      const page = readPage(document, selector, lengths.current);
+      lengths.current = page.map((m) => m.text.length);
+      setSize(accumulate(seen.current, page));
+      const current = liveRef.current;
+      if (!current) {
+        // A chat watched from its first message: what the page holds is all of it.
+        if (startedHere && !checkedStart.current && page.length > 0) {
+          // More than two messages at first sight: not a chat we saw begin.
+          if (page.length > 2) checkedStart.current = true;
+          else {
+            // Wait until something has settled (a message that stopped changing).
+            const state = stateFromPage(page);
+            if (state) {
+              checkedStart.current = true;
+              setLive(state);
+            }
+          }
+        }
+        return;
+      }
+      const step = advance(current, page);
+      if (DEBUG) setDebug(step.info);
+      if (step.status === 'conflict') {
+        setLive(null);
+        setNote('changed');
+      } else {
+        if (step.status === 'ok') setNote((n) => (n === 'restored' ? 'none' : n));
+        if (step.state !== current) setLive(step.state);
+      }
+    };
+    poll();
+    const timer = setInterval(poll, 3000);
+    return () => {
+      alive = false;
+      clearInterval(timer);
+    };
+  }, [adapter, chatId]);
+
+  const readAll = async () => {
+    if (read.status === 'busy') return;
+    setRead({ status: 'busy' });
+    try {
+      const conv = await adapter.fetchConversation(chatId);
+      const state = stateFromConversation(conv);
+      if (!state) throw new Error('empty');
+      setLive(state);
+      setNote(conv.partial ? 'incomplete' : 'none');
+      setRead({ status: 'idle' });
+    } catch {
+      setRead({ status: 'error' });
+    }
+  };
+
+  const full = live ? sizeOf(live) : null;
+  let level: ChatLevel = size?.level ?? 'gray';
+  let text: string;
+  if (read.status === 'busy') {
+    text = t('longChatReading');
+  } else if (read.status === 'error') {
+    level = 'gray';
+    text = t('longChatReadError');
+  } else if (full) {
+    level = full.level;
+    const advice =
+      full.level === 'yellow'
+        ? ` ${t('longChatAdviceMedium')}`
+        : full.level === 'red'
+          ? ` ${t('longChatAdviceLong')}`
+          : '';
+    text =
+      t('longChatFull', [
+        formatTokens(full.branchTokens),
+        formatTokens(full.totalTokens),
+        String(full.messages),
+      ]) +
+      advice +
+      (note === 'incomplete' ? ` ${t('longChatIncomplete')}` : '') +
+      (note === 'restored' ? ` ${t('longChatRestored')}` : '') +
+      (live?.otherBranch ? ` ${t('longChatOtherBranch')}` : '');
+  } else if (!size) {
+    text = note === 'changed' ? t('longChatChanged') : t('longChatUnknown');
+  } else if (size.level === 'green') {
+    // What the page holds is only a lower bound: never claim "short".
+    level = 'gray';
+    text = note === 'changed' ? t('longChatChanged') : t('longChatPartial');
+  } else {
+    text =
+      t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', formatTokens(size.tokens)) +
+      ` ${t('longChatPartialSuffix')}`;
+  }
+  return (
+    <button
+      type="button"
+      class="long-chat"
+      title={text}
+      disabled={!selector || read.status === 'busy'}
+      onClick={readAll}
+    >
+      <span class={`light light-${level}`} aria-hidden="true" />
+      <span class="long-chat-text">
+        {text}
+        {DEBUG && <small class="debug-line"> [debug: {debug}]</small>}
+      </span>
+    </button>
   );
 }
 
@@ -965,6 +1147,13 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   const [query, setQuery] = useState('');
   const searching = query.trim() !== '';
   const chatId = useChatId(tracker);
+  // A chat that appeared after a blank page was created in this tab.
+  const lastChatId = useRef<string | null>(chatId);
+  const startedHere = useRef(false);
+  if (lastChatId.current !== chatId) {
+    startedHere.current = lastChatId.current === null && chatId !== null;
+    lastChatId.current = chatId;
+  }
   const data = useData();
   const exporter = useExporter(adapter);
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
@@ -1078,7 +1267,13 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           </div>
           <footer class="panel-footer">
             {data && (
-              <CurrentChat data={data} chatId={chatId} adapter={adapter} exporter={exporter} />
+              <CurrentChat
+                data={data}
+                chatId={chatId}
+                adapter={adapter}
+                exporter={exporter}
+                startedHere={startedHere.current}
+              />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
             <BackupControls hasItems={!!data && Object.keys(data.items).length > 0} />

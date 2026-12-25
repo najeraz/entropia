@@ -475,3 +475,48 @@ button {
 .backup .export-status {
   flex-basis: 100%;
 }
+
+.long-chat {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.long-chat:disabled {
+  cursor: default;
+}
+
+.long-chat-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.light {
+  flex: none;
+  margin-top: 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #8a8f98;
+}
+
+.light-green {
+  background: #2f9e44;
+}
+
+.light-yellow {
+  background: #f0b429;
+}
+
+.light-red {
+  background: #e03131;
+}

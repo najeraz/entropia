@@ -26,6 +26,7 @@ untouched.
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
+| Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
 | Landing page (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
 
 The final layout is being designed separately.

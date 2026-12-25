@@ -30,6 +30,9 @@ export const claude: PlatformAdapter = {
   name: 'Claude',
   site: 'claude.ai',
   matches: ['https://claude.ai/*'],
+  // claude.ai markup (not an official API): user messages and Claude replies.
+  messageSelector:
+    '[data-testid="user-message"], .font-claude-response, .font-claude-message',
   chatIdFromUrl(url) {
     if (url.hostname !== 'claude.ai') return null;
     return CHAT_PATH.exec(url.pathname)?.[1] ?? null;
