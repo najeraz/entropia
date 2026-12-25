@@ -7,6 +7,8 @@ set of folders shared by both.
 
 **[Install Entropía from the Chrome Web Store](https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco)**
 
+Website: <https://entropia.javiernajera.com> (English and Spanish).
+
 ## Features
 
 On claude.ai and chatgpt.com, a fixed **E** button in the bottom-right corner
