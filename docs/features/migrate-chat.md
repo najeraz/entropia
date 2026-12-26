@@ -1,7 +1,7 @@
 # Migrate chat
 
 - **Jira:** KAN-39 (milestone); the summary option is KAN-35
-- **Version:** 0.8.2
+- **Version:** 0.8.3
 - **Status:** In progress (Claude and ChatGPT; Gemini, Copilot and Grok are listed as "soon")
 
 ## What it does

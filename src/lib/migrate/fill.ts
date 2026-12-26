@@ -105,3 +105,27 @@ export async function fillPrompt(
   note('gave up');
   return { ok: false, log };
 }
+
+/**
+ * Shows a report on top of the destination page itself, where the person is
+ * looking. Injected like fillPrompt, so it is self-contained.
+ */
+export function showBanner(text: string): void {
+  document.getElementById('entropia-report')?.remove();
+  const box = document.createElement('div');
+  box.id = 'entropia-report';
+  box.style.cssText =
+    'position:fixed;top:8px;left:8px;right:8px;z-index:2147483647;max-height:45vh;overflow:auto;background:#fff;color:#000;border:2px solid #c0392b;border-radius:8px;padding:8px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all';
+  const pre = document.createElement('div');
+  pre.textContent = text;
+  const copy = document.createElement('button');
+  copy.textContent = 'Copy report';
+  copy.style.cssText = 'margin-right:8px;padding:4px 8px';
+  copy.onclick = () => void navigator.clipboard.writeText(text).then(() => (copy.textContent = 'Copied'));
+  const close = document.createElement('button');
+  close.textContent = 'Close';
+  close.style.cssText = 'padding:4px 8px';
+  close.onclick = () => box.remove();
+  box.append(copy, close, pre);
+  document.documentElement.append(box);
+}

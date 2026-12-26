@@ -36,6 +36,25 @@ describe('destinations', () => {
   });
 });
 
+describe('report banner', () => {
+  const job = { dest: 'gemini', text: 'hello' };
+  it('shows on a failure, and on success only in debug builds', async () => {
+    const banner = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner, fill: async () => ({ ok: false, log: ['x'] }) }), false);
+    expect(banner).toHaveBeenCalledTimes(1);
+    const quiet = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner: quiet }), false);
+    expect(quiet).not.toHaveBeenCalled();
+    const debug = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner: debug, debug: true }), false);
+    expect(debug).toHaveBeenCalledTimes(1);
+  });
+  it('a banner that cannot be shown does not break the migration', async () => {
+    const api = fakeApi({ debug: true, banner: async () => { throw new Error('no access'); } });
+    expect(await runMigration(job, api, false)).toBe('filled');
+  });
+});
+
 describe('runMigration', () => {
   const job = { dest: 'gemini', text: 'hello' };
 

@@ -15,7 +15,7 @@
  */
 import { browser, storage } from '#imports';
 import { type Destination, destinationById } from './destinations';
-import { fillPrompt } from './fill';
+import { fillPrompt, showBanner } from './fill';
 
 export interface FillReport {
   ok: boolean;
@@ -52,6 +52,9 @@ export interface MigrateApi {
   /** Runs fillPrompt in the tab; rejects while the page is not injectable. */
   fill(tabId: number, dest: Destination, text: string): Promise<FillReport>;
   sleep(ms: number): Promise<void>;
+  /** Shows the report on the destination page (debug builds, and failures). */
+  banner?(tabId: number, text: string): Promise<void>;
+  debug?: boolean;
 }
 
 export type MigrateResult = 'filled' | 'needs-permission' | 'denied' | 'not-filled';
@@ -83,6 +86,7 @@ export async function runMigration(
     try {
       const res = await api.fill(tabId, dest, job.text);
       report.push(`attempt ${attempt + 1}: ${res.ok ? 'ok' : 'box not filled'}`, ...res.log);
+      await tryBanner(api, tabId, report, !res.ok);
       return res.ok ? 'filled' : 'not-filled';
     } catch (e) {
       // Tab still loading or redirecting (Copilot hops domains).
@@ -90,10 +94,29 @@ export async function runMigration(
       await api.sleep(1000);
     }
   }
+  await tryBanner(api, tabId, report, true);
   return 'not-filled';
 }
 
+async function tryBanner(api: MigrateApi, tabId: number, report: string[], failed: boolean) {
+  if (!api.banner || !(failed || api.debug)) return;
+  try {
+    await api.banner(tabId, report.join('\n'));
+  } catch {
+    // The page may not be injectable; the migrate page still has the report.
+  }
+}
+
 export const extensionApi: MigrateApi = {
+  debug: !!import.meta.env.VITE_ENTROPIA_DEBUG,
+  async banner(tabId, text) {
+    await browser.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      func: showBanner,
+      args: [`Entropía ${browser.runtime.getManifest().version}\n${text}`],
+    });
+  },
   hasPermission: (origins) => browser.permissions.contains({ origins }),
   requestPermission: (origins) => browser.permissions.request({ origins }),
   async openTab(url) {

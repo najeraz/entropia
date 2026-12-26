@@ -7,7 +7,7 @@
  * extension's migrate page when the permission has not been granted.
  */
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
-import { fillPrompt } from '../src/lib/migrate/fill';
+import { fillPrompt, showBanner } from '../src/lib/migrate/fill';
 import { launch, serve } from './helpers';
 
 /** Runs fillPrompt inside the page, as chrome.scripting does. */
@@ -97,6 +97,20 @@ test('fills again when the site wipes the box while it finishes starting (signed
   expect(await fill(page, ['#box'], 'resumen', 15000)).toBe(true);
   await page.waitForTimeout(2500);
   expect(await page.locator('#box').textContent()).toBe('resumen');
+  await page.close();
+});
+
+test('the report banner shows on the destination page and can be copied', async () => {
+  await serve(context, 'https://gemini.google.com', 'Gemini', '<p>hi</p>');
+  const page = await context.newPage();
+  await page.goto('https://gemini.google.com/app');
+  await page.evaluate(
+    ({ src, text }) => (new Function(`return ${src}`)() as (t: string) => void)(text),
+    { src: showBanner.toString(), text: 'Entropía 0.8.3\nattempt 1: ok' },
+  );
+  await expect(page.locator('#entropia-report')).toContainText('attempt 1: ok');
+  await page.getByRole('button', { name: 'Close' }).click();
+  await expect(page.locator('#entropia-report')).toHaveCount(0);
   await page.close();
 });
 
