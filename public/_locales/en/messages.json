@@ -91,5 +91,13 @@
   "migrateNeedsPermission": {"message": "To put the text in $NAME$'s message box, Entropía needs your permission to use that site. Only $NAME$, only for this.", "placeholders": {"name": {"content": "$1"}}},
   "migrateDenied": {"message": "Permission was not granted, so Entropía can't fill $NAME$. You can allow it, or copy the text and paste it yourself.", "placeholders": {"name": {"content": "$1"}}},
   "migrateAllow": {"message": "Allow and open $NAME$", "placeholders": {"name": {"content": "$1"}}},
-  "migrateNotFilled": {"message": "$NAME$ opened, but the message box was not found (are you signed in?). Copy the text and paste it there.", "placeholders": {"name": {"content": "$1"}}}
+  "migrateNotFilled": {"message": "$NAME$ opened, but the message box was not found (are you signed in?). Copy the text and paste it there.", "placeholders": {"name": {"content": "$1"}}},
+  "lightWordGray": {"message": "Measure"},
+  "lightWordGreen": {"message": "Short"},
+  "lightWordYellow": {"message": "Long"},
+  "lightWordRed": {"message": "Very long"},
+  "lightTipGray": {"message": "Click to measure how long this chat is."},
+  "lightTipGreen": {"message": "Short chat."},
+  "lightTipYellow": {"message": "Long chat: consider starting a new one."},
+  "lightTipRed": {"message": "Very long chat: start a new one."}
 }

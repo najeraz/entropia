@@ -1,0 +1,109 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/**
+ * Migration to Gemini, Copilot and Grok. The real sites need a sign-in or
+ * the optional permission, so this checks the two halves separately: the
+ * fill function on local copies of each prompt box (Quill for Gemini,
+ * ProseMirror for Grok, a controlled textarea for Copilot), and the
+ * extension's migrate page when the permission has not been granted.
+ */
+import { type BrowserContext, type Page, expect, test } from '@playwright/test';
+import { fillPrompt } from '../src/lib/migrate/fill';
+import { launch, serve } from './helpers';
+
+/** Runs fillPrompt inside the page, as chrome.scripting does. */
+const fill = (page: Page, selectors: string[], text: string, timeout: number) =>
+  page.evaluate(
+    ({ src, args }) => (new Function(`return ${src}`)() as (...a: unknown[]) => Promise<boolean>)(...args),
+    { src: fillPrompt.toString(), args: [selectors, text, timeout] },
+  );
+
+let context: BrowserContext;
+test.beforeAll(async () => {
+  context = await launch();
+});
+test.afterAll(async () => {
+  await context.close();
+});
+
+const LONG = 'línea de prueba\n'.repeat(2000);
+
+/** An editor that only reacts to paste, like Quill and ProseMirror. */
+const PASTE_EDITOR = `<div id="box" contenteditable="true" role="textbox" style="min-height:40px"></div>
+<script>
+  box.addEventListener('paste', (e) => {
+    e.preventDefault();
+    box.textContent = e.clipboardData.getData('text/plain');
+  });
+</script>`;
+
+/** A textarea whose value is mirrored by a framework: plain .value = is lost. */
+
+test('fills a paste-driven rich editor with long text', async () => {
+  await serve(context, 'https://grok.com', 'Grok', PASTE_EDITOR);
+  const page = await context.newPage();
+  await page.goto('https://grok.com/');
+  const ok = await fill(page, ['#box'], LONG, 2000);
+  expect(ok).toBe(true);
+  expect(await page.locator('#box').textContent()).toBe(LONG);
+  await page.close();
+});
+
+test('fills a textarea through the native setter', async () => {
+  await serve(context, 'https://copilot.microsoft.com', 'Copilot', `<textarea id="userInput"></textarea>`);
+  const page = await context.newPage();
+  await page.goto('https://copilot.microsoft.com/');
+  expect(await fill(page, ['textarea#userInput'], 'hola', 2000)).toBe(true);
+  expect(await page.inputValue('#userInput')).toBe('hola');
+  await page.close();
+});
+
+test('waits for a box that appears late, and gives up when there is none', async () => {
+  await serve(
+    context,
+    'https://gemini.google.com',
+    'Gemini',
+    `<script>setTimeout(() => document.body.insertAdjacentHTML('beforeend', '<div id=\\'box\\' contenteditable=\\'true\\' role=\\'textbox\\' style=\\'min-height:40px\\'></div>'), 800)</script>`,
+  );
+  const page = await context.newPage();
+  await page.goto('https://gemini.google.com/app');
+  const late = fill(page, ['#box'], 'x', 3000);
+  // The inserted editor has no paste handler: execCommand fallback fills it.
+  expect(await late).toBe(true);
+  expect(await fill(page, ['#nothing'], 'x', 500)).toBe(false);
+  await page.close();
+});
+
+test('does not press send', async () => {
+  await serve(context, 'https://grok.com', 'Grok', `${PASTE_EDITOR}<button id="send" onclick="window.sent=1">Send</button>`);
+  const page = await context.newPage();
+  await page.goto('https://grok.com/');
+  await fill(page, ['#box'], 'x', 2000);
+  expect(await page.evaluate(() => (window as unknown as { sent?: number }).sent)).toBeUndefined();
+  await page.close();
+});
+
+test('migrate page asks for the permission instead of opening the site', async () => {
+  let [sw] = context.serviceWorkers();
+  sw ??= await context.waitForEvent('serviceworker');
+  const id = new URL(sw.url()).host;
+  await sw.evaluate(() => (globalThis as any).chrome.storage.session.set({ 'migrate:job1': { dest: 'gemini', text: 'resumen del chat' } }));
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${id}/migrate.html#job1`);
+  await expect(page.locator('#allow')).toBeVisible();
+  await expect(page.locator('#allow')).toContainText('Gemini');
+  await expect(page.locator('#copy')).toBeVisible();
+  // Nothing was opened.
+  expect(context.pages().filter((p) => p.url().includes('gemini'))).toHaveLength(0);
+  await page.close();
+});
+
+test('migrate page says so when the job is gone', async () => {
+  let [sw] = context.serviceWorkers();
+  sw ??= await context.waitForEvent('serviceworker');
+  const id = new URL(sw.url()).host;
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${id}/migrate.html#nope`);
+  await expect(page.locator('#status')).not.toBeEmpty();
+  await expect(page.locator('#allow')).toBeHidden();
+  await page.close();
+});

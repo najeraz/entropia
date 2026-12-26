@@ -1018,17 +1018,44 @@ function LongChatLight({
       ` ${t('longChatPartialSuffix')}`;
   }
   useEffect(() => onLevel?.(level), [level]);
+  // What the person sees: the light and one word. The tooltip says what the
+  // light means and what a click does; the figures (`text`) only show in the
+  // debugging build (and in data-detail, which the tests read).
+  const busy = read.status === 'busy';
+  const word = busy
+    ? '…'
+    : t(
+        level === 'green'
+          ? 'lightWordGreen'
+          : level === 'yellow'
+            ? 'lightWordYellow'
+            : level === 'red'
+              ? 'lightWordRed'
+              : 'lightWordGray',
+      );
+  let tip: string;
+  if (busy) tip = t('longChatReading');
+  else if (read.status === 'error') tip = t('longChatReadError');
+  else if (level === 'gray') tip = note === 'changed' ? t('longChatChanged') : t('lightTipGray');
+  else {
+    tip = t(level === 'green' ? 'lightTipGreen' : level === 'yellow' ? 'lightTipYellow' : 'lightTipRed');
+    if (!full) tip += ` ${t('longChatPartialSuffix')}`;
+    if (full && note === 'incomplete') tip += ` ${t('longChatIncomplete')}`;
+    if (full && note === 'restored') tip += ` ${t('longChatRestored')}`;
+    if (full && live?.otherBranch) tip += ` ${t('longChatOtherBranch')}`;
+  }
   return (
     <button
       type="button"
       class="long-chat"
-      title={text}
-      disabled={!selector || read.status === 'busy'}
+      title={DEBUG ? text : tip}
+      data-detail={text}
+      disabled={!selector || busy}
       onClick={readAll}
     >
       <span class={`light light-${level}`} aria-hidden="true" />
       <span class="long-chat-text">
-        {text}
+        {DEBUG ? text : word}
         {DEBUG && <small class="debug-line"> [debug: {debug}]</small>}
       </span>
     </button>
