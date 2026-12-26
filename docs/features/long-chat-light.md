@@ -1,7 +1,7 @@
 # Long-chat light
 
 - **Jira:** KAN-33 (usage lights epic)
-- **Version:** 0.8.0
+- **Version:** 0.8.7
 - **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
 
 ## What it does
@@ -30,6 +30,12 @@ start a new one before it gets expensive.
 It never reads the chat by itself: the full read happens only on a click,
 because Anthropic's terms restrict automated access. Nothing is stored or sent
 anywhere. Session and weekly usage are not included.
+
+## Where it shows
+
+Only on Claude. On ChatGPT the panel has no light at all (there is nothing to
+measure yet); it returns when ChatGPT gets its own measurement. The migrate
+button works the same without it.
 
 ## What is shown
 

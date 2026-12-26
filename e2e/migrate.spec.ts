@@ -86,4 +86,6 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
   // Nothing was sent, and the panel there says what happened.
   expect(await fresh.evaluate(() => (window as unknown as { sent: number }).sent)).toBe(0);
   await expect(fresh.locator('.arrival')).toContainText(/Review it and press Send|Revísalo y da Enviar/);
+  // The confirmation closes by itself after a few seconds.
+  await expect(fresh.locator('.arrival')).toHaveCount(0, { timeout: 8000 });
 });

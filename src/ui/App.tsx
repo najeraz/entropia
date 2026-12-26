@@ -951,12 +951,15 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t("currentChat")} <strong>{title}</strong>
       </div>
-      <LongChatLight
-        adapter={adapter}
-        chatId={chatId}
-        startedHere={startedHere}
-        onLevel={setLevel}
-      />
+      {/* Only where the size can be measured (Claude); ChatGPT has no light yet. */}
+      {adapter.messageSelector && (
+        <LongChatLight
+          adapter={adapter}
+          chatId={chatId}
+          startedHere={startedHere}
+          onLevel={setLevel}
+        />
+      )}
       <label class="assign">
         {t("chatFolder")}
         <select

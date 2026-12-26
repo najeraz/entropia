@@ -1,7 +1,7 @@
 # Migrate chat
 
 - **Jira:** KAN-39 (milestone); the summary option is KAN-35
-- **Version:** 0.8.5
+- **Version:** 0.8.7
 - **Status:** In progress (Claude and ChatGPT; Gemini, Copilot and Grok are listed as "soon")
 
 ## What it does
@@ -24,12 +24,13 @@ to change the destination and what is carried:
 - **Summary:** disabled ("soon"), see KAN-35.
 
 A new tab opens with the text already in the message box. You review it and
-press Send; Entropía never sends it. If the box cannot be filled, the panel
+press Send; Entropía never sends it. The confirmation in the panel closes by
+itself after 4 seconds. If the box cannot be filled, the panel
 offers a button that copies the text.
 
 The long-chat light only changes the emphasis: when it is yellow or red the
 button turns orange and reads "Continue in a new chat". The button works the
-same with the light gray or on a site that has no light (ChatGPT). It does not
+same with the light gray or on a site that has no light (ChatGPT shows none). It does not
 detect exhausted credits.
 
 ## How to use it

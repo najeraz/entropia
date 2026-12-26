@@ -66,6 +66,9 @@ test('carries the open ChatGPT chat to a new ChatGPT chat without sending it', a
   const page = await context.newPage();
   await page.goto(`https://chatgpt.com/c/${CHATGPT_ID}`);
   await openPanel(page);
+  // ChatGPT has no long-chat light yet: nothing to measure, so nothing is shown.
+  await expect(page.locator('.migrate .split-main')).toBeVisible();
+  await expect(page.locator('.long-chat')).toHaveCount(0);
 
   await page.locator('.migrate .split-main').click();
   const fresh = await openedTab(context, /^https:\/\/chatgpt\.com\/#entropia-/);

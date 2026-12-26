@@ -19,6 +19,8 @@ type Arrival =
   | { status: 'copied' };
 
 const FILL_TIMEOUT_MS = 20_000;
+/** How long a confirmation stays (the import result uses the same). */
+const NOTICE_MS = 4000;
 
 export function useArrival(adapter: PlatformAdapter, onArrive: () => void): [Arrival, () => void] {
   const [state, setState] = useState<Arrival>({ status: arrivalNonce ? 'working' : 'none' });
@@ -51,6 +53,13 @@ export function useArrival(adapter: PlatformAdapter, onArrive: () => void): [Arr
       alive = false;
     };
   }, [adapter]);
+  // The confirmations go away by themselves, like the import result; the
+  // failure (with its copy button) stays because the person needs it.
+  useEffect(() => {
+    if (state.status !== 'filled' && state.status !== 'copied') return;
+    const timer = setTimeout(() => setState({ status: 'none' }), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [state.status]);
   const copy = () => {
     if (state.status !== 'failed') return;
     navigator.clipboard.writeText(state.text).then(
