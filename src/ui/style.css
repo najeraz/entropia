@@ -321,6 +321,23 @@ button {
   background: var(--hover);
 }
 
+/* While a chat is dragged, the "+ New folder" button only brightens its border
+   a little (as on hover). The dashed outline of .drop-target appears when the pointer is
+   over it, as on folders. Folders are only marked under the pointer. */
+.panel-header button.small {
+  transition: border-color 0.2s ease;
+}
+
+.panel-header button.drop-hint {
+  border-color: var(--muted);
+}
+
+button.drop-hint.drop-target {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  background: var(--hover);
+}
+
 .root-drop {
   margin-top: 8px;
   padding: 8px;
