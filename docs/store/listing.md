@@ -51,12 +51,14 @@ WHAT YOU CAN DO
 • Drag a chat from the site's own chat list straight into a folder, or drag chats between folders and folders into other folders.
 • Search all your saved chats by title.
 • Export any chat to Markdown or PDF.
+• See how long a chat is with a small light (Claude), and when it gets too long, continue it in a new chat on Claude, ChatGPT, Gemini, Copilot or Grok: Entropía opens the new chat with the text already in the box. It never sends it for you.
 • Use one set of folders for both Claude and ChatGPT: a chat from the other site is labeled and opens in a new tab.
 
 PRIVATE BY DESIGN
 • 100% local: your folders are saved in your browser and never leave your device.
 • No accounts, no servers, no analytics, no tracking.
-• Only runs on claude.ai and chatgpt.com, and only asks for the storage permission.
+• Runs on claude.ai and chatgpt.com. To continue a chat on Gemini, Copilot or Grok, Chrome asks for that site's permission the first time, and only then.
+• Your chat text goes only to the new chat you choose, and is never sent to any server of ours.
 • Free and open source (GPL-3.0).
 
 Available in English and Spanish.
@@ -87,12 +89,14 @@ QUÉ PUEDES HACER
 • Arrastrar un chat desde la lista de chats del propio sitio directo a una carpeta, o arrastrar chats entre carpetas y carpetas dentro de otras.
 • Buscar entre todos tus chats guardados por título.
 • Exportar cualquier chat a Markdown o PDF.
+• Ver qué tan largo es un chat con una lucecita (Claude) y, cuando se alarga demasiado, continuarlo en un chat nuevo en Claude, ChatGPT, Gemini, Copilot o Grok: Entropía abre el chat nuevo con el texto ya en la caja. Nunca lo envía por ti.
 • Usar las mismas carpetas en Claude y en ChatGPT: un chat del otro sitio aparece etiquetado y se abre en una pestaña nueva.
 
 PRIVADA POR DISEÑO
 • 100% local: tus carpetas se guardan en tu navegador y nunca salen de tu dispositivo.
 • Sin cuentas, sin servidores, sin analíticas, sin rastreo.
-• Solo funciona en claude.ai y chatgpt.com, y solo pide el permiso de almacenamiento.
+• Funciona en claude.ai y chatgpt.com. Para continuar un chat en Gemini, Copilot o Grok, Chrome pide el permiso de ese sitio la primera vez, y solo entonces.
+• El texto de tus chats solo va al chat nuevo que eliges y nunca se envía a ningún servidor nuestro.
 • Gratuita y de código abierto (GPL-3.0).
 
 Disponible en español e inglés.

@@ -6,12 +6,12 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 12, 2026
+Last updated: December 26, 2026
 
 ## English
 
-Entropía is a browser extension that adds folders, search and export to your
-chats on claude.ai and chatgpt.com. It is free, open source (GPL-3.0) and runs
+Entropía is a browser extension that adds folders, search, export and chat
+migration to your chats on claude.ai and chatgpt.com. It is free, open source (GPL-3.0) and runs
 entirely in your browser.
 
 ### Short version
@@ -31,7 +31,8 @@ To show your folders, Entropía saves in your browser's local extension storage
 
 - **Migrating a chat.** When you carry a chat to a new one, the text is kept
   in the same storage for at most five minutes, until the new tab picks it
-  up, and is deleted then. It is never sent anywhere by Entropía.
+  up, and is deleted then. For Gemini, Copilot and Grok it is kept in the
+  browser's session memory instead. It is never sent anywhere by Entropía.
 
 This data never leaves your device. It is not synced to your Google account and
 is not sent to the developer or to anyone else. You can delete it at any time
@@ -43,14 +44,23 @@ Entropía only runs on `https://claude.ai/*` and `https://chatgpt.com/*`.
 
 - **The open chat.** It reads the page address and title to know which chat is
   open and to name it in your folders.
-- **Exporting a chat.** When you click Markdown or PDF, Entropía asks the same
+- **The length of the chat.** On claude.ai the panel shows a light that
+  estimates how long the open chat is. It counts the text the page already
+  shows; reading the whole chat happens only when you click it, the same way
+  as exporting.
+- **Exporting or migrating a chat.** When you click Markdown or PDF, or choose
+  to continue a chat in a new one, Entropía asks the same
   site (claude.ai or chatgpt.com) for that chat's messages, using the session
   you already have open there, as the site's own page does. On chatgpt.com this
   includes requesting the short-lived access token that the site uses for its
   own requests; the token is used only for that request and is never saved.
   The messages are turned into a file on your device (a Markdown download or a
-  print page for "Save as PDF"). For the PDF, the chat is kept in the browser's
-  session memory only until the print page opens, and then deleted.
+  print page for "Save as PDF", or the text to continue in a new chat). For
+  the PDF, the chat is kept in the browser's
+  session memory only until the print page opens, and then deleted. When you
+  migrate, Entropía also writes that text in the message box of a new chat
+  (Claude, ChatGPT, or Gemini, Copilot or Grok if you allow them). It never
+  presses send, and it does not read anything from the destination site.
 
 Entropía does not send this content anywhere else, does not keep a copy of your
 messages and does not read any other site.
@@ -61,7 +71,7 @@ messages and does not read any other site.
 - No remote code: all of its code ships inside the extension package.
 - No selling, sharing or transferring of user data to third parties.
 - No use of data for purposes unrelated to the extension's single purpose
-  (organizing your AI chats), and no use for creditworthiness or lending.
+  (organizing your AI chats and continuing them in a new chat), and no use for creditworthiness or lending.
 
 ### Permissions
 
@@ -74,7 +84,7 @@ messages and does not read any other site.
   `https://grok.com/*`: asked only when you choose that site as the place to
   continue a chat, and used only to put the text you chose in its message box.
   Entropía never presses send. Declining it does not affect anything else.
-- `scripting`: to put that text in the message box of the site you chose.
+- `scripting`: to put that text in the message box of Gemini, Copilot or Grok.
 
 ### Children
 
@@ -94,8 +104,8 @@ the extension's Chrome Web Store page.
 
 ## Español
 
-Entropía es una extensión del navegador que añade carpetas, búsqueda y
-exportación a tus chats de claude.ai y chatgpt.com. Es gratuita, de código
+Entropía es una extensión del navegador que añade carpetas, búsqueda,
+exportación y migración de chats a tus chats de claude.ai y chatgpt.com. Es gratuita, de código
 abierto (GPL-3.0) y funciona por completo en tu navegador.
 
 ### En resumen
@@ -115,7 +125,9 @@ extensiones de tu navegador (`chrome.storage.local`):
 
 - **Migrar un chat.** Cuando llevas un chat a uno nuevo, el texto se guarda en
   el mismo almacenamiento como máximo cinco minutos, hasta que la pestaña nueva
-  lo recoge, y entonces se borra. Entropía nunca lo envía a ningún lado.
+  lo recoge, y entonces se borra. Para Gemini, Copilot y Grok se guarda en su
+  lugar en la memoria de sesión del navegador. Entropía nunca lo envía a ningún
+  lado.
 
 Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
 Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando
@@ -127,15 +139,23 @@ Entropía solo funciona en `https://claude.ai/*` y `https://chatgpt.com/*`.
 
 - **El chat abierto.** Lee la dirección y el título de la página para saber qué
   chat está abierto y nombrarlo en tus carpetas.
-- **Exportar un chat.** Cuando pulsas Markdown o PDF, Entropía pide al mismo
+- **El largo del chat.** En claude.ai el panel muestra una luz que estima qué
+  tan largo es el chat abierto. Cuenta el texto que la página ya muestra; leer
+  el chat completo solo ocurre cuando le das clic, igual que al exportar.
+- **Exportar o migrar un chat.** Cuando pulsas Markdown o PDF, o eliges
+  continuar un chat en uno nuevo, Entropía pide al mismo
   sitio (claude.ai o chatgpt.com) los mensajes de ese chat, con la sesión que
   ya tienes abierta allí, igual que hace la propia página del sitio. En
   chatgpt.com esto incluye pedir el token de acceso temporal que el sitio usa
   para sus propias peticiones; el token solo se usa para esa petición y nunca
   se guarda. Los mensajes se convierten en un archivo en tu dispositivo (una
-  descarga Markdown o una página de impresión para "Guardar como PDF"). Para
+  descarga Markdown, una página de impresión para "Guardar como PDF" o el
+  texto para continuar en un chat nuevo). Para
   el PDF, el chat se guarda en la memoria de sesión del navegador solo hasta
-  que se abre la página de impresión, y luego se borra.
+  que se abre la página de impresión, y luego se borra. Al migrar, Entropía
+  también escribe ese texto en la caja de mensaje de un chat nuevo (Claude,
+  ChatGPT, o Gemini, Copilot o Grok si lo permites). Nunca pulsa enviar y no
+  lee nada del sitio de destino.
 
 Entropía no envía este contenido a ningún otro sitio, no guarda copia de tus
 mensajes y no lee ningún otro sitio web.
@@ -146,7 +166,7 @@ mensajes y no lee ningún otro sitio web.
 - Sin código remoto: todo su código va dentro del paquete de la extensión.
 - No vende, comparte ni transfiere datos de usuarios a terceros.
 - No usa datos para fines ajenos a su único propósito (organizar tus chats de
-  IA), ni para evaluar solvencia o conceder créditos.
+  IA y continuarlos en un chat nuevo), ni para evaluar solvencia o conceder créditos.
 
 ### Permisos
 
@@ -159,7 +179,7 @@ mensajes y no lee ningún otro sitio web.
   `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
   chat, y se usa únicamente para dejar el texto que elegiste en su caja de
   mensaje. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
-- `scripting`: para dejar ese texto en la caja de mensaje del sitio elegido.
+- `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok.
 
 ### Menores
 
