@@ -6,7 +6,7 @@
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { startHintItem, withStarterFolders } from '@/lib/starter';
-import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
+import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl, lastSiteItem, lastSiteUrl, siteOf } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
@@ -32,8 +32,21 @@ export default defineBackground(() => {
     }
   });
 
+  // Remember the last supported site the person used. The tab address is only
+  // readable on sites we have access to, so Gemini counts once it is allowed.
+  const remember = (url: string | undefined) => {
+    const site = siteOf(url);
+    if (site) void lastSiteItem.setValue(site);
+  };
+  browser.tabs.onUpdated.addListener((_id, change, tab) => {
+    if (change.status === 'complete' && tab.active) remember(tab.url);
+  });
+  browser.tabs.onActivated.addListener(({ tabId }) => {
+    browser.tabs.get(tabId).then((t) => remember(t.url), () => {});
+  });
+
   // Toolbar icon: toggle the panel on the supported sites; anywhere else
-  // there is no panel, so open claude.ai.
+  // there is no panel, so open the site used last (Claude by default).
   browser.action.onClicked.addListener(async (tab) => {
     // Gemini not allowed yet: the toolbar click is the place to ask.
     if (tab.id !== undefined && isGeminiUrl(tab.url) && !(await ensureGeminiScript())) {
@@ -50,7 +63,7 @@ export default defineBackground(() => {
       await browser.tabs.reload(tab.id);
       return;
     }
-    await browser.tabs.create({ url: 'https://claude.ai/' });
+    await browser.tabs.create({ url: lastSiteUrl(await lastSiteItem.getValue(), await hasGemini().catch(() => false)) });
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
