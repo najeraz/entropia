@@ -72,7 +72,7 @@ function cleanItem(v: unknown): Item | null {
   };
   if (v.kind === 'chat') {
     if (!str(v.externalId) || !v.externalId || !isHttp(v.url)) return null;
-    if (v.platform !== 'claude' && v.platform !== 'chatgpt') return null;
+    if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini') return null;
     return { ...base, kind: 'chat', platform: v.platform as PlatformId, externalId: v.externalId, url: v.url };
   }
   if (v.kind === 'link') return isHttp(v.url) ? { ...base, kind: 'link', url: v.url } : null;

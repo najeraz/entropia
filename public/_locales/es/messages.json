@@ -122,6 +122,11 @@
   "featureBackup": {"message": "Copia de carpetas"},
   "featureBackupDesc": {"message": "Exporta e importa tus carpetas como archivo."},
   "helpMore": {"message": "Guías y reporte de errores"},
+  "geminiMenu": {"message": "Usar Entropía en Gemini"},
+  "geminiTitle": {"message": "Usar Entropía en Gemini"},
+  "geminiAsk": {"message": "Entropía necesita tu permiso para mostrar su panel en gemini.google.com. Solo lee el chat que abres, solo cuando lo exportas o lo mueves, y nada sale de tu navegador."},
+  "geminiAllow": {"message": "Permitir y abrir Gemini"},
+  "geminiDenied": {"message": "No diste el permiso, así que Gemini sigue igual. Puedes intentarlo otra vez."},
   "starterFolder": {"message": "Mi primera carpeta"},
   "starterSubfolder": {"message": "Una adentro de otra"},
   "startHint": {"message": "Arrastra un chat o crea una carpeta"}

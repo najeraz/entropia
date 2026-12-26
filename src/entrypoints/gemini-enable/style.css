@@ -1,0 +1,8 @@
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: #faf9f5; color: #29261b; }
+main { max-width: 28rem; padding: 2rem; }
+h1 { font-size: 1.25rem; margin: 0 0 .75rem; }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1rem; }
+button { font: inherit; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid #c9c4b3; background: #fff; cursor: pointer; }
+button#allow { background: #29261b; color: #fff; border-color: #29261b; }
+details { margin-top: 1.5rem; font-size: .8rem; color: #6b6657; }
+pre { white-space: pre-wrap; word-break: break-all; }

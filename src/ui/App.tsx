@@ -18,6 +18,8 @@ import type { ChatRef } from "@/lib/tree";
 import type { ChatTracker } from "@/lib/chat-tracker";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
+import { browser } from "#imports";
+import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -191,6 +193,16 @@ function ExportButtons({
   );
 }
 
+/** Can this saved chat be exported from the page that is open? */
+function canExportHere(
+  chat: ChatItem,
+  adapter: PlatformAdapter,
+  chatId: string | null,
+): boolean {
+  if (chat.platform !== adapter.id) return false;
+  return !adapter.readsOpenChatOnly || chat.externalId === chatId;
+}
+
 /** Platform name for a chat that isn't from the current page. */
 function PlatformBadge({
   chat,
@@ -207,6 +219,12 @@ function PlatformBadge({
     </span>
   );
 }
+
+/** Where a saved chat opens from this page. */
+const chatHref = (chat: ChatItem, adapter: PlatformAdapter) =>
+  chat.platform === adapter.id && adapter.openUrl
+    ? adapter.openUrl(chat.url)
+    : chat.url;
 
 /** Link to a saved chat: chats from another platform open in a new tab. */
 function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
@@ -809,7 +827,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   )}
                 >
                   <a
-                    href={c.url}
+                    href={chatHref(c, p.adapter)}
                     title={c.title || c.url}
                     draggable={false}
                     {...chatLinkProps(c, p.adapter)}
@@ -821,10 +839,11 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     <button
                       type="button"
                       class="icon chat-action"
-                      // A chat can only be read from its own platform.
-                      disabled={c.platform !== p.adapter.id}
+                      // A chat can only be read from its own platform (and
+                      // on Gemini, only while it is the chat that is open).
+                      disabled={!canExportHere(c, p.adapter, p.chatId)}
                       title={
-                        c.platform === p.adapter.id
+                        canExportHere(c, p.adapter, p.chatId)
                           ? t("exportChat")
                           : t(
                               "exportOnOtherPlatform",
@@ -948,7 +967,7 @@ function SearchResults({
           class={isCurrent(c, adapter, chatId) ? "current" : undefined}
         >
           <a
-            href={c.url}
+            href={chatHref(c, adapter)}
             title={c.title || c.url}
             {...chatLinkProps(c, adapter)}
           >
@@ -983,16 +1002,20 @@ function CurrentChat({
   features: Features;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
-  const [pageTitle, setPageTitle] = useState(() =>
-    adapter.currentTitle(document),
-  );
+  // Kept with the chat it was read for: for a moment after a switch the state
+  // still holds the previous chat's title, which must not be written on the new one.
+  const [read, setRead] = useState(() => ({
+    chatId,
+    title: adapter.currentTitle(document),
+  }));
   useEffect(() => {
     const timer = setInterval(
-      () => setPageTitle(adapter.currentTitle(document)),
+      () => setRead({ chatId, title: adapter.currentTitle(document) }),
       1000,
     );
     return () => clearInterval(timer);
-  }, [adapter]);
+  }, [adapter, chatId]);
+  const pageTitle = read.chatId === chatId ? read.title : null;
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
   // The platform sets or changes the title after creating the chat: keep the
   // saved one up to date to show it in the tree.
@@ -1310,6 +1333,15 @@ function ExportStatus({
  * import is always there so a backup can be restored into an empty install.
  */
 function BackupControls({ hasContent }: { hasContent: boolean }) {
+  // "Use on Gemini" shows on the other sites until Gemini has been allowed.
+  const [geminiOff, setGeminiOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "gemini.google.com") return;
+    browser.runtime
+      .sendMessage({ type: GEMINI_STATUS_MESSAGE })
+      .then((on) => setGeminiOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1405,6 +1437,19 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
             >
               {t("backupImport")}
             </button>
+            {geminiOff && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
+                }}
+              >
+                {t("geminiMenu")}
+              </button>
+            )}
           </div>
         )}
       </div>

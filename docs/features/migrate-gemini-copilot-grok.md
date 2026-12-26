@@ -9,8 +9,8 @@
 Adds Gemini, Copilot and Grok as destinations of "Migrate chat" (see the base
 feature). They are destinations only: Entropía opens a new chat there with the
 text already in the message box. The person reviews it and presses Send;
-Entropía never sends it. Folders and the long-chat light do not run on these
-sites.
+Entropía never sends it. Folders and export also run on Gemini (see gemini.md), not on Copilot or
+Grok. The long-chat light only runs on Claude.
 
 ## How to use it
 

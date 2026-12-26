@@ -16,12 +16,12 @@ const EXTENSION = resolve('.output/chrome-mv3');
  * A fresh install seeds example folders and a hint (see src/lib/starter.ts).
  * Tests start from an empty document unless they ask for `keepStarter`.
  */
-export async function launch(extraArgs: string[] = [], keepStarter = false): Promise<BrowserContext> {
+export async function launch(extraArgs: string[] = [], keepStarter = false, extension = EXTENSION): Promise<BrowserContext> {
   const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     // The new headless mode ('chromium' channel) is the one that loads extensions.
     channel: 'chromium',
     headless: true,
-    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, ...extraArgs],
+    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...extraArgs],
   });
   if (!keepStarter) {
     let [sw] = context.serviceWorkers();
@@ -41,7 +41,7 @@ export async function serve(context: BrowserContext, origin: string, title: stri
     if (route.request().resourceType() !== 'document') return route.abort();
     return route.fulfill({
       contentType: 'text/html',
-      body: `<!doctype html><html><head><title>${title}</title></head><body>${body}</body></html>`,
+      body: `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`,
     });
   });
 }

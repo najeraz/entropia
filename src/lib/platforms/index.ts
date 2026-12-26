@@ -3,6 +3,7 @@
 import type { PlatformId } from '../model';
 import { chatgpt } from './chatgpt';
 import { claude } from './claude';
+import { gemini } from './gemini';
 import type { PlatformAdapter } from './types';
 
-export const platforms: Record<PlatformId, PlatformAdapter> = { claude, chatgpt };
+export const platforms: Record<PlatformId, PlatformAdapter> = { claude, chatgpt, gemini };

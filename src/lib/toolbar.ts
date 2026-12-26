@@ -8,13 +8,21 @@ import { browser } from '#imports';
 
 export const TOGGLE_PANEL_MESSAGE = 'entropia:toggle-panel';
 
-const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com']);
+const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com', 'gemini.google.com']);
 
 export function isSupportedUrl(url: string | undefined): boolean {
   if (!url) return false;
   try {
     const u = new URL(url);
     return u.protocol === 'https:' && SUPPORTED_HOSTS.has(u.hostname);
+  } catch {
+    return false;
+  }
+}
+
+export function isGeminiUrl(url: string | undefined): boolean {
+  try {
+    return !!url && new URL(url).hostname === 'gemini.google.com';
   } catch {
     return false;
   }
