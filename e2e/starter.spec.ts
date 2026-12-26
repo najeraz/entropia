@@ -49,3 +49,51 @@ test("deleting the example folders does not bring them back", async () => {
   await expect(page.locator(".panel")).toBeVisible();
   await expect(page.locator(".panel .empty")).toBeVisible();
 });
+
+const BACKUP = JSON.stringify({
+  format: "entropia-backup",
+  exportedAt: "2026-12-26T00:00:00Z",
+  data: {
+    schemaVersion: 1,
+    folders: { z1: { id: "z1", name: "Imported", parentId: null, order: 0, createdAt: 1, updatedAt: 1 } },
+    items: {},
+  },
+});
+
+async function freshPanel() {
+  context = await launch([], true);
+  await serve(context, "https://claude.ai", "Chat - Claude", '<div data-testid="user-message">Hi</div>');
+  const page = await context.newPage();
+  await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
+  await openPanel(page);
+  await expect(page.locator(".start-hint")).toBeVisible();
+  return page;
+}
+
+test("the hint stays while the example folders are untouched, even if folders are opened and closed", async () => {
+  const page = await freshPanel();
+  await page.locator(".panel .twisty").first().click();
+  await expect(page.locator(".start-hint")).toBeVisible();
+});
+
+test("creating a folder of your own removes the hint for good", async () => {
+  const page = await freshPanel();
+  await page.getByRole("button", { name: /New folder|Nueva carpeta/ }).click();
+  await page.keyboard.type("Mine");
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".start-hint")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".panel")).toBeVisible();
+  await expect(page.locator(".start-hint")).toHaveCount(0);
+});
+
+test("importing folders removes the hint, even when the file has no chats", async () => {
+  const page = await freshPanel();
+  await page.locator(".backup input[type=file]").setInputFiles({
+    name: "folders.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(BACKUP),
+  });
+  await expect(folderRow(page, "Imported")).toBeVisible();
+  await expect(page.locator(".start-hint")).toHaveCount(0);
+});

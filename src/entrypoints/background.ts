@@ -5,7 +5,7 @@
  */
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
-import { startHintItem, withStarterFolders } from '@/lib/starter';
+import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
@@ -28,12 +28,30 @@ export default defineBackground(() => {
       const data = await dataItem.getValue();
       const seeded = withStarterFolders(data, browser.i18n.getMessage('starterFolder'), browser.i18n.getMessage('starterSubfolder'));
       await dataItem.setValue(seeded);
-      if (seeded !== data) await startHintItem.setValue(true);
+      if (seeded !== data) {
+        await startSeedItem.setValue(snapshot(seeded));
+        await startHintItem.setValue(true);
+      }
     }
   });
 
-  // Toolbar icon: toggle the panel on the supported sites; anywhere else
-  // there is no panel, so open claude.ai.
+  // The toolbar icon has a popup (a menu to open Claude, ChatGPT or Gemini)
+  // for pages without a panel. On the supported sites the popup is switched
+  // off for that tab so the click toggles the panel; Chrome forgets a tab's
+  // setting when it navigates, hence it is set again on every load. If the
+  // popup still opens there, it toggles the panel itself (see popup/main.ts).
+  const sync = (tabId: number | undefined, url: string | undefined) => {
+    if (!isSupportedUrl(url)) return;
+    if (tabId !== undefined) void browser.action.setPopup({ tabId, popup: '' });
+  };
+  browser.tabs.onUpdated.addListener((id, change, tab) => {
+    if (change.status === 'loading' || change.status === 'complete' || change.url) sync(id, tab.url);
+  });
+  browser.tabs.onActivated.addListener(({ tabId }) => {
+    browser.tabs.get(tabId).then((t) => sync(tabId, t.url), () => {});
+  });
+
+  // Toolbar click, reached only where the popup is off (a supported site).
   browser.action.onClicked.addListener(async (tab) => {
     // Gemini not allowed yet: the toolbar click is the place to ask.
     if (tab.id !== undefined && isGeminiUrl(tab.url) && !(await ensureGeminiScript())) {
@@ -48,9 +66,7 @@ export default defineBackground(() => {
         // Content script not there yet (tab opened before install/update).
       }
       await browser.tabs.reload(tab.id);
-      return;
     }
-    await browser.tabs.create({ url: 'https://claude.ai/' });
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {

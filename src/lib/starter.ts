@@ -21,3 +21,27 @@ export function withStarterFolders(data: EntropiaData, parent: string, child: st
 
 export const hasChat = (data: EntropiaData): boolean =>
   Object.values(data.items).some((i) => i.kind === 'chat');
+
+/** The document exactly as the install wrote it (JSON), to tell later whether anything changed. */
+export const startSeedItem = storage.defineItem<string | null>('local:startSeed', { fallback: null });
+
+/**
+ * Whether the data is still exactly what the install wrote. Any change (saving,
+ * importing, creating, renaming, deleting, moving) makes this false for good.
+ * Without a recorded seed (installs from before it existed) the old rule
+ * applies: the hint stays until a chat is saved.
+ */
+/** JSON with sorted keys: storage may hand objects back with their keys reordered. */
+export function snapshot(data: EntropiaData): string {
+  const sort = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(sort)
+      : v && typeof v === 'object'
+        ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0)).map(([k, x]) => [k, sort(x)]))
+        : v;
+  return JSON.stringify(sort(data));
+}
+
+export function startHintApplies(data: EntropiaData, seed: string | null): boolean {
+  return seed === null ? !hasChat(data) : snapshot(data) === seed;
+}

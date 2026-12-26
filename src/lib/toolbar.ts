@@ -36,3 +36,17 @@ export function onTogglePanel(cb: () => void): () => void {
   browser.runtime.onMessage.addListener(listener);
   return () => browser.runtime.onMessage.removeListener(listener);
 }
+
+export type Site = 'claude' | 'chatgpt' | 'gemini';
+
+export const SITE_URLS: Record<Site, string> = {
+  claude: 'https://claude.ai/',
+  chatgpt: 'https://chatgpt.com/',
+  gemini: 'https://gemini.google.com/',
+};
+
+const HOST_SITE: Record<string, Site> = {
+  'claude.ai': 'claude',
+  'chatgpt.com': 'chatgpt',
+  'gemini.google.com': 'gemini',
+};

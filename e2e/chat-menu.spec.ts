@@ -121,3 +121,37 @@ test("each folder has a single ⋯ with New subfolder, Rename and Delete", async
   await page.getByRole("menuitem", { name: /Delete|Borrar|Eliminar/ }).click();
   await expect(page.locator(".confirm")).toBeVisible();
 });
+
+/** Real visibility of every ⋯ in the panel, in tree order. */
+const dots = (page: import("@playwright/test").Page) =>
+  page.evaluate(() =>
+    [...document.querySelector("entropia-root")!.shadowRoot!.querySelectorAll(".chat-menu-wrap > button")].map(
+      (b) => getComputedStyle(b).visibility,
+    ),
+  );
+
+test("the ⋯ shows only on the row under the cursor, for folders and chats alike", async () => {
+  const page = await setup();
+  // Folder "Trabajo" is open with 3 chats: 4 buttons, all hidden at rest.
+  await page.mouse.move(5, 5);
+  expect(await dots(page)).toEqual(["hidden", "hidden", "hidden", "hidden"]);
+
+  await page.locator(".panel .row", { hasText: "Trabajo" }).first().hover();
+  expect(await dots(page)).toEqual(["visible", "hidden", "hidden", "hidden"]);
+  await page.locator(".panel .chats li").nth(1).hover();
+  expect(await dots(page)).toEqual(["hidden", "hidden", "visible", "hidden"]);
+
+  // A click leaves keyboard focus behind, but that is not "focus-visible".
+  await page.locator(".panel .row", { hasText: "Trabajo" }).first().click();
+  await page.locator(".panel .row", { hasText: "Trabajo" }).first().click();
+  await page.mouse.move(5, 5);
+  expect(await dots(page)).toEqual(["hidden", "hidden", "hidden", "hidden"]);
+
+  // Its own menu keeps it on; closing the menu with the mouse hides it again.
+  await page.locator(".panel .row", { hasText: "Trabajo" }).first().hover();
+  await page.locator(".panel .row .chat-menu-wrap > button").first().click();
+  await page.mouse.move(5, 5);
+  expect((await dots(page))[0]).toBe("visible");
+  await page.mouse.click(5, 5);
+  expect(await dots(page)).toEqual(["hidden", "hidden", "hidden", "hidden"]);
+});
