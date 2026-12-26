@@ -26,8 +26,8 @@ per-platform filter can be added later without a migration.
 3. Chats saved from the other site show its name next to the title (for
    example a small **Claude** label when you are on chatgpt.com). Clicking one
    opens it in a new tab on its own site.
-4. To export a chat, use the **Export** buttons at the bottom or the ⤓ button
-   on a saved chat of the current site. The ⤓ button is disabled for chats of
+4. To export a chat, use the **Export** buttons at the bottom or the **⋯** menu
+   of a saved chat of the current site. **Export** is disabled for chats of
    the other site: open the chat there to export it.
 
 ## How it works
