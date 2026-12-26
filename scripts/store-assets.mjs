@@ -236,7 +236,7 @@ export function toolbarPage(extId, lang, bgHtml = '') {
 const ICON_SOURCE = readFileSync(join(root, 'design/logo/icon/2d/icon.svg'), 'utf8').replace(/<!--.*?-->\s*/s, '');
 // Flat 2D wordmark, used as drawn, for the promo tile.
 // Change this one name to use another wordmark from design/logo/wordmark/2d/.
-const WORDMARK_FILE = 'option-1b.svg';
+const WORDMARK_FILE = 'linea-1.svg';
 const WORDMARK = 'data:image/svg+xml;base64,' + readFileSync(join(root, 'design/logo/wordmark/2d', WORDMARK_FILE)).toString('base64');
 const ICON_SVG = (size) => ICON_SOURCE.replace(/width="\d+" height="\d+"/, `width="${size}" height="${size}"`);
 
