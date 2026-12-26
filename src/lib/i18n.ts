@@ -134,7 +134,8 @@ export type MessageKey =
   | 'geminiTitle'
   | 'geminiAsk'
   | 'geminiAllow'
-  | 'geminiDenied';
+  | 'geminiDenied'
+  | 'startHint';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

@@ -64,7 +64,7 @@ test.afterEach(async () => {
 });
 
 test('works on Gemini: folders, title from the side list, drag from it and a complete export', async () => {
-  context = await launch([], withGemini());
+  context = await launch([], false, withGemini());
   await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
   const page = await context.newPage();
   await page.goto(`https://gemini.google.com/app/${ID}`);
@@ -112,7 +112,7 @@ test('until Gemini is allowed, the other sites offer "Use Entropía on Gemini", 
 });
 
 test('clicking a saved chat opens it in the same Google account and the panel comes back', async () => {
-  context = await launch([], withGemini());
+  context = await launch([], false, withGemini());
   await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
   const page = await context.newPage();
   // Second signed-in account: its chats live under /u/1/.
@@ -137,7 +137,7 @@ test('clicking a saved chat opens it in the same Google account and the panel co
 
 test('switching chats never gives the new chat the previous chat\'s name, and a wrong name heals', async () => {
   const ID2 = 'a9b8c7d6e5f40312';
-  context = await launch([], withGemini());
+  context = await launch([], false, withGemini());
   // Gemini changes the URL first; the highlight and the tab title catch up late.
   await serve(
     context,
