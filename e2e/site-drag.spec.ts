@@ -99,6 +99,10 @@ for (const site of [
       // other marked one.
       await expect(newBtn).toHaveClass(/drop-hint/);
       await expect(newBtn).toHaveText(/New folder/);
+      await expect(newBtn.locator(".plus")).toHaveCSS(
+        "color",
+        /rgb\(2\d\d, 1\d\d, \d+\)|rgb/,
+      );
       // The pointer is on a folder now; start from the empty area to check
       // that folders announce themselves before being hovered.
       await page.mouse.move(10, 10, { steps: 5 });

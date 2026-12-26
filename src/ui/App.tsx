@@ -1597,7 +1597,7 @@ export function App({
                 setEditing({ kind: "create", parentId: null });
               }}
             >
-              + {t("newFolder")}
+              <span class="plus">+</span> {t("newFolder")}
             </button>
             {features.backup && (
               <BackupControls

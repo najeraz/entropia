@@ -326,12 +326,22 @@ button {
   background: var(--hover);
 }
 
-/* While a chat is dragged, "+ New folder" keeps its text and gets a faint
-   dashed orange outline; the stronger .drop-target shows when the pointer is
-   over it, as on folders. */
-.panel-header button.drop-hint {
-  outline: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent);
-  outline-offset: 1px;
+/* While a chat is dragged, only the "+" of "+ New folder" turns orange (like
+   the marker of the folders that accept the chat); the dashed outline of
+   .drop-target shows when the pointer is over the button, as on folders. */
+.panel-header button .plus {
+  /* Fixed box, so the bolder "+" while dragging does not move the text. */
+  display: inline-block;
+  width: 0.8em;
+  line-height: 1;
+  text-align: center;
+}
+
+.panel-header button.drop-hint .plus {
+  color: var(--accent);
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 0.7;
 }
 
 button.drop-hint.drop-target {
