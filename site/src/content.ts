@@ -24,6 +24,7 @@ interface Content {
   demoTitle: string;
   demoCaption: string;
   demoSrc: string;
+  demoPoster: string;
   featuresTitle: string;
   features: Feature[];
   compat: { title: string; cols: [string, string, string, string]; rows: [string, string, string, string][]; note: string };
@@ -62,8 +63,9 @@ export const content: Record<Lang, Content> = {
       { src: '/img/screenshot-4-en.png', panel: '/img/panel-4-en.png', alt: 'Dragging a chat from the site list into a folder', caption: 'Drag a chat from the site’s own list into a folder.' },
     ],
     demoTitle: 'See it in action',
-    demoCaption: 'Quick demo, 35 seconds.',
+    demoCaption: 'Quick demo, 1 minute.',
     demoSrc: '/entropia-demo.mp4',
+    demoPoster: '/img/demo-poster-en.jpg',
     featuresTitle: 'What you can do',
     features: [
       { title: 'Folders for all your chats', text: 'Create folders and subfolders. Save the open chat with one click, or drag it from the site’s own list.', shot: 0 },
@@ -137,8 +139,9 @@ export const content: Record<Lang, Content> = {
       { src: '/img/screenshot-4-es.png', panel: '/img/panel-4-es.png', alt: 'Arrastrar un chat de la lista del sitio a una carpeta', caption: 'Arrastra un chat de la lista del propio sitio a una carpeta.' },
     ],
     demoTitle: 'Míralo en acción',
-    demoCaption: 'Demo rápida, 35 segundos.',
+    demoCaption: 'Demo rápida, 1 minuto.',
     demoSrc: '/entropia-demo-es.mp4',
+    demoPoster: '/img/demo-poster-es.jpg',
     featuresTitle: 'Qué puedes hacer',
     features: [
       { title: 'Carpetas para todos tus chats', text: 'Crea carpetas y subcarpetas. Guarda el chat abierto con un clic, o arrástralo desde la lista del propio sitio.', shot: 0 },

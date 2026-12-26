@@ -9,7 +9,7 @@ const home = lang === 'es' ? '/es/' : '/';
 ---
 <Base lang={lang}>
   <header class="top">
-    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="172" height="44" /></a>
+    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
     <nav>
       <a class="hide-sm" href="#features">{t.nav.features}</a>
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
@@ -39,7 +39,7 @@ const home = lang === 'es' ? '/es/' : '/';
 
     <section id="demo">
       <h2>{t.demoTitle}</h2>
-      <video src={t.demoSrc} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
+      <video src={t.demoSrc} poster={t.demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
       <p class="caption">{t.demoCaption}</p>
       <p class="center"><a class="btn primary" href={STORE_URL}>
         <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
