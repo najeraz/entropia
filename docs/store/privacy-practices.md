@@ -34,6 +34,18 @@ The content script shows the Entropía panel on claude.ai, reads the page URL an
 The content script shows the Entropía panel on chatgpt.com, reads the page URL and title to know which chat is open, and, only when the user clicks Export, requests that chat's messages from chatgpt.com's own API with the user's existing session to build a Markdown file or a PDF print page on the device. No other site is accessed.
 ```
 
+**scripting** and optional host permissions (Gemini, Copilot, Grok)
+
+Added with the chat migration to Gemini, Copilot and Grok. They are optional
+permissions: Chrome asks the user the first time they pick one of those sites
+as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
+`https://copilot.microsoft.com/*`, `https://copilot.com/*`,
+`https://grok.com/*`), so current users are not disabled on update.
+
+```text
+Optional, asked only when the user chooses Gemini, Copilot or Grok as the place to continue a chat. Entropía opens a new chat on that site and, with the scripting permission, puts the text the user chose (a copy of their previous chat) in the message box. It never sends the message and reads nothing from the site. Without the permission the user can copy the text instead.
+```
+
 ## Remote code
 
 Select **No, I am not using remote code.** All JavaScript is bundled in the

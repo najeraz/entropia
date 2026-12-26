@@ -92,5 +92,12 @@
   "lightTipGray": {"message": "Haz clic para medir qué tan largo es este chat."},
   "lightTipGreen": {"message": "Chat corto."},
   "lightTipYellow": {"message": "Chat largo: considera empezar uno nuevo."},
-  "lightTipRed": {"message": "Chat muy largo: empieza uno nuevo."}
+  "lightTipRed": {"message": "Chat muy largo: empieza uno nuevo."},
+  "migrateTitle": {"message": "Continuar en $NAME$", "placeholders": {"name": {"content": "$1"}}},
+  "migrateOpening": {"message": "Abriendo un chat nuevo en $NAME$…", "placeholders": {"name": {"content": "$1"}}},
+  "migrateMissing": {"message": "Esta migración ya no está disponible. Vuelve a iniciarla desde el panel."},
+  "migrateNeedsPermission": {"message": "Para dejar el texto en la caja de mensaje de $NAME$, Entropía necesita tu permiso para usar ese sitio. Solo $NAME$, solo para esto.", "placeholders": {"name": {"content": "$1"}}},
+  "migrateDenied": {"message": "No se dio el permiso, así que Entropía no puede llenar $NAME$. Puedes permitirlo, o copiar el texto y pegarlo tú.", "placeholders": {"name": {"content": "$1"}}},
+  "migrateAllow": {"message": "Permitir y abrir $NAME$", "placeholders": {"name": {"content": "$1"}}},
+  "migrateNotFilled": {"message": "Se abrió $NAME$, pero no se encontró la caja de mensaje (¿iniciaste sesión?). Copia el texto y pégalo ahí.", "placeholders": {"name": {"content": "$1"}}}
 }
