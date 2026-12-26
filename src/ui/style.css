@@ -662,3 +662,60 @@ button {
 .arrival.ok {
   color: #2f9e44;
 }
+
+/* Help window and feature switches. */
+.help h2 {
+  margin: 12px 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.help-steps {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--muted);
+}
+
+.feature-list {
+  margin: 0 0 8px;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+
+.feature input {
+  flex: none;
+  margin-top: 2px;
+  accent-color: var(--accent);
+}
+
+.feature-text {
+  display: flex;
+  flex-direction: column;
+}
+
+.feature-text .hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.help-link {
+  color: var(--accent);
+  font-size: 12px;
+}
+
+.help-button {
+  font-weight: 600;
+}
+
+.help .hint {
+  margin: 0 0 4px;
+  color: var(--muted);
+}

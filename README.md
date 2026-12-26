@@ -28,6 +28,7 @@ untouched.
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
 | Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
 | Migrate chat to a new chat, in the same AI or another one | [migrate-chat.md](docs/features/migrate-chat.md) |
+| Help window with switches to turn features on or off | [help-and-features.md](docs/features/help-and-features.md) |
 | Landing page (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
 
 The final layout is being designed separately.

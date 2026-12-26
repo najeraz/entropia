@@ -73,6 +73,8 @@ import {
   hasLink,
 } from "@/lib/native-drag";
 import { MigrateButton } from "./Migrate";
+import { HelpWindow, useFeatures } from "./Help";
+import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import iconSvg from "../../design/logo/icon/2d/icon.svg?raw";
 
@@ -593,6 +595,7 @@ interface TreeProps {
   dnd: Dnd;
   exporter: Exporter;
   adapter: PlatformAdapter;
+  features: Features;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -764,33 +767,35 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  <button
-                    type="button"
-                    class="icon chat-action"
-                    // A chat can only be read from its own platform.
-                    disabled={c.platform !== p.adapter.id}
-                    title={
-                      c.platform === p.adapter.id
-                        ? t("exportChat")
-                        : t(
-                            "exportOnOtherPlatform",
-                            platforms[c.platform]?.name ?? c.platform,
-                          )
-                    }
-                    aria-label={t("exportChat")}
-                    aria-expanded={
-                      editing?.kind === "export" && editing.id === c.id
-                    }
-                    onClick={() =>
-                      setEditing(
+                  {p.features.export && (
+                    <button
+                      type="button"
+                      class="icon chat-action"
+                      // A chat can only be read from its own platform.
+                      disabled={c.platform !== p.adapter.id}
+                      title={
+                        c.platform === p.adapter.id
+                          ? t("exportChat")
+                          : t(
+                              "exportOnOtherPlatform",
+                              platforms[c.platform]?.name ?? c.platform,
+                            )
+                      }
+                      aria-label={t("exportChat")}
+                      aria-expanded={
                         editing?.kind === "export" && editing.id === c.id
-                          ? null
-                          : { kind: "export", id: c.id },
-                      )
-                    }
-                  >
-                    ⤓
-                  </button>
+                      }
+                      onClick={() =>
+                        setEditing(
+                          editing?.kind === "export" && editing.id === c.id
+                            ? null
+                            : { kind: "export", id: c.id },
+                        )
+                      }
+                    >
+                      ⤓
+                    </button>
+                  )}
                   <button
                     type="button"
                     class="icon chat-action"
@@ -803,17 +808,19 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     ×
                   </button>
                 </li>,
-                editing?.kind === "export" && editing.id === c.id && (
-                  <li key={`${c.id}-export`} class="export-menu">
-                    <span>{t("exportLabel")}</span>
-                    <ExportButtons
-                      exporter={p.exporter}
-                      externalId={c.externalId}
-                      fallbackTitle={c.title}
-                      onDone={() => setEditing(null)}
-                    />
-                  </li>
-                ),
+                p.features.export &&
+                  editing?.kind === "export" &&
+                  editing.id === c.id && (
+                    <li key={`${c.id}-export`} class="export-menu">
+                      <span>{t("exportLabel")}</span>
+                      <ExportButtons
+                        exporter={p.exporter}
+                        externalId={c.externalId}
+                        fallbackTitle={c.title}
+                        onDone={() => setEditing(null)}
+                      />
+                    </li>
+                  ),
               ])}
               {preview && (
                 // Where a chat dragged from the site will land, before it is dropped.
@@ -916,12 +923,14 @@ function CurrentChat({
   adapter,
   exporter,
   startedHere,
+  features,
 }: {
   data: EntropiaData;
   chatId: string | null;
   adapter: PlatformAdapter;
   exporter: Exporter;
   startedHere: boolean;
+  features: Features;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
   const [pageTitle, setPageTitle] = useState(() =>
@@ -952,7 +961,7 @@ function CurrentChat({
         {t("currentChat")} <strong>{title}</strong>
       </div>
       {/* Only where the size can be measured (Claude); ChatGPT has no light yet. */}
-      {adapter.messageSelector && (
+      {features.longChat && adapter.messageSelector && (
         <LongChatLight
           adapter={adapter}
           chatId={chatId}
@@ -991,20 +1000,24 @@ function CurrentChat({
           ))}
         </select>
       </label>
-      <div class="export">
-        <span>{t("exportLabel")}</span>
-        <ExportButtons
-          exporter={exporter}
-          externalId={chatId}
-          fallbackTitle={title}
+      {features.export && (
+        <div class="export">
+          <span>{t("exportLabel")}</span>
+          <ExportButtons
+            exporter={exporter}
+            externalId={chatId}
+            fallbackTitle={title}
+          />
+        </div>
+      )}
+      {features.migrate && (
+        <MigrateButton
+          adapter={adapter}
+          chatId={chatId}
+          title={title}
+          level={level}
         />
-      </div>
-      <MigrateButton
-        adapter={adapter}
-        chatId={chatId}
-        title={title}
-        level={level}
-      />
+      )}
     </>
   );
 }
@@ -1381,7 +1394,9 @@ export function App({
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQuery] = useState("");
-  const searching = query.trim() !== "";
+  const [features, setFeatureOn] = useFeatures();
+  const [helpOpen, setHelpOpen] = useState(false);
+  const searching = features.search && query.trim() !== "";
   const chatId = useChatId(tracker);
   // A chat that appeared after a blank page was created in this tab.
   const lastChatId = useRef<string | null>(chatId);
@@ -1464,10 +1479,24 @@ export function App({
               class="small"
               onClick={() => {
                 setQuery("");
+                setHelpOpen(false);
                 setEditing({ kind: "create", parentId: null });
               }}
             >
               + {t("newFolder")}
+            </button>
+            <button
+              type="button"
+              class="icon help-button"
+              aria-label={t("helpButton")}
+              aria-pressed={helpOpen}
+              title={t("helpButton")}
+              onClick={() => {
+                setEditing(null);
+                setHelpOpen((h) => !h);
+              }}
+            >
+              ?
             </button>
             <button
               class="close"
@@ -1488,10 +1517,17 @@ export function App({
                 dnd.clearOver();
             }}
           >
-            {(hasChats || searching) && (
+            {helpOpen && (
+              <HelpWindow
+                features={features}
+                onToggle={setFeatureOn}
+                onBack={() => setHelpOpen(false)}
+              />
+            )}
+            {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox value={query} onChange={setQuery} />
             )}
-            {data && searching && (
+            {!helpOpen && data && searching && (
               <SearchResults
                 data={data}
                 query={query}
@@ -1499,10 +1535,13 @@ export function App({
                 adapter={adapter}
               />
             )}
-            {!searching && isEmpty && editing?.kind !== "create" && (
-              <p class="empty">{t("emptyFolders")}</p>
-            )}
-            {data && !searching && (
+            {!helpOpen &&
+              !searching &&
+              isEmpty &&
+              editing?.kind !== "create" && (
+                <p class="empty">{t("emptyFolders")}</p>
+              )}
+            {!helpOpen && data && !searching && (
               <FolderList
                 parentId={null}
                 data={data}
@@ -1514,9 +1553,10 @@ export function App({
                 dnd={dnd}
                 exporter={exporter}
                 adapter={adapter}
+                features={features}
               />
             )}
-            {showRootZone && !searching && (
+            {!helpOpen && showRootZone && !searching && (
               <div
                 class={
                   dnd.over === null ? "root-drop drop-target" : "root-drop"
@@ -1526,30 +1566,35 @@ export function App({
               </div>
             )}
           </div>
-          <footer class="panel-footer">
-            {data && (
-              <CurrentChat
-                data={data}
-                chatId={chatId}
-                adapter={adapter}
-                exporter={exporter}
-                startedHere={startedHere.current}
+          {!helpOpen && (
+            <footer class="panel-footer">
+              {data && (
+                <CurrentChat
+                  data={data}
+                  chatId={chatId}
+                  adapter={adapter}
+                  exporter={exporter}
+                  startedHere={startedHere.current}
+                  features={features}
+                />
+              )}
+              <ExportStatus state={exporter.state} adapter={adapter} />
+              <ArrivalNotice
+                state={arrival}
+                copy={copyArrival}
+                dismiss={dismissArrival}
               />
-            )}
-            <ExportStatus state={exporter.state} adapter={adapter} />
-            <ArrivalNotice
-              state={arrival}
-              copy={copyArrival}
-              dismiss={dismissArrival}
-            />
-            <BackupControls
-              hasContent={
-                !!data &&
-                (Object.keys(data.folders).length > 0 ||
-                  Object.keys(data.items).length > 0)
-              }
-            />
-          </footer>
+              {features.backup && (
+                <BackupControls
+                  hasContent={
+                    !!data &&
+                    (Object.keys(data.folders).length > 0 ||
+                      Object.keys(data.items).length > 0)
+                  }
+                />
+              )}
+            </footer>
+          )}
         </section>
       )}
       <button
