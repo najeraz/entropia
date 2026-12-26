@@ -126,5 +126,8 @@
   "geminiTitle": {"message": "Use Entropía on Gemini"},
   "geminiAsk": {"message": "Entropía needs your permission to show its panel on gemini.google.com. It only reads the chat you open, only when you export or move it, and nothing leaves your browser."},
   "geminiAllow": {"message": "Allow and open Gemini"},
-  "geminiDenied": {"message": "Permission was not given, so Gemini stays as it was. You can try again."}
+  "geminiDenied": {"message": "Permission was not given, so Gemini stays as it was. You can try again."},
+  "starterFolder": {"message": "My first folder"},
+  "starterSubfolder": {"message": "One inside another"},
+  "startHint": {"message": "Drag a chat or create a folder"}
 }

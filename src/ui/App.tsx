@@ -61,6 +61,7 @@ import {
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onTogglePanel } from "@/lib/toolbar";
 import { panelOpenItem } from "@/lib/panel-state";
+import { hasChat, startHintItem } from "@/lib/starter";
 import {
   BackupError,
   backupFileName,
@@ -1548,6 +1549,16 @@ export function App({
     () => setOpen(true),
   );
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
+  // Start hint: only after a fresh install, gone for good once a chat is saved.
+  const [startHint, setStartHint] = useState(false);
+  useEffect(() => {
+    startHintItem.getValue().then(setStartHint);
+    return startHintItem.watch((v) => setStartHint(!!v));
+  }, []);
+  const chatSaved = data !== null && hasChat(data);
+  useEffect(() => {
+    if (startHint && chatSaved) void startHintItem.setValue(false);
+  }, [startHint, chatSaved]);
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // Dropping into a collapsed folder expands it to show the result.
@@ -1713,6 +1724,17 @@ export function App({
                 adapter={adapter}
                 features={features}
               />
+            )}
+            {!helpOpen && startHint && data && !chatSaved && !searching && (
+              <p
+                class={
+                  dnd.dragging?.kind === "chat"
+                    ? "start-hint dimmed"
+                    : "start-hint"
+                }
+              >
+                {t("startHint")}
+              </p>
             )}
             {!helpOpen && showRootZone && !searching && (
               <div

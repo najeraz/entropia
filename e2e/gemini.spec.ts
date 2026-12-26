@@ -64,7 +64,7 @@ test.afterEach(async () => {
 });
 
 test('works on Gemini: folders, title from the side list, drag from it and a complete export', async () => {
-  context = await launch([], withGemini());
+  context = await launch([], false, withGemini());
   await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
   const page = await context.newPage();
   await page.goto(`https://gemini.google.com/app/${ID}`);

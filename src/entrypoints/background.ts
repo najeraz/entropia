@@ -5,6 +5,7 @@
  */
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
+import { startHintItem, withStarterFolders } from '@/lib/starter';
 import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
@@ -22,8 +23,12 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     void syncGemini();
     if (reason === 'install') {
-      // Write the empty document so it exists from the start.
-      await dataItem.setValue(await dataItem.getValue());
+      // Fresh install: write the document with the example folders (only if
+      // nothing is saved) and turn the start hint on.
+      const data = await dataItem.getValue();
+      const seeded = withStarterFolders(data, browser.i18n.getMessage('starterFolder'), browser.i18n.getMessage('starterSubfolder'));
+      await dataItem.setValue(seeded);
+      if (seeded !== data) await startHintItem.setValue(true);
     }
   });
 

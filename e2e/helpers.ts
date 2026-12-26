@@ -8,15 +8,31 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare const chrome: any;
 const EXTENSION = resolve('.output/chrome-mv3');
 
-export async function launch(extraArgs: string[] = [], extension = EXTENSION): Promise<BrowserContext> {
-  return chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
+/**
+ * A fresh install seeds example folders and a hint (see src/lib/starter.ts).
+ * Tests start from an empty document unless they ask for `keepStarter`.
+ */
+export async function launch(extraArgs: string[] = [], keepStarter = false, extension = EXTENSION): Promise<BrowserContext> {
+  const context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     // The new headless mode ('chromium' channel) is the one that loads extensions.
     channel: 'chromium',
     headless: true,
     args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...extraArgs],
   });
+  if (!keepStarter) {
+    let [sw] = context.serviceWorkers();
+    if (!sw) sw = await context.waitForEvent('serviceworker');
+    // onInstalled writes the starter content; wait for it, then clear it.
+    await expect
+      .poll(() => sw.evaluate(async () => Object.keys((await chrome.storage.local.get('entropia')).entropia?.folders ?? {}).length))
+      .toBeGreaterThan(0);
+    await sw.evaluate(() => chrome.storage.local.remove(['entropia', 'entropia$', 'startHint', 'startHint$']));
+  }
+  return context;
 }
 
 /** Serves `body` for every page of `origin` (e.g. https://claude.ai). */
@@ -44,7 +60,7 @@ export async function createFolder(page: Page, name: string) {
   await expect(folderRow(page, name)).toBeVisible();
 }
 
-export const folderRow = (page: Page, name: string) =>
+export const folderRow = (page: Page, name: string | RegExp) =>
   page.locator('.panel .row', { hasText: name }).first();
 
 /** Titles of the chats saved in the panel, in order. */
