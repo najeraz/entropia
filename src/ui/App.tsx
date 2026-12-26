@@ -691,6 +691,8 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const rowClass = [
     "row",
     dnd.over === folder.id && "drop-target",
+    // Folders that accept what is being dragged light up their marker.
+    dnd.dragging && canDrop(data, dnd.dragging, folder.id) && "can-drop",
     isDragged && "dragging",
   ]
     .filter(Boolean)

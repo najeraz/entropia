@@ -133,6 +133,11 @@ button {
   cursor: pointer;
 }
 
+/* While dragging: only the marker of each folder that accepts the drop. */
+.row.can-drop .twisty {
+  color: var(--accent);
+}
+
 .twisty:disabled {
   cursor: default;
 }

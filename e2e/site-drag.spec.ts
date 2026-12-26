@@ -99,6 +99,10 @@ for (const site of [
       // other marked one.
       await expect(newBtn).toHaveClass(/drop-hint/);
       await expect(newBtn).toHaveText(/Drop here/);
+      // The pointer is on a folder now; start from the empty area to check
+      // that folders announce themselves before being hovered.
+      await page.mouse.move(10, 10, { steps: 5 });
+      await expect(folderRow(page, "Work")).toHaveClass(/can-drop/);
       const width = (await newBtn.boundingBox())!.width;
       if (process.env.SHOT)
         await page.screenshot({
@@ -107,7 +111,6 @@ for (const site of [
       await expect(newBtn).not.toHaveClass(/drop-target/);
       // Leaving the folder removes its preview row and the panel shifts, so
       // read the button's position again before moving onto it.
-      await page.mouse.move(10, 10, { steps: 5 });
       const to = await center(page, ".panel-header .small");
       await page.mouse.move(to.x, to.y, { steps: 8 });
       await expect(newBtn).toHaveClass(/drop-target/);
