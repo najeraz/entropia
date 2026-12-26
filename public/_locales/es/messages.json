@@ -1,6 +1,7 @@
 {
   "extName": {"message": "Entropía"},
-  "extDescription": {"message": "Carpetas, búsqueda y exportación a Markdown/PDF para tus chats de Claude y ChatGPT. Todo se queda en tu navegador."},
+  "extStoreName": {"message": "Entropía: carpetas para chats de IA"},
+  "extDescription": {"message": "Organiza tus chats de ChatGPT, Claude y Gemini en carpetas. Busca conversaciones y expórtalas. Sin cuentas ni servidores propios."},
   "togglePanel": {"message": "Abrir o cerrar Entropía"},
   "closePanel": {"message": "Cerrar"},
   "emptyFolders": {"message": "Aún no hay carpetas"},

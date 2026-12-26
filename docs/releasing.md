@@ -88,11 +88,42 @@ Manual, from `main`:
 4. If a permission or data flow changed, update the listing text and privacy
    answers first: paste the justifications from
    [store/privacy-practices.md](store/privacy-practices.md) and the texts from
-   [store/listing.md](store/listing.md) (English and Spanish). Retake the
-   screenshots if the panel changed (`npm run store-assets`).
+   [store/listing.md](store/listing.md) (English and Spanish).
+   Then regenerate the store images and videos (next section).
 5. **Submit for review.** While a review is in progress nothing else can be
    uploaded; the next version waits for it.
 6. When it is published, move the Jira tickets to Done.
+
+### Store images and videos (every release)
+
+A fixed step of every release: once the interface is final and before
+uploading, regenerate the screenshots, the promo tile and the demo videos in
+both languages, so the listing always shows the features of the version
+being published:
+
+```bash
+npm run build
+npm run store-assets          # screenshots and promo tile, EN and ES
+node scripts/demo-video.mjs en
+node scripts/demo-video.mjs es
+```
+
+Look at them before uploading: every feature added since the last release
+(and the current panel layout) must be visible. If a feature is missing, extend
+`scripts/store-assets.mjs` and `scripts/demo-video.mjs` first. Commit the
+result and keep a copy in the project files.
+
+### Website (every release)
+
+Another fixed step of every release: update the landing page (`site/`,
+<https://entropia.javiernajera.com>) for the new version, **after** the version
+is published in the store, so the page never announces something that cannot
+be installed yet:
+
+- the texts in English and Spanish (`site/src/content.ts`), and
+- if the interface changed, the page's images (the regenerated screenshots).
+
+See [Website](#website) below for how it deploys.
 
 Store URL:
 <https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco>.
@@ -125,6 +156,7 @@ by reviewing the formula in [features/long-chat-light.md](features/long-chat-lig
 - [ ] `version` bumped; zip stored in the project files
 - [ ] PR `develop` → `main` merged, CI green
 - [ ] Store listing and privacy answers still true (permissions, data)
+- [ ] Store screenshots and videos regenerated (EN and ES) and showing the new features
 - [ ] Zip uploaded and submitted for review
-- [ ] Site texts updated if the feature set changed
+- [ ] Once the version is live in the store: landing page updated (texts in English and Spanish, and images if the interface changed)
 - [ ] Jira tickets moved to Done

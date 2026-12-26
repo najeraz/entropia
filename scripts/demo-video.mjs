@@ -14,17 +14,17 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ID, TEXT, mockPage } from './store-assets.mjs';
+import { ID, TEXT, longConversation, mockGeminiPage, mockPage, storeExtension, toolbarPage } from './store-assets.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(import.meta.dirname, '..');
-const extPath = join(root, '.output/chrome-mv3');
 const lang = process.argv[2] ?? 'en';
 const out = join(root, `docs/store/assets/entropia-demo${lang === 'en' ? '' : `-${lang}`}.mp4`);
 const tx = TEXT[lang];
 const newFolderLabel = { en: /New folder/, es: /Nueva carpeta/ }[lang];
 const searchTerm = { en: 'report', es: 'informe' }[lang];
 
+const ext = await storeExtension();
 const profile = await mkdtemp(join(tmpdir(), 'entropia-demo-'));
 const videos = await mkdtemp(join(tmpdir(), 'entropia-demo-video-'));
 const ctx = await chromium.launchPersistentContext(profile, {
@@ -32,17 +32,36 @@ const ctx = await chromium.launchPersistentContext(profile, {
   locale: lang,
   viewport: { width: 1280, height: 800 },
   recordVideo: { dir: videos, size: { width: 1280, height: 800 } },
-  args: [`--disable-extensions-except=${extPath}`, `--load-extension=${extPath}`, `--lang=${lang}`],
+  args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--lang=${lang}`],
 });
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
-  await ctx.route('https://claude.ai/**', (route) => route.fulfill({
+  await ctx.route('https://claude.ai/**', (route) => route.request().url().includes('/api/')
+    ? route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(route.request().url().includes('/chat_conversations/') ? longConversation(tx.openClaude) : [{ uuid: 'org-1' }]),
+    })
+    : route.fulfill({
     contentType: 'text/html',
     body: mockPage({ title: `${tx.openClaude} - Claude`, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }),
   }));
   await ctx.route('https://chatgpt.com/**', (route) => route.fulfill({
     contentType: 'text/html',
     body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#ececec', sidebar: tx.chats.chatgpt, ids: ID.chatgpt.map((id) => `/c/${id}`), conv: tx.conv.chatgpt, input: tx.input, dark: true }),
+  }));
+  await ctx.route('https://gemini.google.com/**', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: mockGeminiPage({ title: tx.openGemini, sidebar: tx.chats.gemini, ids: ID.gemini.map((id) => `/app/${id}`), conv: tx.conv.gemini, input: tx.input }),
+  }));
+  let [sw] = ctx.serviceWorkers();
+  if (!sw) sw = await ctx.waitForEvent('serviceworker');
+  // A fresh install writes example folders; the demo starts from an empty profile.
+  await pause(2000);
+  await sw.evaluate(() => chrome.storage.local.remove(['entropia', 'entropia$', 'startHint', 'startHint$', 'startSeed', 'startSeed$']));
+  const claudePage = mockPage({ title: tx.openClaude, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false });
+  await ctx.route('https://toolbar.example/**', (route) => route.fulfill({
+    contentType: 'text/html',
+    body: toolbarPage(sw.url().split('/')[2], lang, claudePage.replace(/&/g, '&amp;').replace(/"/g, '&quot;')),
   }));
   const page = ctx.pages()[0] ?? (await ctx.newPage());
   const box = async (sel) => (await page.locator(sel).first().boundingBox());
@@ -86,13 +105,41 @@ try {
   await pause(2000);
   await page.locator('input.search-input').fill('');
   await pause(800);
+  // A long chat: measure it, then carry it to a new chat on another site.
+  await click('.long-chat');
+  await page.locator('.long-chat[data-detail*="~"]').waitFor();
+  await pause(2500);
+  await click('.migrate .split-arrow');
+  await page.locator('.migrate .menu').waitFor();
+  await pause(2500);
+  await click('.migrate .menu [role="menuitemradio"]:has-text("Gemini")');
+  await pause(1500);
+  await click('.migrate .split-arrow');
+  await pause(800);
   // The same folders on the other site.
   await page.goto(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
   await pause(1500);
-  await click('button.toggle');
+  // The panel remembers it was open: only press the button when it is closed.
+  if (!(await page.locator('section.panel').count())) await click('button.toggle');
   await page.locator('section.panel').waitFor();
   await pause(1500);
   await drag('aside a[data-chat="0"]', `.panel .row:has-text("${tx.folders.work}")`);
+  await pause(2500);
+  // Gemini with the same folders and the menu of a saved chat.
+  await page.goto(`https://gemini.google.com/app/${ID.gemini[0]}`);
+  await pause(1500);
+  if (!(await page.locator('section.panel').count())) await click('button.toggle');
+  await page.locator('section.panel').waitFor();
+  await pause(1500);
+  await drag('a[data-chat="0"]', `.panel .row:has-text("${tx.folders.research}")`);
+  const geminiRow = page.locator('.panel .chats li', { hasText: tx.chats.gemini[0] }).first();
+  await geminiRow.hover();
+  await click('.panel .chats li:has-text("' + tx.chats.gemini[0] + '") .chat-menu-wrap > button');
+  await pause(2500);
+  // The toolbar icon menu, with search.
+  await page.goto('https://toolbar.example/');
+  await pause(1500);
+  await page.frameLocator('#popup').locator('#q').pressSequentially(searchTerm, { delay: 120 });
   await pause(3000);
   await ctx.close();
   const [webm] = (await readdir(videos)).filter((f) => f.endsWith('.webm'));
@@ -102,4 +149,5 @@ try {
   await ctx.close().catch(() => {});
   await rm(profile, { recursive: true, force: true });
   await rm(videos, { recursive: true, force: true });
+  await rm(ext, { recursive: true, force: true });
 }

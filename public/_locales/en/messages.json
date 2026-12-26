@@ -1,6 +1,7 @@
 {
   "extName": {"message": "Entropía"},
-  "extDescription": {"message": "Folders, search and Markdown/PDF export for your Claude and ChatGPT chats. Everything stays in your browser."},
+  "extStoreName": {"message": "Entropía: folders for AI chats"},
+  "extDescription": {"message": "Organize your ChatGPT, Claude and Gemini chats in folders. Search and export them. No accounts or servers of its own."},
   "togglePanel": {"message": "Open or close Entropía"},
   "closePanel": {"message": "Close"},
   "emptyFolders": {"message": "No folders yet"},
