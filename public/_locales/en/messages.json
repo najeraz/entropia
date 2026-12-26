@@ -121,5 +121,8 @@
   "featureMigrateDesc": {"message": "Take a chat’s context to a new chat, on this or another site."},
   "featureBackup": {"message": "Folder backup"},
   "featureBackupDesc": {"message": "Export and import your folders as a file."},
-  "helpMore": {"message": "Guides and bug reports"}
+  "helpMore": {"message": "Guides and bug reports"},
+  "starterFolder": {"message": "My first folder"},
+  "starterSubfolder": {"message": "One inside another"},
+  "startHint": {"message": "Drag a chat or create a folder"}
 }

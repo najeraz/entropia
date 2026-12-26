@@ -99,6 +99,21 @@ button {
   color: var(--muted);
 }
 
+/* Shown only after a fresh install, until the first chat is saved. Soft orange
+   at rest; while a chat is dragged it dims so the "+" and the folders stand out. */
+.start-hint {
+  margin: 18px 0 6px;
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--accent);
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.start-hint.dimmed {
+  opacity: 0.3;
+}
+
 .tree,
 .chats {
   margin: 0;

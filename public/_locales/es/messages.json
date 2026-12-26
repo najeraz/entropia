@@ -121,5 +121,8 @@
   "featureMigrateDesc": {"message": "Lleva el contexto de un chat a uno nuevo, en este u otro sitio."},
   "featureBackup": {"message": "Copia de carpetas"},
   "featureBackupDesc": {"message": "Exporta e importa tus carpetas como archivo."},
-  "helpMore": {"message": "Guías y reporte de errores"}
+  "helpMore": {"message": "Guías y reporte de errores"},
+  "starterFolder": {"message": "Mi primera carpeta"},
+  "starterSubfolder": {"message": "Una adentro de otra"},
+  "startHint": {"message": "Arrastra un chat o crea una carpeta"}
 }
