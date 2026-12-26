@@ -9,12 +9,12 @@ const home = lang === 'es' ? '/es/' : '/';
 ---
 <Base lang={lang}>
   <header class="top">
-    <a class="brand" href={home}><img src="/img/icon-128.png" alt="" width="28" height="28" />Entropía</a>
+    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
     <nav>
-      <a href="#features">{t.nav.features}</a>
-      <a href="#privacy">{t.nav.privacy}</a>
-      <a href="#faq">{t.nav.faq}</a>
-      <a href={REPO_URL}>{t.nav.github}</a>
+      <a class="hide-sm" href="#features">{t.nav.features}</a>
+      <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
+      <a class="hide-sm" href="#faq">{t.nav.faq}</a>
+      <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
       <a class="lang" href={t.switchHref} hreflang={lang === 'es' ? 'en' : 'es'}>{t.switchLabel}</a>
     </nav>
   </header>
@@ -25,11 +25,25 @@ const home = lang === 'es' ? '/es/' : '/';
       <h1>{t.hero.h1}</h1>
       <p class="lead">{t.hero.lead}</p>
       <div class="actions">
-        <a class="btn primary" href={STORE_URL}>{t.hero.cta}</a>
-        <a class="btn" href={REPO_URL}>{t.hero.secondary}</a>
+        <a class="btn primary" href={STORE_URL}>
+          <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
+        </a>
       </div>
-      <p class="note">{t.hero.note}</p>
-      <img class="hero-shot" src={t.shots[0].src} alt={t.shots[0].alt} width="1280" height="800" />
+      <p class="note only-sm">{t.hero.desktop}</p>
+      <p class="note">{t.hero.note} · <a href={REPO_URL}>{t.hero.code}</a></p>
+      <picture>
+        <source media="(max-width: 640px)" srcset={t.shots[0].panel} />
+        <img class="hero-shot" src={t.shots[0].src} alt={t.shots[0].alt} width="1280" height="800" />
+      </picture>
+    </section>
+
+    <section id="demo">
+      <h2>{t.demoTitle}</h2>
+      <video src={t.demoSrc} poster={t.demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
+      <p class="caption">{t.demoCaption}</p>
+      <p class="center"><a class="btn primary" href={STORE_URL}>
+        <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
+      </a></p>
     </section>
 
     <section id="features">
@@ -40,15 +54,24 @@ const home = lang === 'es' ? '/es/' : '/';
         ))}
       </div>
       <div class="shots">
-        {t.shots.slice(1).map((s) => (
-          <figure><img src={s.src} alt={s.alt} width="1280" height="800" loading="lazy" /><figcaption>{s.caption}</figcaption></figure>
+        {[1, 2, 3].map((i) => (
+          <figure>
+            <picture>
+              <source media="(max-width: 640px)" srcset={t.shots[i].panel} />
+              <img src={t.shots[i].src} alt={t.shots[i].alt} width="1280" height="800" loading="lazy" />
+            </picture>
+            <figcaption>{t.shots[i].caption}</figcaption>
+          </figure>
         ))}
       </div>
-    </section>
-
-    <section id="demo">
-      <h2>{t.demoTitle}</h2>
-      <video src={t.demoSrc} controls muted playsinline preload="metadata"></video>
+      <h3 class="compat-title">{t.compat.title}</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>{t.compat.cols.map((c) => <th>{c}</th>)}</tr></thead>
+          <tbody>{t.compat.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+        </table>
+      </div>
+      <p class="caption">{t.compat.note}</p>
     </section>
 
     <section id="privacy" class="privacy">
@@ -67,7 +90,9 @@ const home = lang === 'es' ? '/es/' : '/';
 
     <section class="final">
       <h2>{t.finalTitle}</h2>
-      <a class="btn primary" href={STORE_URL}>{t.hero.cta}</a>
+      <a class="btn primary" href={STORE_URL}>
+        <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
+      </a>
     </section>
   </main>
 
