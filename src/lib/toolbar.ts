@@ -20,6 +20,14 @@ export function isSupportedUrl(url: string | undefined): boolean {
   }
 }
 
+export function isGeminiUrl(url: string | undefined): boolean {
+  try {
+    return !!url && new URL(url).hostname === 'gemini.google.com';
+  } catch {
+    return false;
+  }
+}
+
 /** Content script side. Returns an unsubscribe function. */
 export function onTogglePanel(cb: () => void): () => void {
   const listener = (msg: unknown) => {

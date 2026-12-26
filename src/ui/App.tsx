@@ -18,6 +18,8 @@ import type { ChatRef } from "@/lib/tree";
 import type { ChatTracker } from "@/lib/chat-tracker";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
+import { browser } from "#imports";
+import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -1320,6 +1322,15 @@ function ExportStatus({
  * import is always there so a backup can be restored into an empty install.
  */
 function BackupControls({ hasContent }: { hasContent: boolean }) {
+  // "Use on Gemini" shows on the other sites until Gemini has been allowed.
+  const [geminiOff, setGeminiOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "gemini.google.com") return;
+    browser.runtime
+      .sendMessage({ type: GEMINI_STATUS_MESSAGE })
+      .then((on) => setGeminiOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1415,6 +1426,19 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
             >
               {t("backupImport")}
             </button>
+            {geminiOff && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
+                }}
+              >
+                {t("geminiMenu")}
+              </button>
+            )}
           </div>
         )}
       </div>

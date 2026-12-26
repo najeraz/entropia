@@ -121,5 +121,10 @@
   "featureMigrateDesc": {"message": "Take a chat’s context to a new chat, on this or another site."},
   "featureBackup": {"message": "Folder backup"},
   "featureBackupDesc": {"message": "Export and import your folders as a file."},
-  "helpMore": {"message": "Guides and bug reports"}
+  "helpMore": {"message": "Guides and bug reports"},
+  "geminiMenu": {"message": "Use Entropía on Gemini"},
+  "geminiTitle": {"message": "Use Entropía on Gemini"},
+  "geminiAsk": {"message": "Entropía needs your permission to show its panel on gemini.google.com. It only reads the chat you open, only when you export or move it, and nothing leaves your browser."},
+  "geminiAllow": {"message": "Allow and open Gemini"},
+  "geminiDenied": {"message": "Permission was not given, so Gemini stays as it was. You can try again."}
 }

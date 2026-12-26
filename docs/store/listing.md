@@ -57,7 +57,7 @@ WHAT YOU CAN DO
 PRIVATE BY DESIGN
 • 100% local: your folders are saved in your browser and never leave your device.
 • No accounts, no servers, no analytics, no tracking.
-• Runs on claude.ai, chatgpt.com and gemini.google.com. To continue a chat on Copilot or Grok, Chrome asks for that site's permission the first time, and only then.
+• Runs on claude.ai and chatgpt.com, and on Gemini once you choose "Use Entropía on Gemini". To continue a chat on Copilot or Grok, Chrome asks for that site's permission the first time, and only then.
 • Your chat text goes only to the new chat you choose, and is never sent to any server of ours.
 • Free and open source (GPL-3.0).
 
@@ -95,7 +95,7 @@ QUÉ PUEDES HACER
 PRIVADA POR DISEÑO
 • 100% local: tus carpetas se guardan en tu navegador y nunca salen de tu dispositivo.
 • Sin cuentas, sin servidores, sin analíticas, sin rastreo.
-• Funciona en claude.ai, chatgpt.com y gemini.google.com. Para continuar un chat en Copilot o Grok, Chrome pide el permiso de ese sitio la primera vez, y solo entonces.
+• Funciona en claude.ai y chatgpt.com, y en Gemini cuando eliges "Usar Entropía en Gemini". Para continuar un chat en Copilot o Grok, Chrome pide el permiso de ese sitio la primera vez, y solo entonces.
 • El texto de tus chats solo va al chat nuevo que eliges y nunca se envía a ningún servidor nuestro.
 • Gratuita y de código abierto (GPL-3.0).
 

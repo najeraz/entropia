@@ -17,7 +17,9 @@ documentation and mean nothing for Gemini's context size.
 
 ## How to use it
 
-Open gemini.google.com and click the **E** button in the bottom-right corner.
+Pick **Use Entropía on Gemini** in the ⋯ menu of the panel on Claude or
+ChatGPT (or click the toolbar icon on a Gemini tab) and allow the site once.
+Then click the **E** button in the bottom-right corner.
 Everything works as on the other sites. On a saved Gemini chat, the ⤓ export
 button is enabled only while that chat is the open one.
 
@@ -38,11 +40,18 @@ button is enabled only while that chat is the open one.
   view back. It makes no requests of its own. Replies are converted from their
   rendered HTML to Markdown (headings, lists, links, code blocks with
   language, tables, math). Gemini shows one branch, so there are no branch notes.
-- **Permission change:** `https://gemini.google.com/*` moves from
-  `optional_host_permissions` to `host_permissions`. Chrome disables the
-  extension for current users until they accept it on update. Migration *into*
-  Gemini keeps its tested path (migrate page and injected fill), which now
-  simply finds the permission already granted.
+- **Permission (stays optional):** a fixed `gemini.google.com` host would make
+  Chrome disable the extension for current users until they accept it, so it
+  stays in `optional_host_permissions`. The panel's content script
+  (`registration: 'runtime'` in WXT) is registered with
+  `chrome.scripting.registerContentScripts` (`persistAcrossSessions`) by
+  `src/lib/gemini-site.ts`, once the site is allowed: from the ⋯ menu on
+  Claude/ChatGPT ("Use Entropía on Gemini") or the toolbar icon on a Gemini
+  tab, both opening `gemini-enable.html`, where one click asks for the
+  permission. People who already allowed Gemini to migrate a chat get the panel
+  on the next browser start or update, with no new prompt. A WXT hook removes
+  the Gemini host that WXT adds on its own to `host_permissions`.
+  `activeTab` (no install warning) lets the toolbar click see a Gemini tab's URL.
 - **Fragile by nature:** the selectors (`user-query`, `model-response`,
   `.markdown`, the side list rows) are Gemini's own markup, not an API. If
   Gemini changes them, export fails with a message or reads less; the panel,

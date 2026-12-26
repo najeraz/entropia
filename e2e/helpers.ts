@@ -10,12 +10,12 @@ import { join, resolve } from 'node:path';
 
 const EXTENSION = resolve('.output/chrome-mv3');
 
-export async function launch(extraArgs: string[] = []): Promise<BrowserContext> {
+export async function launch(extraArgs: string[] = [], extension = EXTENSION): Promise<BrowserContext> {
   return chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     // The new headless mode ('chromium' channel) is the one that loads extensions.
     channel: 'chromium',
     headless: true,
-    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, ...extraArgs],
+    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...extraArgs],
   });
 }
 

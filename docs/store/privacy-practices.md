@@ -8,20 +8,15 @@ when a permission or a data flow changes.
 ## Single purpose description
 
 ```text
-Entropía organizes the user's AI chats on claude.ai, chatgpt.com and gemini.google.com: it adds a floating panel where the user files chats into folders and subfolders, moves them with drag and drop, searches them by title, exports a chat to Markdown or PDF, shows how long the open chat is, and carries a chat's text to a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. All data is stored locally in the browser.
+Entropía organizes the user's AI chats on claude.ai and chatgpt.com: it adds a floating panel where the user files chats into folders and subfolders, moves them with drag and drop, searches them by title, exports a chat to Markdown or PDF, shows how long the open chat is, and carries a chat's text to a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. All data is stored locally in the browser.
 ```
 
 ## Permission justifications
 
 Manifest: `permissions: ["storage", "scripting"]`,
-`host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*", "https://gemini.google.com/*"]`,
-`optional_host_permissions`: Copilot and Grok (see below).
-
-Version 0.10.0 moves gemini.google.com from optional to fixed host access, so
-Chrome disables the extension for current users until they accept the new
-permission. Mention gemini.google.com in the host permission justification
-(same text as for claude.ai and chatgpt.com: it shows the panel and reads the
-open chat the user asks to export).
+`host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*"]`,
+`activeTab` is also declared (version 0.10.0, no install warning).
+`optional_host_permissions`: Gemini, Copilot and Grok (see below).
 
 **storage**
 
@@ -41,18 +36,20 @@ The content script shows the Entropía panel on claude.ai, reads the page URL an
 The content script shows the Entropía panel on chatgpt.com, reads the page URL and title to know which chat is open. Only when the user clicks Export or Migrate, it requests that chat's messages from chatgpt.com's own API with the user's existing session, to build a Markdown file, a PDF print page or the text to carry to a new chat, all on the device. When the user migrates to ChatGPT, it also puts that text in the message box of a new chat; it never sends the message. The messages are not sent anywhere else.
 ```
 
-**scripting** and optional host permissions (Copilot, Grok)
+**scripting** and optional host permissions (Gemini, Copilot, Grok)
 
 Used by the chat migration to Gemini, Copilot and Grok. The sites are optional
 permissions: Chrome asks the user the first time they pick one of those sites
-as the destination (`optional_host_permissions`:
+as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
 `https://copilot.microsoft.com/*`, `https://copilot.com/*`,
 `https://grok.com/*`), so current users are not disabled on update.
 
 ```text
 scripting: used only after the user picks Gemini, Copilot or Grok as the place to continue a chat, to put the text they chose (a copy of their previous chat) in the message box of the new chat on that site. It never sends the message and reads nothing from the site.
 
-Optional host access to copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
+activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini. Entropía reads nothing else from it.
+
+Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Use Entropía on Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
 ```
 
 ## Remote code

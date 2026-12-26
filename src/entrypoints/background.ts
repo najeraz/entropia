@@ -4,12 +4,23 @@
  * print page when the panel exports a chat to PDF.
  */
 import { dataItem } from '@/lib/storage';
-import { TOGGLE_PANEL_MESSAGE, isSupportedUrl } from '@/lib/toolbar';
+import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
+import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
+  // Gemini is optional: its panel is registered once the site is allowed, and
+  // again after an update or a restart in case the registration was lost.
+  const syncGemini = () => ensureGeminiScript().catch(() => false);
+  browser.runtime.onStartup.addListener(syncGemini);
+  browser.permissions.onAdded.addListener(syncGemini);
+  browser.permissions.onRemoved.addListener(async () => {
+    if (!(await hasGemini())) await dropGeminiScript().catch(() => {});
+  });
+
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
+    void syncGemini();
     if (reason === 'install') {
       // Write the empty document so it exists from the start.
       await dataItem.setValue(await dataItem.getValue());
@@ -19,6 +30,11 @@ export default defineBackground(() => {
   // Toolbar icon: toggle the panel on the supported sites; anywhere else
   // there is no panel, so open claude.ai.
   browser.action.onClicked.addListener(async (tab) => {
+    // Gemini not allowed yet: the toolbar click is the place to ask.
+    if (tab.id !== undefined && isGeminiUrl(tab.url) && !(await ensureGeminiScript())) {
+      await browser.tabs.create({ url: browser.runtime.getURL('/gemini-enable.html') });
+      return;
+    }
     if (tab.id !== undefined && isSupportedUrl(tab.url)) {
       try {
         await browser.tabs.sendMessage(tab.id, { type: TOGGLE_PANEL_MESSAGE });
@@ -33,6 +49,17 @@ export default defineBackground(() => {
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
+    const m = msg as { type?: string } | undefined;
+    if (m?.type === GEMINI_STATUS_MESSAGE) {
+      hasGemini().then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    if (m?.type === GEMINI_OPEN_MESSAGE) {
+      browser.tabs
+        .create({ url: browser.runtime.getURL('/gemini-enable.html') })
+        .then(() => sendResponse(true), () => sendResponse(false));
+      return true;
+    }
     const open = msg as Partial<OpenRequest> | undefined;
     if (open?.type !== OPEN_MESSAGE) return;
     openMigration(open as OpenRequest).then(

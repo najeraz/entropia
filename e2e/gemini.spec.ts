@@ -5,6 +5,9 @@
  * only when the chat is scrolled to the top, and there is no readable API,
  * so the export reads the page.
  */
+import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
 import { type BrowserContext, expect, test } from '@playwright/test';
 import { createFolder, folderRow, launch, openPanel, savedChats, serve } from './helpers';
 
@@ -39,12 +42,29 @@ const page_ = `
 </script>`;
 
 let context: BrowserContext;
+
+/**
+ * Chrome's permission prompt cannot be answered in a test, so Gemini is given
+ * to a copy of the build as a host permission. The script that runs is the
+ * same file the extension registers once the person allows the site.
+ */
+function withGemini(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'entropia-gemini-'));
+  cpSync(resolve('.output/chrome-mv3'), dir, { recursive: true });
+  const file = join(dir, 'manifest.json');
+  const manifest = JSON.parse(readFileSync(file, 'utf8'));
+  manifest.host_permissions.push('https://gemini.google.com/*');
+  manifest.content_scripts.push({ matches: ['https://gemini.google.com/*'], js: ['content-scripts/gemini.js'] });
+  writeFileSync(file, JSON.stringify(manifest));
+  return dir;
+}
+
 test.afterEach(async () => {
   await context?.close();
 });
 
 test('works on Gemini: folders, title from the side list, drag from it and a complete export', async () => {
-  context = await launch();
+  context = await launch([], withGemini());
   await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
   const page = await context.newPage();
   await page.goto(`https://gemini.google.com/app/${ID}`);
@@ -73,4 +93,20 @@ test('works on Gemini: folders, title from the side list, drag from it and a com
   expect(md).toContain('Gemini');
   // The view is put back where it was.
   expect(await page.evaluate(() => document.getElementById('scroller')!.scrollTop)).toBeGreaterThan(0);
+});
+
+test('until Gemini is allowed, the other sites offer "Use Entropía on Gemini", which opens the permission page', async () => {
+  context = await launch();
+  await serve(context, 'https://claude.ai', 'Claude', '<p>hi</p>');
+  const page = await context.newPage();
+  await page.goto('https://claude.ai/');
+  await openPanel(page);
+  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  const [enable] = await Promise.all([
+    context.waitForEvent('page'),
+    page.getByRole('menuitem', { name: /Use Entropía on Gemini|Usar Entropía en Gemini/ }).click(),
+  ]);
+  await expect(enable).toHaveURL(/gemini-enable\.html$/);
+  await expect(enable.locator('#allow')).toBeVisible();
+  await expect(enable.locator('#status')).toContainText('gemini.google.com');
 });

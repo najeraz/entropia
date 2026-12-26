@@ -5,6 +5,8 @@ import '@/ui/style.css';
 
 export default defineContentScript({
   matches: ['https://gemini.google.com/*'],
+  // Not in the manifest: registered once the person allows the site.
+  registration: 'runtime',
   cssInjectionMode: 'ui',
   main: (ctx) => mountPanel(ctx, gemini),
 });

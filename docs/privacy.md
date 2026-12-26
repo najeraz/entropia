@@ -76,14 +76,19 @@ messages and does not read any other site.
 ### Permissions
 
 - `storage`: to save your folders in the browser.
-- Access to `https://claude.ai/*`, `https://chatgpt.com/*` and
-  `https://gemini.google.com/*`: to show the Entropía panel on those sites,
-  detect the open chat and export it when you ask.
-- Optional access to `https://copilot.microsoft.com/*`, `https://copilot.com/*`
-  and `https://grok.com/*`: asked only when you choose that site as the place to
-  continue a chat, and used only to put the text you chose in its message box.
-  Entropía never presses send. Declining it does not affect anything else.
-- `scripting`: to put that text in the message box of the new chat (Gemini, Copilot or Grok).
+- Access to `https://claude.ai/*` and `https://chatgpt.com/*`: to show the
+  Entropía panel on those sites, detect the open chat and export it when you
+  ask.
+- Optional access to `https://gemini.google.com/*`,
+  `https://copilot.microsoft.com/*`, `https://copilot.com/*` and
+  `https://grok.com/*`: asked only when you choose that site as the place to
+  continue a chat or use Entropía on Gemini, and used only to put the text you
+  chose in a message box or, for Gemini, to show the Entropía panel and read the
+  chat you export. Entropía never presses send. Declining it does not affect anything else.
+- `scripting`: to put that text in the message box of Gemini, Copilot or Grok,
+  and to show the panel on Gemini once you allow it.
+- `activeTab`: so that clicking the toolbar icon on a Gemini tab can offer to
+  allow Gemini. It reads nothing else.
 
 ### Children
 
@@ -170,14 +175,19 @@ mensajes y no lee ningún otro sitio web.
 ### Permisos
 
 - `storage`: para guardar tus carpetas en el navegador.
-- Acceso a `https://claude.ai/*`, `https://chatgpt.com/*` y
-  `https://gemini.google.com/*`: para mostrar el panel de Entropía en esos
-  sitios, detectar el chat abierto y exportarlo cuando lo pides.
-- Acceso opcional a `https://copilot.microsoft.com/*`, `https://copilot.com/*`
-  y `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
-  chat, y se usa únicamente para dejar el texto que elegiste en su caja de
-  mensaje. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
-- `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok.
+- Acceso a `https://claude.ai/*` y `https://chatgpt.com/*`: para mostrar el
+  panel de Entropía en esos sitios, detectar el chat abierto y exportarlo
+  cuando lo pides.
+- Acceso opcional a `https://gemini.google.com/*`,
+  `https://copilot.microsoft.com/*`, `https://copilot.com/*` y
+  `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
+  chat o usar Entropía en Gemini, y se usa únicamente para dejar el texto que
+  elegiste en una caja de mensaje o, en Gemini, para mostrar el panel de
+  Entropía y leer el chat que exportas. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
+- `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok,
+  y para mostrar el panel en Gemini cuando lo permites.
+- `activeTab`: para que, al hacer clic en el icono de la barra en una pestaña de
+  Gemini, Entropía ofrezca permitir Gemini. No lee nada más.
 
 ### Menores
 

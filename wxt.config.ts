@@ -4,6 +4,16 @@ import preact from '@preact/preset-vite';
 
 export default defineConfig({
   srcDir: 'src',
+  hooks: {
+    // WXT adds a runtime-registered content script's sites to host_permissions.
+    // Gemini must stay optional (a new fixed host would disable the extension
+    // for current users until they accept), so take it out again.
+    'build:manifestGenerated': (_wxt, manifest) => {
+      manifest.host_permissions = (manifest.host_permissions ?? []).filter(
+        (h: string) => !h.includes('gemini.google.com'),
+      );
+    },
+  },
   manifest: {
     name: '__MSG_extName__',
     description: '__MSG_extDescription__',
@@ -22,14 +32,17 @@ export default defineConfig({
     // Local storage only: no server, no accounts, no telemetry.
     // `scripting` has no install warning; it types the migration text into the
     // destination's prompt box once the person has allowed that site.
-    permissions: ['storage', 'scripting'],
+    permissions: ['storage', 'scripting', 'activeTab'],
     // Supported platforms only. Each new platform is added here and in its
     // content script.
-    host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*', 'https://gemini.google.com/*'],
+    host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
     // Chat-migration destinations. Optional on purpose: a new fixed host would
     // make Chrome disable the extension for current users until they accept.
     // Each one is requested the first time the person picks that destination.
+    // Gemini's panel is a content script registered at runtime once the person
+    // allows the site (see lib/gemini-site.ts).
     optional_host_permissions: [
+      'https://gemini.google.com/*',
       'https://copilot.microsoft.com/*',
       'https://copilot.com/*',
       'https://grok.com/*',
