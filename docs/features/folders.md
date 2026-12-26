@@ -64,3 +64,19 @@ depth-first flattening.
 - Folders can be moved by drag and drop since 0.4.0 (KAN-13).
 - No reordering among siblings from the UI.
 - `color` exists in the model but has no UI.
+
+## First run
+
+On a fresh install with nothing saved, the panel starts with an example folder
+(**My first folder**) holding another (**One inside another**), plus a soft
+orange hint, "Drag a chat or create a folder". The hint dims while a chat is
+dragged and disappears for good once the first chat is saved.
+
+- Done by the background worker on `onInstalled` with reason `install`
+  (`src/lib/starter.ts`), only when there are no folders and no items. It never
+  runs on updates, and the folders are ordinary ones: if they are deleted they
+  do not come back.
+- The hint is the `local:startHint` flag; it is absent for anyone who already
+  had the extension, so they never see it.
+- Importing a backup adds its folders next to these ones (new ids, no clash).
+- Strings: `starterFolder`, `starterSubfolder`, `startHint`.
