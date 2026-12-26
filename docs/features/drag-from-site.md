@@ -121,8 +121,8 @@ closed. If a site changes its markup, update `e2e/sites.ts` to match.
 ## Dropping on "+ New folder"
 
 Dragging a chat (from the site's chat list or from a folder of the panel) also
-works on the "+ New folder" button. While a chat is being dragged, the button's
-border brightens slightly; the dashed outline appears only when the pointer is
-over it, as on folders. Dropping creates a top-level folder named "New folder"
+works on the "+ New folder" button. While a chat is being dragged, the button reads "Drop here" (same width) with a
+dimmed dashed orange outline; the full outline appears when the pointer is over
+it, as on folders. Dropping creates a top-level folder named "New folder"
 holding the chat, with its name selected so the user can type over it. Enter
 saves the name; an empty name keeps "New folder".
