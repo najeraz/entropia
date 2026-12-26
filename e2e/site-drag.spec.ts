@@ -89,7 +89,7 @@ for (const site of [
     });
 
     test("marks the new-folder button while dragging and drops into a new folder", async () => {
-      const newBtn = page.getByRole("button", { name: /New folder/ });
+      const newBtn = page.locator("button[data-drop-new]");
       await dragTo(
         page,
         await center(page, "#chat"),
@@ -98,6 +98,12 @@ for (const site of [
       // Faint hint on the button; the folder under the pointer is the only
       // other marked one.
       await expect(newBtn).toHaveClass(/drop-hint/);
+      await expect(newBtn).toHaveText(/Drop here/);
+      const width = (await newBtn.boundingBox())!.width;
+      if (process.env.SHOT)
+        await page.screenshot({
+          path: `${process.env.SHOT}-${site.title}-hint.png`,
+        });
       await expect(newBtn).not.toHaveClass(/drop-target/);
       // Leaving the folder removes its preview row and the panel shifts, so
       // read the button's position again before moving onto it.
@@ -105,6 +111,11 @@ for (const site of [
       const to = await center(page, ".panel-header .small");
       await page.mouse.move(to.x, to.y, { steps: 8 });
       await expect(newBtn).toHaveClass(/drop-target/);
+      expect((await newBtn.boundingBox())!.width).toBeCloseTo(width, 0);
+      if (process.env.SHOT)
+        await page.screenshot({
+          path: `${process.env.SHOT}-${site.title}-over.png`,
+        });
       await page.mouse.up();
 
       // New folder holding the chat, name selected for typing over.
