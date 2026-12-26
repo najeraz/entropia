@@ -1393,7 +1393,11 @@ export function App({
   const data = useData();
   const exporter = useExporter(adapter);
   // A chat carried over from another site: fill its message box, open the panel.
-  const [arrival, copyArrival] = useArrival(adapter, () => setOpen(true));
+  const [arrival, copyArrival, dismissArrival] = useArrival(
+    adapter,
+    chatId,
+    () => setOpen(true),
+  );
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
@@ -1533,7 +1537,11 @@ export function App({
               />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
-            <ArrivalNotice state={arrival} copy={copyArrival} />
+            <ArrivalNotice
+              state={arrival}
+              copy={copyArrival}
+              dismiss={dismissArrival}
+            />
             <BackupControls
               hasContent={
                 !!data &&
