@@ -71,8 +71,8 @@ Only after stage 2 passed:
 1. Open a pull request `develop` → `main`. The description lists what changed
    since the last published version.
 2. Merge it once CI is green. `main` now holds the version to publish.
-3. GitHub deletes `develop` when that pull request merges. Create it again
-   from `main` straight away: `git push origin origin/main:refs/heads/develop`.
+3. `develop` is kept (automatic branch deletion is off), so there is nothing
+   to recreate.
 4. If `site/` changed, the Deploy site action publishes the page by itself
    (see below). If the page text describes features, update `site/src/content.ts`
    to match the version being published.
