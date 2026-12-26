@@ -111,6 +111,6 @@ describe('hand-off', () => {
   });
   it('lists every destination once, all ready', () => {
     expect(DESTINATIONS.map((d) => d.id)).toEqual(['claude', 'chatgpt', 'gemini', 'copilot', 'grok']);
-    expect(DESTINATIONS.filter((d) => d.ready).map((d) => d.id)).toEqual(['claude', 'chatgpt', 'gemini', 'copilot', 'grok']);
+    expect(DESTINATIONS.every((d) => d.ready)).toBe(true);
   });
 });

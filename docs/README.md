@@ -22,6 +22,8 @@ each feature does and how it works inside.
 
 ## Shared reference
 
+- [Branches and testing in two stages](branching.md): `develop`, CI, and when
+  something may reach `main`.
 - [Architecture and data model](architecture.md): how the pieces fit, the
   stored document and the rules every feature follows.
 - [Privacy policy](privacy.md): published with GitHub Pages for the Chrome Web

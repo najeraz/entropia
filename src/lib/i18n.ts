@@ -93,13 +93,6 @@ export type MessageKey =
   | 'migrateFailed'
   | 'migrateCopy'
   | 'migrateCopied'
-  | 'migrateTitle'
-  | 'migrateOpening'
-  | 'migrateMissing'
-  | 'migrateNeedsPermission'
-  | 'migrateDenied'
-  | 'migrateAllow'
-  | 'migrateNotFilled'
   | 'lightWordGray'
   | 'lightWordGreen'
   | 'lightWordYellow'
@@ -107,7 +100,14 @@ export type MessageKey =
   | 'lightTipGray'
   | 'lightTipGreen'
   | 'lightTipYellow'
-  | 'lightTipRed';
+  | 'lightTipRed'
+  | 'migrateTitle'
+  | 'migrateOpening'
+  | 'migrateMissing'
+  | 'migrateNeedsPermission'
+  | 'migrateDenied'
+  | 'migrateAllow'
+  | 'migrateNotFilled';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

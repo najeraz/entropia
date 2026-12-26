@@ -5,7 +5,7 @@
  * box, and that nothing is sent.
  */
 import { type BrowserContext, expect, test } from '@playwright/test';
-import { launch, openPanel, serve } from './helpers';
+import { launchOffline, openPanel, openedTab, serve } from './helpers';
 import { CLAUDE_ID } from './sites';
 
 const ROOT = '00000000-0000-4000-8000-000000000000';
@@ -47,11 +47,7 @@ test.afterEach(async () => {
 });
 
 test('claude.ai to a new claude.ai chat: current branch only, in the box, not sent', async () => {
-  // A tab opened by the extension's background is created before Playwright can
-  // route it, so its first load would reach the real site. Point the site at a
-  // closed port: that load fails (no content script runs on an error page), and
-  // the test then loads the same URL through the local copy.
-  context = await launch(['--host-resolver-rules=MAP claude.ai 127.0.0.1:9']);
+  context = await launchOffline('claude.ai');
   await serve(context, 'https://claude.ai', 'Trip - Claude', composer);
   await context.route('https://claude.ai/api/**', (route) =>
     route.fulfill({
@@ -65,7 +61,7 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
   await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
   await openPanel(page);
 
-  // Default: the site you are on. The menu lists the destinations, three are "soon".
+  // Default: the site you are on. The menu lists every destination.
   const main = page.locator('.split-main');
   await expect(main).toContainText(/Migrate chat · Claude|Migrar chat · Claude/);
   await page.locator('.split-arrow').click();
@@ -78,21 +74,8 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
   await page.locator('.split-arrow').click();
 
   await main.click();
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
-  let url = '';
-  await expect
-    .poll(async () => {
-      const urls: string[] = await worker.evaluate(async () => {
-        const tabs = await (globalThis as unknown as { chrome: { tabs: { query: (q: object) => Promise<{ url?: string; pendingUrl?: string }[]> } } }).chrome.tabs.query({});
-        return tabs.map((t) => t.pendingUrl ?? t.url ?? '');
-      });
-      url = urls.find((u) => /^https:\/\/claude\.ai\/new#entropia-/.test(u)) ?? '';
-      return url;
-    })
-    .not.toBe('');
   // The hash is a one-time code; the text waits in storage for the tab that has it.
-  const fresh = await context.newPage();
-  await fresh.goto(url);
+  const fresh = await openedTab(context, /^https:\/\/claude\.ai\/new#entropia-/);
   const box = fresh.locator('#box');
   await expect(box).toContainText('And for breakfast?');
   const text = (await box.textContent()) ?? '';

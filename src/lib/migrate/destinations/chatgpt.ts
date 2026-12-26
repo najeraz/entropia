@@ -10,9 +10,12 @@ export const chatgptDestination: Destination = {
   ready: true,
   async fill(text) {
     const box = firstMatch([
+      // The id is not always there (checked on the real site, 2026-12), so the
+      // editor is also found by structure. It is a ProseMirror div, not a textarea.
+      'form div.ProseMirror[contenteditable="true"]',
       '#prompt-textarea',
-      'div.ProseMirror[contenteditable="true"]',
-      'textarea',
+      'form [contenteditable="true"]',
+      'form textarea',
     ]);
     return box ? fillEditable(box, text) : false;
   },
