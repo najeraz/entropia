@@ -110,3 +110,65 @@ test('until Gemini is allowed, the other sites offer "Use Entropía on Gemini", 
   await expect(enable.locator('#allow')).toBeVisible();
   await expect(enable.locator('#status')).toContainText('gemini.google.com');
 });
+
+test('clicking a saved chat opens it in the same Google account and the panel comes back', async () => {
+  context = await launch([], false, withGemini());
+  await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
+  const page = await context.newPage();
+  // Second signed-in account: its chats live under /u/1/.
+  await page.goto(`https://gemini.google.com/u/1/app/${ID}`);
+  await openPanel(page);
+  await createFolder(page, 'Travel');
+  await page.locator('#chat').dragTo(folderRow(page, 'Travel'));
+  await expect(savedChats(page).first()).toHaveText('Trip ideas');
+
+  // Another chat of the same site, saved without the account prefix.
+  await page.goto('https://gemini.google.com/u/1/app');
+  // The panel remembers it was open.
+  await expect(page.locator('.panel')).toBeVisible();
+  const link = savedChats(page).first();
+  await expect(link).toHaveAttribute('href', new RegExp(`/u/1/app/${ID}$`));
+  await link.click();
+  await expect(page).toHaveURL(`https://gemini.google.com/u/1/app/${ID}`);
+  await page.locator('entropia-root').waitFor({ state: 'attached' });
+  // The panel remembers it was open.
+  await expect(page.locator('.panel')).toBeVisible();
+});
+
+test('switching chats never gives the new chat the previous chat\'s name, and a wrong name heals', async () => {
+  const ID2 = 'a9b8c7d6e5f40312';
+  context = await launch([], false, withGemini());
+  // Gemini changes the URL first; the highlight and the tab title catch up late.
+  await serve(
+    context,
+    'https://gemini.google.com',
+    'Google Gemini',
+    `<nav><conversations-list>
+      <a data-test-id="conversation" class="conversation" id="a1" href="/app/${ID}"><div class="conversation-title">First chat</div></a>
+      <a data-test-id="conversation" class="conversation" id="a2" href="/app/${ID2}"><div class="conversation-title">Second chat</div></a>
+    </conversations-list></nav>
+    <script>
+      document.getElementById('a1').classList.add('selected');
+      window.go = () => history.pushState({}, '', '/app/${ID2}');
+      window.catchUp = () => { document.getElementById('a1').classList.remove('selected'); document.getElementById('a2').classList.add('selected'); document.title = 'Second chat - Gemini'; };
+    </script>`,
+  );
+  const page = await context.newPage();
+  await page.goto(`https://gemini.google.com/app/${ID}`);
+  await openPanel(page);
+  await createFolder(page, 'Travel');
+  await page.locator('.panel select').selectOption({ label: 'Travel' });
+  await expect(page.locator('.panel .current-title')).toContainText('First chat');
+
+  await page.evaluate(() => (window as unknown as { go: () => void }).go());
+  // Save it at once, while everything but the URL still says "First chat".
+  await expect(page.locator('.panel select')).toHaveValue('');
+  await page.locator('.panel select').selectOption({ label: 'Travel' });
+  await page.waitForTimeout(2500);
+  // Even before the page catches up, the name comes from the chat's own row.
+  await expect(page.locator('.panel .chats li a')).toHaveText(['First chat', 'Second chat']);
+  await page.evaluate(() => (window as unknown as { catchUp: () => void }).catchUp());
+  await page.waitForTimeout(1500);
+  const rows = page.locator('.panel .chats li a');
+  await expect(rows).toHaveText(['First chat', 'Second chat']);
+});
