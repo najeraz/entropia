@@ -12,13 +12,13 @@
  * shared and each chat carries its platform. Chats from another platform are
  * labeled with its name and open in a new tab.
  */
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { ChatItem, EntropiaData, Folder, Id } from '@/lib/model';
-import type { ChatRef } from '@/lib/tree';
-import type { ChatTracker } from '@/lib/chat-tracker';
-import type { PlatformAdapter } from '@/lib/platforms/types';
-import { platforms } from '@/lib/platforms';
-import { loadData, update, watchData } from '@/lib/storage';
+import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import type { ChatItem, EntropiaData, Folder, Id } from "@/lib/model";
+import type { ChatRef } from "@/lib/tree";
+import type { ChatTracker } from "@/lib/chat-tracker";
+import type { PlatformAdapter } from "@/lib/platforms/types";
+import { platforms } from "@/lib/platforms";
+import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
   assignChat,
@@ -35,12 +35,17 @@ import {
   searchChats,
   unassignChat,
   updateChatTitle,
-} from '@/lib/tree';
-import { t } from '@/lib/i18n';
-import { type ExportFormat, download, fileName, toMarkdown } from '@/lib/export';
-import { exportLabels } from '@/lib/export-labels';
-import { requestPrint } from '@/lib/print';
-import { type ChatLevel, type ChatSize, formatTokens } from '@/lib/long-chat';
+} from "@/lib/tree";
+import { t } from "@/lib/i18n";
+import {
+  type ExportFormat,
+  download,
+  fileName,
+  toMarkdown,
+} from "@/lib/export";
+import { exportLabels } from "@/lib/export-labels";
+import { requestPrint } from "@/lib/print";
+import { type ChatLevel, type ChatSize, formatTokens } from "@/lib/long-chat";
 import {
   type LiveState,
   type Seen,
@@ -50,13 +55,26 @@ import {
   sizeOf,
   stateFromConversation,
   stateFromPage,
-} from '@/lib/long-chat-live';
-import { loadLive, saveLive } from '@/lib/long-chat-store';
-import { onTogglePanel } from '@/lib/toolbar';
-import { panelOpenItem } from '@/lib/panel-state';
-import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
-import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
-import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
+} from "@/lib/long-chat-live";
+import { loadLive, saveLive } from "@/lib/long-chat-store";
+import { onTogglePanel } from "@/lib/toolbar";
+import { panelOpenItem } from "@/lib/panel-state";
+import {
+  BackupError,
+  backupFileName,
+  mergeBackup,
+  parseBackup,
+  toBackupJson,
+} from "@/lib/backup";
+import {
+  chatFromLink,
+  dropEffectFor,
+  firstUri,
+  hasLink,
+} from "@/lib/native-drag";
+import { MigrateButton } from "./Migrate";
+import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import iconSvg from "../../design/logo/icon/2d/icon.svg?raw";
 
 function useChatId(tracker: ChatTracker) {
   const [id, setId] = useState(tracker.current);
@@ -75,44 +93,57 @@ function useData() {
 
 /** Which row the user is editing right now (only one at a time). */
 type Editing =
-  | { kind: 'create'; parentId: Id | null }
-  | { kind: 'rename'; id: Id }
-  | { kind: 'delete'; id: Id }
+  | { kind: "create"; parentId: Id | null }
+  | { kind: "rename"; id: Id }
+  | { kind: "delete"; id: Id }
   /** Export menu open under a saved chat (item id). */
-  | { kind: 'export'; id: Id }
+  | { kind: "export"; id: Id }
   | null;
 
 type ExportState =
-  | { status: 'idle' }
-  | { status: 'busy' }
-  | { status: 'partial' }
-  | { status: 'error'; message: string };
+  | { status: "idle" }
+  | { status: "busy" }
+  | { status: "partial" }
+  | { status: "error"; message: string };
 
 interface Exporter {
   state: ExportState;
   /** Downloads the chat from the platform and exports it in the requested format. */
-  run: (externalId: string, format: ExportFormat, fallbackTitle?: string) => Promise<void>;
+  run: (
+    externalId: string,
+    format: ExportFormat,
+    fallbackTitle?: string,
+  ) => Promise<void>;
 }
 
 function useExporter(adapter: PlatformAdapter): Exporter {
-  const [state, setState] = useState<ExportState>({ status: 'idle' });
+  const [state, setState] = useState<ExportState>({ status: "idle" });
   return {
     state,
     run: async (externalId, format, fallbackTitle) => {
-      if (state.status === 'busy') return;
-      setState({ status: 'busy' });
+      if (state.status === "busy") return;
+      setState({ status: "busy" });
       try {
         const fetched = await adapter.fetchConversation(externalId);
-        const conv = { ...fetched, title: fetched.title || fallbackTitle || '' };
-        if (format === 'markdown') {
+        const conv = {
+          ...fetched,
+          title: fetched.title || fallbackTitle || "",
+        };
+        if (format === "markdown") {
           const labels = exportLabels(conv);
-          download(fileName(conv.title || labels.untitled, 'md'), toMarkdown(conv, labels));
+          download(
+            fileName(conv.title || labels.untitled, "md"),
+            toMarkdown(conv, labels),
+          );
         } else {
           await requestPrint(conv);
         }
-        setState(conv.partial ? { status: 'partial' } : { status: 'idle' });
+        setState(conv.partial ? { status: "partial" } : { status: "idle" });
       } catch (e) {
-        setState({ status: 'error', message: e instanceof Error ? e.message : String(e) });
+        setState({
+          status: "error",
+          message: e instanceof Error ? e.message : String(e),
+        });
       }
     },
   };
@@ -130,27 +161,43 @@ function ExportButtons({
   fallbackTitle?: string;
   onDone?: () => void;
 }) {
-  const busy = exporter.state.status === 'busy';
+  const busy = exporter.state.status === "busy";
   const go = (format: ExportFormat) =>
     exporter.run(externalId, format, fallbackTitle).then(() => onDone?.());
   return (
     <>
-      <button type="button" class="small" disabled={busy} onClick={() => go('markdown')}>
-        {t('exportMarkdown')}
+      <button
+        type="button"
+        class="small"
+        disabled={busy}
+        onClick={() => go("markdown")}
+      >
+        {t("exportMarkdown")}
       </button>
-      <button type="button" class="small" disabled={busy} onClick={() => go('pdf')}>
-        {t('exportPdf')}
+      <button
+        type="button"
+        class="small"
+        disabled={busy}
+        onClick={() => go("pdf")}
+      >
+        {t("exportPdf")}
       </button>
     </>
   );
 }
 
 /** Platform name for a chat that isn't from the current page. */
-function PlatformBadge({ chat, adapter }: { chat: ChatItem; adapter: PlatformAdapter }) {
+function PlatformBadge({
+  chat,
+  adapter,
+}: {
+  chat: ChatItem;
+  adapter: PlatformAdapter;
+}) {
   if (chat.platform === adapter.id) return null;
   const name = platforms[chat.platform]?.name ?? chat.platform;
   return (
-    <span class="badge" title={t('otherPlatformChat', name)}>
+    <span class="badge" title={t("otherPlatformChat", name)}>
       {name}
     </span>
   );
@@ -158,11 +205,16 @@ function PlatformBadge({ chat, adapter }: { chat: ChatItem; adapter: PlatformAda
 
 /** Link to a saved chat: chats from another platform open in a new tab. */
 function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
-  return chat.platform === adapter.id ? {} : { target: '_blank', rel: 'noopener noreferrer' };
+  return chat.platform === adapter.id
+    ? {}
+    : { target: "_blank", rel: "noopener noreferrer" };
 }
 
-const isCurrent = (chat: ChatItem, adapter: PlatformAdapter, chatId: string | null) =>
-  chat.platform === adapter.id && chat.externalId === chatId;
+const isCurrent = (
+  chat: ChatItem,
+  adapter: PlatformAdapter,
+  chatId: string | null,
+) => chat.platform === adapter.id && chat.externalId === chatId;
 
 /** Text field that saves on Enter and cancels on Escape. */
 function NameInput({
@@ -194,21 +246,21 @@ function NameInput({
         class="name-input"
         type="text"
         value={value}
-        placeholder={t('folderNamePlaceholder')}
-        aria-label={t('folderNamePlaceholder')}
+        placeholder={t("folderNamePlaceholder")}
+        aria-label={t("folderNamePlaceholder")}
         maxLength={120}
         onInput={(e) => setValue(e.currentTarget.value)}
         onKeyDown={(e) => {
           // Keep the platform from receiving keystrokes while typing here.
           e.stopPropagation();
-          if (e.key === 'Escape') onCancel();
+          if (e.key === "Escape") onCancel();
         }}
       />
       <button type="submit" class="small">
-        {t('save')}
+        {t("save")}
       </button>
       <button type="button" class="small ghost" onClick={onCancel}>
-        {t('cancel')}
+        {t("cancel")}
       </button>
     </form>
   );
@@ -239,42 +291,52 @@ interface Dnd {
 /** Chat carried in dataTransfer (e.g. a link dragged in from another window). */
 function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
   if (!dt) return null;
-  const href = firstUri(dt.getData('text/uri-list')) ?? dt.getData('text/plain').trim();
+  const href =
+    firstUri(dt.getData("text/uri-list")) ?? dt.getData("text/plain").trim();
   if (!href) return null;
-  const html = dt.getData('text/html');
+  const html = dt.getData("text/html");
   const text = html
-    ? (new DOMParser().parseFromString(html, 'text/html').body.textContent ?? '')
-    : '';
+    ? (new DOMParser().parseFromString(html, "text/html").body.textContent ??
+      "")
+    : "";
   const chat = chatFromLink(href, text, location.href);
-  return chat ? { kind: 'chat', chat } : null;
+  return chat ? { kind: "chat", chat } : null;
 }
 
-function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => void): Dnd {
+function useDnd(
+  data: EntropiaData | null,
+  onDropped: (target: Id | null) => void,
+): Dnd {
   const [dragging, setDragging] = useState<DragRef | null>(null);
   const [over, setOver] = useState<Id | null | undefined>(undefined);
   const end = () => {
     setDragging(null);
     setOver(undefined);
   };
-  const accepts = (ref: DragRef, target: Id | null | undefined): target is Id | null =>
+  const accepts = (
+    ref: DragRef,
+    target: Id | null | undefined,
+  ): target is Id | null =>
     target !== undefined && !!data && canDrop(data, ref, target);
   return {
     dragging,
     over,
     clearOver: () => setOver(undefined),
     setExternal: (ref) => (ref ? setDragging(ref) : end()),
-    hoverAt: (target, ref) => setOver(accepts(ref, target) ? target : undefined),
+    hoverAt: (target, ref) =>
+      setOver(accepts(ref, target) ? target : undefined),
     dropOn: (ref, target) => {
       end();
-      if (accepts(ref, target)) update((d) => drop(d, ref, target)).then(() => onDropped(target));
+      if (accepts(ref, target))
+        update((d) => drop(d, ref, target)).then(() => onDropped(target));
     },
     sourceProps: (ref, label) => ({
       draggable: true,
       onDragStart: (e: DragEvent) => {
         e.stopPropagation();
         if (e.dataTransfer) {
-          e.dataTransfer.effectAllowed = 'move';
-          e.dataTransfer.setData('text/plain', label);
+          e.dataTransfer.effectAllowed = "move";
+          e.dataTransfer.setData("text/plain", label);
         }
         // Changing the DOM inside dragstart can cancel the drag in Chrome.
         setTimeout(() => setDragging(ref), 0);
@@ -283,7 +345,7 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
     }),
     targetProps: (target) => ({
       // Lets the pointer drag find the folder under the pointer.
-      'data-drop-folder': target ?? '',
+      "data-drop-folder": target ?? "",
       onDragOver: (e: DragEvent) => {
         const dt = e.dataTransfer;
         // With no known drag it may be a link from another window: accept it
@@ -299,8 +361,9 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
         if (ok) {
           e.preventDefault();
           if (dt) {
-            const internal = dragging?.kind === 'folder' || dragging?.kind === 'item';
-            dt.dropEffect = internal ? 'move' : dropEffectFor(dt.effectAllowed);
+            const internal =
+              dragging?.kind === "folder" || dragging?.kind === "item";
+            dt.dropEffect = internal ? "move" : dropEffectFor(dt.effectAllowed);
           }
           setOver(target);
         } else {
@@ -312,7 +375,8 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
         e.stopPropagation();
         const ref = dragging ?? chatFromTransfer(e.dataTransfer);
         end();
-        if (ref) update((d) => drop(d, ref, target)).then(() => onDropped(target));
+        if (ref)
+          update((d) => drop(d, ref, target)).then(() => onDropped(target));
       },
     }),
   };
@@ -322,25 +386,31 @@ function useDnd(data: EntropiaData | null, onDropped: (target: Id | null) => voi
 const DRAG_THRESHOLD = 6;
 
 /** Is this node part of Entropía's own UI? */
-const isOwnUi = (n: EventTarget) => n instanceof Element && n.localName === 'entropia-root';
+const isOwnUi = (n: EventTarget) =>
+  n instanceof Element && n.localName === "entropia-root";
 
 /**
  * Chat link where a gesture started: an <a> in the event path, or else a chat
  * link inside the element that started it. The second case covers sites that
  * make the whole row draggable (claude.ai's list item) rather than the link.
  */
-function chatInEvent(e: Event): { chat: ChatRef; link: HTMLAnchorElement } | null {
+function chatInEvent(
+  e: Event,
+): { chat: ChatRef; link: HTMLAnchorElement } | null {
   const path = e.composedPath();
   if (path.some(isOwnUi)) return null;
   const fromLink = (link: HTMLAnchorElement) => {
-    const text = link.innerText || link.title || link.getAttribute('aria-label') || '';
+    const text =
+      link.innerText || link.title || link.getAttribute("aria-label") || "";
     const chat = chatFromLink(link.href, text, location.href);
     return chat ? { chat, link } : null;
   };
-  const a = path.find((n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href);
+  const a = path.find(
+    (n): n is HTMLAnchorElement => n instanceof HTMLAnchorElement && !!n.href,
+  );
   if (a) return fromLink(a);
   if (!(e.target instanceof Element)) return null;
-  for (const link of e.target.querySelectorAll<HTMLAnchorElement>('a[href]')) {
+  for (const link of e.target.querySelectorAll<HTMLAnchorElement>("a[href]")) {
     const found = fromLink(link);
     if (found) return found;
   }
@@ -373,14 +443,15 @@ function useSiteChatDrag(
   const latest = useRef(dnd);
   latest.current = dnd;
   useEffect(() => {
-    let start: { x: number; y: number; chat: ChatRef; id: number } | null = null;
+    let start: { x: number; y: number; chat: ChatRef; id: number } | null =
+      null;
     let pointerRef: DragRef | null = null;
     let pointerTarget: Id | null | undefined;
     let native = false;
 
     const resetPointer = () => {
       start = null;
-      if (pointerRef) document.documentElement.style.removeProperty('cursor');
+      if (pointerRef) document.documentElement.style.removeProperty("cursor");
       pointerRef = null;
       pointerTarget = undefined;
     };
@@ -391,7 +462,13 @@ function useSiteChatDrag(
     const inside = (el: Element | null | undefined, x: number, y: number) => {
       if (!el) return false;
       const r = el.getBoundingClientRect();
-      return r.width > 0 && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      return (
+        r.width > 0 &&
+        x >= r.left &&
+        x <= r.right &&
+        y >= r.top &&
+        y <= r.bottom
+      );
     };
     /**
      * Folder of the panel under the point, by geometry rather than hit
@@ -404,20 +481,22 @@ function useSiteChatDrag(
       const root = shadow();
       if (!root) return undefined;
       const insideHere = (el: Element | null) => inside(el, x, y);
-      if (insideHere(root.querySelector('button.toggle'))) {
+      if (insideHere(root.querySelector("button.toggle"))) {
         openPanel();
         return undefined;
       }
       // Folders scrolled out of the list still have boxes outside it.
-      if (!insideHere(root.querySelector('.panel-body'))) return undefined;
+      if (!insideHere(root.querySelector(".panel-body"))) return undefined;
       let hit: Element | null = null;
-      for (const el of root.querySelectorAll('[data-drop-folder]')) if (insideHere(el)) hit = el;
+      for (const el of root.querySelectorAll("[data-drop-folder]"))
+        if (insideHere(el)) hit = el;
       if (!hit) return undefined;
-      return hit.getAttribute('data-drop-folder') || null;
+      return hit.getAttribute("data-drop-folder") || null;
     };
     const onPointerDown = (e: PointerEvent) => {
-      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
-      if (!e.isPrimary || e.pointerType === 'touch') return;
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)
+        return;
+      if (!e.isPrimary || e.pointerType === "touch") return;
       const found = chatInEvent(e);
       if (!found) return;
       start = { x: e.clientX, y: e.clientY, chat: found.chat, id: e.pointerId };
@@ -426,10 +505,13 @@ function useSiteChatDrag(
     const onPointerMove = (e: PointerEvent) => {
       if (!start || e.pointerId !== start.id || native) return;
       if (!pointerRef) {
-        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD) return;
-        pointerRef = { kind: 'chat', chat: start.chat };
+        if (
+          Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_THRESHOLD
+        )
+          return;
+        pointerRef = { kind: "chat", chat: start.chat };
         latest.current.setExternal(pointerRef);
-        document.documentElement.style.setProperty('cursor', 'grabbing');
+        document.documentElement.style.setProperty("cursor", "grabbing");
       }
       window.getSelection()?.removeAllRanges();
       pointerTarget = folderAt(e.clientX, e.clientY);
@@ -447,8 +529,8 @@ function useSiteChatDrag(
         ev.preventDefault();
         ev.stopPropagation();
       };
-      window.addEventListener('click', stop, { capture: true, once: true });
-      setTimeout(() => window.removeEventListener('click', stop, true), 0);
+      window.addEventListener("click", stop, { capture: true, once: true });
+      setTimeout(() => window.removeEventListener("click", stop, true), 0);
     };
     const onPointerCancel = () => {
       // Also sent when a native drag starts: that path keeps the reference.
@@ -456,7 +538,7 @@ function useSiteChatDrag(
       resetPointer();
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && pointerRef) {
+      if (e.key === "Escape" && pointerRef) {
         latest.current.setExternal(null);
         resetPointer();
       }
@@ -473,25 +555,27 @@ function useSiteChatDrag(
         if (e.defaultPrevented) return;
         native = true;
         resetPointer();
-        latest.current.setExternal({ kind: 'chat', chat });
+        latest.current.setExternal({ kind: "chat", chat });
       }, 0);
     };
     const onDragEnd = () => {
       if (!native) return;
       native = false;
-      if (latest.current.dragging?.kind === 'chat') latest.current.setExternal(null);
+      if (latest.current.dragging?.kind === "chat")
+        latest.current.setExternal(null);
     };
 
     const listeners: [string, (e: never) => void][] = [
-      ['pointerdown', onPointerDown],
-      ['pointermove', onPointerMove],
-      ['pointerup', onPointerUp],
-      ['pointercancel', onPointerCancel],
-      ['keydown', onKeyDown],
-      ['dragstart', onDragStart],
-      ['dragend', onDragEnd],
+      ["pointerdown", onPointerDown],
+      ["pointermove", onPointerMove],
+      ["pointerup", onPointerUp],
+      ["pointercancel", onPointerCancel],
+      ["keydown", onKeyDown],
+      ["dragstart", onDragStart],
+      ["dragend", onDragEnd],
     ];
-    for (const [type, fn] of listeners) window.addEventListener(type, fn as EventListener, true);
+    for (const [type, fn] of listeners)
+      window.addEventListener(type, fn as EventListener, true);
     return () => {
       for (const [type, fn] of listeners)
         window.removeEventListener(type, fn as EventListener, true);
@@ -513,7 +597,8 @@ interface TreeProps {
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
   const folders = childFolders(p.data, parentId);
-  const creatingHere = p.editing?.kind === 'create' && p.editing.parentId === parentId;
+  const creatingHere =
+    p.editing?.kind === "create" && p.editing.parentId === parentId;
   if (folders.length === 0 && !creatingHere) return null;
   return (
     <ul class="tree">
@@ -539,16 +624,27 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const { data, editing, setEditing } = p;
   const isOpen = !p.collapsed.has(folder.id);
-  const chats = itemsIn(data, folder.id).filter((i): i is ChatItem => i.kind === 'chat');
-  const hasContent = chats.length > 0 || childFolders(data, folder.id).length > 0;
-  const renaming = editing?.kind === 'rename' && editing.id === folder.id;
-  const deleting = editing?.kind === 'delete' && editing.id === folder.id;
+  const chats = itemsIn(data, folder.id).filter(
+    (i): i is ChatItem => i.kind === "chat",
+  );
+  const hasContent =
+    chats.length > 0 || childFolders(data, folder.id).length > 0;
+  const renaming = editing?.kind === "rename" && editing.id === folder.id;
+  const deleting = editing?.kind === "delete" && editing.id === folder.id;
   const { dnd } = p;
-  const isDragged = dnd.dragging?.kind === 'folder' && dnd.dragging.id === folder.id;
-  const preview = dnd.dragging?.kind === 'chat' && dnd.over === folder.id ? dnd.dragging.chat : null;
-  const rowClass = ['row', dnd.over === folder.id && 'drop-target', isDragged && 'dragging']
+  const isDragged =
+    dnd.dragging?.kind === "folder" && dnd.dragging.id === folder.id;
+  const preview =
+    dnd.dragging?.kind === "chat" && dnd.over === folder.id
+      ? dnd.dragging.chat
+      : null;
+  const rowClass = [
+    "row",
+    dnd.over === folder.id && "drop-target",
+    isDragged && "dragging",
+  ]
     .filter(Boolean)
-    .join(' ');
+    .join(" ");
 
   return (
     <li {...dnd.targetProps(folder.id)}>
@@ -562,16 +658,19 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           onCancel={() => setEditing(null)}
         />
       ) : (
-        <div class={rowClass} {...dnd.sourceProps({ kind: 'folder', id: folder.id }, folder.name)}>
+        <div
+          class={rowClass}
+          {...dnd.sourceProps({ kind: "folder", id: folder.id }, folder.name)}
+        >
           <button
             type="button"
             class="twisty"
-            aria-label={isOpen ? t('collapse') : t('expand')}
+            aria-label={isOpen ? t("collapse") : t("expand")}
             aria-expanded={isOpen}
             disabled={!hasContent}
             onClick={() => p.toggle(folder.id)}
           >
-            {hasContent ? (isOpen ? '▾' : '▸') : '•'}
+            {hasContent ? (isOpen ? "▾" : "▸") : "•"}
           </button>
           <span class="name" title={folder.name}>
             {folder.name}
@@ -580,11 +679,11 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
             <button
               type="button"
               class="icon"
-              title={t('newSubfolder')}
-              aria-label={t('newSubfolder')}
+              title={t("newSubfolder")}
+              aria-label={t("newSubfolder")}
               onClick={() => {
                 if (!isOpen) p.toggle(folder.id);
-                setEditing({ kind: 'create', parentId: folder.id });
+                setEditing({ kind: "create", parentId: folder.id });
               }}
             >
               +
@@ -592,18 +691,18 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
             <button
               type="button"
               class="icon"
-              title={t('rename')}
-              aria-label={t('rename')}
-              onClick={() => setEditing({ kind: 'rename', id: folder.id })}
+              title={t("rename")}
+              aria-label={t("rename")}
+              onClick={() => setEditing({ kind: "rename", id: folder.id })}
             >
               ✎
             </button>
             <button
               type="button"
               class="icon danger"
-              title={t('delete')}
-              aria-label={t('delete')}
-              onClick={() => setEditing({ kind: 'delete', id: folder.id })}
+              title={t("delete")}
+              aria-label={t("delete")}
+              onClick={() => setEditing({ kind: "delete", id: folder.id })}
             >
               🗑
             </button>
@@ -612,8 +711,8 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
       )}
       {deleting && (
         <div class="confirm" role="alert">
-          <p>{t('deleteConfirm', folder.name)}</p>
-          <p class="hint">{t('deleteHint')}</p>
+          <p>{t("deleteConfirm", folder.name)}</p>
+          <p class="hint">{t("deleteHint")}</p>
           <button
             type="button"
             class="small danger"
@@ -622,10 +721,14 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
               setEditing(null);
             }}
           >
-            {t('delete')}
+            {t("delete")}
           </button>
-          <button type="button" class="small ghost" onClick={() => setEditing(null)}>
-            {t('cancel')}
+          <button
+            type="button"
+            class="small ghost"
+            onClick={() => setEditing(null)}
+          >
+            {t("cancel")}
           </button>
         </div>
       )}
@@ -639,13 +742,18 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   key={c.id}
                   class={
                     [
-                      isCurrent(c, p.adapter, p.chatId) && 'current',
-                      dnd.dragging?.kind === 'item' && dnd.dragging.id === c.id && 'dragging',
+                      isCurrent(c, p.adapter, p.chatId) && "current",
+                      dnd.dragging?.kind === "item" &&
+                        dnd.dragging.id === c.id &&
+                        "dragging",
                     ]
                       .filter(Boolean)
-                      .join(' ') || undefined
+                      .join(" ") || undefined
                   }
-                  {...dnd.sourceProps({ kind: 'item', id: c.id }, c.title || c.url)}
+                  {...dnd.sourceProps(
+                    { kind: "item", id: c.id },
+                    c.title || c.url,
+                  )}
                 >
                   <a
                     href={c.url}
@@ -653,7 +761,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     draggable={false}
                     {...chatLinkProps(c, p.adapter)}
                   >
-                    {c.title || t('untitledChat')}
+                    {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
                   <button
@@ -663,16 +771,21 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     disabled={c.platform !== p.adapter.id}
                     title={
                       c.platform === p.adapter.id
-                        ? t('exportChat')
-                        : t('exportOnOtherPlatform', platforms[c.platform]?.name ?? c.platform)
+                        ? t("exportChat")
+                        : t(
+                            "exportOnOtherPlatform",
+                            platforms[c.platform]?.name ?? c.platform,
+                          )
                     }
-                    aria-label={t('exportChat')}
-                    aria-expanded={editing?.kind === 'export' && editing.id === c.id}
+                    aria-label={t("exportChat")}
+                    aria-expanded={
+                      editing?.kind === "export" && editing.id === c.id
+                    }
                     onClick={() =>
                       setEditing(
-                        editing?.kind === 'export' && editing.id === c.id
+                        editing?.kind === "export" && editing.id === c.id
                           ? null
-                          : { kind: 'export', id: c.id },
+                          : { kind: "export", id: c.id },
                       )
                     }
                   >
@@ -681,16 +794,18 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   <button
                     type="button"
                     class="icon chat-action"
-                    title={t('removeFromFolder')}
-                    aria-label={t('removeFromFolder')}
-                    onClick={() => update((d) => unassignChat(d, c.platform, c.externalId))}
+                    title={t("removeFromFolder")}
+                    aria-label={t("removeFromFolder")}
+                    onClick={() =>
+                      update((d) => unassignChat(d, c.platform, c.externalId))
+                    }
                   >
                     ×
                   </button>
                 </li>,
-                editing?.kind === 'export' && editing.id === c.id && (
+                editing?.kind === "export" && editing.id === c.id && (
                   <li key={`${c.id}-export`} class="export-menu">
-                    <span>{t('exportLabel')}</span>
+                    <span>{t("exportLabel")}</span>
                     <ExportButtons
                       exporter={p.exporter}
                       externalId={c.externalId}
@@ -703,7 +818,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
               {preview && (
                 // Where a chat dragged from the site will land, before it is dropped.
                 <li class="drop-preview" aria-hidden="true">
-                  <span>{preview.title || t('untitledChat')}</span>
+                  <span>{preview.title || t("untitledChat")}</span>
                 </li>
               )}
             </ul>
@@ -715,30 +830,36 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
 }
 
 /** Search field. Escape clears it. */
-function SearchBox({ value, onChange }: { value: string; onChange: (q: string) => void }) {
+function SearchBox({
+  value,
+  onChange,
+}: {
+  value: string;
+  onChange: (q: string) => void;
+}) {
   return (
     <div class="search">
       <input
         type="search"
         class="search-input"
         value={value}
-        placeholder={t('searchPlaceholder')}
-        aria-label={t('searchPlaceholder')}
+        placeholder={t("searchPlaceholder")}
+        aria-label={t("searchPlaceholder")}
         maxLength={200}
         onInput={(e) => onChange(e.currentTarget.value)}
         onKeyDown={(e) => {
           // Keep the platform from receiving keystrokes while typing here.
           e.stopPropagation();
-          if (e.key === 'Escape') onChange('');
+          if (e.key === "Escape") onChange("");
         }}
       />
       {value && (
         <button
           type="button"
           class="icon"
-          title={t('clearSearch')}
-          aria-label={t('clearSearch')}
-          onClick={() => onChange('')}
+          title={t("clearSearch")}
+          aria-label={t("clearSearch")}
+          onClick={() => onChange("")}
         >
           ×
         </button>
@@ -761,17 +882,26 @@ function SearchResults({
 }) {
   // Folders are shared: search chats from every platform.
   const results = searchChats(data, null, query);
-  if (results.length === 0) return <p class="empty">{t('noResults')}</p>;
+  if (results.length === 0) return <p class="empty">{t("noResults")}</p>;
   return (
-    <ul class="results" aria-label={t('searchResults')}>
+    <ul class="results" aria-label={t("searchResults")}>
       {results.map((c) => (
-        <li key={c.id} class={isCurrent(c, adapter, chatId) ? 'current' : undefined}>
-          <a href={c.url} title={c.title || c.url} {...chatLinkProps(c, adapter)}>
+        <li
+          key={c.id}
+          class={isCurrent(c, adapter, chatId) ? "current" : undefined}
+        >
+          <a
+            href={c.url}
+            title={c.title || c.url}
+            {...chatLinkProps(c, adapter)}
+          >
             <span class="result-title">
-              {c.title || t('untitledChat')}
+              {c.title || t("untitledChat")}
               <PlatformBadge chat={c} adapter={adapter} />
             </span>
-            <span class="result-path">{folderPath(data, c.folderId).join(' / ')}</span>
+            <span class="result-path">
+              {folderPath(data, c.folderId).join(" / ")}
+            </span>
           </a>
         </li>
       ))}
@@ -794,9 +924,14 @@ function CurrentChat({
   startedHere: boolean;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
-  const [pageTitle, setPageTitle] = useState(() => adapter.currentTitle(document));
+  const [pageTitle, setPageTitle] = useState(() =>
+    adapter.currentTitle(document),
+  );
   useEffect(() => {
-    const timer = setInterval(() => setPageTitle(adapter.currentTitle(document)), 1000);
+    const timer = setInterval(
+      () => setPageTitle(adapter.currentTitle(document)),
+      1000,
+    );
     return () => clearInterval(timer);
   }, [adapter]);
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
@@ -807,19 +942,28 @@ function CurrentChat({
       update((d) => updateChatTitle(d, adapter.id, chatId, pageTitle));
     }
   }, [chatId, saved?.title, pageTitle, adapter]);
-  if (!chatId) return <>{t('noChatOpen')}</>;
-  const title = pageTitle ?? (saved?.title || t('untitledChat'));
+  const [level, setLevel] = useState<ChatLevel>("gray");
+  if (!chatId) return <>{t("noChatOpen")}</>;
+  const title = pageTitle ?? (saved?.title || t("untitledChat"));
   const folders = flattenFolders(data);
   return (
     <>
       <div class="current-title" title={chatId}>
-        {t('currentChat')} <strong>{title}</strong>
+        {t("currentChat")} <strong>{title}</strong>
       </div>
-      <LongChatLight adapter={adapter} chatId={chatId} startedHere={startedHere} />
+      {/* Only where the size can be measured (Claude); ChatGPT has no light yet. */}
+      {adapter.messageSelector && (
+        <LongChatLight
+          adapter={adapter}
+          chatId={chatId}
+          startedHere={startedHere}
+          onLevel={setLevel}
+        />
+      )}
       <label class="assign">
-        {t('chatFolder')}
+        {t("chatFolder")}
         <select
-          value={saved?.folderId ?? ''}
+          value={saved?.folderId ?? ""}
           disabled={folders.length === 0}
           onChange={async (e) => {
             const folderId = e.currentTarget.value || null;
@@ -832,25 +976,35 @@ function CurrentChat({
                       platform: adapter.id,
                       externalId: chatId,
                       url: adapter.chatUrl(chatId),
-                      title: adapter.currentTitle(document) ?? '',
+                      title: adapter.currentTitle(document) ?? "",
                     },
                     folderId,
                   )[0],
             );
           }}
         >
-          <option value="">{t('noFolder')}</option>
+          <option value="">{t("noFolder")}</option>
           {folders.map(({ folder, depth }) => (
             <option key={folder.id} value={folder.id}>
-              {'  '.repeat(depth) + folder.name}
+              {"  ".repeat(depth) + folder.name}
             </option>
           ))}
         </select>
       </label>
       <div class="export">
-        <span>{t('exportLabel')}</span>
-        <ExportButtons exporter={exporter} externalId={chatId} fallbackTitle={title} />
+        <span>{t("exportLabel")}</span>
+        <ExportButtons
+          exporter={exporter}
+          externalId={chatId}
+          fallbackTitle={title}
+        />
       </div>
+      <MigrateButton
+        adapter={adapter}
+        chatId={chatId}
+        title={title}
+        level={level}
+      />
     </>
   );
 }
@@ -865,27 +1019,32 @@ function CurrentChat({
  * branch the person is on; both figures are shown.
  */
 /** Build with VITE_ENTROPIA_DEBUG=1 to show which check ran (numbers only, no chat text). */
-const DEBUG = import.meta.env.VITE_ENTROPIA_DEBUG === '1';
+const DEBUG = import.meta.env.VITE_ENTROPIA_DEBUG === "1";
 
-type FullRead = { status: 'idle' } | { status: 'busy' } | { status: 'error' };
+type FullRead = { status: "idle" } | { status: "busy" } | { status: "error" };
 
 function LongChatLight({
   adapter,
   chatId,
   startedHere,
+  onLevel,
 }: {
   adapter: PlatformAdapter;
   chatId: string;
   /** The chat was created in this tab (came from a blank page): everything was seen. */
   startedHere: boolean;
+  /** Tells the parent the colour shown (the migrate button leans on it). */
+  onLevel?: (level: ChatLevel) => void;
 }) {
   const selector = adapter.messageSelector;
   const key = `${adapter.id}:${chatId}`;
   const [size, setSize] = useState<ChatSize | null>(null);
   const [live, setLiveState] = useState<LiveState | null>(null);
-  const [read, setRead] = useState<FullRead>({ status: 'idle' });
-  const [note, setNote] = useState<'none' | 'restored' | 'changed' | 'incomplete'>('none');
-  const [debug, setDebug] = useState('');
+  const [read, setRead] = useState<FullRead>({ status: "idle" });
+  const [note, setNote] = useState<
+    "none" | "restored" | "changed" | "incomplete"
+  >("none");
+  const [debug, setDebug] = useState("");
   const seen = useRef<Seen>(new Map());
   const lengths = useRef<number[]>([]);
   const liveRef = useRef<LiveState | null>(null);
@@ -904,14 +1063,14 @@ function LongChatLight({
     liveRef.current = null;
     setLiveState(null);
     setSize(null);
-    setRead({ status: 'idle' });
-    setNote('none');
+    setRead({ status: "idle" });
+    setNote("none");
     let alive = true;
     loadLive(key).then((saved) => {
       if (!alive || !saved || liveRef.current) return;
       liveRef.current = saved;
       setLiveState(saved);
-      setNote('restored');
+      setNote("restored");
     });
     if (!selector) return;
     const poll = () => {
@@ -937,11 +1096,12 @@ function LongChatLight({
       }
       const step = advance(current, page);
       if (DEBUG) setDebug(step.info);
-      if (step.status === 'conflict') {
+      if (step.status === "conflict") {
         setLive(null);
-        setNote('changed');
+        setNote("changed");
       } else {
-        if (step.status === 'ok') setNote((n) => (n === 'restored' ? 'none' : n));
+        if (step.status === "ok")
+          setNote((n) => (n === "restored" ? "none" : n));
         if (step.state !== current) setLive(step.state);
       }
     };
@@ -954,68 +1114,105 @@ function LongChatLight({
   }, [adapter, chatId]);
 
   const readAll = async () => {
-    if (read.status === 'busy') return;
-    setRead({ status: 'busy' });
+    if (read.status === "busy") return;
+    setRead({ status: "busy" });
     try {
       const conv = await adapter.fetchConversation(chatId);
       const state = stateFromConversation(conv);
-      if (!state) throw new Error('empty');
+      if (!state) throw new Error("empty");
       setLive(state);
-      setNote(conv.partial ? 'incomplete' : 'none');
-      setRead({ status: 'idle' });
+      setNote(conv.partial ? "incomplete" : "none");
+      setRead({ status: "idle" });
     } catch {
-      setRead({ status: 'error' });
+      setRead({ status: "error" });
     }
   };
 
   const full = live ? sizeOf(live) : null;
-  let level: ChatLevel = size?.level ?? 'gray';
+  let level: ChatLevel = size?.level ?? "gray";
   let text: string;
-  if (read.status === 'busy') {
-    text = t('longChatReading');
-  } else if (read.status === 'error') {
-    level = 'gray';
-    text = t('longChatReadError');
+  if (read.status === "busy") {
+    text = t("longChatReading");
+  } else if (read.status === "error") {
+    level = "gray";
+    text = t("longChatReadError");
   } else if (full) {
     level = full.level;
     const advice =
-      full.level === 'yellow'
-        ? ` ${t('longChatAdviceMedium')}`
-        : full.level === 'red'
-          ? ` ${t('longChatAdviceLong')}`
-          : '';
+      full.level === "yellow"
+        ? ` ${t("longChatAdviceMedium")}`
+        : full.level === "red"
+          ? ` ${t("longChatAdviceLong")}`
+          : "";
     text =
-      t('longChatFull', [
+      t("longChatFull", [
         formatTokens(full.branchTokens),
         formatTokens(full.totalTokens),
         String(full.messages),
       ]) +
       advice +
-      (note === 'incomplete' ? ` ${t('longChatIncomplete')}` : '') +
-      (note === 'restored' ? ` ${t('longChatRestored')}` : '') +
-      (live?.otherBranch ? ` ${t('longChatOtherBranch')}` : '');
+      (note === "incomplete" ? ` ${t("longChatIncomplete")}` : "") +
+      (note === "restored" ? ` ${t("longChatRestored")}` : "") +
+      (live?.otherBranch ? ` ${t("longChatOtherBranch")}` : "");
   } else if (!size) {
-    text = note === 'changed' ? t('longChatChanged') : t('longChatUnknown');
-  } else if (size.level === 'green') {
+    text = note === "changed" ? t("longChatChanged") : t("longChatUnknown");
+  } else if (size.level === "green") {
     // What the page holds is only a lower bound: never claim "short".
-    level = 'gray';
-    text = note === 'changed' ? t('longChatChanged') : t('longChatPartial');
+    level = "gray";
+    text = note === "changed" ? t("longChatChanged") : t("longChatPartial");
   } else {
     text =
-      t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', formatTokens(size.tokens)) +
-      ` ${t('longChatPartialSuffix')}`;
+      t(
+        size.level === "yellow" ? "longChatMedium" : "longChatLong",
+        formatTokens(size.tokens),
+      ) + ` ${t("longChatPartialSuffix")}`;
+  }
+  useEffect(() => onLevel?.(level), [level]);
+  // What the person sees: the light and one word. The tooltip says what the
+  // light means and what a click does; the figures (`text`) only show in the
+  // debugging build (and in data-detail, which the tests read).
+  const busy = read.status === "busy";
+  const word = busy
+    ? "…"
+    : t(
+        level === "green"
+          ? "lightWordGreen"
+          : level === "yellow"
+            ? "lightWordYellow"
+            : level === "red"
+              ? "lightWordRed"
+              : "lightWordGray",
+      );
+  let tip: string;
+  if (busy) tip = t("longChatReading");
+  else if (read.status === "error") tip = t("longChatReadError");
+  else if (level === "gray")
+    tip = note === "changed" ? t("longChatChanged") : t("lightTipGray");
+  else {
+    tip = t(
+      level === "green"
+        ? "lightTipGreen"
+        : level === "yellow"
+          ? "lightTipYellow"
+          : "lightTipRed",
+    );
+    if (!full) tip += ` ${t("longChatPartialSuffix")}`;
+    if (full && note === "incomplete") tip += ` ${t("longChatIncomplete")}`;
+    if (full && note === "restored") tip += ` ${t("longChatRestored")}`;
+    if (full && live?.otherBranch) tip += ` ${t("longChatOtherBranch")}`;
   }
   return (
     <button
       type="button"
       class="long-chat"
-      title={text}
-      disabled={!selector || read.status === 'busy'}
+      title={DEBUG ? text : tip}
+      data-detail={text}
+      disabled={!selector || busy}
       onClick={readAll}
     >
       <span class={`light light-${level}`} aria-hidden="true" />
       <span class="long-chat-text">
-        {text}
+        {DEBUG ? text : word}
         {DEBUG && <small class="debug-line"> [debug: {debug}]</small>}
       </span>
     </button>
@@ -1023,13 +1220,21 @@ function LongChatLight({
 }
 
 /** State of the last export: in progress or error. */
-function ExportStatus({ state, adapter }: { state: ExportState; adapter: PlatformAdapter }) {
-  if (state.status === 'busy') return <p class="export-status">{t('exporting')}</p>;
-  if (state.status === 'partial') return <p class="export-status">{t('exportPartial')}</p>;
-  if (state.status === 'error')
+function ExportStatus({
+  state,
+  adapter,
+}: {
+  state: ExportState;
+  adapter: PlatformAdapter;
+}) {
+  if (state.status === "busy")
+    return <p class="export-status">{t("exporting")}</p>;
+  if (state.status === "partial")
+    return <p class="export-status">{t("exportPartial")}</p>;
+  if (state.status === "error")
     return (
       <p class="export-status error" role="alert">
-        {t('exportError', [state.message, adapter.site])}
+        {t("exportError", [state.message, adapter.site])}
       </p>
     );
   return null;
@@ -1037,15 +1242,21 @@ function ExportStatus({ state, adapter }: { state: ExportState; adapter: Platfor
 
 /**
  * Export / import the folders as a JSON file. Import only adds, never overwrites.
- * Export is hidden until at least one chat is saved; import is always there so a
- * backup can be restored into an empty install.
+ * Export is hidden only when there is nothing to save (no folders and no chats);
+ * import is always there so a backup can be restored into an empty install.
  */
-function BackupControls({ hasItems }: { hasItems: boolean }) {
+function BackupControls({ hasContent }: { hasContent: boolean }) {
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
+  // The import result is a toast: it closes itself (errors stay longer) or on click.
+  useEffect(() => {
+    if (!msg) return;
+    const timer = setTimeout(() => setMsg(null), msg.error ? 10000 : 4000);
+    return () => clearTimeout(timer);
+  }, [msg]);
   const exportJson = async () => {
     const data = await loadData();
-    download(backupFileName(), toBackupJson(data), 'application/json');
+    download(backupFileName(), toBackupJson(data), "application/json");
     setMsg(null);
   };
   const importFile = async (file: File) => {
@@ -1055,23 +1266,34 @@ function BackupControls({ hasItems }: { hasItems: boolean }) {
       await update((d) => (result = mergeBackup(d, incoming)).data);
       const r = result!;
       setMsg({
-        text: t('importDone', [String(r.addedFolders), String(r.addedItems), String(r.skippedItems)]),
+        text: t("importDone", [
+          String(r.addedFolders),
+          String(r.addedItems),
+          String(r.skippedItems),
+        ]),
         error: false,
       });
     } catch (e) {
-      const key = e instanceof BackupError && e.message === 'newer-version' ? 'importNewer' : 'importInvalid';
+      const key =
+        e instanceof BackupError && e.message === "newer-version"
+          ? "importNewer"
+          : "importInvalid";
       setMsg({ text: t(key), error: true });
     }
   };
   return (
     <div class="backup">
-      {hasItems && (
+      {hasContent && (
         <button type="button" class="small" onClick={exportJson}>
-          {t('backupExport')}
+          {t("backupExport")}
         </button>
       )}
-      <button type="button" class="small" onClick={() => input.current?.click()}>
-        {t('backupImport')}
+      <button
+        type="button"
+        class="small"
+        onClick={() => input.current?.click()}
+      >
+        {t("backupImport")}
       </button>
       <input
         ref={input}
@@ -1080,14 +1302,18 @@ function BackupControls({ hasItems }: { hasItems: boolean }) {
         hidden
         onChange={(e) => {
           const f = e.currentTarget.files?.[0];
-          e.currentTarget.value = '';
+          e.currentTarget.value = "";
           if (f) void importFile(f);
         }}
       />
       {msg && (
-        <p class={msg.error ? 'export-status error' : 'export-status'} role={msg.error ? 'alert' : 'status'}>
+        <div
+          class={msg.error ? "toast error" : "toast"}
+          role={msg.error ? "alert" : "status"}
+          onClick={() => setMsg(null)}
+        >
           {msg.text}
-        </p>
+        </div>
       )}
     </div>
   );
@@ -1103,7 +1329,10 @@ const PREVIEW_MAX_HEIGHT = 120;
  * <body>; claude.ai draws it inside a full-page fixed layer). The row being
  * dragged (`source`) and anything holding it, such as the sidebar, are skipped.
  */
-export function siteDragPreviews(title: string, source: Element | null): HTMLElement[] {
+export function siteDragPreviews(
+  title: string,
+  source: Element | null,
+): HTMLElement[] {
   if (!title) return [];
   const found: HTMLElement[] = [];
   const small = (el: Element) => {
@@ -1111,28 +1340,35 @@ export function siteDragPreviews(title: string, source: Element | null): HTMLEle
     return r.height > 0 && r.height <= PREVIEW_MAX_HEIGHT;
   };
   const skip = (el: Element) =>
-    el.localName === 'entropia-root' || (!!source && (el === source || el.contains(source)));
+    el.localName === "entropia-root" ||
+    (!!source && (el === source || el.contains(source)));
   const collect = (el: Element) => {
     if (skip(el) || !el.textContent?.includes(title)) return;
     if (small(el) && el instanceof HTMLElement) found.push(el);
     else for (const child of el.children) collect(child);
   };
-  for (const el of document.body.querySelectorAll('*')) {
-    if (skip(el) || getComputedStyle(el).position !== 'fixed') continue;
+  for (const el of document.body.querySelectorAll("*")) {
+    if (skip(el) || getComputedStyle(el).position !== "fixed") continue;
     if (found.some((f) => f.contains(el) || el.contains(f))) continue;
     collect(el);
   }
   return found;
 }
 
-export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: PlatformAdapter }) {
+export function App({
+  tracker,
+  adapter,
+}: {
+  tracker: ChatTracker;
+  adapter: PlatformAdapter;
+}) {
   const [open, setOpenState] = useState(false);
   // Remember the panel state across pages and reloads.
   const userChoice = useRef(false);
   const setOpen = (next: boolean | ((o: boolean) => boolean)) => {
     userChoice.current = true;
     setOpenState((o) => {
-      const v = typeof next === 'function' ? next(o) : next;
+      const v = typeof next === "function" ? next(o) : next;
       if (v !== o) void panelOpenItem.setValue(v);
       return v;
     });
@@ -1144,8 +1380,8 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   }, []);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
-  const [query, setQuery] = useState('');
-  const searching = query.trim() !== '';
+  const [query, setQuery] = useState("");
+  const searching = query.trim() !== "";
   const chatId = useChatId(tracker);
   // A chat that appeared after a blank page was created in this tab.
   const lastChatId = useRef<string | null>(chatId);
@@ -1156,8 +1392,15 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   }
   const data = useData();
   const exporter = useExporter(adapter);
+  // A chat carried over from another site: fill its message box, open the panel.
+  const [arrival, copyArrival, dismissArrival] = useArrival(
+    adapter,
+    chatId,
+    () => setOpen(true),
+  );
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
-  const hasChats = !!data && Object.values(data.items).some((i) => i.kind === 'chat');
+  const hasChats =
+    !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // Dropping into a collapsed folder expands it to show the result.
   const dnd = useDnd(data, (target) => {
     if (target !== null && collapsed.has(target)) toggle(target);
@@ -1169,22 +1412,28 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   // While a chat from the site is dragged and not over a folder, the site's own
   // drag preview stays on top of the panel (see .site-drag). Over a folder the
   // panel comes back on top so the preview row in that folder is visible.
-  const siteDrag = dnd.dragging?.kind === 'chat' && dnd.over === undefined;
+  const siteDrag = dnd.dragging?.kind === "chat" && dnd.over === undefined;
   // Over a folder the preview row already shows where the chat lands, so the
   // site's own drag preview is hidden (see siteDragPreviews).
-  const draggedTitle = dnd.dragging?.kind === 'chat' ? dnd.dragging.chat.title : '';
-  const overFolder = dnd.dragging?.kind === 'chat' && dnd.over !== undefined;
+  const draggedTitle =
+    dnd.dragging?.kind === "chat" ? dnd.dragging.chat.title : "";
+  const overFolder = dnd.dragging?.kind === "chat" && dnd.over !== undefined;
   useEffect(() => {
     if (!overFolder) return;
     // opacity, unlike visibility, cannot be undone by a child of the layer.
-    const hidden = siteDragPreviews(draggedTitle, dragSource.current).map((el) => {
-      const before = el.style.opacity;
-      el.style.opacity = '0';
-      return () => (el.style.opacity = before);
-    });
+    const hidden = siteDragPreviews(draggedTitle, dragSource.current).map(
+      (el) => {
+        const before = el.style.opacity;
+        el.style.opacity = "0";
+        return () => (el.style.opacity = before);
+      },
+    );
     return () => hidden.forEach((restore) => restore());
   }, [overFolder, draggedTitle]);
-  const draggedFolder = dnd.dragging?.kind === 'folder' ? data?.folders[dnd.dragging.id] : undefined;
+  const draggedFolder =
+    dnd.dragging?.kind === "folder"
+      ? data?.folders[dnd.dragging.id]
+      : undefined;
   const showRootZone = !!draggedFolder && draggedFolder.parentId !== null;
 
   const toggle = (id: Id) =>
@@ -1199,9 +1448,9 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
     <>
       {open && (
         <section
-          class={siteDrag ? 'panel site-drag' : 'panel'}
+          class={siteDrag ? "panel site-drag" : "panel"}
           role="dialog"
-          aria-label={t('extName')}
+          aria-label={t("extName")}
           // The panel's drags must not reach the platform (its file drop zone).
           onDragEnter={(e) => e.stopPropagation()}
           onDragOver={(e) => e.stopPropagation()}
@@ -1209,22 +1458,22 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
           onDrop={(e) => e.stopPropagation()}
         >
           <header class="panel-header">
-            <h1>{t('extName')}</h1>
+            <h1>{t("extName")}</h1>
             <button
               type="button"
               class="small"
               onClick={() => {
-                setQuery('');
-                setEditing({ kind: 'create', parentId: null });
+                setQuery("");
+                setEditing({ kind: "create", parentId: null });
               }}
             >
-              + {t('newFolder')}
+              + {t("newFolder")}
             </button>
             <button
               class="close"
               type="button"
-              aria-label={t('closePanel')}
-              title={t('closePanel')}
+              aria-label={t("closePanel")}
+              title={t("closePanel")}
               onClick={() => setOpen(false)}
             >
               ×
@@ -1235,15 +1484,23 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
             {...dnd.targetProps(null)}
             onDragLeave={(e: DragEvent) => {
               const to = e.relatedTarget as Node | null;
-              if (!to || !(e.currentTarget as Node).contains(to)) dnd.clearOver();
+              if (!to || !(e.currentTarget as Node).contains(to))
+                dnd.clearOver();
             }}
           >
-            {(hasChats || searching) && <SearchBox value={query} onChange={setQuery} />}
-            {data && searching && (
-              <SearchResults data={data} query={query} chatId={chatId} adapter={adapter} />
+            {(hasChats || searching) && (
+              <SearchBox value={query} onChange={setQuery} />
             )}
-            {!searching && isEmpty && editing?.kind !== 'create' && (
-              <p class="empty">{t('emptyFolders')}</p>
+            {data && searching && (
+              <SearchResults
+                data={data}
+                query={query}
+                chatId={chatId}
+                adapter={adapter}
+              />
+            )}
+            {!searching && isEmpty && editing?.kind !== "create" && (
+              <p class="empty">{t("emptyFolders")}</p>
             )}
             {data && !searching && (
               <FolderList
@@ -1260,8 +1517,12 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               />
             )}
             {showRootZone && !searching && (
-              <div class={dnd.over === null ? 'root-drop drop-target' : 'root-drop'}>
-                {t('dropToTopLevel')}
+              <div
+                class={
+                  dnd.over === null ? "root-drop drop-target" : "root-drop"
+                }
+              >
+                {t("dropToTopLevel")}
               </div>
             )}
           </div>
@@ -1276,22 +1537,34 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
-            <BackupControls hasItems={!!data && Object.keys(data.items).length > 0} />
+            <ArrivalNotice
+              state={arrival}
+              copy={copyArrival}
+              dismiss={dismissArrival}
+            />
+            <BackupControls
+              hasContent={
+                !!data &&
+                (Object.keys(data.folders).length > 0 ||
+                  Object.keys(data.items).length > 0)
+              }
+            />
           </footer>
         </section>
       )}
       <button
         ref={toggleButton}
-        class={siteDrag ? 'toggle site-drag' : 'toggle'}
+        class={siteDrag ? "toggle site-drag" : "toggle"}
         type="button"
         aria-expanded={open}
-        aria-label={t('togglePanel')}
-        title={t('togglePanel')}
+        aria-label={t("togglePanel")}
+        title={t("togglePanel")}
         onClick={() => setOpen((o) => !o)}
         // Hovering the button with a dragged chat opens the panel to drop it.
         onDragEnter={(e: DragEvent) => {
           const dt = e.dataTransfer;
-          if (dnd.dragging?.kind === 'chat' || (dt && hasLink([...dt.types]))) setOpen(true);
+          if (dnd.dragging?.kind === "chat" || (dt && hasLink([...dt.types])))
+            setOpen(true);
         }}
         // Extension icon (inline SVG, no external resources).
         dangerouslySetInnerHTML={{ __html: iconSvg }}

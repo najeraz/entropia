@@ -5,6 +5,7 @@
  */
 import { dataItem } from '@/lib/storage';
 import { TOGGLE_PANEL_MESSAGE, isSupportedUrl } from '@/lib/toolbar';
+import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
@@ -29,6 +30,16 @@ export default defineBackground(() => {
       return;
     }
     await browser.tabs.create({ url: 'https://claude.ai/' });
+  });
+
+  browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
+    const open = msg as Partial<OpenRequest> | undefined;
+    if (open?.type !== OPEN_MESSAGE) return;
+    openMigration(open as OpenRequest).then(
+      () => sendResponse({ ok: true }),
+      (e: unknown) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
   });
 
   browser.runtime.onMessage.addListener((msg: unknown, sender, sendResponse) => {

@@ -14,6 +14,11 @@ export interface Message {
   createdAt?: string;
   /** First message of a sibling branch (edit, retry or continuation): its position. */
   branch?: { n: number; total: number };
+  /**
+   * False when the message is not on the branch the person is on (an edit or
+   * retry that was left). Absent means it is on the current branch.
+   */
+  current?: boolean;
 }
 
 export interface Conversation {
@@ -235,7 +240,14 @@ export function parseClaudeConversation(json: unknown, url: string): Conversatio
       .filter(Boolean)
       .join('\n\n');
     if (text) {
-      messages.push({ role, text, createdAt: str(m.created_at), branch: pending });
+      const isCurrent = !onBranch || (m.uuid !== undefined && onBranch.has(m.uuid));
+      messages.push({
+        role,
+        text,
+        createdAt: str(m.created_at),
+        branch: pending,
+        ...(isCurrent ? {} : { current: false }),
+      });
       pending = undefined;
       total.messages += 1;
       total.chars += text.length;
