@@ -51,7 +51,7 @@ export const TEXT = {
     conv: {
       claude: [
         ['user', 'Can you help me outline the quarterly report for the board? We need revenue, hiring and the product roadmap.'],
-        ['ai', 'Sure. Here is a structure that keeps it to ten slides:\n\n1. Highlights of the quarter\n2. Revenue and margins against plan\n3. Hiring: roles filled and open\n4. Product roadmap: shipped, in progress, next\n5. Risks and asks for the board\n\nWould you like me to draft the highlights first?'],
+        ['ai', 'Sure. Here is a structure that keeps it to ten slides:\n\n1. Highlights of the quarter\n2. Revenue and margins against plan\n3. Hiring and product roadmap'],
         ['user', 'Yes, start with the highlights.'],
       ],
       gemini: [
@@ -65,6 +65,7 @@ export const TEXT = {
     },
     input: 'Write a message…',
     tile: ['Folders for your AI chats', 'Claude, ChatGPT and Gemini'],
+    captions: ['Organize your chats in folders', 'Find any saved chat', 'The same folders on Gemini', 'Prepare a new chat on another AI', 'Spot long chats'],
   },
   es: {
     folders: { work: 'Trabajo', clients: 'Clientes', research: 'Investigación', personal: 'Personal', recipes: 'Recetas', learning: 'Aprendizaje' },
@@ -80,7 +81,7 @@ export const TEXT = {
     conv: {
       claude: [
         ['user', '¿Me ayudas a armar el esquema del informe trimestral para el consejo? Necesitamos ingresos, contrataciones y la hoja de ruta del producto.'],
-        ['ai', 'Claro. Esta estructura cabe en diez diapositivas:\n\n1. Lo más destacado del trimestre\n2. Ingresos y márgenes frente al plan\n3. Contrataciones: puestos cubiertos y abiertos\n4. Hoja de ruta: lanzado, en curso, siguiente\n5. Riesgos y peticiones al consejo\n\n¿Quieres que redacte primero lo más destacado?'],
+        ['ai', 'Claro. Esta estructura cabe en diez diapositivas:\n\n1. Lo más destacado del trimestre\n2. Ingresos y márgenes frente al plan\n3. Contrataciones y hoja de ruta'],
         ['user', 'Sí, empieza por lo más destacado.'],
       ],
       gemini: [
@@ -94,6 +95,7 @@ export const TEXT = {
     },
     input: 'Escribe un mensaje…',
     tile: ['Carpetas para tus chats de IA', 'Claude, ChatGPT y Gemini'],
+    captions: ['Organiza tus chats en carpetas', 'Encuentra cualquier chat guardado', 'Las mismas carpetas en Gemini', 'Prepara un chat nuevo en otra IA', 'Detecta los chats largos'],
   },
 };
 
@@ -219,7 +221,7 @@ export async function storeExtension() {
 }
 
 /** A browser-like page with the toolbar menu open, for the screenshot of the toolbar icon. */
-export function toolbarPage(extId, lang, bgHtml = '') {
+export function toolbarPage(extId, lang, bgHtml = '', popupImg = null) {
   return `<!doctype html><html><head><meta charset="utf-8"><title>Toolbar</title><style>
   body{margin:0;height:100vh;background:#dfe3e8;font:14px system-ui,sans-serif}
   .bar{height:56px;background:#f1f3f4;border-bottom:1px solid #c7cacd;display:flex;align-items:center;padding:0 16px;gap:12px}
@@ -227,9 +229,22 @@ export function toolbarPage(extId, lang, bgHtml = '') {
   .e{width:28px;height:28px;background:#0B0D11;border-radius:6px;color:#fff;font-weight:700;display:grid;place-items:center}
   iframe.bg{position:fixed;left:0;top:57px;width:100%;height:calc(100% - 57px)}
   iframe#popup{position:fixed;right:16px;top:58px;border:0;width:260px;height:185px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
+  img#popup{position:fixed;right:16px;top:58px;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.35)}
   </style></head><body><div class="bar"><div class="url">${lang === 'es' ? 'Nueva pestaña' : 'New tab'}</div><div class="e">E</div></div>
   <iframe class="bg" srcdoc="${bgHtml}"></iframe>
-  <iframe id="popup" src="chrome-extension://${extId}/popup.html"></iframe></body></html>`;
+  ${popupImg ? `<img id="popup" src="${popupImg.src}" style="width:${popupImg.width}px">` : `<iframe id="popup" src="chrome-extension://${extId}/popup.html"></iframe>`}</body></html>`;
+}
+
+/** A blank browser tab with the toolbar menu open, for the screenshot of the toolbar icon (the menu is an image). */
+export function blankTabPage(lang, popupImg) {
+  return `<!doctype html><html><head><meta charset="utf-8"><title>Toolbar</title><style>
+  body{margin:0;height:100vh;background:#fff;font:18px system-ui,sans-serif}
+  .bar{margin-top:60px;height:64px;background:#f1f3f4;border-bottom:1px solid #c7cacd;display:flex;align-items:center;padding:0 20px;gap:14px}
+  .url{flex:1;background:#fff;border-radius:22px;height:42px;display:flex;align-items:center;padding:0 20px;color:#5f6368}
+  .e{width:38px;height:38px;background:#0B0D11;border-radius:8px;color:#fff;font-weight:700;display:grid;place-items:center;font-size:20px}
+  img{position:fixed;right:24px;top:132px;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+  </style></head><body><div class="bar"><div class="url">${lang === 'es' ? 'Nueva pestaña' : 'New tab'}</div><div class="e">E</div></div>
+  <img src="${popupImg.src}" style="width:${popupImg.width}px"></body></html>`;
 }
 
 // The icon is the «E» from the wordmark, drawn flat (design/logo/icon/2d/icon.svg).
@@ -270,8 +285,8 @@ async function shoot(lang) {
   const ext = await storeExtension();
   const ctx = await chromium.launchPersistentContext(profile, {
     channel: 'chromium',
-    viewport: { width: 1280, height: 800 },
-    deviceScaleFactor: 1,
+    viewport: { width: 1000, height: 625 },
+    deviceScaleFactor: 1.28,
     locale: lang,
     args: [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`, `--lang=${lang}`],
   });
@@ -295,14 +310,15 @@ async function shoot(lang) {
     }));
     await ctx.route('https://chatgpt.com/**', (route) => route.fulfill({
       contentType: 'text/html',
-      body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#ececec', sidebar: gptTitles, ids: ID.chatgpt.map((id) => `/c/${id}`), conv: tx.conv.chatgpt, input: tx.input, dark: true }),
+      body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#10a37f', sidebar: gptTitles, ids: ID.chatgpt.map((id) => `/c/${id}`), conv: tx.conv.chatgpt, input: tx.input, dark: false }),
     }));
 
     await ctx.route('https://gemini.google.com/**', (route) => route.fulfill({
       contentType: 'text/html',
       body: mockGeminiPage({ title: tx.openGemini, sidebar: tx.chats.gemini, ids: ID.gemini.map((id) => `/app/${id}`), conv: tx.conv.gemini, input: tx.input }),
     }));
-    await ctx.route('https://toolbar.example/**', (route) => route.fulfill({ contentType: 'text/html', body: toolbarPage(sw.url().split('/')[2], lang, mockPage({ title: tx.openClaude, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }).replace(/&/g, '&amp;').replace(/"/g, '&quot;')) }));
+    let popupImg = null;
+    await ctx.route('https://toolbar.example/**', (route) => route.fulfill({ contentType: 'text/html', body: popupImg ? blankTabPage(lang, popupImg) : toolbarPage(sw.url().split('/')[2], lang, mockPage({ title: tx.openClaude, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }).replace(/&/g, '&amp;').replace(/"/g, '&quot;')) }));
 
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     const open = async (url) => {
@@ -314,37 +330,62 @@ async function shoot(lang) {
       await page.locator('section.panel').waitFor();
       await page.waitForTimeout(300);
     };
-    const shot = (n) => page.screenshot({ path: join(outDir, `screenshot-${n}-${lang}.png`) });
+    // One short caption per image, always in the same place; the mock page's own title bar is hidden under it.
+    const shot = async (n, k = 1) => {
+      await page.evaluate(({ text, k }) => {
+        document.getElementById('store-caption')?.remove();
+        const style = document.createElement('style');
+        style.textContent = '.top{visibility:hidden}';
+        const cap = document.createElement('div');
+        cap.id = 'store-caption';
+        cap.textContent = text;
+        cap.style.cssText = `position:fixed;left:0;right:0;top:0;height:${60 * k}px;z-index:2147483647;background:#0B0D11;color:#F7F9FB;font:700 ${30 * k}px system-ui,sans-serif;display:flex;align-items:center;justify-content:center`;
+        document.head.append(style);
+        document.body.append(cap);
+      }, { text: tx.captions[n - 1], k });
+      await page.screenshot({ path: join(outDir, `screenshot-${n}-${lang}.png`) });
+    };
 
-    // 1. Folders on claude.ai, with the open chat in a folder.
-    await open(`https://claude.ai/chat/${ID.claude[0]}`);
-    await shot(1);
-    // 2. Long chat measured: yellow light and the button to continue in a new chat.
-    await page.locator('.long-chat').click();
-    await page.locator('.long-chat[data-detail*="~"]').waitFor();
+    // 1. Folders on chatgpt.com: the tree and the search box are the protagonists.
+    await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
+    await page.evaluate(() => { document.documentElement.style.zoom = '1.15'; });
+    await page.waitForTimeout(600);
+    await shot(1, 0.87);
+    await page.evaluate(() => { document.documentElement.style.zoom = '1'; });
+    // 2. The toolbar icon menu, searching all saved chats from any tab. The menu is shot on its own
+    //    page at the same zoom as the rest and placed under a mock toolbar.
+    const menu = await ctx.newPage();
+    await menu.goto(`chrome-extension://${sw.url().split('/')[2]}/popup.html`);
+    await menu.evaluate(() => { document.documentElement.style.zoom = '2'; });
+    await menu.locator('#q').fill(tx.query);
+    await menu.waitForTimeout(500);
+    const png = await menu.locator('body').screenshot();
+    await menu.close();
+    popupImg = { src: `data:image/png;base64,${png.toString('base64')}`, width: Math.round(png.readUInt32BE(16) / 1.28) };
+    await page.goto('https://toolbar.example/');
     await page.waitForTimeout(500);
     await shot(2);
-    // 3. The migrate menu: where to continue and what to take along.
+    // 3. The same folders on Gemini (the other sites' chats carry a label).
+    await open(`https://gemini.google.com/app/${ID.gemini[0]}`);
+    await shot(3);
+    // 4. Prepare a new chat on another AI: where to, and what to take along.
+    await open(`https://claude.ai/chat/${ID.claude[0]}`);
     await page.locator('.migrate .split-arrow').click();
     await page.locator('.migrate .menu').waitFor();
     await page.waitForTimeout(500);
-    await shot(3);
-    await page.locator('.migrate .split-arrow').click();
-    // 4. Gemini with the same folders, and the menu of a saved chat open.
-    await open(`https://gemini.google.com/app/${ID.gemini[0]}`);
-    await page.locator('.panel .row', { hasText: tx.folders.personal }).first().click();
-    const row = page.locator('.panel .chats li', { hasText: tx.chats.gemini[0] }).first();
-    await row.hover();
-    await row.locator('.chat-menu-wrap > button').click();
-    await page.locator('.chat-menu').waitFor();
-    await page.waitForTimeout(400);
     await shot(4);
-    // 5. The toolbar icon menu, with the search box.
-    await page.goto('https://toolbar.example/');
-    const popup = page.frameLocator('#popup');
-    await popup.locator('#q').fill(tx.query);
+    await page.locator('.migrate .split-arrow').click();
+    // 5. Long chat measured: the yellow notice and the button, close up on the bottom of the panel.
+    await page.locator('.long-chat').click();
+    await page.locator('.long-chat[data-detail*="~"]').waitFor();
     await page.waitForTimeout(500);
-    await shot(5);
+    await page.evaluate(() => {
+      document.documentElement.style.zoom = '2';
+      // Text cut at the edge of a close-up looks like a mistake: keep the page behind it empty.
+      document.querySelectorAll('.conv .msg').forEach((m) => { m.style.visibility = 'hidden'; });
+    });
+    await page.waitForTimeout(600);
+    await shot(5, 0.5);
   } finally {
     await ctx.close();
     await rm(profile, { recursive: true, force: true });
@@ -358,6 +399,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   await renderIcons(browser);
   for (const lang of ['en', 'es']) await renderTile(browser, lang);
   await browser.close();
-  for (const lang of ['en', 'es']) await shoot(lang);
+  for (const lang of (process.env.STORE_LANGS ?? 'en,es').split(',')) await shoot(lang);
   console.log('Assets written to', outDir, 'and', iconDir);
 }

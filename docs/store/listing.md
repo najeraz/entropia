@@ -24,46 +24,51 @@ The summary under the name comes from the manifest description
 (`extDescription` in `public/_locales/*/messages.json`, at most 132
 characters), so it is translated automatically.
 
-Screenshot captions, in order:
+Screenshots, in order. Each carries one short caption in a strip at the top:
 
-1. Folders and subfolders for your chats, with the open chat already filed.
-2. The long-chat light after measuring (yellow: the chat is getting long).
-3. Migrate chat: continue in a new chat on Claude, ChatGPT, Gemini, Copilot or Grok.
-4. The same folders on Gemini, with the menu of a saved chat (Export, Remove from folder).
-5. The toolbar icon menu: search every saved chat by title from any tab.
+1. Organize your chats in folders: the panel on ChatGPT, with the folder tree and the search box.
+2. Find any saved chat: the toolbar icon menu searching every saved chat by title.
+3. The same folders on Gemini, with chats from the other sites labeled.
+4. Prepare a new chat on another AI: where to (Claude, ChatGPT, Gemini, Copilot, Grok) and what to take along.
+5. Spot long chats: the yellow notice and the button, close up on the bottom of the panel.
 
 ## English
 
-**Summary (manifest, 118 characters)**
+**Summary (manifest, 117 characters)**
 
-> Folders, search and Markdown/PDF export for your Claude, ChatGPT and Gemini chats.
-> Everything stays in your browser.
+> Organize your ChatGPT, Claude and Gemini chats in folders. Search and export them. No accounts or servers of its own.
 
 **Detailed description**
 
 ```text
-Your AI chats pile up fast. Entropía gives them folders.
+Organize your AI chats and find the one you need later.
 
-Entropía adds a small floating panel to claude.ai, chatgpt.com and gemini.google.com where you organize your conversations the way you want, without touching the sites' own interface. Open it with the E button in the bottom-right corner.
+Entropía adds a floating panel to Claude, ChatGPT and Gemini to keep your conversations in folders and subfolders, search them by title and export them. It works inside the sites you already use. Open it with the E button in the bottom-right corner.
 
-WHAT YOU CAN DO
-• Create folders and subfolders, rename them and delete them (deleting a folder never deletes a chat; its content moves up one level).
-• Put the chat you have open in a folder with one click, or move it to another one.
-• Drag a chat from the site's own chat list straight into a folder, or drag chats between folders and folders into other folders.
-• Search all your saved chats by title, also from the toolbar icon on any tab.
-• Export any chat to Markdown or PDF, with every branch of the conversation.
-• Back up your folders to a JSON file and restore them anywhere.
-• See how long a chat is with a small light (Claude). When it gets too long, continue it in a new chat on Claude, ChatGPT, Gemini, Copilot or Grok: Entropía opens the new chat with a copy of the text already in the box. The conversation is not transferred, and Entropía never sends the message for you.
-• Use one set of folders on Claude, ChatGPT and Gemini: a chat from another site is labeled and opens in a new tab.
-• Switch off the features you do not use from the ? button in the panel.
+ORGANIZE YOUR CHATS
+• Create, rename and delete folders and subfolders. Deleting a folder does not delete its chats: they move up one level.
+• Save the open chat in a folder with one click, or move it to another one.
+• Drag conversations from the site's own chat list straight into a folder, and move chats and folders between levels.
 
-PRIVATE BY DESIGN
-• Your folders are saved in your browser. Entropía has no accounts, no servers of its own, no analytics and no tracking.
-• Runs on claude.ai and chatgpt.com, and on Gemini once you choose "Use Entropía on Gemini". To continue a chat on Copilot or Grok, Chrome asks for that site's permission the first time, and only then.
-• When you continue a chat, the text goes only to the new chat you choose. Entropía does not send it to any server of its own.
-• Free and open source (GPL-3.0).
+FIND AND EXPORT
+• Search your saved conversations by title, from the panel or from the Entropía icon on any tab.
+• Export any chat to Markdown or PDF.
+• Export and import your folders as a JSON file, as a backup.
 
-Available in English and Spanish.
+THE SAME FOLDERS ON THREE SITES
+• Claude, ChatGPT and Gemini share one set of folders. A chat from another site is labeled and opens in a new tab.
+• Claude and ChatGPT work as soon as you install the extension. To use it on Gemini, choose "Use Entropía on Gemini".
+
+PREPARE A NEW CHAT ON ANOTHER AI
+• On Claude, an indicator tells you when a conversation is getting long.
+• Choose to copy the full text or the latest messages into a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. Entropía opens the destination site with the text in the message box.
+• The history is not transferred and nothing is sent automatically: you review it and decide whether to send it.
+• Copilot and Grok are destinations only: they have no folders or panel. Chrome asks for permission for those sites the first time you choose them.
+
+YOUR FOLDERS ARE SAVED IN YOUR BROWSER
+• How your chats are organized is saved locally in the browser. Entropía needs no account and uses no servers of its own, no analytics and no trackers.
+• When you prepare a new chat, the chosen text goes only to the message box of the destination site; Entropía does not send it.
+• Free and open source (GPL-3.0). Available in English and Spanish.
 
 Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Google, Microsoft or xAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI; Gemini is a trademark of Google; Copilot is a trademark of Microsoft; Grok is a trademark of xAI.
 
@@ -73,36 +78,41 @@ Source code and issues: https://github.com/najeraz/entropia
 
 ## Español
 
-**Resumen (manifest, 122 caracteres)**
+**Resumen (manifest, 129 caracteres)**
 
-> Carpetas, búsqueda y exportación a Markdown/PDF para tus chats de Claude,
-> ChatGPT y Gemini. Todo se queda en tu navegador.
+> Organiza tus chats de ChatGPT, Claude y Gemini en carpetas. Busca conversaciones y expórtalas. Sin cuentas ni servidores propios.
 
 **Descripción detallada**
 
 ```text
-Tus chats de IA se acumulan rápido. Entropía les da carpetas.
+Organiza tus chats de IA y encuentra después el que necesitas.
 
-Entropía añade un pequeño panel flotante a claude.ai, chatgpt.com y gemini.google.com donde organizas tus conversaciones como quieras, sin tocar la interfaz de esos sitios. Ábrelo con el botón E de la esquina inferior derecha.
+Entropía añade un panel flotante a Claude, ChatGPT y Gemini para guardar tus conversaciones en carpetas y subcarpetas, buscarlas por título y exportarlas. Funciona dentro de los sitios que ya usas. Ábrelo con el botón E de la esquina inferior derecha.
 
-QUÉ PUEDES HACER
-• Crear carpetas y subcarpetas, renombrarlas y borrarlas (borrar una carpeta nunca borra un chat: su contenido sube un nivel).
-• Guardar el chat que tienes abierto en una carpeta con un clic, o moverlo a otra.
-• Arrastrar un chat desde la lista de chats del propio sitio directo a una carpeta, o arrastrar chats entre carpetas y carpetas dentro de otras.
-• Buscar entre todos tus chats guardados por título, también desde el icono de la barra en cualquier pestaña.
-• Exportar cualquier chat a Markdown o PDF, con todas las ramas de la conversación.
-• Respaldar tus carpetas en un archivo JSON y restaurarlas donde quieras.
-• Ver qué tan largo es un chat con una lucecita (Claude). Cuando se alarga demasiado, continúalo en un chat nuevo en Claude, ChatGPT, Gemini, Copilot o Grok: Entropía abre el chat nuevo con una copia del texto ya en la caja. La conversación no se transfiere y Entropía nunca envía el mensaje por ti.
-• Usar las mismas carpetas en Claude, ChatGPT y Gemini: un chat de otro sitio aparece etiquetado y se abre en una pestaña nueva.
-• Apagar las funciones que no uses desde el botón ? del panel.
+ORGANIZA TUS CHATS
+• Crea, renombra y elimina carpetas y subcarpetas. Eliminar una carpeta no elimina sus chats: pasan al nivel superior.
+• Guarda el chat abierto en una carpeta con un clic o muévelo a otra.
+• Arrastra conversaciones desde la lista de chats del sitio directo a una carpeta, y mueve chats y carpetas entre niveles.
 
-PRIVADA POR DISEÑO
-• Tus carpetas se guardan en tu navegador. Entropía no tiene cuentas, ni servidores propios, ni analíticas, ni rastreo.
-• Funciona en claude.ai y chatgpt.com, y en Gemini cuando eliges "Usar Entropía en Gemini". Para continuar un chat en Copilot o Grok, Chrome pide el permiso de ese sitio la primera vez, y solo entonces.
-• Cuando continúas un chat, el texto va solo al chat nuevo que eliges. Entropía no lo envía a ningún servidor propio.
-• Gratuita y de código abierto (GPL-3.0).
+ENCUENTRA Y EXPORTA
+• Busca por título entre tus conversaciones guardadas, desde el panel o desde el icono de Entropía en cualquier pestaña.
+• Exporta cualquier chat a Markdown o PDF.
+• Exporta e importa tus carpetas en un archivo JSON como copia de seguridad.
 
-Disponible en español e inglés.
+LAS MISMAS CARPETAS EN TRES SITIOS
+• Claude, ChatGPT y Gemini comparten un solo juego de carpetas. Un chat de otro sitio aparece identificado y se abre en una pestaña nueva.
+• Claude y ChatGPT funcionan desde que instalas la extensión. Para usarla en Gemini, elige «Usar Entropía en Gemini».
+
+PREPARA UN CHAT NUEVO EN OTRA IA
+• En Claude, un indicador te avisa cuando una conversación se está alargando.
+• Elige copiar el texto completo o los últimos mensajes a un chat nuevo en Claude, ChatGPT, Gemini, Copilot o Grok. Entropía abre el sitio de destino con el texto en la caja de mensaje.
+• No se transfiere el historial y no se envía nada automáticamente: tú revisas y decides si enviarlo.
+• Copilot y Grok son solo destinos: no tienen carpetas ni panel. Chrome pide permiso para esos sitios la primera vez que los eliges.
+
+TUS CARPETAS SE GUARDAN EN TU NAVEGADOR
+• La organización de tus chats se guarda localmente en el navegador. Entropía no requiere cuenta y no usa servidores propios, analíticas ni rastreadores.
+• Al preparar un chat nuevo, el texto elegido va solo a la caja de mensaje del sitio de destino; Entropía no lo envía.
+• Gratuita y de código abierto (GPL-3.0). Disponible en español e inglés.
 
 Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic, OpenAI, Google, Microsoft ni xAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI; Gemini es una marca de Google; Copilot es una marca de Microsoft; Grok es una marca de xAI.
 
