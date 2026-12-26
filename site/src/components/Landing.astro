@@ -105,4 +105,17 @@ const home = lang === 'es' ? '/es/' : '/';
       {t.footer.license}
     </p>
   </footer>
+  <dialog id="zoom" aria-label="Zoom"><img alt="" /></dialog>
+  <script>
+    const dlg = document.getElementById('zoom') as HTMLDialogElement;
+    const big = dlg.querySelector('img') as HTMLImageElement;
+    document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
+      img.tabIndex = 0;
+      img.setAttribute('role', 'button');
+      const open = () => { big.src = img.src.replace(/panel-/, 'screenshot-'); big.alt = img.alt; dlg.showModal(); };
+      img.addEventListener('click', open);
+      img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+    });
+    dlg.addEventListener('click', () => dlg.close());
+  </script>
 </Base>
