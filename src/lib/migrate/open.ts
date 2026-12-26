@@ -91,6 +91,8 @@ export const extensionApi: MigrateApi = {
   async fill(tabId, dest, text) {
     const [res] = await browser.scripting.executeScript({
       target: { tabId },
+      // The page's own world, where the editors' paste handlers live.
+      world: 'MAIN',
       func: fillPrompt,
       args: [dest.selectors ?? [], text, FILL_TIMEOUT_MS],
     });
