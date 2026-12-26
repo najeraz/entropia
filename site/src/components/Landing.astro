@@ -117,5 +117,21 @@ const home = lang === 'es' ? '/es/' : '/';
       img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
     });
     dlg.addEventListener('click', () => dlg.close());
+
+    // Desktop: hovering a gallery screenshot shows it large; it never captures the mouse.
+    const pv = document.createElement('img');
+    pv.id = 'hover-zoom';
+    pv.alt = '';
+    document.body.appendChild(pv);
+    let timer: number | undefined;
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
+        img.addEventListener('mouseenter', () => {
+          timer = window.setTimeout(() => { pv.src = img.src; pv.classList.add('on'); }, 120);
+        });
+        img.addEventListener('mouseleave', () => { clearTimeout(timer); pv.classList.remove('on'); });
+        img.addEventListener('click', () => { clearTimeout(timer); pv.classList.remove('on'); });
+      });
+    }
   </script>
 </Base>

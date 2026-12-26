@@ -70,7 +70,8 @@ const ogImage = `${site}/img/screenshot-1-${lang}.png`;
   .shots { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 2.5rem; }
   figure { margin: 0; }
   .hero-shot, .shots img { cursor: zoom-in; transition: transform .2s; }
-  .hero-shot:hover, .shots img:hover { transform: scale(1.02); }
+  #hover-zoom { position: fixed; inset: 0; margin: auto; max-width: 92vw; max-height: 92vh; width: auto; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.8); pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 50; }
+  #hover-zoom.on { opacity: 1; }
   dialog#zoom { border: 0; padding: 0; background: transparent; max-width: 96vw; max-height: 96vh; cursor: zoom-out; }
   dialog#zoom::backdrop { background: rgba(0,0,0,.85); }
   dialog#zoom img { display: block; max-width: 96vw; max-height: 94vh; width: auto; height: auto; border-radius: 12px; }
