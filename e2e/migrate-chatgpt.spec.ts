@@ -67,9 +67,11 @@ test('carries the open ChatGPT chat to a new ChatGPT chat without sending it', a
   await page.goto(`https://chatgpt.com/c/${CHATGPT_ID}`);
   await openPanel(page);
 
-  const opened = context.waitForEvent('page');
   await page.locator('.migrate .split-main').click();
-  const fresh = await opened;
+  // The new tab may first show about:blank (or an extension page): wait for the chat.
+  const isNewChat = () => context.pages().find((p) => p !== page && p.url().startsWith('https://chatgpt.com/'));
+  await expect.poll(isNewChat, { timeout: 15_000 }).toBeTruthy();
+  const fresh = isNewChat()!;
   await fresh.waitForLoadState();
 
   const box = fresh.locator('.ProseMirror');
