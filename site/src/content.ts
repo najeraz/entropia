@@ -89,7 +89,7 @@ export const content: Record<Lang, Content> = {
     ],
     finalTitle: 'Bring order to your chats',
     footer: {
-      disclaimer: 'Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic or OpenAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI.',
+      disclaimer: 'Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Google, Microsoft or xAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI; Gemini is a trademark of Google; Copilot is a trademark of Microsoft; Grok is a trademark of xAI.',
       privacy: 'Privacy policy',
       source: 'Source code',
       issues: 'Support',
@@ -152,7 +152,7 @@ export const content: Record<Lang, Content> = {
     ],
     finalTitle: 'Pon orden en tus chats',
     footer: {
-      disclaimer: 'Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic ni OpenAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI.',
+      disclaimer: 'Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic, OpenAI, Google, Microsoft ni xAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI; Gemini es una marca de Google; Copilot es una marca de Microsoft; Grok es una marca de xAI.',
       privacy: 'Política de privacidad',
       source: 'Código fuente',
       issues: 'Soporte',
