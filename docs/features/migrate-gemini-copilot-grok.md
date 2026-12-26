@@ -50,6 +50,7 @@ sites.
   the page offers to copy the text.
 - Grok may show extra blank lines between paragraphs in the box.
 - Signed-in sites keep starting after the box shows up and can wipe or replace it (0.8.0 left Gemini's box empty in a real signed-in Chrome). `fillPrompt` now watches the box for 3 s after filling and fills again if the text vanished or the box was replaced; it runs in the page's own world (`world: 'MAIN'`). The cause was not reproduced on the real signed-in site, only the symptom in an e2e copy.
+- A run that returns no result means the page navigated while the script ran (seen on the real signed-in Gemini in 0.8.3: "no result from the page"). It used to count as "box not filled"; now it is retried (up to 10 injections, 1 s apart), and every failure goes in the report shown on the destination page.
 - Privacy policy and store data-usage text were updated for the optional
   permissions; the store listing needs the new permission justification.
 

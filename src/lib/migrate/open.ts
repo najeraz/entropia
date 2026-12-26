@@ -15,7 +15,12 @@
  */
 import { browser, storage } from '#imports';
 import { type Destination, destinationById } from './destinations';
-import { fillPrompt } from './fill';
+import { fillPrompt, showBanner } from './fill';
+
+export interface FillReport {
+  ok: boolean;
+  log: string[];
+}
 
 export interface MigrateJob {
   dest: string;
@@ -45,14 +50,17 @@ export interface MigrateApi {
   requestPermission(origins: string[]): Promise<boolean>;
   openTab(url: string): Promise<number>;
   /** Runs fillPrompt in the tab; rejects while the page is not injectable. */
-  fill(tabId: number, dest: Destination, text: string): Promise<boolean>;
+  fill(tabId: number, dest: Destination, text: string): Promise<FillReport>;
   sleep(ms: number): Promise<void>;
+  /** Shows the report on the destination page (debug builds, and failures). */
+  banner?(tabId: number, text: string): Promise<void>;
+  debug?: boolean;
 }
 
 export type MigrateResult = 'filled' | 'needs-permission' | 'denied' | 'not-filled';
 
 const FILL_TIMEOUT_MS = 20_000;
-const INJECT_ATTEMPTS = 6;
+const INJECT_ATTEMPTS = 10;
 
 /**
  * Runs a job. With `ask` false it never prompts: if the permission is
@@ -60,7 +68,12 @@ const INJECT_ATTEMPTS = 6;
  * (requesting needs a click). 'not-filled' leaves the destination tab open
  * so the person can paste the text, which the page offers to copy.
  */
-export async function runMigration(job: MigrateJob, api: MigrateApi, ask: boolean): Promise<MigrateResult> {
+export async function runMigration(
+  job: MigrateJob,
+  api: MigrateApi,
+  ask: boolean,
+  report: string[] = [],
+): Promise<MigrateResult> {
   const dest = destinationById(job.dest);
   const origins = dest?.origins;
   if (!dest || !origins?.length) return 'not-filled';
@@ -71,16 +84,39 @@ export async function runMigration(job: MigrateJob, api: MigrateApi, ask: boolea
   const tabId = await api.openTab(dest.newChatUrl);
   for (let attempt = 0; attempt < INJECT_ATTEMPTS; attempt++) {
     try {
-      return (await api.fill(tabId, dest, job.text)) ? 'filled' : 'not-filled';
-    } catch {
+      const res = await api.fill(tabId, dest, job.text);
+      report.push(`attempt ${attempt + 1}: ${res.ok ? 'ok' : 'box not filled'}`, ...res.log);
+      await tryBanner(api, tabId, report, !res.ok);
+      return res.ok ? 'filled' : 'not-filled';
+    } catch (e) {
       // Tab still loading or redirecting (Copilot hops domains).
+      report.push(`attempt ${attempt + 1} failed: ${e instanceof Error ? e.message : String(e)}`);
       await api.sleep(1000);
     }
   }
+  await tryBanner(api, tabId, report, true);
   return 'not-filled';
 }
 
+async function tryBanner(api: MigrateApi, tabId: number, report: string[], failed: boolean) {
+  if (!api.banner || !(failed || api.debug)) return;
+  try {
+    await api.banner(tabId, report.join('\n'));
+  } catch {
+    // The page may not be injectable; the migrate page still has the report.
+  }
+}
+
 export const extensionApi: MigrateApi = {
+  debug: !!import.meta.env.VITE_ENTROPIA_DEBUG,
+  async banner(tabId, text) {
+    await browser.scripting.executeScript({
+      target: { tabId },
+      world: 'MAIN',
+      func: showBanner,
+      args: [`Entropía ${browser.runtime.getManifest().version}\n${text}`],
+    });
+  },
   hasPermission: (origins) => browser.permissions.contains({ origins }),
   requestPermission: (origins) => browser.permissions.request({ origins }),
   async openTab(url) {
@@ -96,7 +132,11 @@ export const extensionApi: MigrateApi = {
       func: fillPrompt,
       args: [dest.selectors ?? [], text, FILL_TIMEOUT_MS],
     });
-    return res?.result === true;
+    const result = res?.result as FillReport | undefined;
+    // No result means the page went away while the script ran (Gemini
+    // redirects right after loading, which kills the frame): inject again.
+    if (!result) throw new Error('no result from the page (it navigated?)');
+    return result;
   },
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
 };

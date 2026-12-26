@@ -27,6 +27,12 @@ function showCopy(job: MigrateJob) {
   };
 }
 
+/** What happened, for the person to copy and send when a site misbehaves. */
+function showReport(report: string[], job: MigrateJob) {
+  const el = $('report');
+  el.textContent = `Entropía ${browser.runtime.getManifest().version} · ${job.dest} · ${job.text.length} chars\n${report.join('\n')}`;
+}
+
 async function main() {
   document.documentElement.lang = browser.i18n.getUILanguage();
   const id = location.hash.slice(1);
@@ -42,12 +48,19 @@ async function main() {
   const run = async (ask: boolean) => {
     $('allow').hidden = true;
     $('status').textContent = t('migrateOpening', name);
-    const result = await runMigration(job, extensionApi, ask);
+    const report: string[] = [];
+    const result = await runMigration(job, extensionApi, ask, report);
+    showReport(report, job);
     if (result === 'filled') {
       await dropMigrationJob(id);
-      await closeSelf();
+      // Debug builds keep the page (and its report) open.
+      if (import.meta.env.VITE_ENTROPIA_DEBUG) {
+        $('status').textContent = 'filled (debug build: this page stays open)';
+        ($('reportBox') as HTMLDetailsElement).open = true;
+      } else await closeSelf();
       return;
     }
+    ($('reportBox') as HTMLDetailsElement).open = true;
     if (result === 'needs-permission' || result === 'denied') {
       $('status').textContent = t(result === 'denied' ? 'migrateDenied' : 'migrateNeedsPermission', name);
       const allow = $('allow') as HTMLButtonElement;

@@ -10,9 +10,21 @@
  * or the box was replaced. A page navigation kills this script; the caller
  * then injects it again.
  *
- * Returns true when the box held the text for the whole watch.
+ * Returns whether the box held the text for the whole watch, plus a short
+ * report of what it saw (shown on the migration page when something fails,
+ * since the real sites can't be inspected from here).
  */
-export async function fillPrompt(selectors: string[], text: string, timeoutMs: number): Promise<boolean> {
+export async function fillPrompt(
+  selectors: string[],
+  text: string,
+  timeoutMs: number,
+): Promise<{ ok: boolean; log: string[] }> {
+  const log: string[] = [];
+  const note = (m: string) => log.push(`${Math.round(performance.now())}ms ${m}`);
+  const describe = (el: Element) => {
+    const h = el as HTMLElement;
+    return `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}.${String(el.className).slice(0, 40)} role=${el.getAttribute('role')} aria=${el.getAttribute('aria-label')} ce=${el.getAttribute('contenteditable')} rects=${h.getClientRects().length}`;
+  };
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
   const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
   const find = (): HTMLElement | null => {
@@ -20,7 +32,12 @@ export async function fillPrompt(selectors: string[], text: string, timeoutMs: n
       const el = Array.from(document.querySelectorAll<HTMLElement>(sel)).find(visible);
       if (el) return el;
     }
-    return null;
+    // Last resort when the site changed its markup: the only visible
+    // message-like box on the page.
+    const generic = Array.from(
+      document.querySelectorAll<HTMLElement>('[contenteditable="true"][role="textbox"], textarea'),
+    ).filter(visible);
+    return generic.length === 1 ? generic[0]! : null;
   };
   const current = (box: HTMLElement) =>
     ('value' in box ? (box as HTMLTextAreaElement).value : box.innerText) ?? '';
@@ -49,27 +66,66 @@ export async function fillPrompt(selectors: string[], text: string, timeoutMs: n
     return current(box).trim() !== '';
   };
 
+  note(`start ${location.href} ready=${document.readyState}`);
   const deadline = Date.now() + timeoutMs;
+  let lastNoBox = 0;
   while (Date.now() < deadline) {
     const box = find();
     if (!box) {
+      if (Date.now() - lastNoBox > 4000) {
+        lastNoBox = Date.now();
+        const all = Array.from(document.querySelectorAll('[contenteditable],textarea,[role="textbox"]')).slice(0, 6);
+        note(`no box yet; candidates: ${all.map(describe).join(' | ') || 'none'}`);
+      }
       await sleep(250);
       continue;
     }
+    note(`box ${describe(box)}`);
     if (!(await fillOnce(box))) {
+      note(`filled but empty (len=${current(box).length})`);
       await sleep(500);
       continue;
     }
+    note(`filled len=${current(box).length}`);
     // Watch: the text must still be there, in a box still on the page.
     let stable = true;
     for (let i = 0; i < 12; i++) {
       await sleep(250);
       if (!box.isConnected || current(box).trim() === '') {
         stable = false;
+        note(`lost: connected=${box.isConnected} len=${current(box).length}`);
         break;
       }
     }
-    if (stable) return true;
+    if (stable) {
+      note(`stable len=${current(box).length}`);
+      return { ok: true, log };
+    }
   }
-  return false;
+  note('gave up');
+  return { ok: false, log };
+}
+
+/**
+ * Shows a report on top of the destination page itself, where the person is
+ * looking. Injected like fillPrompt, so it is self-contained.
+ */
+export function showBanner(text: string): void {
+  document.getElementById('entropia-report')?.remove();
+  const box = document.createElement('div');
+  box.id = 'entropia-report';
+  box.style.cssText =
+    'position:fixed;top:8px;left:8px;right:8px;z-index:2147483647;max-height:45vh;overflow:auto;background:#fff;color:#000;border:2px solid #c0392b;border-radius:8px;padding:8px;font:12px/1.4 monospace;white-space:pre-wrap;word-break:break-all';
+  const pre = document.createElement('div');
+  pre.textContent = text;
+  const copy = document.createElement('button');
+  copy.textContent = 'Copy report';
+  copy.style.cssText = 'margin-right:8px;padding:4px 8px';
+  copy.onclick = () => void navigator.clipboard.writeText(text).then(() => (copy.textContent = 'Copied'));
+  const close = document.createElement('button');
+  close.textContent = 'Close';
+  close.style.cssText = 'padding:4px 8px';
+  close.onclick = () => box.remove();
+  box.append(copy, close, pre);
+  document.documentElement.append(box);
 }

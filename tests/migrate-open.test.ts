@@ -13,7 +13,7 @@ function fakeApi(over: Partial<MigrateApi> = {}): MigrateApi & { opened: string[
       opened.push(url);
       return 7;
     },
-    fill: async () => true,
+    fill: async () => ({ ok: true, log: [] }),
     sleep: async () => {},
     ...over,
   };
@@ -33,6 +33,25 @@ describe('destinations', () => {
     expect(destinationById('claude')!.origins).toBeUndefined();
     expect(destinationById('chatgpt')!.origins).toBeUndefined();
     expect(DESTINATIONS.map((d) => d.id)).toContain('grok');
+  });
+});
+
+describe('report banner', () => {
+  const job = { dest: 'gemini', text: 'hello' };
+  it('shows on a failure, and on success only in debug builds', async () => {
+    const banner = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner, fill: async () => ({ ok: false, log: ['x'] }) }), false);
+    expect(banner).toHaveBeenCalledTimes(1);
+    const quiet = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner: quiet }), false);
+    expect(quiet).not.toHaveBeenCalled();
+    const debug = vi.fn(async () => {});
+    await runMigration(job, fakeApi({ banner: debug, debug: true }), false);
+    expect(debug).toHaveBeenCalledTimes(1);
+  });
+  it('a banner that cannot be shown does not break the migration', async () => {
+    const api = fakeApi({ debug: true, banner: async () => { throw new Error('no access'); } });
+    expect(await runMigration(job, api, false)).toBe('filled');
   });
 });
 
@@ -70,7 +89,7 @@ describe('runMigration', () => {
     const api = fakeApi({
       fill: async () => {
         if (++calls < 3) throw new Error('Cannot access contents of the page');
-        return true;
+        return { ok: true, log: [] };
       },
     });
     expect(await runMigration(job, api, false)).toBe('filled');
@@ -78,11 +97,11 @@ describe('runMigration', () => {
   });
 
   it('reports not-filled when the box never shows up or injection keeps failing', async () => {
-    expect(await runMigration(job, fakeApi({ fill: async () => false }), false)).toBe('not-filled');
+    expect(await runMigration(job, fakeApi({ fill: async () => ({ ok: false, log: [] }) }), false)).toBe('not-filled');
     const failing = vi.fn(async () => {
       throw new Error('nope');
     });
     expect(await runMigration(job, fakeApi({ fill: failing }), false)).toBe('not-filled');
-    expect(failing).toHaveBeenCalledTimes(6);
+    expect(failing).toHaveBeenCalledTimes(10);
   });
 });
