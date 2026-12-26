@@ -35,5 +35,7 @@ export interface PlatformAdapter {
    * so a saved chat cannot be exported unless it is the one that is open.
    */
   readsOpenChatOnly?: boolean;
+  /** True once the open chat's messages are on the page (for platforms that read the page). */
+  isChatLoaded?(doc: Document): boolean;
   fetchConversation(externalId: string): Promise<Conversation>;
 }
