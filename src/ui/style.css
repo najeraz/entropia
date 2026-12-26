@@ -9,6 +9,8 @@
   --hover: #2c2c2c;
   --accent: #d97757;
   --danger: #ef6b6b;
+  /* Dark scrollbars and form controls inside the dark panel. */
+  color-scheme: dark;
 }
 
 button {
@@ -88,12 +90,28 @@ button {
 .panel-body {
   flex: 1;
   overflow: auto;
+  scrollbar-color: var(--border) transparent;
   padding: 12px;
 }
 
 .empty {
   margin: 0;
   color: var(--muted);
+}
+
+/* Shown only after a fresh install, until the first chat is saved. Soft orange
+   at rest; while a chat is dragged it dims so the "+" and the folders stand out. */
+.start-hint {
+  margin: 18px 0 6px;
+  text-align: center;
+  font-size: 0.9em;
+  color: var(--accent);
+  opacity: 0.85;
+  transition: opacity 0.15s;
+}
+
+.start-hint.dimmed {
+  opacity: 0.3;
 }
 
 .tree,
@@ -130,6 +148,11 @@ button {
   cursor: pointer;
 }
 
+/* While dragging: only the marker of each folder that accepts the drop. */
+.row.can-drop .twisty {
+  color: var(--accent);
+}
+
 .twisty:disabled {
   cursor: default;
 }
@@ -148,7 +171,8 @@ button {
 }
 
 .row:hover .actions,
-.row:focus-within .actions {
+.row:has(:focus-visible) .actions,
+.row:has(.chat-action[aria-expanded="true"]) .actions {
   visibility: visible;
 }
 
@@ -252,7 +276,7 @@ button {
 }
 
 .chats li:hover .chat-action,
-.chats li:focus-within .chat-action,
+.chats li:has(:focus-visible) .chat-action,
 .chats .chat-action[aria-expanded="true"] {
   visibility: visible;
 }
@@ -313,6 +337,30 @@ button {
 }
 
 .drop-target {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  background: var(--hover);
+}
+
+/* While a chat is dragged, only the "+" of "+ New folder" turns orange (like
+   the marker of the folders that accept the chat); the dashed outline of
+   .drop-target shows when the pointer is over the button, as on folders. */
+.panel-header button .plus {
+  /* Fixed box, so the bolder "+" while dragging does not move the text. */
+  display: inline-block;
+  width: 0.8em;
+  line-height: 1;
+  text-align: center;
+}
+
+.panel-header button.drop-hint .plus {
+  color: var(--accent);
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 0.7;
+}
+
+button.drop-hint.drop-target {
   outline: 1px dashed var(--accent);
   outline-offset: -1px;
   background: var(--hover);
@@ -400,7 +448,20 @@ button {
 }
 
 .export {
+  flex-wrap: wrap;
   margin-top: 6px;
+}
+
+.export .long-chat {
+  flex: 1;
+  width: auto;
+  margin-bottom: 0;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.export .light {
+  margin-top: 0;
 }
 
 .chats .export-menu {
@@ -467,16 +528,52 @@ button {
   z-index: 1;
 }
 
-.backup {
+/* Folder backup lives in the header's "more" menu. */
+/* The toast is positioned against the panel, so .backup itself is not. */
+.more-wrap {
+  position: relative;
+}
+
+.more-button {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.more-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  flex-direction: column;
+  min-width: 190px;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+.more-menu .menu-item {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-menu .menu-item:hover {
+  background: var(--hover);
 }
 
 /* Temporary notice over the bottom of the panel; click to close it early. */
 .toast {
   position: absolute;
+  z-index: 5;
   right: 8px;
   bottom: 8px;
   left: 8px;
@@ -510,6 +607,11 @@ button {
 
 .long-chat:disabled {
   cursor: default;
+}
+
+.long-chat.idle .long-chat-text {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .long-chat-text {
@@ -569,12 +671,15 @@ button {
   border-radius: 0 8px 8px 0;
 }
 
-.split-main.accent,
-.split-arrow.accent {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1a1a1a;
-  font-weight: 600;
+/* Same button for every chat; a long chat only tints its border. */
+.split-main.level-yellow,
+.split-arrow.level-yellow {
+  border-color: #f0b429;
+}
+
+.split-main.level-red,
+.split-arrow.level-red {
+  border-color: #e03131;
 }
 
 .split-main:disabled {
@@ -718,4 +823,48 @@ button {
 .help .hint {
   margin: 0 0 4px;
   color: var(--muted);
+}
+
+/* "⋯" menu of a saved chat. Fixed to the viewport so the scrolling tree cannot clip it. */
+.chat-menu-wrap {
+  display: inline-flex;
+}
+
+.chats .chat-action[aria-expanded="true"] {
+  visibility: visible;
+}
+
+.chat-menu {
+  position: fixed;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 220px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+.chat-menu .menu-item {
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.chat-menu .menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chat-menu .menu-note {
+  margin: 0;
+  padding: 0 8px 4px;
+  font-size: 11px;
+  white-space: normal;
+}
+
+.chat-menu .danger-item {
+  color: var(--danger);
 }

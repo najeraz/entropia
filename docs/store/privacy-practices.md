@@ -15,6 +15,7 @@ Entropía organizes the user's AI chats on claude.ai and chatgpt.com: it adds a 
 
 Manifest: `permissions: ["storage", "scripting"]`,
 `host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*"]`,
+`activeTab` is also declared (version 0.10.0, no install warning).
 `optional_host_permissions`: Gemini, Copilot and Grok (see below).
 
 **storage**
@@ -46,7 +47,9 @@ as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
 ```text
 scripting: used only after the user picks Gemini, Copilot or Grok as the place to continue a chat, to put the text they chose (a copy of their previous chat) in the message box of the new chat on that site. It never sends the message and reads nothing from the site.
 
-Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
+activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini. Entropía reads nothing else from it.
+
+Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Use Entropía on Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
 ```
 
 ## Remote code

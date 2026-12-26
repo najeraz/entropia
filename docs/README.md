@@ -15,6 +15,7 @@ each feature does and how it works inside.
 | Search saved chats by title | KAN-14 | Done (v0.4.0) | [search.md](features/search.md) |
 | Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
 | ChatGPT support, with folders shared across platforms | KAN-19 | Done (v0.6.0) | [chatgpt.md](features/chatgpt.md) |
+| Gemini support, with folders shared across platforms | n/a | In progress (v0.10.0) | [gemini.md](features/gemini.md) |
 | Migrate chat: carry a chat into a new one (Claude, ChatGPT, Gemini, Copilot, Grok) | KAN-39 | Done (v0.8.8, in testing for the store) | [migrate-chat.md](features/migrate-chat.md) |
 | Landing page (static site in `site/`) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
 | Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.4) | [long-chat-light.md](features/long-chat-light.md) |

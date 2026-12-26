@@ -46,3 +46,12 @@ never touched.
 ## Known limitations and next steps
 
 The guide text is short on purpose; longer guides live on the website.
+
+## Panel layout (0.9.1)
+
+Three independent reviews of the 0.8.8 panel agreed that the chat-actions block at the bottom took most of the height and left the folder tree cramped. So:
+
+- The bottom block is two rows shorter: the long-chat light shares a row with the export buttons.
+- "Export folders" and "Import folders" (JSON) moved to a "more actions" menu (⋯) in the header.
+- The migrate button looks the same for every chat; a long chat only tints its border (amber, red).
+- "Measure size" is underlined until measured, and its tooltip gives the thresholds (about 100K and 200K tokens).

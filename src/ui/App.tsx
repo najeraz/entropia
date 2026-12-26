@@ -13,11 +13,14 @@
  * labeled with its name and open in a new tab.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type PendingExport, savePending, takePending } from "../lib/pending-export";
 import type { ChatItem, EntropiaData, Folder, Id } from "@/lib/model";
 import type { ChatRef } from "@/lib/tree";
 import type { ChatTracker } from "@/lib/chat-tracker";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
+import { browser } from "#imports";
+import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -59,6 +62,7 @@ import {
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onTogglePanel } from "@/lib/toolbar";
 import { panelOpenItem } from "@/lib/panel-state";
+import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
   backupFileName,
@@ -104,6 +108,7 @@ type Editing =
 
 type ExportState =
   | { status: "idle" }
+  | { status: "opening" }
   | { status: "busy" }
   | { status: "partial" }
   | { status: "error"; message: string };
@@ -115,38 +120,74 @@ interface Exporter {
     externalId: string,
     format: ExportFormat,
     fallbackTitle?: string,
+    savedUrl?: string,
   ) => Promise<void>;
+  /** Exports a chat this page has already opened (see `pending-export`). */
+  runPending: (p: PendingExport) => Promise<void>;
 }
 
 function useExporter(adapter: PlatformAdapter): Exporter {
   const [state, setState] = useState<ExportState>({ status: "idle" });
+  const read = async (
+    externalId: string,
+    format: ExportFormat,
+    fallbackTitle?: string,
+  ) => {
+    setState({ status: "busy" });
+    try {
+      const fetched = await adapter.fetchConversation(externalId);
+      const conv = {
+        ...fetched,
+        title: fetched.title || fallbackTitle || "",
+      };
+      if (format === "markdown") {
+        const labels = exportLabels(conv);
+        download(
+          fileName(conv.title || labels.untitled, "md"),
+          toMarkdown(conv, labels),
+        );
+      } else {
+        await requestPrint(conv);
+      }
+      setState(conv.partial ? { status: "partial" } : { status: "idle" });
+    } catch (e) {
+      setState({
+        status: "error",
+        message: e instanceof Error ? e.message : String(e),
+      });
+    }
+  };
   return {
     state,
-    run: async (externalId, format, fallbackTitle) => {
-      if (state.status === "busy") return;
-      setState({ status: "busy" });
-      try {
-        const fetched = await adapter.fetchConversation(externalId);
-        const conv = {
-          ...fetched,
-          title: fetched.title || fallbackTitle || "",
-        };
-        if (format === "markdown") {
-          const labels = exportLabels(conv);
-          download(
-            fileName(conv.title || labels.untitled, "md"),
-            toMarkdown(conv, labels),
-          );
-        } else {
-          await requestPrint(conv);
-        }
-        setState(conv.partial ? { status: "partial" } : { status: "idle" });
-      } catch (e) {
-        setState({
-          status: "error",
-          message: e instanceof Error ? e.message : String(e),
+    run: async (externalId, format, fallbackTitle, savedUrl) => {
+      if (state.status === "busy" || state.status === "opening") return;
+      const open = adapter.chatIdFromUrl(new URL(location.href));
+      if (adapter.readsOpenChatOnly && open !== externalId) {
+        // The chat can only be read while it is open: open it, and the page
+        // that loads picks the request up once.
+        setState({ status: "opening" });
+        savePending({
+          platform: adapter.id,
+          externalId,
+          format,
+          title: fallbackTitle ?? "",
         });
+        location.href = adapter.openUrl?.(savedUrl ?? adapter.chatUrl(externalId)) ?? adapter.chatUrl(externalId);
+        return;
       }
+      await read(externalId, format, fallbackTitle);
+    },
+    runPending: async (p) => {
+      setState({ status: "opening" });
+      // Wait for the chat to show up on the page (up to 20 s).
+      for (let i = 0; i < 40; i++) {
+        if (!adapter.isChatLoaded || adapter.isChatLoaded(document)) {
+          await read(p.externalId, p.format, p.title);
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      setState({ status: "error", message: "the chat did not load" });
     },
   };
 }
@@ -156,22 +197,26 @@ function ExportButtons({
   exporter,
   externalId,
   fallbackTitle,
+  savedUrl,
   onDone,
 }: {
   exporter: Exporter;
   externalId: string;
   fallbackTitle?: string;
+  savedUrl?: string;
   onDone?: () => void;
 }) {
-  const busy = exporter.state.status === "busy";
+  const busy =
+    exporter.state.status === "busy" || exporter.state.status === "opening";
   const go = (format: ExportFormat) =>
-    exporter.run(externalId, format, fallbackTitle).then(() => onDone?.());
+    exporter.run(externalId, format, fallbackTitle, savedUrl).then(() => onDone?.());
   return (
     <>
       <button
         type="button"
         class="small"
         disabled={busy}
+        title={t("exportChat")}
         onClick={() => go("markdown")}
       >
         {t("exportMarkdown")}
@@ -180,12 +225,23 @@ function ExportButtons({
         type="button"
         class="small"
         disabled={busy}
+        title={t("exportChat")}
         onClick={() => go("pdf")}
       >
         {t("exportPdf")}
       </button>
     </>
   );
+}
+
+/** Can this saved chat be exported from the page that is open? */
+function canExportHere(
+  chat: ChatItem,
+  adapter: PlatformAdapter,
+  _chatId?: string | null,
+): boolean {
+  // Chats that can only be read while open (Gemini) are opened first.
+  return chat.platform === adapter.id;
 }
 
 /** Platform name for a chat that isn't from the current page. */
@@ -204,6 +260,12 @@ function PlatformBadge({
     </span>
   );
 }
+
+/** Where a saved chat opens from this page. */
+const chatHref = (chat: ChatItem, adapter: PlatformAdapter) =>
+  chat.platform === adapter.id && adapter.openUrl
+    ? adapter.openUrl(chat.url)
+    : chat.url;
 
 /** Link to a saved chat: chats from another platform open in a new tab. */
 function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
@@ -269,6 +331,12 @@ function NameInput({
 }
 
 /**
+ * Pseudo-target for the "+ New folder" button: dropping a chat there creates a
+ * folder holding it. Never a real folder id.
+ */
+const NEW_FOLDER = "@new-folder";
+
+/**
  * Drag and drop state and handlers. The dragged reference lives here, not in
  * dataTransfer, because the browser does not let dragover read it. Chats
  * dragged from the site's own chat list are accepted too: they are recognised
@@ -280,6 +348,8 @@ interface Dnd {
   over: Id | null | undefined;
   sourceProps: (ref: DragRef, label: string) => Record<string, unknown>;
   targetProps: (target: Id | null) => Record<string, unknown>;
+  /** Drag and drop handlers of the "+ New folder" button. */
+  newFolderProps: Record<string, unknown>;
   /** Clears the highlight (the pointer left the panel). */
   clearOver: () => void;
   /** Starts or ends a drag that did not start in the panel. */
@@ -307,7 +377,8 @@ function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
 
 function useDnd(
   data: EntropiaData | null,
-  onDropped: (target: Id | null) => void,
+  /** `created`: the target is a folder made by the drop (to name it). */
+  onDropped: (target: Id | null, created: boolean) => void,
 ): Dnd {
   const [dragging, setDragging] = useState<DragRef | null>(null);
   const [over, setOver] = useState<Id | null | undefined>(undefined);
@@ -319,7 +390,21 @@ function useDnd(
     ref: DragRef,
     target: Id | null | undefined,
   ): target is Id | null =>
-    target !== undefined && !!data && canDrop(data, ref, target);
+    target !== undefined &&
+    !!data &&
+    (target === NEW_FOLDER
+      ? ref.kind === "chat" || ref.kind === "item"
+      : canDrop(data, ref, target));
+  /** Applies the drop; on the new-folder button it makes the folder first. */
+  const run = (ref: DragRef, target: Id | null) => {
+    let created: Id | null = null;
+    return update((d) => {
+      if (target !== NEW_FOLDER) return drop(d, ref, target);
+      const [withFolder, folder] = createFolder(d, t("newFolder"), null);
+      created = folder.id;
+      return drop(withFolder, ref, folder.id);
+    }).then(() => onDropped(created ?? target, created !== null));
+  };
   return {
     dragging,
     over,
@@ -329,8 +414,7 @@ function useDnd(
       setOver(accepts(ref, target) ? target : undefined),
     dropOn: (ref, target) => {
       end();
-      if (accepts(ref, target))
-        update((d) => drop(d, ref, target)).then(() => onDropped(target));
+      if (accepts(ref, target)) run(ref, target);
     },
     sourceProps: (ref, label) => ({
       draggable: true,
@@ -345,6 +429,29 @@ function useDnd(
       },
       onDragEnd: end,
     }),
+    newFolderProps: {
+      "data-drop-new": "",
+      onDragOver: (e: DragEvent) => {
+        const dt = e.dataTransfer;
+        const unknownLink = !dragging && !!dt && hasLink([...dt.types]);
+        if (dragging ? !accepts(dragging, NEW_FOLDER) : !unknownLink) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (dt) {
+          const internal = dragging?.kind === "item";
+          dt.dropEffect = internal ? "move" : dropEffectFor(dt.effectAllowed);
+        }
+        setOver(NEW_FOLDER);
+      },
+      onDragLeave: () => setOver((o) => (o === NEW_FOLDER ? undefined : o)),
+      onDrop: (e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const ref = dragging ?? chatFromTransfer(e.dataTransfer);
+        end();
+        if (ref && accepts(ref, NEW_FOLDER)) run(ref, NEW_FOLDER);
+      },
+    },
     targetProps: (target) => ({
       // Lets the pointer drag find the folder under the pointer.
       "data-drop-folder": target ?? "",
@@ -377,8 +484,7 @@ function useDnd(
         e.stopPropagation();
         const ref = dragging ?? chatFromTransfer(e.dataTransfer);
         end();
-        if (ref)
-          update((d) => drop(d, ref, target)).then(() => onDropped(target));
+        if (ref) run(ref, target);
       },
     }),
   };
@@ -483,6 +589,7 @@ function useSiteChatDrag(
       const root = shadow();
       if (!root) return undefined;
       const insideHere = (el: Element | null) => inside(el, x, y);
+      if (insideHere(root.querySelector("[data-drop-new]"))) return NEW_FOLDER;
       if (insideHere(root.querySelector("button.toggle"))) {
         openPanel();
         return undefined;
@@ -644,6 +751,8 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const rowClass = [
     "row",
     dnd.over === folder.id && "drop-target",
+    // Folders that accept what is being dragged light up their marker.
+    dnd.dragging && canDrop(data, dnd.dragging, folder.id) && "can-drop",
     isDragged && "dragging",
   ]
     .filter(Boolean)
@@ -679,36 +788,26 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
             {folder.name}
           </span>
           <span class="actions">
-            <button
-              type="button"
-              class="icon"
-              title={t("newSubfolder")}
-              aria-label={t("newSubfolder")}
-              onClick={() => {
-                if (!isOpen) p.toggle(folder.id);
-                setEditing({ kind: "create", parentId: folder.id });
-              }}
-            >
-              +
-            </button>
-            <button
-              type="button"
-              class="icon"
-              title={t("rename")}
-              aria-label={t("rename")}
-              onClick={() => setEditing({ kind: "rename", id: folder.id })}
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              class="icon danger"
-              title={t("delete")}
-              aria-label={t("delete")}
-              onClick={() => setEditing({ kind: "delete", id: folder.id })}
-            >
-              🗑
-            </button>
+            <RowMenu
+              actions={[
+                {
+                  label: t("newSubfolder"),
+                  onSelect: () => {
+                    if (!isOpen) p.toggle(folder.id);
+                    setEditing({ kind: "create", parentId: folder.id });
+                  },
+                },
+                {
+                  label: t("rename"),
+                  onSelect: () => setEditing({ kind: "rename", id: folder.id }),
+                },
+                {
+                  label: t("delete"),
+                  danger: true,
+                  onSelect: () => setEditing({ kind: "delete", id: folder.id }),
+                },
+              ]}
+            />
           </span>
         </div>
       )}
@@ -759,7 +858,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   )}
                 >
                   <a
-                    href={c.url}
+                    href={chatHref(c, p.adapter)}
                     title={c.title || c.url}
                     draggable={false}
                     {...chatLinkProps(c, p.adapter)}
@@ -767,46 +866,36 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  {p.features.export && (
-                    <button
-                      type="button"
-                      class="icon chat-action"
-                      // A chat can only be read from its own platform.
-                      disabled={c.platform !== p.adapter.id}
-                      title={
-                        c.platform === p.adapter.id
-                          ? t("exportChat")
-                          : t(
-                              "exportOnOtherPlatform",
-                              platforms[c.platform]?.name ?? c.platform,
-                            )
-                      }
-                      aria-label={t("exportChat")}
-                      aria-expanded={
-                        editing?.kind === "export" && editing.id === c.id
-                      }
-                      onClick={() =>
-                        setEditing(
-                          editing?.kind === "export" && editing.id === c.id
-                            ? null
-                            : { kind: "export", id: c.id },
-                        )
-                      }
-                    >
-                      ⤓
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    class="icon chat-action"
-                    title={t("removeFromFolder")}
-                    aria-label={t("removeFromFolder")}
-                    onClick={() =>
-                      update((d) => unassignChat(d, c.platform, c.externalId))
-                    }
-                  >
-                    ×
-                  </button>
+                  <RowMenu
+                    actions={[
+                      ...(p.features.export
+                        ? [
+                            {
+                              label: t("chatMenuExport"),
+                              disabled: !canExportHere(c, p.adapter, p.chatId),
+                              note: t(
+                                "exportOnOtherPlatform",
+                                platforms[c.platform]?.name ?? c.platform,
+                              ),
+                              onSelect: () =>
+                                setEditing(
+                                  editing?.kind === "export" &&
+                                    editing.id === c.id
+                                    ? null
+                                    : { kind: "export", id: c.id },
+                                ),
+                            },
+                          ]
+                        : []),
+                      {
+                        label: t("removeFromFolder"),
+                        onSelect: () =>
+                          update((d) =>
+                            unassignChat(d, c.platform, c.externalId),
+                          ),
+                      },
+                    ]}
+                  />
                 </li>,
                 p.features.export &&
                   editing?.kind === "export" &&
@@ -817,6 +906,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                         exporter={p.exporter}
                         externalId={c.externalId}
                         fallbackTitle={c.title}
+                        savedUrl={c.url}
                         onDone={() => setEditing(null)}
                       />
                     </li>
@@ -833,6 +923,104 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         </>
       )}
     </li>
+  );
+}
+
+/** One entry of a "⋯" menu. */
+interface MenuAction {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+  /** Why it is disabled. */
+  note?: string;
+  danger?: boolean;
+}
+
+/**
+ * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
+ * the scrolling tree can neither clip nor squash it.
+ */
+function RowMenu({ actions }: { actions: MenuAction[] }) {
+  const [pos, setPos] = useState<{
+    right: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
+  const open = pos !== null;
+  // Layout effect: the listeners are live as soon as the menu is on screen.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const close = () => setPos(null);
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      close();
+    };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    // The menu is anchored to the row: let go of it when anything scrolls.
+    document.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+      document.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  const toggle = (e: MouseEvent) => {
+    if (open) return setPos(null);
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    // Open upwards when there is no room below (e.g. the last row of the list).
+    setPos(
+      window.innerHeight - r.bottom < 110
+        ? { right, bottom: window.innerHeight - r.top + 2 }
+        : { right, top: r.bottom + 2 },
+    );
+  };
+  return (
+    <span class="chat-menu-wrap" ref={root}>
+      <button
+        type="button"
+        class="icon chat-action"
+        title={t("chatActions")}
+        aria-label={t("chatActions")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+      >
+        ⋯
+      </button>
+      {pos && (
+        <div class="chat-menu" role="menu" style={pos}>
+          {actions.map((a) => [
+            <button
+              key={a.label}
+              type="button"
+              role="menuitem"
+              class={a.danger ? "menu-item danger-item" : "menu-item"}
+              disabled={a.disabled}
+              onClick={() => {
+                setPos(null);
+                a.onSelect();
+              }}
+            >
+              {a.label}
+            </button>,
+            a.disabled && a.note && (
+              <p key={`${a.label}-note`} class="menu-note">
+                {a.note}
+              </p>
+            ),
+          ])}
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -898,7 +1086,7 @@ function SearchResults({
           class={isCurrent(c, adapter, chatId) ? "current" : undefined}
         >
           <a
-            href={c.url}
+            href={chatHref(c, adapter)}
             title={c.title || c.url}
             {...chatLinkProps(c, adapter)}
           >
@@ -933,16 +1121,20 @@ function CurrentChat({
   features: Features;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
-  const [pageTitle, setPageTitle] = useState(() =>
-    adapter.currentTitle(document),
-  );
+  // Kept with the chat it was read for: for a moment after a switch the state
+  // still holds the previous chat's title, which must not be written on the new one.
+  const [read, setRead] = useState(() => ({
+    chatId,
+    title: adapter.currentTitle(document),
+  }));
   useEffect(() => {
     const timer = setInterval(
-      () => setPageTitle(adapter.currentTitle(document)),
+      () => setRead({ chatId, title: adapter.currentTitle(document) }),
       1000,
     );
     return () => clearInterval(timer);
-  }, [adapter]);
+  }, [adapter, chatId]);
+  const pageTitle = read.chatId === chatId ? read.title : null;
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
   // The platform sets or changes the title after creating the chat: keep the
   // saved one up to date to show it in the tree.
@@ -960,15 +1152,6 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t("currentChat")} <strong>{title}</strong>
       </div>
-      {/* Only where the size can be measured (Claude); ChatGPT has no light yet. */}
-      {features.longChat && adapter.messageSelector && (
-        <LongChatLight
-          adapter={adapter}
-          chatId={chatId}
-          startedHere={startedHere}
-          onLevel={setLevel}
-        />
-      )}
       <label class="assign">
         {t("chatFolder")}
         <select
@@ -1000,14 +1183,24 @@ function CurrentChat({
           ))}
         </select>
       </label>
-      {features.export && (
+      {/* The light (only where the size can be measured: Claude) and export share a row. */}
+      {(features.export || (features.longChat && adapter.messageSelector)) && (
         <div class="export">
-          <span>{t("exportLabel")}</span>
-          <ExportButtons
-            exporter={exporter}
-            externalId={chatId}
-            fallbackTitle={title}
-          />
+          {features.longChat && adapter.messageSelector && (
+            <LongChatLight
+              adapter={adapter}
+              chatId={chatId}
+              startedHere={startedHere}
+              onLevel={setLevel}
+            />
+          )}
+          {features.export && (
+            <ExportButtons
+              exporter={exporter}
+              externalId={chatId}
+              fallbackTitle={title}
+            />
+          )}
         </div>
       )}
       {features.migrate && (
@@ -1217,7 +1410,7 @@ function LongChatLight({
   return (
     <button
       type="button"
-      class="long-chat"
+      class={level === "gray" ? "long-chat idle" : "long-chat"}
       title={DEBUG ? text : tip}
       data-detail={text}
       disabled={!selector || busy}
@@ -1240,6 +1433,8 @@ function ExportStatus({
   state: ExportState;
   adapter: PlatformAdapter;
 }) {
+  if (state.status === "opening")
+    return <p class="export-status">{t("exportOpening")}</p>;
   if (state.status === "busy")
     return <p class="export-status">{t("exporting")}</p>;
   if (state.status === "partial")
@@ -1259,6 +1454,15 @@ function ExportStatus({
  * import is always there so a backup can be restored into an empty install.
  */
 function BackupControls({ hasContent }: { hasContent: boolean }) {
+  // "Use on Gemini" shows on the other sites until Gemini has been allowed.
+  const [geminiOff, setGeminiOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "gemini.google.com") return;
+    browser.runtime
+      .sendMessage({ type: GEMINI_STATUS_MESSAGE })
+      .then((on) => setGeminiOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1279,11 +1483,14 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
       await update((d) => (result = mergeBackup(d, incoming)).data);
       const r = result!;
       setMsg({
-        text: t("importDone", [
-          String(r.addedFolders),
-          String(r.addedItems),
-          String(r.skippedItems),
-        ]),
+        text:
+          r.addedFolders === 0 && r.addedItems === 0
+            ? t("importNothing")
+            : t("importDone", [
+                String(r.addedFolders),
+                String(r.addedItems),
+                String(r.skippedItems),
+              ]),
         error: false,
       });
     } catch (e) {
@@ -1294,20 +1501,79 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
       setMsg({ text: t(key), error: true });
     }
   };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget))
+        setMenuOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [menuOpen]);
   return (
     <div class="backup">
-      {hasContent && (
-        <button type="button" class="small" onClick={exportJson}>
-          {t("backupExport")}
+      <div class="more-wrap" ref={root}>
+        <button
+          type="button"
+          class="icon more-button"
+          aria-label={t("moreActions")}
+          title={t("moreActions")}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          ⋯
         </button>
-      )}
-      <button
-        type="button"
-        class="small"
-        onClick={() => input.current?.click()}
-      >
-        {t("backupImport")}
-      </button>
+        {menuOpen && (
+          <div class="more-menu" role="menu">
+            {hasContent && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void exportJson();
+                }}
+              >
+                {t("backupExport")}
+              </button>
+            )}
+            <button
+              type="button"
+              role="menuitem"
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
+                input.current?.click();
+              }}
+            >
+              {t("backupImport")}
+            </button>
+            {geminiOff && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
+                }}
+              >
+                {t("geminiMenu")}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       <input
         ref={input}
         type="file"
@@ -1407,6 +1673,14 @@ export function App({
   }
   const data = useData();
   const exporter = useExporter(adapter);
+  // An export that was waiting for this chat to open (Gemini): run it once.
+  const pendingChecked = useRef(false);
+  useEffect(() => {
+    if (pendingChecked.current) return;
+    pendingChecked.current = true;
+    const p = takePending(adapter.id, chatId);
+    if (p) void exporter.runPending(p);
+  }, []);
   // A chat carried over from another site: fill its message box, open the panel.
   const [arrival, copyArrival, dismissArrival] = useArrival(
     adapter,
@@ -1414,11 +1688,33 @@ export function App({
     () => setOpen(true),
   );
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
+  // Start hint: only while the data is exactly what the install wrote; any
+  // change (save, import, create, rename, delete, move) removes it for good.
+  const [startHint, setStartHint] = useState(false);
+  const [startSeed, setStartSeed] = useState<string | null | undefined>(
+    undefined,
+  );
+  useEffect(() => {
+    startHintItem.getValue().then(setStartHint);
+    startSeedItem.getValue().then(setStartSeed);
+    return startHintItem.watch((v) => setStartHint(!!v));
+  }, []);
+  const hintApplies =
+    data !== null && startSeed !== undefined && startHintApplies(data, startSeed);
+  useEffect(() => {
+    if (startHint && data !== null && startSeed !== undefined && !hintApplies)
+      void startHintItem.setValue(false);
+  }, [startHint, hintApplies, data === null, startSeed]);
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // Dropping into a collapsed folder expands it to show the result.
-  const dnd = useDnd(data, (target) => {
-    if (target !== null && collapsed.has(target)) toggle(target);
+  const dnd = useDnd(data, (target, created) => {
+    if (created && target !== null) {
+      // Name the new folder right away; leaving it empty keeps the temporary name.
+      setQuery("");
+      setHelpOpen(false);
+      setEditing({ kind: "rename", id: target });
+    } else if (target !== null && collapsed.has(target)) toggle(target);
   });
   useEffect(() => onTogglePanel(() => setOpen((o) => !o)), []);
   const toggleButton = useRef<HTMLButtonElement>(null);
@@ -1476,15 +1772,34 @@ export function App({
             <h1>{t("extName")}</h1>
             <button
               type="button"
-              class="small"
+              class={[
+                "small",
+                // A chat is being dragged: this button takes it into a new folder.
+                (dnd.dragging?.kind === "chat" ||
+                  dnd.dragging?.kind === "item") &&
+                  "drop-hint",
+                dnd.over === NEW_FOLDER && "drop-target",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              {...dnd.newFolderProps}
               onClick={() => {
                 setQuery("");
                 setHelpOpen(false);
                 setEditing({ kind: "create", parentId: null });
               }}
             >
-              + {t("newFolder")}
+              <span class="plus">+</span> {t("newFolder")}
             </button>
+            {features.backup && (
+              <BackupControls
+                hasContent={
+                  !!data &&
+                  (Object.keys(data.folders).length > 0 ||
+                    Object.keys(data.items).length > 0)
+                }
+              />
+            )}
             <button
               type="button"
               class="icon help-button"
@@ -1556,6 +1871,17 @@ export function App({
                 features={features}
               />
             )}
+            {!helpOpen && startHint && hintApplies && !searching && (
+              <p
+                class={
+                  dnd.dragging?.kind === "chat"
+                    ? "start-hint dimmed"
+                    : "start-hint"
+                }
+              >
+                {t("startHint")}
+              </p>
+            )}
             {!helpOpen && showRootZone && !searching && (
               <div
                 class={
@@ -1584,15 +1910,6 @@ export function App({
                 copy={copyArrival}
                 dismiss={dismissArrival}
               />
-              {features.backup && (
-                <BackupControls
-                  hasContent={
-                    !!data &&
-                    (Object.keys(data.folders).length > 0 ||
-                      Object.keys(data.items).length > 0)
-                  }
-                />
-              )}
             </footer>
           )}
         </section>

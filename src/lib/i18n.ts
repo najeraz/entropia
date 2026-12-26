@@ -72,6 +72,8 @@ export type MessageKey =
   | 'longChatOtherBranch'
   | 'migrateButton'
   | 'migrateButtonBig'
+  | 'moreActions'
+  | 'importNothing'
   | 'migrateMenu'
   | 'migrateTo'
   | 'migrateThisSite'
@@ -127,7 +129,22 @@ export type MessageKey =
   | 'featureMigrateDesc'
   | 'featureBackup'
   | 'featureBackupDesc'
-  | 'helpMore';
+  | 'helpMore'
+  | 'chatActions'
+  | 'exportOpening'
+  | 'chatMenuExport'
+  | 'geminiMenu'
+  | 'popupSearch'
+  | 'popupNoChats'
+  | 'openClaude'
+  | 'openChatgpt'
+  | 'openGemini'
+  | 'enableGemini'
+  | 'geminiTitle'
+  | 'geminiAsk'
+  | 'geminiAllow'
+  | 'geminiDenied'
+  | 'startHint';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

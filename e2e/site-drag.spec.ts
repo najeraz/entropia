@@ -88,6 +88,51 @@ for (const site of [
       expect(page.url()).toBe(site.origin + "/");
     });
 
+    test("marks the new-folder button while dragging and drops into a new folder", async () => {
+      const newBtn = page.locator("button[data-drop-new]");
+      await dragTo(
+        page,
+        await center(page, "#chat"),
+        await center(page, ".panel .row"),
+      );
+      // Faint hint on the button; the folder under the pointer is the only
+      // other marked one.
+      await expect(newBtn).toHaveClass(/drop-hint/);
+      await expect(newBtn).toHaveText(/New folder/);
+      await expect(newBtn.locator(".plus")).toHaveCSS(
+        "color",
+        /rgb\(2\d\d, 1\d\d, \d+\)|rgb/,
+      );
+      // The pointer is on a folder now; start from the empty area to check
+      // that folders announce themselves before being hovered.
+      await page.mouse.move(10, 10, { steps: 5 });
+      await expect(folderRow(page, "Work")).toHaveClass(/can-drop/);
+      const width = (await newBtn.boundingBox())!.width;
+      if (process.env.SHOT)
+        await page.screenshot({
+          path: `${process.env.SHOT}-${site.title}-hint.png`,
+        });
+      await expect(newBtn).not.toHaveClass(/drop-target/);
+      // Leaving the folder removes its preview row and the panel shifts, so
+      // read the button's position again before moving onto it.
+      const to = await center(page, ".panel-header .small");
+      await page.mouse.move(to.x, to.y, { steps: 8 });
+      await expect(newBtn).toHaveClass(/drop-target/);
+      expect((await newBtn.boundingBox())!.width).toBeCloseTo(width, 0);
+      if (process.env.SHOT)
+        await page.screenshot({
+          path: `${process.env.SHOT}-${site.title}-over.png`,
+        });
+      await page.mouse.up();
+
+      // New folder holding the chat, name selected for typing over.
+      await expect(savedChats(page)).toHaveText([site.chatTitle]);
+      await page.keyboard.type("Ideas");
+      await page.keyboard.press("Enter");
+      await expect(folderRow(page, "Ideas")).toBeVisible();
+      await expect(newBtn).not.toHaveClass(/drop-hint/);
+    });
+
     test("shows the site preview again after leaving the folder", async () => {
       const folder = await center(page, ".panel .row");
       await dragTo(page, await center(page, "#chat"), folder);
@@ -199,14 +244,19 @@ test("accepts a native HTML5 drag of a chat link", async () => {
 test("shows the JSON export once there is a folder or a chat; import is always there", async () => {
   await start("https://claude.ai", "Claude", claudePage, "/");
   await openPanel(page);
-  const exportBtn = page.locator(".backup button", {
+  // The backup actions live in the header's "more" menu.
+  const menu = page.locator(".backup .more-button");
+  const exportBtn = page.locator(".more-menu button", {
     hasText: /export|exportar/i,
   });
-  const importBtn = page.locator(".backup button", { hasText: /import/i });
+  const importBtn = page.locator(".more-menu button", { hasText: /import/i });
+  await menu.click();
   await expect(importBtn).toBeVisible();
   await expect(exportBtn).toHaveCount(0);
+  await menu.click();
   // Folders without chats are worth backing up too.
   await createFolder(page, "Work");
+  await menu.click();
   await expect(exportBtn).toBeVisible();
   await expect(importBtn).toBeVisible();
 });
@@ -221,6 +271,8 @@ test("the import result is a toast that closes by itself", async () => {
   });
   const toast = page.locator(".toast");
   await expect(toast).toBeVisible();
+  // It spans the panel, not the narrow menu button it comes from.
+  expect((await toast.boundingBox())!.width).toBeGreaterThan(200);
   await expect(page.locator(".backup .export-status")).toHaveCount(0);
   await toast.click();
   await expect(toast).toHaveCount(0);

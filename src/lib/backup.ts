@@ -72,7 +72,7 @@ function cleanItem(v: unknown): Item | null {
   };
   if (v.kind === 'chat') {
     if (!str(v.externalId) || !v.externalId || !isHttp(v.url)) return null;
-    if (v.platform !== 'claude' && v.platform !== 'chatgpt') return null;
+    if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini') return null;
     return { ...base, kind: 'chat', platform: v.platform as PlatformId, externalId: v.externalId, url: v.url };
   }
   if (v.kind === 'link') return isHttp(v.url) ? { ...base, kind: 'link', url: v.url } : null;
@@ -147,7 +147,10 @@ export function mergeBackup(current: EntropiaData, incoming: EntropiaData): Merg
     Object.values(items).flatMap((i) => (i.kind === 'chat' ? [`${i.platform}:${i.externalId}`] : [])),
   );
   for (const i of Object.values(incoming.items)) {
-    if (items[i.id]) continue;
+    if (items[i.id]) {
+      skippedItems++; // the same item is already saved
+      continue;
+    }
     if (i.kind === 'chat') {
       const key = `${i.platform}:${i.externalId}`;
       if (saved.has(key)) {
