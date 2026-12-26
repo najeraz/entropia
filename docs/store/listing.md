@@ -65,7 +65,7 @@ PRIVATE BY DESIGN
 
 Available in English and Spanish.
 
-Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic or OpenAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI.
+Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Google, Microsoft or xAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI; Gemini is a trademark of Google; Copilot is a trademark of Microsoft; Grok is a trademark of xAI.
 
 Privacy policy: https://najeraz.github.io/entropia/privacy
 Source code and issues: https://github.com/najeraz/entropia
@@ -104,7 +104,7 @@ PRIVADA POR DISEÑO
 
 Disponible en español e inglés.
 
-Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic ni por OpenAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI.
+Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic, OpenAI, Google, Microsoft ni xAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI; Gemini es una marca de Google; Copilot es una marca de Microsoft; Grok es una marca de xAI.
 
 Política de privacidad: https://najeraz.github.io/entropia/privacy
 Código fuente e incidencias: https://github.com/najeraz/entropia
