@@ -29,6 +29,10 @@ To show your folders, Entropía saves in your browser's local extension storage
 - For each chat you put in a folder: its title, its address (URL), the site it
   belongs to (Claude or ChatGPT) and when it was added.
 
+- **Migrating a chat.** When you carry a chat to a new one, the text is kept
+  in the same storage for at most five minutes, until the new tab picks it
+  up, and is deleted then. It is never sent anywhere by Entropía.
+
 This data never leaves your device. It is not synced to your Google account and
 is not sent to the developer or to anyone else. You can delete it at any time
 by removing the extension.
@@ -65,6 +69,12 @@ messages and does not read any other site.
 - Access to `https://claude.ai/*` and `https://chatgpt.com/*`: to show the
   Entropía panel on those sites, detect the open chat and export it when you
   ask.
+- Optional access to `https://gemini.google.com/*`,
+  `https://copilot.microsoft.com/*`, `https://copilot.com/*` and
+  `https://grok.com/*`: asked only when you choose that site as the place to
+  continue a chat, and used only to put the text you chose in its message box.
+  Entropía never presses send. Declining it does not affect anything else.
+- `scripting`: to put that text in the message box of the site you chose.
 
 ### Children
 
@@ -103,6 +113,10 @@ extensiones de tu navegador (`chrome.storage.local`):
 - Por cada chat que pones en una carpeta: su título, su dirección (URL), el
   sitio al que pertenece (Claude o ChatGPT) y cuándo se añadió.
 
+- **Migrar un chat.** Cuando llevas un chat a uno nuevo, el texto se guarda en
+  el mismo almacenamiento como máximo cinco minutos, hasta que la pestaña nueva
+  lo recoge, y entonces se borra. Entropía nunca lo envía a ningún lado.
+
 Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
 Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando
 quieras quitando la extensión.
@@ -140,6 +154,12 @@ mensajes y no lee ningún otro sitio web.
 - Acceso a `https://claude.ai/*` y `https://chatgpt.com/*`: para mostrar el
   panel de Entropía en esos sitios, detectar el chat abierto y exportarlo
   cuando lo pides.
+- Acceso opcional a `https://gemini.google.com/*`,
+  `https://copilot.microsoft.com/*`, `https://copilot.com/*` y
+  `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
+  chat, y se usa únicamente para dejar el texto que elegiste en su caja de
+  mensaje. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
+- `scripting`: para dejar ese texto en la caja de mensaje del sitio elegido.
 
 ### Menores
 

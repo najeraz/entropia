@@ -10,12 +10,12 @@ import { join, resolve } from 'node:path';
 
 const EXTENSION = resolve('.output/chrome-mv3');
 
-export async function launch(): Promise<BrowserContext> {
+export async function launch(extraArgs: string[] = []): Promise<BrowserContext> {
   return chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     // The new headless mode ('chromium' channel) is the one that loads extensions.
     channel: 'chromium',
     headless: true,
-    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`],
+    args: [`--disable-extensions-except=${EXTENSION}`, `--load-extension=${EXTENSION}`, ...extraArgs],
   });
 }
 
@@ -64,4 +64,35 @@ export async function center(page: Page, selector: string) {
   const box = await page.locator(selector).first().boundingBox();
   if (!box) throw new Error(`no box for ${selector}`);
   return { x: box.x + Math.min(box.width / 2, 40), y: box.y + box.height / 2 };
+}
+
+/**
+ * A tab opened by the extension's background is created before Playwright can
+ * route it, so its first load would reach the real site. Launch with those
+ * hosts pointed at a closed port: that load fails (no content script runs on
+ * an error page) and `openedTab` then loads the same URL through the local copy.
+ */
+export const launchOffline = (...hosts: string[]) =>
+  launch([`--host-resolver-rules=${hosts.map((h) => `MAP ${h} 127.0.0.1:9`).join(', ')}`]);
+
+/** Waits for the extension to open a tab whose URL matches, and loads it through the routes. */
+export async function openedTab(context: BrowserContext, match: RegExp): Promise<Page> {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent('serviceworker'));
+  let url = '';
+  await expect
+    .poll(async () => {
+      const urls: string[] = await worker.evaluate(async () => {
+        const chrome = (globalThis as unknown as {
+          chrome: { tabs: { query: (q: object) => Promise<{ url?: string; pendingUrl?: string }[]> } };
+        }).chrome;
+        const tabs = await chrome.tabs.query({});
+        return tabs.flatMap((t) => [t.pendingUrl ?? '', t.url ?? '']);
+      });
+      url = urls.find((u) => match.test(u)) ?? '';
+      return url;
+    })
+    .not.toBe('');
+  const page = await context.newPage();
+  await page.goto(url);
+  return page;
 }

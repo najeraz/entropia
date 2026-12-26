@@ -1,7 +1,7 @@
 # Long-chat light
 
 - **Jira:** KAN-33 (usage lights epic)
-- **Version:** 0.7.4
+- **Version:** 0.8.0
 - **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
 
 ## What it does
@@ -30,6 +30,14 @@ start a new one before it gets expensive.
 It never reads the chat by itself: the full read happens only on a click,
 because Anthropic's terms restrict automated access. Nothing is stored or sent
 anywhere. Session and weekly usage are not included.
+
+## What is shown
+
+Only the light and one word (Measure, Short, Long, Very long). The tooltip says
+what it means and, when gray, that a click measures it. The figures (tokens,
+messages) show only in the debugging build (`VITE_ENTROPIA_DEBUG=1`) and in the
+button's `data-detail` attribute, which the tests read. The button next to it
+(see [migrate-chat.md](migrate-chat.md)) changes emphasis with the colour.
 
 ## How to use it
 

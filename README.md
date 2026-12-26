@@ -27,12 +27,15 @@ untouched.
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
 | Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
+| Migrate chat to a new chat, in the same AI or another one | [migrate-chat.md](docs/features/migrate-chat.md) |
 | Landing page (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
 
 The final layout is being designed separately.
 
 ## Documentation
 
+- [Branches and testing in two stages](docs/branching.md): `develop`, CI and
+  when something may reach `main`.
 - [Privacy policy](docs/privacy.md): nothing leaves your browser.
 - [docs/store/](docs/store/README.md): Chrome Web Store listing, privacy
   answers, screenshots and how to publish.

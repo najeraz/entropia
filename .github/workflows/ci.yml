@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 jobs:
@@ -25,3 +25,12 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: E2E tests
         run: npm run e2e
+      - name: Build the zip to test (develop only)
+        if: github.ref == 'refs/heads/develop'
+        run: npm run zip
+      - name: Upload the zip (develop only)
+        if: github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: entropia-chrome-zip
+          path: .output/*-chrome.zip
