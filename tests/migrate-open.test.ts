@@ -13,7 +13,7 @@ function fakeApi(over: Partial<MigrateApi> = {}): MigrateApi & { opened: string[
       opened.push(url);
       return 7;
     },
-    fill: async () => true,
+    fill: async () => ({ ok: true, log: [] }),
     sleep: async () => {},
     ...over,
   };
@@ -70,7 +70,7 @@ describe('runMigration', () => {
     const api = fakeApi({
       fill: async () => {
         if (++calls < 3) throw new Error('Cannot access contents of the page');
-        return true;
+        return { ok: true, log: [] };
       },
     });
     expect(await runMigration(job, api, false)).toBe('filled');
@@ -78,7 +78,7 @@ describe('runMigration', () => {
   });
 
   it('reports not-filled when the box never shows up or injection keeps failing', async () => {
-    expect(await runMigration(job, fakeApi({ fill: async () => false }), false)).toBe('not-filled');
+    expect(await runMigration(job, fakeApi({ fill: async () => ({ ok: false, log: [] }) }), false)).toBe('not-filled');
     const failing = vi.fn(async () => {
       throw new Error('nope');
     });

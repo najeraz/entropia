@@ -13,7 +13,7 @@ import { launch, serve } from './helpers';
 /** Runs fillPrompt inside the page, as chrome.scripting does. */
 const fill = (page: Page, selectors: string[], text: string, timeout: number) =>
   page.evaluate(
-    ({ src, args }) => (new Function(`return ${src}`)() as (...a: unknown[]) => Promise<boolean>)(...args),
+    ({ src, args }) => (new Function(`return ${src}`)() as (...a: unknown[]) => Promise<{ ok: boolean }>)(...args).then((r) => r.ok),
     { src: fillPrompt.toString(), args: [selectors, text, timeout] },
   );
 
@@ -69,6 +69,8 @@ test('waits for a box that appears late, and gives up when there is none', async
   const late = fill(page, ['#box'], 'x', 3000);
   // The inserted editor has no paste handler: execCommand fallback fills it.
   expect(await late).toBe(true);
+  // Nothing like a message box on the page: it gives up.
+  await page.setContent('<p>no editor here</p>');
   expect(await fill(page, ['#nothing'], 'x', 500)).toBe(false);
   await page.close();
 });

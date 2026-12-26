@@ -17,6 +17,11 @@ import { browser, storage } from '#imports';
 import { type Destination, destinationById } from './destinations';
 import { fillPrompt } from './fill';
 
+export interface FillReport {
+  ok: boolean;
+  log: string[];
+}
+
 export interface MigrateJob {
   dest: string;
   text: string;
@@ -45,7 +50,7 @@ export interface MigrateApi {
   requestPermission(origins: string[]): Promise<boolean>;
   openTab(url: string): Promise<number>;
   /** Runs fillPrompt in the tab; rejects while the page is not injectable. */
-  fill(tabId: number, dest: Destination, text: string): Promise<boolean>;
+  fill(tabId: number, dest: Destination, text: string): Promise<FillReport>;
   sleep(ms: number): Promise<void>;
 }
 
@@ -60,7 +65,12 @@ const INJECT_ATTEMPTS = 6;
  * (requesting needs a click). 'not-filled' leaves the destination tab open
  * so the person can paste the text, which the page offers to copy.
  */
-export async function runMigration(job: MigrateJob, api: MigrateApi, ask: boolean): Promise<MigrateResult> {
+export async function runMigration(
+  job: MigrateJob,
+  api: MigrateApi,
+  ask: boolean,
+  report: string[] = [],
+): Promise<MigrateResult> {
   const dest = destinationById(job.dest);
   const origins = dest?.origins;
   if (!dest || !origins?.length) return 'not-filled';
@@ -71,9 +81,12 @@ export async function runMigration(job: MigrateJob, api: MigrateApi, ask: boolea
   const tabId = await api.openTab(dest.newChatUrl);
   for (let attempt = 0; attempt < INJECT_ATTEMPTS; attempt++) {
     try {
-      return (await api.fill(tabId, dest, job.text)) ? 'filled' : 'not-filled';
-    } catch {
+      const res = await api.fill(tabId, dest, job.text);
+      report.push(`attempt ${attempt + 1}: ${res.ok ? 'ok' : 'box not filled'}`, ...res.log);
+      return res.ok ? 'filled' : 'not-filled';
+    } catch (e) {
       // Tab still loading or redirecting (Copilot hops domains).
+      report.push(`attempt ${attempt + 1} failed: ${e instanceof Error ? e.message : String(e)}`);
       await api.sleep(1000);
     }
   }
@@ -96,7 +109,8 @@ export const extensionApi: MigrateApi = {
       func: fillPrompt,
       args: [dest.selectors ?? [], text, FILL_TIMEOUT_MS],
     });
-    return res?.result === true;
+    const result = res?.result as FillReport | undefined;
+    return result ?? { ok: false, log: ['no result from the page'] };
   },
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
 };
