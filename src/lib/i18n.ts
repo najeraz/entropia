@@ -73,6 +73,7 @@ export type MessageKey =
   | 'migrateButton'
   | 'migrateButtonBig'
   | 'moreActions'
+  | 'importNothing'
   | 'migrateMenu'
   | 'migrateTo'
   | 'migrateThisSite'

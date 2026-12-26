@@ -45,6 +45,7 @@
   "moreActions": {"message": "Más acciones"},
   "backupExport": {"message": "Exportar carpetas (JSON)"},
   "backupImport": {"message": "Importar carpetas (JSON)"},
+  "importNothing": {"message": "No hay nada nuevo que importar: todo eso ya está guardado."},
   "importDone": {"message": "Importadas $F$ carpetas y $C$ elementos. Omitidos $S$ ya guardados. No se cambió nada de lo existente.", "placeholders": {"f": {"content": "$1"}, "c": {"content": "$2"}, "s": {"content": "$3"}}},
   "importInvalid": {"message": "Ese archivo no es una copia de seguridad de Entropía."},
   "importNewer": {"message": "Esta copia viene de una versión más nueva de Entropía. Actualiza la extensión primero."},

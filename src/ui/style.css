@@ -9,6 +9,8 @@
   --hover: #2c2c2c;
   --accent: #d97757;
   --danger: #ef6b6b;
+  /* Dark scrollbars and form controls inside the dark panel. */
+  color-scheme: dark;
 }
 
 button {
@@ -88,6 +90,7 @@ button {
 .panel-body {
   flex: 1;
   overflow: auto;
+  scrollbar-color: var(--border) transparent;
   padding: 12px;
 }
 
@@ -481,7 +484,8 @@ button {
 }
 
 /* Folder backup lives in the header's "more" menu. */
-.backup {
+/* The toast is positioned against the panel, so .backup itself is not. */
+.more-wrap {
   position: relative;
 }
 
@@ -524,6 +528,7 @@ button {
 /* Temporary notice over the bottom of the panel; click to close it early. */
 .toast {
   position: absolute;
+  z-index: 5;
   right: 8px;
   bottom: 8px;
   left: 8px;

@@ -226,6 +226,8 @@ test("the import result is a toast that closes by itself", async () => {
   });
   const toast = page.locator(".toast");
   await expect(toast).toBeVisible();
+  // It spans the panel, not the narrow menu button it comes from.
+  expect((await toast.boundingBox())!.width).toBeGreaterThan(200);
   await expect(page.locator(".backup .export-status")).toHaveCount(0);
   await toast.click();
   await expect(toast).toHaveCount(0);

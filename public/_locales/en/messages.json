@@ -45,6 +45,7 @@
   "moreActions": {"message": "More actions"},
   "backupExport": {"message": "Export folders (JSON)"},
   "backupImport": {"message": "Import folders (JSON)"},
+  "importNothing": {"message": "Nothing new to import: all of it is already saved."},
   "importDone": {"message": "Imported $F$ folders and $C$ items. Skipped $S$ already saved. Nothing existing was changed.", "placeholders": {"f": {"content": "$1"}, "c": {"content": "$2"}, "s": {"content": "$3"}}},
   "importInvalid": {"message": "That file is not an Entropía backup."},
   "importNewer": {"message": "This backup comes from a newer version of Entropía. Update the extension first."},

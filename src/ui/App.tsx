@@ -1282,11 +1282,14 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
       await update((d) => (result = mergeBackup(d, incoming)).data);
       const r = result!;
       setMsg({
-        text: t("importDone", [
-          String(r.addedFolders),
-          String(r.addedItems),
-          String(r.skippedItems),
-        ]),
+        text:
+          r.addedFolders === 0 && r.addedItems === 0
+            ? t("importNothing")
+            : t("importDone", [
+                String(r.addedFolders),
+                String(r.addedItems),
+                String(r.skippedItems),
+              ]),
         error: false,
       });
     } catch (e) {
@@ -1315,46 +1318,48 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
     };
   }, [menuOpen]);
   return (
-    <div class="backup" ref={root}>
-      <button
-        type="button"
-        class="icon more-button"
-        aria-label={t("moreActions")}
-        title={t("moreActions")}
-        aria-haspopup="menu"
-        aria-expanded={menuOpen}
-        onClick={() => setMenuOpen((o) => !o)}
-      >
-        ⋯
-      </button>
-      {menuOpen && (
-        <div class="more-menu" role="menu">
-          {hasContent && (
+    <div class="backup">
+      <div class="more-wrap" ref={root}>
+        <button
+          type="button"
+          class="icon more-button"
+          aria-label={t("moreActions")}
+          title={t("moreActions")}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          onClick={() => setMenuOpen((o) => !o)}
+        >
+          ⋯
+        </button>
+        {menuOpen && (
+          <div class="more-menu" role="menu">
+            {hasContent && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  void exportJson();
+                }}
+              >
+                {t("backupExport")}
+              </button>
+            )}
             <button
               type="button"
               role="menuitem"
               class="menu-item"
               onClick={() => {
                 setMenuOpen(false);
-                void exportJson();
+                input.current?.click();
               }}
             >
-              {t("backupExport")}
+              {t("backupImport")}
             </button>
-          )}
-          <button
-            type="button"
-            role="menuitem"
-            class="menu-item"
-            onClick={() => {
-              setMenuOpen(false);
-              input.current?.click();
-            }}
-          >
-            {t("backupImport")}
-          </button>
-        </div>
-      )}
+          </div>
+        )}
+      </div>
       <input
         ref={input}
         type="file"
