@@ -8,7 +8,7 @@ import { browser } from '#imports';
 
 export const TOGGLE_PANEL_MESSAGE = 'entropia:toggle-panel';
 
-const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com']);
+const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com', 'gemini.google.com']);
 
 export function isSupportedUrl(url: string | undefined): boolean {
   if (!url) return false;

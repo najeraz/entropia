@@ -25,7 +25,7 @@ export async function serve(context: BrowserContext, origin: string, title: stri
     if (route.request().resourceType() !== 'document') return route.abort();
     return route.fulfill({
       contentType: 'text/html',
-      body: `<!doctype html><html><head><title>${title}</title></head><body>${body}</body></html>`,
+      body: `<!doctype html><html><head><meta charset="utf-8"><title>${title}</title></head><body>${body}</body></html>`,
     });
   });
 }

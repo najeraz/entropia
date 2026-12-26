@@ -101,9 +101,9 @@ test('fills again when the site wipes the box while it finishes starting (signed
 });
 
 test('the report banner shows on the destination page and can be copied', async () => {
-  await serve(context, 'https://gemini.google.com', 'Gemini', '<p>hi</p>');
+  await serve(context, 'https://grok.com', 'Grok', '<p>hi</p>');
   const page = await context.newPage();
-  await page.goto('https://gemini.google.com/app');
+  await page.goto('https://grok.com/');
   await page.evaluate(
     ({ src, text }) => (new Function(`return ${src}`)() as (t: string) => void)(text),
     { src: showBanner.toString(), text: 'Entropía 0.8.3\nattempt 1: ok' },
@@ -143,14 +143,14 @@ test('migrate page asks for the permission instead of opening the site', async (
   let [sw] = context.serviceWorkers();
   sw ??= await context.waitForEvent('serviceworker');
   const id = new URL(sw.url()).host;
-  await sw.evaluate(() => (globalThis as any).chrome.storage.session.set({ 'migrate:job1': { dest: 'gemini', text: 'resumen del chat' } }));
+  await sw.evaluate(() => (globalThis as any).chrome.storage.session.set({ 'migrate:job1': { dest: 'copilot', text: 'resumen del chat' } }));
   const page = await context.newPage();
   await page.goto(`chrome-extension://${id}/migrate.html#job1`);
   await expect(page.locator('#allow')).toBeVisible();
-  await expect(page.locator('#allow')).toContainText('Gemini');
+  await expect(page.locator('#allow')).toContainText('Copilot');
   await expect(page.locator('#copy')).toBeVisible();
   // Nothing was opened.
-  expect(context.pages().filter((p) => p.url().includes('gemini'))).toHaveLength(0);
+  expect(context.pages().filter((p) => p.url().includes('copilot'))).toHaveLength(0);
   await page.close();
 });
 

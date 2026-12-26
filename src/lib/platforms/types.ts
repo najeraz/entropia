@@ -2,7 +2,7 @@
 import type { PlatformId } from '../model';
 import type { Conversation } from '../conversation';
 
-/** What each platform (Claude, ChatGPT) must be able to resolve. */
+/** What each platform (Claude, ChatGPT, Gemini) must be able to resolve. */
 export interface PlatformAdapter {
   id: PlatformId;
   /** Platform name as displayed (a brand: not translated). */
@@ -25,5 +25,10 @@ export interface PlatformAdapter {
    * session the person already has open on the site; nothing goes to third
    * parties.
    */
+  /**
+   * True when the chat can only be read from the page that shows it (no API),
+   * so a saved chat cannot be exported unless it is the one that is open.
+   */
+  readsOpenChatOnly?: boolean;
   fetchConversation(externalId: string): Promise<Conversation>;
 }

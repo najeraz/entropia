@@ -190,6 +190,16 @@ function ExportButtons({
   );
 }
 
+/** Can this saved chat be exported from the page that is open? */
+function canExportHere(
+  chat: ChatItem,
+  adapter: PlatformAdapter,
+  chatId: string | null,
+): boolean {
+  if (chat.platform !== adapter.id) return false;
+  return !adapter.readsOpenChatOnly || chat.externalId === chatId;
+}
+
 /** Platform name for a chat that isn't from the current page. */
 function PlatformBadge({
   chat,
@@ -820,10 +830,11 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     <button
                       type="button"
                       class="icon chat-action"
-                      // A chat can only be read from its own platform.
-                      disabled={c.platform !== p.adapter.id}
+                      // A chat can only be read from its own platform (and
+                      // on Gemini, only while it is the chat that is open).
+                      disabled={!canExportHere(c, p.adapter, p.chatId)}
                       title={
-                        c.platform === p.adapter.id
+                        canExportHere(c, p.adapter, p.chatId)
                           ? t("exportChat")
                           : t(
                               "exportOnOtherPlatform",
