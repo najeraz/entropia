@@ -60,7 +60,7 @@ export interface MigrateApi {
 export type MigrateResult = 'filled' | 'needs-permission' | 'denied' | 'not-filled';
 
 const FILL_TIMEOUT_MS = 20_000;
-const INJECT_ATTEMPTS = 6;
+const INJECT_ATTEMPTS = 10;
 
 /**
  * Runs a job. With `ask` false it never prompts: if the permission is
@@ -133,7 +133,10 @@ export const extensionApi: MigrateApi = {
       args: [dest.selectors ?? [], text, FILL_TIMEOUT_MS],
     });
     const result = res?.result as FillReport | undefined;
-    return result ?? { ok: false, log: ['no result from the page'] };
+    // No result means the page went away while the script ran (Gemini
+    // redirects right after loading, which kills the frame): inject again.
+    if (!result) throw new Error('no result from the page (it navigated?)');
+    return result;
   },
   sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
 };

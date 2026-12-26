@@ -102,6 +102,6 @@ describe('runMigration', () => {
       throw new Error('nope');
     });
     expect(await runMigration(job, fakeApi({ fill: failing }), false)).toBe('not-filled');
-    expect(failing).toHaveBeenCalledTimes(6);
+    expect(failing).toHaveBeenCalledTimes(10);
   });
 });
