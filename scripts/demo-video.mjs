@@ -14,7 +14,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ID, TEXT, mockPage } from './store-assets.mjs';
+import { ID, TEXT, longConversation, mockPage } from './store-assets.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(import.meta.dirname, '..');
@@ -36,7 +36,12 @@ const ctx = await chromium.launchPersistentContext(profile, {
 });
 const pause = (ms) => new Promise((r) => setTimeout(r, ms));
 try {
-  await ctx.route('https://claude.ai/**', (route) => route.fulfill({
+  await ctx.route('https://claude.ai/**', (route) => route.request().url().includes('/api/')
+    ? route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(route.request().url().includes('/chat_conversations/') ? longConversation(tx.openClaude) : [{ uuid: 'org-1' }]),
+    })
+    : route.fulfill({
     contentType: 'text/html',
     body: mockPage({ title: `${tx.openClaude} - Claude`, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }),
   }));
@@ -86,10 +91,22 @@ try {
   await pause(2000);
   await page.locator('input.search-input').fill('');
   await pause(800);
+  // A long chat: measure it, then carry it to a new chat on another site.
+  await click('.long-chat');
+  await page.locator('.long-chat[data-detail*="~"]').waitFor();
+  await pause(2500);
+  await click('.migrate .split-arrow');
+  await page.locator('.migrate .menu').waitFor();
+  await pause(2500);
+  await click('.migrate .menu [role="menuitemradio"]:has-text("ChatGPT")');
+  await pause(1500);
+  await click('.migrate .split-arrow');
+  await pause(800);
   // The same folders on the other site.
   await page.goto(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
   await pause(1500);
-  await click('button.toggle');
+  // The panel remembers it was open: only press the button when it is closed.
+  if (!(await page.locator('section.panel').count())) await click('button.toggle');
   await page.locator('section.panel').waitFor();
   await pause(1500);
   await drag('aside a[data-chat="0"]', `.panel .row:has-text("${tx.folders.work}")`);

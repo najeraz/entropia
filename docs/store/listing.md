@@ -14,7 +14,7 @@ dashboard, in English (default locale) and Spanish. The images are in
 | Language | English (default); add Spanish as a second listing language |
 | Store icon (128x128) | [`public/icon/128.png`](https://github.com/najeraz/entropia/blob/main/public/icon/128.png) |
 | Small promo tile (440x280) | [`assets/promo-tile-440x280-en.png`](assets/promo-tile-440x280-en.png) / [`-es`](assets/promo-tile-440x280-es.png) |
-| Screenshots (1280x800) | `assets/screenshot-{1,2,3,4}-{en,es}.png` |
+| Screenshots (1280x800) | `assets/screenshot-{1,2,3,4,5}-{en,es}.png` |
 | Homepage URL | <https://github.com/najeraz/entropia> (or the landing page, KAN-25) |
 | Support URL | <https://github.com/najeraz/entropia/issues> |
 | Promo video (optional) | YouTube link; see [Demo video](#demo-video) |
@@ -110,7 +110,8 @@ Código fuente e incidencias: https://github.com/najeraz/entropia
 ## Demo video
 
 Optional promo video: the store takes a YouTube link, so upload
-`entropia-demo.mp4` (about 40 s, no audio) to YouTube as *Unlisted* or
+`entropia-demo.mp4` (English) or `entropia-demo-es.mp4` (Spanish; about 40 s, no audio) to YouTube as *Unlisted* or
 *Public* and paste the link in the **Promo video** field. Regenerate it with
-`npm run build && node scripts/demo-video.mjs`; it films the real extension on
-the same mock pages as the screenshots.
+`npm run build && node scripts/demo-video.mjs [en|es]`; it films the real extension on
+the same mock pages as the screenshots, including the long-chat light and the
+migrate menu.

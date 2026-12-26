@@ -84,6 +84,24 @@ export const TEXT = {
   },
 };
 
+/**
+ * A long linear conversation in the shape of claude.ai's API (about 420,000
+ * characters, so the long-chat light reads yellow). Served to the mock page
+ * when the person measures the chat; the text itself is never shown.
+ */
+export function longConversation(title) {
+  const root = '00000000-0000-4000-8000-000000000000';
+  const filler = 'Notes on the quarter: revenue, hiring and the roadmap, discussed in detail. '.repeat(70);
+  const messages = Array.from({ length: 80 }, (_, i) => ({
+    uuid: `m${i}`,
+    parent_message_uuid: i === 0 ? root : `m${i - 1}`,
+    sender: i % 2 === 0 ? 'human' : 'assistant',
+    created_at: new Date(Date.UTC(2026, 11, 1, 10, i)).toISOString(),
+    content: [{ type: 'text', text: filler.slice(0, 5200 + (i % 5) * 40) }],
+  }));
+  return { name: title, current_leaf_message_uuid: 'm79', chat_messages: messages };
+}
+
 export function seedData(tx) {
   const now = Date.now();
   const f = (id, name, parentId, order) => ({ id, name, parentId, order, createdAt: now, updatedAt: now });
@@ -189,7 +207,12 @@ async function shoot(lang) {
 
     const claudeTitles = tx.chats.claude;
     const gptTitles = tx.chats.chatgpt;
-    await ctx.route('https://claude.ai/**', (route) => route.fulfill({
+    await ctx.route('https://claude.ai/**', (route) => route.request().url().includes('/api/')
+      ? route.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify(route.request().url().includes('/chat_conversations/') ? longConversation(tx.openClaude) : [{ uuid: 'org-1' }]),
+      })
+      : route.fulfill({
       contentType: 'text/html',
       body: mockPage({ title: `${tx.openClaude} - Claude`, site: 'claude.ai', accent: '#d97757', sidebar: claudeTitles, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }),
     }));
@@ -201,7 +224,10 @@ async function shoot(lang) {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     const open = async (url) => {
       await page.goto(url);
-      await page.locator('button.toggle').click();
+      // The panel remembers it was open, so only press the button when it is closed.
+      await page.locator('button.toggle').waitFor();
+      await page.waitForTimeout(600);
+      if (!(await page.locator('section.panel').count())) await page.locator('button.toggle').click();
       await page.locator('section.panel').waitFor();
       await page.waitForTimeout(300);
     };
@@ -210,24 +236,29 @@ async function shoot(lang) {
     // 1. Folders on claude.ai, with the open chat in a folder.
     await open(`https://claude.ai/chat/${ID.claude[0]}`);
     await shot(1);
-    // 2. Search across saved chats.
-    await page.locator('input.search-input').fill(tx.query);
-    await page.waitForTimeout(300);
+    // 2. Long chat measured: yellow light and the button to continue in a new chat.
+    await page.locator('.long-chat').click();
+    await page.locator('.long-chat[data-detail*="~"]').waitFor();
+    await page.waitForTimeout(500);
     await shot(2);
-    // 3. Same folders on chatgpt.com, export menu open on the current chat.
-    await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
+    // 3. The migrate menu: where to continue and what to take along.
+    await page.locator('.migrate .split-arrow').click();
+    await page.locator('.migrate .menu').waitFor();
+    await page.waitForTimeout(500);
     await shot(3);
-    // 4. Dragging a chat from the site's own sidebar onto a folder.
-    await page.goto(`https://claude.ai/chat/${ID.claude[0]}`);
-    await page.locator('button.toggle').click();
-    await page.locator('section.panel').waitFor();
+    await page.locator('.migrate .split-arrow').click();
+    // 4. Same folders on chatgpt.com, with the current chat's actions.
+    await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
+    await shot(4);
+    // 5. Dragging a chat from the site's own sidebar onto a folder.
+    await open(`https://claude.ai/chat/${ID.claude[0]}`);
     const from = await page.locator('aside a[data-chat="1"]').boundingBox();
     const to = await page.locator('.panel .row', { hasText: tx.folders.research }).first().boundingBox();
     await page.mouse.move(from.x + 60, from.y + from.height / 2);
     await page.mouse.down();
     await page.mouse.move(to.x + 60, to.y + to.height / 2, { steps: 25 });
     await page.waitForTimeout(400);
-    await shot(4);
+    await shot(5);
     await page.mouse.up();
   } finally {
     await ctx.close();

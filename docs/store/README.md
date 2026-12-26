@@ -10,7 +10,7 @@ Everything needed to publish Entropía on the Chrome Web Store.
 | [privacy-practices.md](privacy-practices.md) | Single purpose, permission justifications, remote code and data usage answers |
 | [publishing.md](publishing.md) | Step by step: developer account, upload, listing, review |
 | [../privacy.md](../privacy.md) | Privacy policy (English and Spanish), served by GitHub Pages |
-| [assets/](assets/) | Screenshots (1280x800, four per language) and small promo tile (440x280), English and Spanish |
+| [assets/](assets/) | Screenshots (1280x800, five per language) and small promo tile (440x280), English and Spanish |
 
 ## Regenerating the images
 
