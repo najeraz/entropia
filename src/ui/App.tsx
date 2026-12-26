@@ -829,47 +829,24 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  {p.features.export && (
-                    <button
-                      type="button"
-                      class="icon chat-action"
-                      // A chat can only be read from its own platform (and
-                      // on Gemini, only while it is the chat that is open).
-                      disabled={!canExportHere(c, p.adapter, p.chatId)}
-                      title={
-                        canExportHere(c, p.adapter, p.chatId)
-                          ? t("exportChat")
-                          : t(
-                              "exportOnOtherPlatform",
-                              platforms[c.platform]?.name ?? c.platform,
-                            )
-                      }
-                      aria-label={t("exportChat")}
-                      aria-expanded={
+                  <ChatMenu
+                    exportAllowed={p.features.export}
+                    exportable={canExportHere(c, p.adapter, p.chatId)}
+                    exportBlockedReason={t(
+                      "exportOnOtherPlatform",
+                      platforms[c.platform]?.name ?? c.platform,
+                    )}
+                    onExport={() =>
+                      setEditing(
                         editing?.kind === "export" && editing.id === c.id
-                      }
-                      onClick={() =>
-                        setEditing(
-                          editing?.kind === "export" && editing.id === c.id
-                            ? null
-                            : { kind: "export", id: c.id },
-                        )
-                      }
-                    >
-                      ⤓
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    class="icon chat-action"
-                    title={t("removeFromFolder")}
-                    aria-label={t("removeFromFolder")}
-                    onClick={() =>
+                          ? null
+                          : { kind: "export", id: c.id },
+                      )
+                    }
+                    onRemove={() =>
                       update((d) => unassignChat(d, c.platform, c.externalId))
                     }
-                  >
-                    ×
-                  </button>
+                  />
                 </li>,
                 p.features.export &&
                   editing?.kind === "export" &&
@@ -896,6 +873,113 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         </>
       )}
     </li>
+  );
+}
+
+/**
+ * "⋯" menu of a saved chat: export, or take it out of the folder. The menu is
+ * fixed to the viewport so the scrolling tree can neither clip nor squash it.
+ */
+function ChatMenu({
+  exportAllowed,
+  exportable,
+  exportBlockedReason,
+  onExport,
+  onRemove,
+}: {
+  exportAllowed: boolean;
+  exportable: boolean;
+  exportBlockedReason: string;
+  onExport: () => void;
+  onRemove: () => void;
+}) {
+  const [pos, setPos] = useState<{
+    right: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
+  const open = pos !== null;
+  useEffect(() => {
+    if (!open) return;
+    const close = () => setPos(null);
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      close();
+    };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    // The menu is anchored to the row: let go of it when anything scrolls.
+    document.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+      document.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  const toggle = (e: MouseEvent) => {
+    if (open) return setPos(null);
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    // Open upwards when there is no room below (e.g. the last chat of the list).
+    setPos(
+      window.innerHeight - r.bottom < 110
+        ? { right, bottom: window.innerHeight - r.top + 2 }
+        : { right, top: r.bottom + 2 },
+    );
+  };
+  return (
+    <span class="chat-menu-wrap" ref={root}>
+      <button
+        type="button"
+        class="icon chat-action"
+        title={t("chatActions")}
+        aria-label={t("chatActions")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+      >
+        ⋯
+      </button>
+      {pos && (
+        <div class="chat-menu" role="menu" style={pos}>
+          {exportAllowed && (
+            <button
+              type="button"
+              role="menuitem"
+              class="menu-item"
+              disabled={!exportable}
+              onClick={() => {
+                setPos(null);
+                onExport();
+              }}
+            >
+              {t("chatMenuExport")}
+            </button>
+          )}
+          {exportAllowed && !exportable && (
+            <p class="menu-note">{exportBlockedReason}</p>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            class="menu-item"
+            onClick={() => {
+              setPos(null);
+              onRemove();
+            }}
+          >
+            {t("removeFromFolder")}
+          </button>
+        </div>
+      )}
+    </span>
   );
 }
 

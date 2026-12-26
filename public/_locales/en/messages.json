@@ -129,5 +129,7 @@
   "geminiDenied": {"message": "Permission was not given, so Gemini stays as it was. You can try again."},
   "starterFolder": {"message": "My first folder"},
   "starterSubfolder": {"message": "One inside another"},
-  "startHint": {"message": "Drag a chat or create a folder"}
+  "startHint": {"message": "Drag a chat or create a folder"},
+  "chatActions": {"message": "Chat actions"},
+  "chatMenuExport": {"message": "Export"}
 }

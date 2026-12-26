@@ -130,11 +130,13 @@ export type MessageKey =
   | 'featureBackup'
   | 'featureBackupDesc'
   | 'helpMore'
+  | 'chatActions'
+  | 'chatMenuExport'
   | 'geminiMenu'
   | 'geminiTitle'
   | 'geminiAsk'
   | 'geminiAllow'
-  | 'geminiDenied';
+  | 'geminiDenied'
   | 'startHint';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {

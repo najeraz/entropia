@@ -129,5 +129,7 @@
   "geminiDenied": {"message": "No diste el permiso, así que Gemini sigue igual. Puedes intentarlo otra vez."},
   "starterFolder": {"message": "Mi primera carpeta"},
   "starterSubfolder": {"message": "Una adentro de otra"},
-  "startHint": {"message": "Arrastra un chat o crea una carpeta"}
+  "startHint": {"message": "Arrastra un chat o crea una carpeta"},
+  "chatActions": {"message": "Acciones del chat"},
+  "chatMenuExport": {"message": "Exportar"}
 }
