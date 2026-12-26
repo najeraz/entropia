@@ -823,3 +823,52 @@ button.drop-hint.drop-target {
   margin: 0 0 4px;
   color: var(--muted);
 }
+
+/* "⋯" menu of a saved chat. Fixed to the viewport so the scrolling tree cannot clip it. */
+.chat-menu-wrap {
+  display: inline-flex;
+}
+
+.chats .chat-action[aria-expanded="true"] {
+  visibility: visible;
+}
+
+.chat-menu {
+  position: fixed;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  width: max-content;
+  max-width: 220px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+.chat-menu .menu-item {
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.chat-menu .menu-item:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.chat-menu .menu-note {
+  margin: 0;
+  padding: 0 8px 4px;
+  font-size: 11px;
+  white-space: normal;
+}
+
+/* The row keeps its "⋯" visible while its menu is open. */
+.row:has([aria-expanded="true"]) .actions {
+  visibility: visible;
+}
+
+.chat-menu .danger-item {
+  color: var(--danger);
+}

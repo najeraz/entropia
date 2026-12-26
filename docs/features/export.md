@@ -20,7 +20,7 @@ with the session that is already open, and the file is created locally.
 1. Open the panel with **E**.
 2. Open chat: in the footer, next to **Export:**, click **Markdown** or
    **PDF**.
-3. Saved chat: hover it in the tree, click **⤓** and then **Markdown** or
+3. Saved chat: hover it in the tree, click **⋯**, choose **Export** and then **Markdown** or
    **PDF**.
 4. Markdown downloads straight away as `<chat title>.md`.
 5. PDF opens a new tab with the formatted chat and Chrome's print dialog.
@@ -55,8 +55,8 @@ with the session that is already open, and the file is created locally.
     to the chat title (Chrome suggests it as the PDF file name) and opens the
     print dialog.
   - `src/ui/App.tsx`: `useExporter`,
-    `ExportButtons`, `ExportStatus`, the footer row and the **⤓** menu on
-    saved chats (a new `export` kind in `Editing`).
+    `ExportButtons`, `ExportStatus`, the footer row and the **⋯** menu on
+    saved chats (`ChatMenu`; its Export item opens the `export` kind in `Editing`).
 - **Data:** nothing new in `EntropiaData`. Chat content is never stored;
   the print job lives in `storage.session` (memory only) and is deleted as
   soon as the print page reads it.

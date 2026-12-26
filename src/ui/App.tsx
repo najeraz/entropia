@@ -13,6 +13,7 @@
  * labeled with its name and open in a new tab.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
+import { type PendingExport, savePending, takePending } from "../lib/pending-export";
 import type { ChatItem, EntropiaData, Folder, Id } from "@/lib/model";
 import type { ChatRef } from "@/lib/tree";
 import type { ChatTracker } from "@/lib/chat-tracker";
@@ -107,6 +108,7 @@ type Editing =
 
 type ExportState =
   | { status: "idle" }
+  | { status: "opening" }
   | { status: "busy" }
   | { status: "partial" }
   | { status: "error"; message: string };
@@ -118,38 +120,74 @@ interface Exporter {
     externalId: string,
     format: ExportFormat,
     fallbackTitle?: string,
+    savedUrl?: string,
   ) => Promise<void>;
+  /** Exports a chat this page has already opened (see `pending-export`). */
+  runPending: (p: PendingExport) => Promise<void>;
 }
 
 function useExporter(adapter: PlatformAdapter): Exporter {
   const [state, setState] = useState<ExportState>({ status: "idle" });
+  const read = async (
+    externalId: string,
+    format: ExportFormat,
+    fallbackTitle?: string,
+  ) => {
+    setState({ status: "busy" });
+    try {
+      const fetched = await adapter.fetchConversation(externalId);
+      const conv = {
+        ...fetched,
+        title: fetched.title || fallbackTitle || "",
+      };
+      if (format === "markdown") {
+        const labels = exportLabels(conv);
+        download(
+          fileName(conv.title || labels.untitled, "md"),
+          toMarkdown(conv, labels),
+        );
+      } else {
+        await requestPrint(conv);
+      }
+      setState(conv.partial ? { status: "partial" } : { status: "idle" });
+    } catch (e) {
+      setState({
+        status: "error",
+        message: e instanceof Error ? e.message : String(e),
+      });
+    }
+  };
   return {
     state,
-    run: async (externalId, format, fallbackTitle) => {
-      if (state.status === "busy") return;
-      setState({ status: "busy" });
-      try {
-        const fetched = await adapter.fetchConversation(externalId);
-        const conv = {
-          ...fetched,
-          title: fetched.title || fallbackTitle || "",
-        };
-        if (format === "markdown") {
-          const labels = exportLabels(conv);
-          download(
-            fileName(conv.title || labels.untitled, "md"),
-            toMarkdown(conv, labels),
-          );
-        } else {
-          await requestPrint(conv);
-        }
-        setState(conv.partial ? { status: "partial" } : { status: "idle" });
-      } catch (e) {
-        setState({
-          status: "error",
-          message: e instanceof Error ? e.message : String(e),
+    run: async (externalId, format, fallbackTitle, savedUrl) => {
+      if (state.status === "busy" || state.status === "opening") return;
+      const open = adapter.chatIdFromUrl(new URL(location.href));
+      if (adapter.readsOpenChatOnly && open !== externalId) {
+        // The chat can only be read while it is open: open it, and the page
+        // that loads picks the request up once.
+        setState({ status: "opening" });
+        savePending({
+          platform: adapter.id,
+          externalId,
+          format,
+          title: fallbackTitle ?? "",
         });
+        location.href = adapter.openUrl?.(savedUrl ?? adapter.chatUrl(externalId)) ?? adapter.chatUrl(externalId);
+        return;
       }
+      await read(externalId, format, fallbackTitle);
+    },
+    runPending: async (p) => {
+      setState({ status: "opening" });
+      // Wait for the chat to show up on the page (up to 20 s).
+      for (let i = 0; i < 40; i++) {
+        if (!adapter.isChatLoaded || adapter.isChatLoaded(document)) {
+          await read(p.externalId, p.format, p.title);
+          return;
+        }
+        await new Promise((r) => setTimeout(r, 500));
+      }
+      setState({ status: "error", message: "the chat did not load" });
     },
   };
 }
@@ -159,16 +197,19 @@ function ExportButtons({
   exporter,
   externalId,
   fallbackTitle,
+  savedUrl,
   onDone,
 }: {
   exporter: Exporter;
   externalId: string;
   fallbackTitle?: string;
+  savedUrl?: string;
   onDone?: () => void;
 }) {
-  const busy = exporter.state.status === "busy";
+  const busy =
+    exporter.state.status === "busy" || exporter.state.status === "opening";
   const go = (format: ExportFormat) =>
-    exporter.run(externalId, format, fallbackTitle).then(() => onDone?.());
+    exporter.run(externalId, format, fallbackTitle, savedUrl).then(() => onDone?.());
   return (
     <>
       <button
@@ -197,10 +238,10 @@ function ExportButtons({
 function canExportHere(
   chat: ChatItem,
   adapter: PlatformAdapter,
-  chatId: string | null,
+  _chatId?: string | null,
 ): boolean {
-  if (chat.platform !== adapter.id) return false;
-  return !adapter.readsOpenChatOnly || chat.externalId === chatId;
+  // Chats that can only be read while open (Gemini) are opened first.
+  return chat.platform === adapter.id;
 }
 
 /** Platform name for a chat that isn't from the current page. */
@@ -747,36 +788,26 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
             {folder.name}
           </span>
           <span class="actions">
-            <button
-              type="button"
-              class="icon"
-              title={t("newSubfolder")}
-              aria-label={t("newSubfolder")}
-              onClick={() => {
-                if (!isOpen) p.toggle(folder.id);
-                setEditing({ kind: "create", parentId: folder.id });
-              }}
-            >
-              +
-            </button>
-            <button
-              type="button"
-              class="icon"
-              title={t("rename")}
-              aria-label={t("rename")}
-              onClick={() => setEditing({ kind: "rename", id: folder.id })}
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              class="icon danger"
-              title={t("delete")}
-              aria-label={t("delete")}
-              onClick={() => setEditing({ kind: "delete", id: folder.id })}
-            >
-              🗑
-            </button>
+            <RowMenu
+              actions={[
+                {
+                  label: t("newSubfolder"),
+                  onSelect: () => {
+                    if (!isOpen) p.toggle(folder.id);
+                    setEditing({ kind: "create", parentId: folder.id });
+                  },
+                },
+                {
+                  label: t("rename"),
+                  onSelect: () => setEditing({ kind: "rename", id: folder.id }),
+                },
+                {
+                  label: t("delete"),
+                  danger: true,
+                  onSelect: () => setEditing({ kind: "delete", id: folder.id }),
+                },
+              ]}
+            />
           </span>
         </div>
       )}
@@ -835,47 +866,36 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  {p.features.export && (
-                    <button
-                      type="button"
-                      class="icon chat-action"
-                      // A chat can only be read from its own platform (and
-                      // on Gemini, only while it is the chat that is open).
-                      disabled={!canExportHere(c, p.adapter, p.chatId)}
-                      title={
-                        canExportHere(c, p.adapter, p.chatId)
-                          ? t("exportChat")
-                          : t(
-                              "exportOnOtherPlatform",
-                              platforms[c.platform]?.name ?? c.platform,
-                            )
-                      }
-                      aria-label={t("exportChat")}
-                      aria-expanded={
-                        editing?.kind === "export" && editing.id === c.id
-                      }
-                      onClick={() =>
-                        setEditing(
-                          editing?.kind === "export" && editing.id === c.id
-                            ? null
-                            : { kind: "export", id: c.id },
-                        )
-                      }
-                    >
-                      ⤓
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    class="icon chat-action"
-                    title={t("removeFromFolder")}
-                    aria-label={t("removeFromFolder")}
-                    onClick={() =>
-                      update((d) => unassignChat(d, c.platform, c.externalId))
-                    }
-                  >
-                    ×
-                  </button>
+                  <RowMenu
+                    actions={[
+                      ...(p.features.export
+                        ? [
+                            {
+                              label: t("chatMenuExport"),
+                              disabled: !canExportHere(c, p.adapter, p.chatId),
+                              note: t(
+                                "exportOnOtherPlatform",
+                                platforms[c.platform]?.name ?? c.platform,
+                              ),
+                              onSelect: () =>
+                                setEditing(
+                                  editing?.kind === "export" &&
+                                    editing.id === c.id
+                                    ? null
+                                    : { kind: "export", id: c.id },
+                                ),
+                            },
+                          ]
+                        : []),
+                      {
+                        label: t("removeFromFolder"),
+                        onSelect: () =>
+                          update((d) =>
+                            unassignChat(d, c.platform, c.externalId),
+                          ),
+                      },
+                    ]}
+                  />
                 </li>,
                 p.features.export &&
                   editing?.kind === "export" &&
@@ -886,6 +906,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                         exporter={p.exporter}
                         externalId={c.externalId}
                         fallbackTitle={c.title}
+                        savedUrl={c.url}
                         onDone={() => setEditing(null)}
                       />
                     </li>
@@ -902,6 +923,104 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         </>
       )}
     </li>
+  );
+}
+
+/** One entry of a "⋯" menu. */
+interface MenuAction {
+  label: string;
+  onSelect: () => void;
+  disabled?: boolean;
+  /** Why it is disabled. */
+  note?: string;
+  danger?: boolean;
+}
+
+/**
+ * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
+ * the scrolling tree can neither clip nor squash it.
+ */
+function RowMenu({ actions }: { actions: MenuAction[] }) {
+  const [pos, setPos] = useState<{
+    right: number;
+    top?: number;
+    bottom?: number;
+  } | null>(null);
+  const root = useRef<HTMLSpanElement>(null);
+  const open = pos !== null;
+  // Layout effect: the listeners are live as soon as the menu is on screen.
+  useLayoutEffect(() => {
+    if (!open) return;
+    const close = () => setPos(null);
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget)) close();
+    };
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopPropagation();
+      close();
+    };
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    // The menu is anchored to the row: let go of it when anything scrolls.
+    document.addEventListener("scroll", close, true);
+    window.addEventListener("resize", close);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+      document.removeEventListener("scroll", close, true);
+      window.removeEventListener("resize", close);
+    };
+  }, [open]);
+  const toggle = (e: MouseEvent) => {
+    if (open) return setPos(null);
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    // Open upwards when there is no room below (e.g. the last row of the list).
+    setPos(
+      window.innerHeight - r.bottom < 110
+        ? { right, bottom: window.innerHeight - r.top + 2 }
+        : { right, top: r.bottom + 2 },
+    );
+  };
+  return (
+    <span class="chat-menu-wrap" ref={root}>
+      <button
+        type="button"
+        class="icon chat-action"
+        title={t("chatActions")}
+        aria-label={t("chatActions")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={toggle}
+      >
+        ⋯
+      </button>
+      {pos && (
+        <div class="chat-menu" role="menu" style={pos}>
+          {actions.map((a) => [
+            <button
+              key={a.label}
+              type="button"
+              role="menuitem"
+              class={a.danger ? "menu-item danger-item" : "menu-item"}
+              disabled={a.disabled}
+              onClick={() => {
+                setPos(null);
+                a.onSelect();
+              }}
+            >
+              {a.label}
+            </button>,
+            a.disabled && a.note && (
+              <p key={`${a.label}-note`} class="menu-note">
+                {a.note}
+              </p>
+            ),
+          ])}
+        </div>
+      )}
+    </span>
   );
 }
 
@@ -1314,6 +1433,8 @@ function ExportStatus({
   state: ExportState;
   adapter: PlatformAdapter;
 }) {
+  if (state.status === "opening")
+    return <p class="export-status">{t("exportOpening")}</p>;
   if (state.status === "busy")
     return <p class="export-status">{t("exporting")}</p>;
   if (state.status === "partial")
@@ -1552,6 +1673,14 @@ export function App({
   }
   const data = useData();
   const exporter = useExporter(adapter);
+  // An export that was waiting for this chat to open (Gemini): run it once.
+  const pendingChecked = useRef(false);
+  useEffect(() => {
+    if (pendingChecked.current) return;
+    pendingChecked.current = true;
+    const p = takePending(adapter.id, chatId);
+    if (p) void exporter.runPending(p);
+  }, []);
   // A chat carried over from another site: fill its message box, open the panel.
   const [arrival, copyArrival, dismissArrival] = useArrival(
     adapter,

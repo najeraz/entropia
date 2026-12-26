@@ -5,8 +5,8 @@
  */
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
-import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { startHintItem, withStarterFolders } from '@/lib/starter';
+import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 

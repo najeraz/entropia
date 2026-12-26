@@ -172,3 +172,46 @@ test('switching chats never gives the new chat the previous chat\'s name, and a 
   const rows = page.locator('.panel .chats li a');
   await expect(rows).toHaveText(['First chat', 'Second chat']);
 });
+
+test('exporting a saved Gemini chat that is not open opens it and exports it once', async () => {
+  const OTHER = 'a9b8c7d6e5f4a3b2';
+  context = await launch([], false, withGemini());
+  let [sw] = context.serviceWorkers();
+  if (!sw) sw = await context.waitForEvent('serviceworker');
+  const now = 1_700_000_000_000;
+  await sw.evaluate(
+    ([d]) => (globalThis as any).chrome.storage.local.set({ entropia: d }),
+    [
+      {
+        schemaVersion: 1,
+        folders: { f1: { id: 'f1', name: 'Travel', parentId: null, order: 0, createdAt: now, updatedAt: now } },
+        items: {
+          c1: { id: 'c1', kind: 'chat', platform: 'gemini', externalId: OTHER, url: `https://gemini.google.com/app/${OTHER}`, title: 'Other trip', folderId: 'f1', order: 0, createdAt: now, updatedAt: now },
+        },
+      },
+    ],
+  );
+  await serve(context, 'https://gemini.google.com', 'Google Gemini', page_);
+  const page = await context.newPage();
+  await page.goto(`https://gemini.google.com/app/${ID}`);
+  await openPanel(page);
+  await folderRow(page, 'Travel').click();
+
+  await page.locator('.panel .chats li').first().locator('.chat-menu-wrap > button').click({ force: true });
+  const item = page.getByRole('menuitem', { name: /^(Export|Exportar)$/ });
+  await expect(item).toBeEnabled();
+  await item.click();
+  const download = page.waitForEvent('download');
+  await page.locator('.panel .export-menu button', { hasText: /markdown|\.md/i }).first().click();
+  const file = await (await download).path();
+  expect(readFileSync(file!, 'utf8')).toContain('Plan a trip to Oaxaca');
+  await expect(page).toHaveURL(new RegExp(`/app/${OTHER}$`));
+
+  // The request is spent: loading the page again exports nothing.
+  let again = false;
+  page.on('download', () => (again = true));
+  await page.reload();
+  await openPanel(page).catch(() => {});
+  await page.waitForTimeout(2500);
+  expect(again).toBe(false);
+});
