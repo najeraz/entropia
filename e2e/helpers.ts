@@ -73,7 +73,12 @@ export async function center(page: Page, selector: string) {
  * an error page) and `openedTab` then loads the same URL through the local copy.
  */
 export const launchOffline = (...hosts: string[]) =>
-  launch([`--host-resolver-rules=${hosts.map((h) => `MAP ${h} 127.0.0.1:9`).join(', ')}`]);
+  // `--no-proxy-server`: behind a proxy (some dev sandboxes) Chromium would hand
+  // the host to the proxy and reach the real site, ignoring the resolver rules.
+  launch([
+    '--no-proxy-server',
+    `--host-resolver-rules=${hosts.map((h) => `MAP ${h} 127.0.0.1:9`).join(', ')}`,
+  ]);
 
 /** Waits for the extension to open a tab whose URL matches, and loads it through the routes. */
 export async function openedTab(context: BrowserContext, match: RegExp): Promise<Page> {
