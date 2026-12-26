@@ -56,7 +56,7 @@ test('gray until clicked, then shows the branch and the whole chat', async () =>
   await expect(light).toHaveAttribute('data-detail', /Click to measure|Haz clic para medirlo/);
   await expect(light.locator('.light')).toHaveClass(/light-gray/);
   // Only the light and one word are visible; the tooltip says to click.
-  await expect(light).toHaveText(/^\s*(Measure|Medir)\s*$/);
+  await expect(light).toHaveText(/^\s*(Measure size|Medir tamaño)\s*$/);
   await expect(light).toHaveAttribute('title', /Click to measure|Haz clic para medir/);
   // Nothing is requested without a click.
   expect(requests).toBe(0);

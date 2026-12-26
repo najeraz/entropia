@@ -45,7 +45,8 @@ describe('backup', () => {
     expect(r.addedFolders).toBe(1);
     expect(r.data.folders.n!.parentId).toBeNull();
     expect(r.addedItems).toBe(1);
-    expect(r.skippedItems).toBe(1);
+    // The item that is already there (same id) and the duplicate chat.
+    expect(r.skippedItems).toBe(2);
     expect(r.data.items.x!.folderId).toBeNull();
     expect(r.data.items.dup).toBeUndefined();
   });

@@ -40,7 +40,7 @@ The store needs a public privacy policy URL.
 2. Category: Productivity › Tools. Language: English.
 3. Upload the store icon (`public/icon/128.png`), the small promo tile
    (`docs/store/assets/promo-tile-440x280-en.png`) and screenshots
-   `screenshot-1-en.png` to `screenshot-4-en.png`.
+   `screenshot-1-en.png` to `screenshot-5-en.png`.
 4. Homepage URL and support URL from the table in
    [listing.md](listing.md#common-fields).
 5. Add Spanish (**Add a language** › Español) and repeat with the Spanish

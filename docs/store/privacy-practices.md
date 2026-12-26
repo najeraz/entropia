@@ -8,13 +8,14 @@ when a permission or a data flow changes.
 ## Single purpose description
 
 ```text
-Entropía organizes the user's AI chats on claude.ai and chatgpt.com: it adds a floating panel where the user files chats into folders and subfolders, moves them with drag and drop, searches them by title, exports a chat to Markdown or PDF, shows how long the open chat is, and carries a chat's text to a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. All data is stored locally in the browser.
+Entropía organizes the user's AI chats on claude.ai, chatgpt.com and gemini.google.com: it adds a floating panel (and a toolbar menu) where the user files chats into folders and subfolders, moves them with drag and drop, searches them by title, exports a chat to Markdown or PDF, shows how long the open chat is, and carries a chat's text to a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. All data is stored locally in the browser.
 ```
 
 ## Permission justifications
 
 Manifest: `permissions: ["storage", "scripting"]`,
 `host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*"]`,
+`activeTab` is also declared (version 0.10.0, no install warning).
 `optional_host_permissions`: Gemini, Copilot and Grok (see below).
 
 **storage**
@@ -46,8 +47,26 @@ as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
 ```text
 scripting: used only after the user picks Gemini, Copilot or Grok as the place to continue a chat, to put the text they chose (a copy of their previous chat) in the message box of the new chat on that site. It never sends the message and reads nothing from the site.
 
-Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
+activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini. Entropía reads nothing else from it.
+
+Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Use Entropía on Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
 ```
+
+## What changed since 0.8.8
+
+Compared with the version published as 0.8.8 (permissions `storage`,
+`scripting`; hosts Claude and ChatGPT; optional hosts Gemini, Copilot, Grok):
+
+- **New permission `activeTab`** (no install warning). Used only when the
+  toolbar icon is clicked on a Gemini tab, to recognise it and offer to allow
+  Gemini. Justification in the `scripting` block above.
+- **Gemini is still an optional host permission**, so current users are not
+  disabled on update. When the user allows it (from the panel's ⋯ menu or the
+  toolbar icon), a content script is registered so the panel also shows on
+  Gemini. Justification in the same block.
+- No new data is collected and nothing is sent anywhere. The toolbar menu's
+  search reads the folders already stored on the device. The same Data usage
+  answers apply.
 
 ## Remote code
 

@@ -2,8 +2,9 @@
 
 Folders for your AI chats. A Chrome extension that keeps everything in your
 browser: no accounts, no servers, no telemetry. Works on
-[claude.ai](https://claude.ai) and [chatgpt.com](https://chatgpt.com), with one
-set of folders shared by both.
+[claude.ai](https://claude.ai), [chatgpt.com](https://chatgpt.com) and
+[gemini.google.com](https://gemini.google.com), with one set of folders shared
+by all of them.
 
 **[Install Entropía from the Chrome Web Store](https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco)**
 
@@ -11,7 +12,7 @@ Website: <https://entropia.javiernajera.com> (English and Spanish).
 
 ## Features
 
-On claude.ai and chatgpt.com, a fixed **E** button in the bottom-right corner
+On claude.ai, chatgpt.com and gemini.google.com, a fixed **E** button in the bottom-right corner
 opens Entropía's own floating panel. The sites' own interfaces are left
 untouched.
 
@@ -25,9 +26,11 @@ untouched.
 | Search saved chats by title | [search.md](docs/features/search.md) |
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
+| Gemini support, with the same folders and export | [gemini.md](docs/features/gemini.md) |
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
 | Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
 | Migrate chat to a new chat, in the same AI or another one | [migrate-chat.md](docs/features/migrate-chat.md) |
+| Help window with switches to turn features on or off | [help-and-features.md](docs/features/help-and-features.md) |
 | Landing page (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
 
 The final layout is being designed separately.
@@ -79,7 +82,8 @@ npm run store-assets  # store screenshots and promo tile (after build)
 
 Permissions: `storage`, `scripting` and access to `https://claude.ai/*` and
 `https://chatgpt.com/*`. Gemini, Copilot and Grok are optional: Chrome asks the
-first time you pick one as the place to continue a chat. Exporting or migrating
+first time you pick one as the place to continue a chat, and for Gemini when you
+choose "Use Entropía on Gemini". Exporting or migrating
 a chat reads it from its own site with your open session; nothing is sent
 anywhere else.
 
@@ -99,7 +103,8 @@ src/
   lib/conversation.ts          chat content for export, parsed from claude.ai
   lib/chatgpt-conversation.ts  the same, parsed from chatgpt.com
   lib/export.ts                Markdown export and file names
-  lib/platforms/               one adapter per platform (claude.ts, chatgpt.ts)
+  lib/platforms/               one adapter per platform (claude, chatgpt, gemini)
+  lib/gemini-conversation.ts   the same, read from the Gemini page (no API)
   lib/i18n.ts                  access to translated strings
 public/_locales/{es,en}/       UI strings
 public/icon/                   extension icons, rendered from design/logo/icon/2d/icon.svg

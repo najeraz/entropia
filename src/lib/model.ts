@@ -10,7 +10,7 @@
 
 export const SCHEMA_VERSION = 1;
 
-export type PlatformId = 'claude' | 'chatgpt';
+export type PlatformId = 'claude' | 'chatgpt' | 'gemini';
 
 export type Id = string;
 

@@ -11,7 +11,7 @@ Last updated: December 26, 2026
 ## English
 
 Entropía is a browser extension that adds folders, search, export and chat
-migration to your chats on claude.ai and chatgpt.com. It is free, open source (GPL-3.0) and runs
+migration to your chats on claude.ai, chatgpt.com and (if you allow it) gemini.google.com. It is free, open source (GPL-3.0) and runs
 entirely in your browser.
 
 ### Short version
@@ -82,9 +82,13 @@ messages and does not read any other site.
 - Optional access to `https://gemini.google.com/*`,
   `https://copilot.microsoft.com/*`, `https://copilot.com/*` and
   `https://grok.com/*`: asked only when you choose that site as the place to
-  continue a chat, and used only to put the text you chose in its message box.
-  Entropía never presses send. Declining it does not affect anything else.
-- `scripting`: to put that text in the message box of Gemini, Copilot or Grok.
+  continue a chat or use Entropía on Gemini, and used only to put the text you
+  chose in a message box or, for Gemini, to show the Entropía panel and read the
+  chat you export. Entropía never presses send. Declining it does not affect anything else.
+- `scripting`: to put that text in the message box of Gemini, Copilot or Grok,
+  and to show the panel on Gemini once you allow it.
+- `activeTab`: so that clicking the toolbar icon on a Gemini tab can offer to
+  allow Gemini. It reads nothing else.
 
 ### Children
 
@@ -105,7 +109,7 @@ the extension's Chrome Web Store page.
 ## Español
 
 Entropía es una extensión del navegador que añade carpetas, búsqueda,
-exportación y migración de chats a tus chats de claude.ai y chatgpt.com. Es gratuita, de código
+exportación y migración de chats a tus chats de claude.ai, chatgpt.com y (si lo permites) gemini.google.com. Es gratuita, de código
 abierto (GPL-3.0) y funciona por completo en tu navegador.
 
 ### En resumen
@@ -177,9 +181,13 @@ mensajes y no lee ningún otro sitio web.
 - Acceso opcional a `https://gemini.google.com/*`,
   `https://copilot.microsoft.com/*`, `https://copilot.com/*` y
   `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
-  chat, y se usa únicamente para dejar el texto que elegiste en su caja de
-  mensaje. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
-- `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok.
+  chat o usar Entropía en Gemini, y se usa únicamente para dejar el texto que
+  elegiste en una caja de mensaje o, en Gemini, para mostrar el panel de
+  Entropía y leer el chat que exportas. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
+- `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok,
+  y para mostrar el panel en Gemini cuando lo permites.
+- `activeTab`: para que, al hacer clic en el icono de la barra en una pestaña de
+  Gemini, Entropía ofrezca permitir Gemini. No lee nada más.
 
 ### Menores
 

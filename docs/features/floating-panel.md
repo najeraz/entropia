@@ -84,3 +84,15 @@ Whether the panel is open is saved in `chrome.storage.local` (`panelOpen`,
 see `src/lib/panel-state.ts`) and restored when a page loads, on both sites.
 A toggle by the user always wins over the restored value.
 
+
+## Toolbar icon
+
+On a page without a panel, the toolbar icon opens a small menu with Open
+Claude, Open ChatGPT and Open Gemini (or Enable Gemini until the site is
+allowed). Once a chat is saved, a search box on top finds saved chats by title
+(up to 5, with their site on the right; arrows and Enter pick one, which opens
+in a new tab). On the supported sites
+the icon still opens and closes the panel. The popup is switched off per tab
+there (`action.setPopup`, set again on every load); if it opens anyway, it
+toggles the panel itself.
+Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`.

@@ -8,7 +8,8 @@ Spanish (`/es/`), with an install button for the Chrome Web Store.
   planned at `entropia.javiernajera.com`. Deployed by `.github/workflows/site-deploy.yml` on pushes to `main` that touch `site/`; it needs the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` (without them it only builds).
 - **Texts:** `site/src/content.ts`. They describe only what the published
   extension does; update them when a new version reaches the store.
-- **Images and video:** copied from `docs/store/assets/` into `site/public/`.
+- **Images and video:** screenshots copied from `docs/store/assets/` into `site/public/img/` (regenerate them with `npm run build && npm run store-assets`, which runs the real extension on mock pages); the demo videos are in `site/public/`.
+- **Version covered:** 1.0.0 (Gemini, continue a chat in a new one, long-chat indicator, backup, help window, toolbar icon menu with search). The page does not quote a version number. It goes live when `develop` is promoted to `main`, because every push to `main` that touches `site/` is published.
 - **Privacy policy:** the page links to the GitHub Pages one
   (`https://najeraz.github.io/entropia/privacy`), which the store listing uses.
 

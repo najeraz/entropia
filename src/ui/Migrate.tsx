@@ -59,7 +59,6 @@ export function MigrateButton({
   const options: TransferOptions | null = conv ? transferOptions(conv, labels, dest) : null;
   // Full text when it fits; otherwise the last messages, unless the person chose.
   const effective: Scope = scope ?? (options && !options.fits ? 'recent' : 'full');
-  const emphasis = level === 'yellow' || level === 'red';
 
   const load = async (): Promise<Conversation | null> => {
     if (conv) return conv;
@@ -98,13 +97,13 @@ export function MigrateButton({
   };
 
   const busy = read.status === 'busy';
-  const label = t(emphasis ? "migrateButtonBig" : "migrateButton", dest.name);
+  const label = t("migrateButton", dest.name);
   return (
     <div class="migrate" ref={root}>
       <div class="split">
         <button
           type="button"
-          class={emphasis ? 'split-main accent' : 'split-main'}
+          class={`split-main ${level === 'yellow' || level === 'red' ? 'level-' + level : ''}`}
           disabled={busy}
           onClick={go}
         >
@@ -112,7 +111,7 @@ export function MigrateButton({
         </button>
         <button
           type="button"
-          class={emphasis ? 'split-arrow accent' : 'split-arrow'}
+          class={`split-arrow ${level === 'yellow' || level === 'red' ? 'level-' + level : ''}`}
           aria-label={t('migrateMenu')}
           aria-expanded={open}
           onClick={toggleMenu}
