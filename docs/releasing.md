@@ -111,6 +111,18 @@ Look at them before uploading: every feature added since the last release
 `scripts/store-assets.mjs` and `scripts/demo-video.mjs` first. Commit the
 result and keep a copy in the project files.
 
+### Website (every release)
+
+Another fixed step of every release: update the landing page (`site/`,
+<https://entropia.javiernajera.com>) for the new version, **after** the version
+is published in the store, so the page never announces something that cannot
+be installed yet:
+
+- the texts in English and Spanish (`site/src/content.ts`), and
+- if the interface changed, the page's images (the regenerated screenshots).
+
+See [Website](#website) below for how it deploys.
+
 Store URL:
 <https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco>.
 When the paid Pro version launches, switch the account to trader and update
@@ -144,5 +156,5 @@ by reviewing the formula in [features/long-chat-light.md](features/long-chat-lig
 - [ ] Store listing and privacy answers still true (permissions, data)
 - [ ] Store screenshots and videos regenerated (EN and ES) and showing the new features
 - [ ] Zip uploaded and submitted for review
-- [ ] Site texts updated if the feature set changed
+- [ ] Once the version is live in the store: landing page updated (texts in English and Spanish, and images if the interface changed)
 - [ ] Jira tickets moved to Done
