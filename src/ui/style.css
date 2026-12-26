@@ -50,7 +50,9 @@ button {
   border-radius: 10px;
   background: var(--bg);
   color: var(--fg);
-  font: 13px/1.4 system-ui, sans-serif;
+  font:
+    13px/1.4 system-ui,
+    sans-serif;
   text-align: left;
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
 }
@@ -251,7 +253,7 @@ button {
 
 .chats li:hover .chat-action,
 .chats li:focus-within .chat-action,
-.chats .chat-action[aria-expanded='true'] {
+.chats .chat-action[aria-expanded="true"] {
   visibility: visible;
 }
 
@@ -301,8 +303,8 @@ button {
 }
 
 /* Drag and drop */
-.row[draggable='true'],
-.chats li[draggable='true'] {
+.row[draggable="true"],
+.chats li[draggable="true"] {
   cursor: grab;
 }
 
@@ -472,8 +474,23 @@ button {
   margin-top: 8px;
 }
 
-.backup .export-status {
-  flex-basis: 100%;
+/* Temporary notice over the bottom of the panel; click to close it early. */
+.toast {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  left: 8px;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--hover);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  cursor: pointer;
+}
+
+.toast.error {
+  border-color: var(--danger);
+  color: var(--danger);
 }
 
 .long-chat {
