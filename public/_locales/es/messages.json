@@ -136,5 +136,7 @@
   "openClaude": {"message": "Abrir Claude"},
   "openChatgpt": {"message": "Abrir ChatGPT"},
   "openGemini": {"message": "Abrir Gemini"},
-  "enableGemini": {"message": "Activar Gemini"}
+  "enableGemini": {"message": "Activar Gemini"},
+  "popupSearch": {"message": "Buscar chats por título"},
+  "popupNoChats": {"message": "No se encontraron chats"}
 }

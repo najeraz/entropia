@@ -134,6 +134,8 @@ export type MessageKey =
   | 'exportOpening'
   | 'chatMenuExport'
   | 'geminiMenu'
+  | 'popupSearch'
+  | 'popupNoChats'
   | 'openClaude'
   | 'openChatgpt'
   | 'openGemini'

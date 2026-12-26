@@ -7,9 +7,13 @@
 import { browser } from '#imports';
 import { hasGemini } from '@/lib/gemini-site';
 import { t } from '@/lib/i18n';
+import { loadData } from '@/lib/storage';
+import { searchChats } from '@/lib/tree';
 import { SITE_URLS, type Site, TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl, } from '@/lib/toolbar';
 
 const SITES: Site[] = ['claude', 'chatgpt', 'gemini'];
+
+const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
 
 const LABEL: Record<Site, 'openClaude' | 'openChatgpt' | 'openGemini'> = {
   claude: 'openClaude',
@@ -37,18 +41,76 @@ async function main() {
     return;
   }
   const list = document.getElementById('sites') as HTMLElement;
-  for (const site of SITES) {
-    const li = document.createElement('li');
-    const b = document.createElement('button');
-    b.type = 'button';
-    const needsEnable = site === 'gemini' && !geminiAllowed;
-    const name = document.createElement('span');
-    name.textContent = needsEnable ? t('enableGemini') : t(LABEL[site]);
-    b.append(name);
-    b.onclick = () => openUrl(needsEnable ? browser.runtime.getURL('/gemini-enable.html') : SITE_URLS[site]);
-    li.append(b);
-    list.append(li);
+  const showSites = () => {
+    list.replaceChildren();
+    for (const site of SITES) {
+      const needsEnable = site === 'gemini' && !geminiAllowed;
+      list.append(row(needsEnable ? t('enableGemini') : t(LABEL[site]), null, () =>
+        openUrl(needsEnable ? browser.runtime.getURL('/gemini-enable.html') : SITE_URLS[site]),
+      ));
+    }
+  };
+  showSites();
+
+  // The search box only appears once something is saved.
+  const data = await loadData();
+  if (!Object.values(data.items).some((i) => i.kind === 'chat')) return;
+  const input = document.getElementById('q') as HTMLInputElement;
+  input.placeholder = t('popupSearch');
+  (document.getElementById('search') as HTMLElement).hidden = false;
+  input.focus();
+  let active = 0;
+  const mark = () => {
+    list.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === active));
+  };
+  const render = () => {
+    const q = input.value.trim();
+    if (!q) return showSites();
+    const found = searchChats(data, null, q).slice(0, 5);
+    list.replaceChildren();
+    if (!found.length) {
+      const li = document.createElement('li');
+      li.className = 'empty';
+      li.textContent = t('popupNoChats');
+      list.append(li);
+      return;
+    }
+    for (const c of found) list.append(row(c.title, PLATFORM_NAME[c.platform], () => openUrl(c.url)));
+    active = 0;
+    mark();
+  };
+  input.oninput = render;
+  input.onkeydown = (e) => {
+    const buttons = list.querySelectorAll('button');
+    if (!input.value.trim() || !buttons.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      active = (active + (e.key === 'ArrowDown' ? 1 : buttons.length - 1)) % buttons.length;
+      mark();
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      (buttons[active] as HTMLElement | undefined)?.click();
+    }
+  };
+}
+
+function row(label: string, tag: string | null, onClick: () => void): HTMLLIElement {
+  const li = document.createElement('li');
+  const b = document.createElement('button');
+  b.type = 'button';
+  const name = document.createElement('span');
+  name.className = 'name';
+  name.textContent = label;
+  b.append(name);
+  if (tag) {
+    const ai = document.createElement('span');
+    ai.className = 'ai';
+    ai.textContent = tag;
+    b.append(ai);
   }
+  b.onclick = onClick;
+  li.append(b);
+  return li;
 }
 
 void main();
