@@ -22,3 +22,24 @@ Rules:
   straight into `main`, then `main` is merged back into `develop`.
 - Each release still ships its zip in the project files and bumps the version
   in `package.json`.
+
+## Commits, branches and merging
+
+A clean history is part of the flow, because the repository is public.
+
+- **Branch names** say the change: `feat/migrate-chat`, `fix/chatgpt-light`,
+  `docs/releasing`. Not session or tool names.
+- **Commit messages** are [Conventional Commits](https://www.conventionalcommits.org/)
+  (`feat:`, `fix:`, `docs:`, `test:`, `ci:`, `chore:`). They say what changed
+  and why. They carry no link to the conversation where the change was asked
+  for (no `Claude-Session:` line) and the same goes for pull request
+  descriptions, which must explain the reason for the change by themselves.
+- **Into `develop`: squash.** Each pull request becomes one commit with a clear
+  Conventional Commit title (the pull request title), so `develop` reads as a
+  list of changes. Stacked pull requests are retargeted to `develop` after the
+  one below them is merged.
+- **From `develop` into `main`: merge commit, never squash.** Squashing would
+  make `main` and `develop` diverge (the same changes with different commits)
+  and every release would show phantom differences.
+- **Published history is not rewritten**: no force-push and no rebase of a
+  branch that others may have.
