@@ -4,6 +4,9 @@ import { type BrowserContext, expect, test } from "@playwright/test";
 import { launch, openPanel, serve } from "./helpers";
 import { CLAUDE_ID, CLAUDE_ID_2, CHATGPT_ID } from "./sites";
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+declare const chrome: any;
+
 let context: BrowserContext;
 test.afterEach(async () => {
   await context?.close();
