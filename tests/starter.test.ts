@@ -7,9 +7,11 @@ import { hasChat, withStarterFolders } from '../src/lib/starter';
 describe('withStarterFolders', () => {
   it('adds one folder with another inside to an empty document', () => {
     const d = withStarterFolders(emptyData(), 'A', 'B');
-    const [a, b] = Object.values(d.folders).sort((x, y) => (x.parentId === null ? -1 : 1) - (y.parentId === null ? -1 : 1));
+    const all = Object.values(d.folders);
+    const a = all.find((f) => f.parentId === null)!;
+    const b = all.find((f) => f.parentId !== null)!;
+    expect(all).toHaveLength(2);
     expect(a.name).toBe('A');
-    expect(a.parentId).toBeNull();
     expect(b.name).toBe('B');
     expect(b.parentId).toBe(a.id);
     expect(Object.keys(d.items)).toHaveLength(0);
