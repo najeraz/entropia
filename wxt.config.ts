@@ -20,10 +20,21 @@ export default defineConfig({
       },
     },
     // Local storage only: no server, no accounts, no telemetry.
-    permissions: ['storage'],
+    // `scripting` has no install warning; it types the migration text into the
+    // destination's prompt box once the person has allowed that site.
+    permissions: ['storage', 'scripting'],
     // Supported platforms only. Each new platform is added here and in its
     // content script.
     host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
+    // Chat-migration destinations. Optional on purpose: a new fixed host would
+    // make Chrome disable the extension for current users until they accept.
+    // Each one is requested the first time the person picks that destination.
+    optional_host_permissions: [
+      'https://gemini.google.com/*',
+      'https://copilot.microsoft.com/*',
+      'https://copilot.com/*',
+      'https://grok.com/*',
+    ],
   },
   vite: () => ({
     plugins: [preact()],

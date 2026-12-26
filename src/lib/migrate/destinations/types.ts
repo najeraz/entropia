@@ -23,6 +23,12 @@ export interface Destination {
    */
   origins?: string[];
   /**
+   * Candidate selectors of the message box, most specific first, for the
+   * destinations reached with `origins`. The background injects the shared
+   * fillPrompt (../fill.ts) with them, so these destinations need no `fill`.
+   */
+  selectors?: string[];
+  /**
    * Puts the text in the empty message box of a new chat on that site,
    * without sending it. Resolves true when the text is in the box. It uses
    * the global `document` and must be self-contained (no imports, no outside

@@ -6,12 +6,13 @@
  * Entropía as a content script (Claude, ChatGPT) the background keeps the text
  * in local storage for a few minutes and opens the new chat with a one-time
  * code in the URL hash; the panel there reads it, fills the message box and
- * deletes the text. Destinations with `origins` get their `fill` injected by
- * the background instead. Nothing is sent anywhere; the text is never sent
+ * deletes the text. Destinations with `origins` (Gemini, Copilot, Grok) go
+ * through migrate.html (./open.ts), which gets the optional permission first. Nothing is sent anywhere; the text is never sent
  * for the person.
  */
 import { browser, storage } from '#imports';
 import { type Destination, destinationById } from './destinations';
+import { openMigrationTab } from './open';
 
 export const OPEN_MESSAGE = 'entropia:migrate-open';
 /** How long a text waits for its tab. */
@@ -66,30 +67,7 @@ export async function openMigration(req: OpenRequest): Promise<void> {
     await browser.tabs.create({ url: arrivalUrl(dest, nonce) });
     return;
   }
-  const tab = await browser.tabs.create({ url: dest.newChatUrl });
-  if (tab.id !== undefined) injectWhenLoaded(tab.id, dest, req.text);
-}
-
-function injectWhenLoaded(tabId: number, dest: Destination, text: string) {
-  const run = async () => {
-    for (let i = 0; i < 30; i++) {
-      try {
-        const [res] = await browser.scripting.executeScript({
-          target: { tabId },
-          func: dest.fill!,
-          args: [text],
-        });
-        if (res?.result === true) return;
-      } catch {
-        // Page not ready or permission missing: try again shortly.
-      }
-      await new Promise((r) => setTimeout(r, 500));
-    }
-  };
-  const onUpdated = (id: number, info: { status?: string }) => {
-    if (id !== tabId || info.status !== 'complete') return;
-    browser.tabs.onUpdated.removeListener(onUpdated);
-    void run();
-  };
-  browser.tabs.onUpdated.addListener(onUpdated);
+  // Needs the destination's optional permission, which only an extension page
+  // can ask for: migrate.html does that and then fills the box.
+  await openMigrationTab(dest, req.text);
 }

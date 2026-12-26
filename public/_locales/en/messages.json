@@ -84,5 +84,12 @@
   "migrateFilled": {"message": "The previous chat is in the message box. Review it and press Send."},
   "migrateFailed": {"message": "Could not put the text in the message box."},
   "migrateCopy": {"message": "Copy text"},
-  "migrateCopied": {"message": "Copied. Paste it in the message box."}
+  "migrateCopied": {"message": "Copied. Paste it in the message box."},
+  "migrateTitle": {"message": "Continue in $NAME$", "placeholders": {"name": {"content": "$1"}}},
+  "migrateOpening": {"message": "Opening a new chat in $NAME$…", "placeholders": {"name": {"content": "$1"}}},
+  "migrateMissing": {"message": "This migration is no longer available. Start it again from the panel."},
+  "migrateNeedsPermission": {"message": "To put the text in $NAME$'s message box, Entropía needs your permission to use that site. Only $NAME$, only for this.", "placeholders": {"name": {"content": "$1"}}},
+  "migrateDenied": {"message": "Permission was not granted, so Entropía can't fill $NAME$. You can allow it, or copy the text and paste it yourself.", "placeholders": {"name": {"content": "$1"}}},
+  "migrateAllow": {"message": "Allow and open $NAME$", "placeholders": {"name": {"content": "$1"}}},
+  "migrateNotFilled": {"message": "$NAME$ opened, but the message box was not found (are you signed in?). Copy the text and paste it there.", "placeholders": {"name": {"content": "$1"}}}
 }
