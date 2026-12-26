@@ -109,8 +109,8 @@ describe('hand-off', () => {
     expect(readArrival('https://claude.ai/new')).toBeNull();
     expect(readArrival('https://claude.ai/new#other')).toBeNull();
   });
-  it('lists every destination once, Claude and ChatGPT ready', () => {
+  it('lists every destination once, all ready', () => {
     expect(DESTINATIONS.map((d) => d.id)).toEqual(['claude', 'chatgpt', 'gemini', 'copilot', 'grok']);
-    expect(DESTINATIONS.filter((d) => d.ready).map((d) => d.id)).toEqual(['claude', 'chatgpt']);
+    expect(DESTINATIONS.every((d) => d.ready)).toBe(true);
   });
 });

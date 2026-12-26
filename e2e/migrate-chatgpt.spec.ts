@@ -6,7 +6,7 @@
  * The text is never sent.
  */
 import { type BrowserContext, expect, test } from '@playwright/test';
-import { launch, openPanel, serve } from './helpers';
+import { launchOffline, openPanel, openedTab, serve } from './helpers';
 import { CHATGPT_ID } from './sites';
 
 const conversation = {
@@ -55,7 +55,7 @@ test.afterEach(async () => {
 });
 
 test('carries the open ChatGPT chat to a new ChatGPT chat without sending it', async () => {
-  context = await launch();
+  context = await launchOffline('chatgpt.com');
   await serve(context, 'https://chatgpt.com', 'Best iPads - ChatGPT', composer);
   await context.route('https://chatgpt.com/api/auth/session', (r) =>
     r.fulfill({ contentType: 'application/json', body: JSON.stringify({ accessToken: 't' }) }),
@@ -67,10 +67,8 @@ test('carries the open ChatGPT chat to a new ChatGPT chat without sending it', a
   await page.goto(`https://chatgpt.com/c/${CHATGPT_ID}`);
   await openPanel(page);
 
-  const opened = context.waitForEvent('page');
   await page.locator('.migrate .split-main').click();
-  const fresh = await opened;
-  await fresh.waitForLoadState();
+  const fresh = await openedTab(context, /^https:\/\/chatgpt\.com\/#entropia-/);
 
   const box = fresh.locator('.ProseMirror');
   await expect(box).toContainText('Which iPad should I buy?', { timeout: 15_000 });
