@@ -326,28 +326,9 @@ button {
   background: var(--hover);
 }
 
-/* While a chat is dragged, "+ New folder" reads "Drop here" with a faint
-   dashed outline; the stronger .drop-target shows when the pointer is over it,
-   as on folders. Folders are only marked under the pointer. Both labels share
-   one grid cell so the button keeps its width. */
-.panel-header button.small {
-  display: inline-grid;
-}
-
-.panel-header button.small > span {
-  grid-area: 1 / 1;
-  text-align: center;
-}
-
-.panel-header button.small .label-drop,
-.panel-header button.drop-hint .label-new {
-  visibility: hidden;
-}
-
-.panel-header button.drop-hint .label-drop {
-  visibility: visible;
-}
-
+/* While a chat is dragged, "+ New folder" keeps its text and gets a faint
+   dashed orange outline; the stronger .drop-target shows when the pointer is
+   over it, as on folders. */
 .panel-header button.drop-hint {
   outline: 1px dashed color-mix(in srgb, var(--accent) 65%, transparent);
   outline-offset: 1px;

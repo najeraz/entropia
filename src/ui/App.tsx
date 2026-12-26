@@ -1597,11 +1597,7 @@ export function App({
                 setEditing({ kind: "create", parentId: null });
               }}
             >
-              {/* Both labels share the cell, so the button keeps its width. */}
-              <span class="label-new">+ {t("newFolder")}</span>
-              <span class="label-drop" aria-hidden="true">
-                {t("dropHere")}
-              </span>
+              + {t("newFolder")}
             </button>
             {features.backup && (
               <BackupControls

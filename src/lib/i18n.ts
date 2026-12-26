@@ -16,7 +16,6 @@ export type MessageKey =
   | 'noChatOpen'
   | 'uncategorized'
   | 'newFolder'
-  | 'dropHere'
   | 'searchPlaceholder'
   | 'newSubfolder'
   | 'rename'

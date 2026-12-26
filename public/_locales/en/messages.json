@@ -8,7 +8,6 @@
   "noChatOpen": {"message": "No chat open"},
   "uncategorized": {"message": "Uncategorized"},
   "newFolder": {"message": "New folder"},
-  "dropHere": {"message": "Drop here"},
   "searchPlaceholder": {"message": "Search by title"},
   "newSubfolder": {"message": "New subfolder"},
   "rename": {"message": "Rename"},

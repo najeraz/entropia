@@ -8,7 +8,6 @@
   "noChatOpen": {"message": "Ningún chat abierto"},
   "uncategorized": {"message": "Sin clasificar"},
   "newFolder": {"message": "Nueva carpeta"},
-  "dropHere": {"message": "Soltar aquí"},
   "searchPlaceholder": {"message": "Buscar por título"},
   "newSubfolder": {"message": "Nueva subcarpeta"},
   "rename": {"message": "Renombrar"},
