@@ -107,7 +107,27 @@ export type MessageKey =
   | 'migrateNeedsPermission'
   | 'migrateDenied'
   | 'migrateAllow'
-  | 'migrateNotFilled';
+  | 'migrateNotFilled'
+  | 'helpButton'
+  | 'helpTitle'
+  | 'helpBack'
+  | 'helpHowTitle'
+  | 'helpHow1'
+  | 'helpHow2'
+  | 'helpHow3'
+  | 'helpFeaturesTitle'
+  | 'helpFeaturesHint'
+  | 'featureSearch'
+  | 'featureSearchDesc'
+  | 'featureExport'
+  | 'featureExportDesc'
+  | 'featureLongChat'
+  | 'featureLongChatDesc'
+  | 'featureMigrate'
+  | 'featureMigrateDesc'
+  | 'featureBackup'
+  | 'featureBackupDesc'
+  | 'helpMore';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

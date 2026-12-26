@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-only
+/**
+ * Help window: a short guide and one switch per optional feature. It replaces
+ * the folder list inside the panel while it is open.
+ */
+import { useEffect, useState } from "preact/hooks";
+import {
+  FEATURE_IDS,
+  type FeatureId,
+  type Features,
+  defaultFeatures,
+  featuresItem,
+  normalizeFeatures,
+  setFeature,
+} from "@/lib/features";
+import { type MessageKey, t } from "@/lib/i18n";
+
+const LABELS: Record<FeatureId, [MessageKey, MessageKey]> = {
+  search: ["featureSearch", "featureSearchDesc"],
+  export: ["featureExport", "featureExportDesc"],
+  longChat: ["featureLongChat", "featureLongChatDesc"],
+  migrate: ["featureMigrate", "featureMigrateDesc"],
+  backup: ["featureBackup", "featureBackupDesc"],
+};
+
+const ISSUES_URL = "https://github.com/najeraz/entropia/issues";
+
+/** Current feature switches, kept in sync with storage. */
+export function useFeatures(): [
+  Features,
+  (id: FeatureId, on: boolean) => void,
+] {
+  const [features, setFeatures] = useState<Features>(defaultFeatures());
+  useEffect(() => {
+    featuresItem.getValue().then((v) => setFeatures(normalizeFeatures(v)));
+    return featuresItem.watch((v) => setFeatures(normalizeFeatures(v)));
+  }, []);
+  const toggle = (id: FeatureId, on: boolean) => {
+    const next = setFeature(features, id, on);
+    setFeatures(next);
+    void featuresItem.setValue(next);
+  };
+  return [features, toggle];
+}
+
+export function HelpWindow({
+  features,
+  onToggle,
+  onBack,
+}: {
+  features: Features;
+  onToggle: (id: FeatureId, on: boolean) => void;
+  onBack: () => void;
+}) {
+  return (
+    <div class="help" role="region" aria-label={t("helpTitle")}>
+      <button type="button" class="small ghost" onClick={onBack}>
+        ← {t("helpBack")}
+      </button>
+      <h2>{t("helpHowTitle")}</h2>
+      <ul class="help-steps">
+        <li>{t("helpHow1")}</li>
+        <li>{t("helpHow2")}</li>
+        <li>{t("helpHow3")}</li>
+      </ul>
+      <h2>{t("helpFeaturesTitle")}</h2>
+      <p class="hint">{t("helpFeaturesHint")}</p>
+      <ul class="feature-list">
+        {FEATURE_IDS.map((id) => (
+          <li key={id}>
+            <label class="feature">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={features[id]}
+                onChange={(e) => onToggle(id, e.currentTarget.checked)}
+              />
+              <span class="feature-text">
+                <strong>{t(LABELS[id][0])}</strong>
+                <span class="hint">{t(LABELS[id][1])}</span>
+              </span>
+            </label>
+          </li>
+        ))}
+      </ul>
+      <a
+        class="help-link"
+        href={ISSUES_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        {t("helpMore")}
+      </a>
+    </div>
+  );
+}
