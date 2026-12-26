@@ -13,6 +13,11 @@ export interface PlatformAdapter {
   /** Id of the open chat from the URL, or null if no chat is open. */
   chatIdFromUrl(url: URL): string | null;
   chatUrl(externalId: string): string;
+  /**
+   * Address to open a saved chat from the page that is showing. Defaults to
+   * the saved URL. Gemini uses it to stay in the Google account that is open.
+   */
+  openUrl?(savedUrl: string): string;
   /** Title of the open chat, read from the DOM. */
   currentTitle(doc: Document): string | null;
   /**

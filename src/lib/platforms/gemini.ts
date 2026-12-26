@@ -12,12 +12,23 @@ const CHAT_PATH = /^(?:\/u\/\d+)?(?:\/app|\/gem\/[^/]+)\/([0-9a-f]{8,})\/?$/i;
 /** Title the tab carries when it has no chat title of its own. */
 const GENERIC = /^(?:google\s+)?gemini$/i;
 
-/** Row of the open chat in Gemini's side list. */
-const SELECTED_ROW = [
-  '[data-test-id="conversation"].selected .conversation-title',
-  'conversations-list .selected .conversation-title',
-  '[data-test-id="conversation"][aria-current="page"] .conversation-title',
-].join(', ');
+/**
+ * Title of a chat in Gemini's side list, found by the chat's own id. The row
+ * that is highlighted is not used: right after a click the highlight (and the
+ * tab title) still belong to the previous chat, which would give the new one
+ * the old name.
+ */
+function rowTitle(doc: Document, id: string): string | null {
+  for (const a of doc.querySelectorAll<HTMLElement>(`a[href*="/app/${id}"]`)) {
+    const el = a.querySelector('.conversation-title') ?? a;
+    const text = el.textContent?.replace(/\s+/g, ' ').trim();
+    if (text) return text;
+  }
+  return null;
+}
+
+/** Tab title when the chat last changed: it is stale until it changes. */
+let seen: { id: string | null; tabTitle: string } = { id: null, tabTitle: '' };
 
 const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -59,13 +70,32 @@ export const gemini: PlatformAdapter = {
   chatUrl(externalId) {
     return `${ORIGIN}/app/${externalId}`;
   },
+  openUrl(savedUrl) {
+    // With several Google accounts, chats live under /u/<n>/: a link without
+    // it opens the chat in the first account, where it does not exist.
+    const account = /^\/u\/\d+(?=\/)/.exec(location.pathname)?.[0];
+    if (!account || location.hostname !== 'gemini.google.com') return savedUrl;
+    try {
+      const url = new URL(savedUrl);
+      if (url.hostname !== 'gemini.google.com' || /^\/u\/\d+\//.test(url.pathname)) return savedUrl;
+      url.pathname = account + url.pathname;
+      return url.href;
+    } catch {
+      return savedUrl;
+    }
+  },
   currentTitle(doc) {
-    // The tab title is often just "Google Gemini": then the open chat's row
-    // in the side list has the title.
-    const t = doc.title.replace(/\s*[-–|]\s*(?:Google\s+)?Gemini\s*$/i, '').trim();
-    if (t && !GENERIC.test(t)) return t;
-    const row = doc.querySelector(SELECTED_ROW)?.textContent?.replace(/\s+/g, ' ').trim();
-    return row || null;
+    const id = this.chatIdFromUrl(new URL(doc.location?.href ?? ORIGIN));
+    if (!id) return null;
+    const tab = doc.title.replace(/\s*[-–|]\s*(?:Google\s+)?Gemini\s*$/i, '').trim();
+    if (seen.id !== id) seen = { id, tabTitle: doc.title };
+    // The side list has the title of this very chat.
+    const row = rowTitle(doc, id);
+    if (row) return row;
+    // Otherwise the tab title, but only once it has changed since the switch:
+    // before that it is the previous chat's.
+    if (doc.title !== seen.tabTitle && tab && !GENERIC.test(tab)) return tab;
+    return null;
   },
   async fetchConversation(externalId) {
     // Gemini has no readable API: the chat is read from the page.

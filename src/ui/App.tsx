@@ -219,6 +219,12 @@ function PlatformBadge({
   );
 }
 
+/** Where a saved chat opens from this page. */
+const chatHref = (chat: ChatItem, adapter: PlatformAdapter) =>
+  chat.platform === adapter.id && adapter.openUrl
+    ? adapter.openUrl(chat.url)
+    : chat.url;
+
 /** Link to a saved chat: chats from another platform open in a new tab. */
 function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
   return chat.platform === adapter.id
@@ -820,7 +826,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   )}
                 >
                   <a
-                    href={c.url}
+                    href={chatHref(c, p.adapter)}
                     title={c.title || c.url}
                     draggable={false}
                     {...chatLinkProps(c, p.adapter)}
@@ -960,7 +966,7 @@ function SearchResults({
           class={isCurrent(c, adapter, chatId) ? "current" : undefined}
         >
           <a
-            href={c.url}
+            href={chatHref(c, adapter)}
             title={c.title || c.url}
             {...chatLinkProps(c, adapter)}
           >
@@ -995,16 +1001,20 @@ function CurrentChat({
   features: Features;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
-  const [pageTitle, setPageTitle] = useState(() =>
-    adapter.currentTitle(document),
-  );
+  // Kept with the chat it was read for: for a moment after a switch the state
+  // still holds the previous chat's title, which must not be written on the new one.
+  const [read, setRead] = useState(() => ({
+    chatId,
+    title: adapter.currentTitle(document),
+  }));
   useEffect(() => {
     const timer = setInterval(
-      () => setPageTitle(adapter.currentTitle(document)),
+      () => setRead({ chatId, title: adapter.currentTitle(document) }),
       1000,
     );
     return () => clearInterval(timer);
-  }, [adapter]);
+  }, [adapter, chatId]);
+  const pageTitle = read.chatId === chatId ? read.title : null;
   const saved = chatId ? findChat(data, adapter.id, chatId) : undefined;
   // The platform sets or changes the title after creating the chat: keep the
   // saved one up to date to show it in the tree.
