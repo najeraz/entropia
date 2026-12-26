@@ -89,8 +89,8 @@ A toggle by the user always wins over the restored value.
 
 On a page without a panel, the toolbar icon opens a small menu with Open
 Claude, Open ChatGPT and Open Gemini (or Enable Gemini until the site is
-allowed); the site used last comes first and is marked. On the supported sites
+allowed). On the supported sites
 the icon still opens and closes the panel. The popup is switched off per tab
 there (`action.setPopup`, set again on every load); if it opens anyway, it
-toggles the panel itself. Only the site is remembered, never a chat address.
+toggles the panel itself.
 Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`.

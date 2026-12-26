@@ -136,6 +136,5 @@
   "openClaude": {"message": "Open Claude"},
   "openChatgpt": {"message": "Open ChatGPT"},
   "openGemini": {"message": "Open Gemini"},
-  "enableGemini": {"message": "Enable Gemini"},
-  "lastUsed": {"message": "last used"}
+  "enableGemini": {"message": "Enable Gemini"}
 }

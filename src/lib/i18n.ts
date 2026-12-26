@@ -138,7 +138,6 @@ export type MessageKey =
   | 'openChatgpt'
   | 'openGemini'
   | 'enableGemini'
-  | 'lastUsed'
   | 'geminiTitle'
   | 'geminiAsk'
   | 'geminiAllow'

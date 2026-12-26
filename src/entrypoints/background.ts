@@ -6,7 +6,7 @@
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { startHintItem, withStarterFolders } from '@/lib/starter';
-import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl, lastSiteItem, siteOf } from '@/lib/toolbar';
+import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
@@ -38,9 +38,7 @@ export default defineBackground(() => {
   // setting when it navigates, hence it is set again on every load. If the
   // popup still opens there, it toggles the panel itself (see popup/main.ts).
   const sync = (tabId: number | undefined, url: string | undefined) => {
-    const site = siteOf(url);
-    if (!site) return;
-    void lastSiteItem.setValue(site);
+    if (!isSupportedUrl(url)) return;
     if (tabId !== undefined) void browser.action.setPopup({ tabId, popup: '' });
   };
   browser.tabs.onUpdated.addListener((id, change, tab) => {
