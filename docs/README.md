@@ -22,6 +22,10 @@ each feature does and how it works inside.
 
 ## Shared reference
 
+- [Releasing and deployment](releasing.md): branches, testing a build, Web
+  Store upload, website deploy and the release checklist.
+- [Branches and testing in two stages](branching.md): the `develop` / `main`
+  rules.
 - [Branches and testing in two stages](branching.md): `develop`, CI, and when
   something may reach `main`.
 - [Architecture and data model](architecture.md): how the pieces fit, the

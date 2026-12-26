@@ -1,0 +1,128 @@
+# Releasing and deployment
+
+How a change travels from an idea to the Chrome Web Store and the website.
+Read this before shipping anything. The branch rules in detail are in
+[branching.md](branching.md); the store steps are in
+[store/publishing.md](store/publishing.md).
+
+## Overview
+
+```
+feature branch --PR--> develop --PR--> main --> Web Store upload (by hand)
+                         |               |
+                    zip to test     site deploy (if site/ changed)
+```
+
+| Thing | Where it lives | How it ships |
+| --- | --- | --- |
+| Extension | repo root (`src/`, `public/`) | zip built from `main`, uploaded by hand to the Chrome Web Store |
+| Landing page | `site/` (Astro) | GitHub Action `site-deploy.yml` on every push to `main` that touches `site/` |
+| Privacy policy | `docs/privacy.md` | GitHub Pages (branch `main`, folder `/docs`), no action needed |
+| Formula watch | `.github/workflows/formula-watch.yml` | runs every Monday by itself; opens an issue if the official pages change |
+
+There are no automatic GitHub releases or tags yet. They are deliberately left
+for later.
+
+## Branches
+
+- `main`: what is published or ready to publish. Nothing lands here until it
+  has been tried in a real browser (stage 2).
+- `develop`: integration branch. Every change is a pull request into it.
+- Work branches: `claude/<topic>` or `feat/<topic>`, created from `develop`.
+- Hot fix for the published version: pull request straight into `main`, then
+  merge `main` back into `develop`.
+- Stacked pull requests: merge in order and retarget the upper one to
+  `develop` after the lower one merges.
+
+## Day to day
+
+1. Branch from `develop`, make the change, add tests.
+2. Commit with [Conventional Commits](https://www.conventionalcommits.org/)
+   (`feat:`, `fix:`, `docs:`, `chore:`). Code, comments, commits, PRs and docs
+   are in English; only UI strings are Spanish and English (`public/_locales`).
+3. New feature: one doc in `docs/features/` (copy `_template.md`) and a row in
+   `docs/README.md` and in the README feature table, in the same PR.
+4. Bump `version` in `package.json` when the change is user visible.
+5. Open a PR into `develop`. CI must be green: types, unit tests, build and
+   end-to-end tests against local copies of the sites.
+6. Merge into `develop`.
+
+## Testing a build (stage 2)
+
+1. Every push to `develop` makes CI build the zip and attach it to the run as
+   the `entropia-chrome-zip` artifact (Actions › the run › Artifacts). Locally:
+   `npm run build && npm run zip` gives `.output/entropia-<version>-chrome.zip`.
+2. Unzip it, open `chrome://extensions`, turn on Developer mode, **Load
+   unpacked**. Check the version shown there first. If an older copy is
+   loaded, switch it off; do **not** remove it, because removing an extension
+   deletes its stored folders.
+3. Try it on the real sites (claude.ai, chatgpt.com and, for chat migration,
+   Gemini, Copilot and Grok). Mock pages in the e2e tests do not prove the real
+   sites still match.
+4. Debug builds (`VITE_ENTROPIA_DEBUG=1`) show extra numbers and reports; use
+   them to chase a problem, never to publish.
+5. Each release also puts its zip in the project files
+   (`entropia/entropia-<version>-chrome.zip`).
+
+## Release to `main`
+
+Only after stage 2 passed:
+
+1. Open a pull request `develop` → `main`. The description lists what changed
+   since the last published version.
+2. Merge it once CI is green. `main` now holds the version to publish.
+3. If `site/` changed, the Deploy site action publishes the page by itself
+   (see below). If the page text describes features, update `site/src/content.ts`
+   to match the version being published.
+
+## Chrome Web Store upload
+
+Manual, from `main`:
+
+1. Check `version` in `package.json` is higher than the one in the store.
+2. `npm ci && npm run build && npm run zip`, or take the zip CI built from the
+   merge commit.
+3. Dashboard › Entropía › **Package › Upload new package**.
+4. If a permission or data flow changed, update the listing text and privacy
+   answers first: paste the justifications from
+   [store/privacy-practices.md](store/privacy-practices.md) and the texts from
+   [store/listing.md](store/listing.md) (English and Spanish). Retake the
+   screenshots if the panel changed (`npm run store-assets`).
+5. **Submit for review.** While a review is in progress nothing else can be
+   uploaded; the next version waits for it.
+6. When it is published, move the Jira tickets to Done.
+
+Store URL:
+<https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco>.
+When the paid Pro version launches, switch the account to trader and update
+the store data usage and the privacy policy.
+
+## Website
+
+`site/` is a static Astro site on a Cloudflare Worker (`entropia-site`),
+served at <https://entropia.javiernajera.com> (English at `/`, Spanish at
+`/es/`). Details: [features/landing-page.md](features/landing-page.md).
+
+- Deploys on push to `main` touching `site/`, or by hand: Actions › Deploy
+  site › Run workflow.
+- Needs the repository secrets `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID`. Without them the action only builds.
+- Texts are in `site/src/content.ts`; keep them in step with the published
+  extension version, not with `develop`.
+
+## Formula watch
+
+The long-chat light relies on official Claude pages listed in
+`docs/formula-sources.json`. The Formula watch action checks them every Monday
+and opens an issue labelled `formula-watch` when they change. Handle the issue
+by reviewing the formula in [features/long-chat-light.md](features/long-chat-light.md).
+
+## Checklist for a release
+
+- [ ] Stage 2 passed on the real sites with the zip from `develop`
+- [ ] `version` bumped; zip stored in the project files
+- [ ] PR `develop` → `main` merged, CI green
+- [ ] Store listing and privacy answers still true (permissions, data)
+- [ ] Zip uploaded and submitted for review
+- [ ] Site texts updated if the feature set changed
+- [ ] Jira tickets moved to Done

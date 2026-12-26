@@ -39,6 +39,8 @@ The final layout is being designed separately.
 - [Privacy policy](docs/privacy.md): nothing leaves your browser.
 - [docs/store/](docs/store/README.md): Chrome Web Store listing, privacy
   answers, screenshots and how to publish.
+- [docs/releasing.md](docs/releasing.md): branches, releases, Web Store upload
+  and website deploy.
 - [docs/](docs/README.md): index of feature docs and a template for new ones.
 - [docs/architecture.md](docs/architecture.md): layers, stored data model and
   how to add a platform.
