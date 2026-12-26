@@ -109,13 +109,14 @@ const home = lang === 'es' ? '/es/' : '/';
   <script>
     const dlg = document.getElementById('zoom') as HTMLDialogElement;
     const big = dlg.querySelector('img') as HTMLImageElement;
-    document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
-      img.tabIndex = 0;
-      img.setAttribute('role', 'button');
-      const open = () => { big.src = img.src.replace(/panel-/, 'screenshot-'); big.alt = img.alt; dlg.showModal(); };
-      img.addEventListener('click', open);
-      img.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
-    });
+    const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // Touch devices (no mouse): tap opens the full-size view. With a mouse, hovering does it instead.
+    if (!hasMouse) {
+      document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
+        img.classList.add('tap-zoom');
+        img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
+      });
+    }
     dlg.addEventListener('click', () => dlg.close());
 
     // Desktop: hovering a gallery screenshot shows it large; it never captures the mouse.
@@ -124,13 +125,12 @@ const home = lang === 'es' ? '/es/' : '/';
     pv.alt = '';
     document.body.appendChild(pv);
     let timer: number | undefined;
-    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    if (hasMouse) {
       document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
         img.addEventListener('mouseenter', () => {
           timer = window.setTimeout(() => { pv.src = img.src; pv.classList.add('on'); }, 120);
         });
         img.addEventListener('mouseleave', () => { clearTimeout(timer); pv.classList.remove('on'); });
-        img.addEventListener('click', () => { clearTimeout(timer); pv.classList.remove('on'); });
       });
     }
   </script>
