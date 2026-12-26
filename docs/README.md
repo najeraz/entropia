@@ -1,6 +1,6 @@
 # Entropía documentation
 
-Technical and usage notes for each feature. The [project README](../README.md)
+Technical and usage notes for each feature. The [project README](https://github.com/najeraz/entropia/blob/main/README.md)
 covers installation and the development workflow; this folder explains what
 each feature does and how it works inside.
 
@@ -15,13 +15,17 @@ each feature does and how it works inside.
 | Search saved chats by title | KAN-14 | Done (v0.4.0) | [search.md](features/search.md) |
 | Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
 | ChatGPT support, with folders shared across platforms | KAN-19 | Done (v0.6.0) | [chatgpt.md](features/chatgpt.md) |
-| Migrate chat: carry a chat into a new one (Claude, ChatGPT) | KAN-39 | In progress (v0.8.5) | [migrate-chat.md](features/migrate-chat.md) |
+| Migrate chat: carry a chat into a new one (Claude, ChatGPT, Gemini, Copilot, Grok) | KAN-39 | Done (v0.8.8, in testing for the store) | [migrate-chat.md](features/migrate-chat.md) |
 | Landing page (static site in `site/`) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
 | Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.4) | [long-chat-light.md](features/long-chat-light.md) |
 | Long-chat formula watch (weekly check of official pages) | n/a | Done (tooling, no release) | [long-chat-formula-watch.md](features/long-chat-formula-watch.md) |
 
 ## Shared reference
 
+- [Releasing and deployment](releasing.md): branches, testing a build, Web
+  Store upload, website deploy and the release checklist.
+- [Branches and testing in two stages](branching.md): the `develop` / `main`
+  rules.
 - [Branches and testing in two stages](branching.md): `develop`, CI, and when
   something may reach `main`.
 - [Architecture and data model](architecture.md): how the pieces fit, the

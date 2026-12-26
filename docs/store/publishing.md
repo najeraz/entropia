@@ -49,7 +49,7 @@ The store needs a public privacy policy URL.
 
 ## 5. Privacy practices tab
 
-Paste the single purpose, the three permission justifications, choose "No,
+Paste the single purpose, the permission justifications (storage, the two sites, scripting and the optional sites), choose "No,
 I am not using remote code", check the data types and the three
 certifications, and enter the privacy policy URL, all from
 [privacy-practices.md](privacy-practices.md). Save draft.

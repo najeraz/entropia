@@ -36,9 +36,12 @@ The final layout is being designed separately.
 
 - [Branches and testing in two stages](docs/branching.md): `develop`, CI and
   when something may reach `main`.
-- [Privacy policy](docs/privacy.md): nothing leaves your browser.
+- [Privacy policy](https://najeraz.github.io/entropia/privacy) (source:
+  [docs/privacy.md](docs/privacy.md)): nothing leaves your browser.
 - [docs/store/](docs/store/README.md): Chrome Web Store listing, privacy
   answers, screenshots and how to publish.
+- [docs/releasing.md](docs/releasing.md): branches, releases, Web Store upload
+  and website deploy.
 - [docs/](docs/README.md): index of feature docs and a template for new ones.
 - [docs/architecture.md](docs/architecture.md): layers, stored data model and
   how to add a platform.
@@ -74,9 +77,11 @@ npm run compile  # type check
 npm run store-assets  # store screenshots and promo tile (after build)
 ```
 
-Permissions: only `storage` and access to `https://claude.ai/*` and
-`https://chatgpt.com/*`. Exporting a chat reads it from its own site with your
-open session; nothing is sent anywhere else.
+Permissions: `storage`, `scripting` and access to `https://claude.ai/*` and
+`https://chatgpt.com/*`. Gemini, Copilot and Grok are optional: Chrome asks the
+first time you pick one as the place to continue a chat. Exporting or migrating
+a chat reads it from its own site with your open session; nothing is sent
+anywhere else.
 
 ## Structure
 
