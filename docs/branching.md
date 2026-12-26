@@ -34,10 +34,28 @@ A clean history is part of the flow, because the repository is public.
   and why. They carry no link to the conversation where the change was asked
   for (no `Claude-Session:` line) and the same goes for pull request
   descriptions, which must explain the reason for the change by themselves.
-- **Into `develop`: squash.** Each pull request becomes one commit with a clear
-  Conventional Commit title (the pull request title), so `develop` reads as a
-  list of changes. Stacked pull requests are retargeted to `develop` after the
-  one below them is merged.
+- **One logical change per commit.** A commit does one thing and the tests and
+  docs that belong to it go with it. Do not leave "fix typo" or "address
+  review" commits behind: fold them into the commit they correct before the
+  pull request is merged (only on your own unmerged branch).
+- **Every commit names its ticket** in the footer, so the history can be
+  traced: `Refs: KAN-39` for the project's own work (Jira), or `Refs: #123`
+  (or `Fixes: #123`) for work that comes from a GitHub issue, which is the only
+  tracker outside contributors can see. A change with no ticket (for example
+  a typo) may omit it.
+
+  ```
+  feat(migrate): add Gemini as a destination
+
+  Open gemini.google.com in a new tab and fill the message box with the
+  chosen part of the chat, retrying while the page reloads.
+
+  Refs: KAN-39
+  ```
+- **Into `develop`: merge commit, never squash.** The history of every
+  pull request is kept, so each commit must stand on its own (see below).
+  Stacked pull requests are retargeted to `develop` after the one below them
+  is merged.
 - **From `develop` into `main`: merge commit, never squash.** Squashing would
   make `main` and `develop` diverge (the same changes with different commits)
   and every release would show phantom differences.
