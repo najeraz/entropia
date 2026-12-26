@@ -29,6 +29,10 @@ To show your folders, Entropía saves in your browser's local extension storage
 - For each chat you put in a folder: its title, its address (URL), the site it
   belongs to (Claude or ChatGPT) and when it was added.
 
+- **Migrating a chat.** When you carry a chat to a new one, the text is kept
+  in the same storage for at most five minutes, until the new tab picks it
+  up, and is deleted then. It is never sent anywhere by Entropía.
+
 This data never leaves your device. It is not synced to your Google account and
 is not sent to the developer or to anyone else. You can delete it at any time
 by removing the extension.
@@ -102,6 +106,10 @@ extensiones de tu navegador (`chrome.storage.local`):
 - Las carpetas que creas (sus nombres y su orden).
 - Por cada chat que pones en una carpeta: su título, su dirección (URL), el
   sitio al que pertenece (Claude o ChatGPT) y cuándo se añadió.
+
+- **Migrar un chat.** Cuando llevas un chat a uno nuevo, el texto se guarda en
+  el mismo almacenamiento como máximo cinco minutos, hasta que la pestaña nueva
+  lo recoge, y entonces se borra. Entropía nunca lo envía a ningún lado.
 
 Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
 Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando

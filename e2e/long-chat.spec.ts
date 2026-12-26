@@ -53,16 +53,20 @@ test('gray until clicked, then shows the branch and the whole chat', async () =>
   await openPanel(page);
 
   const light = page.locator('.long-chat');
-  await expect(light).toContainText(/Click to measure|Haz clic para medirlo/);
+  await expect(light).toHaveAttribute('data-detail', /Click to measure|Haz clic para medirlo/);
   await expect(light.locator('.light')).toHaveClass(/light-gray/);
+  // Only the light and one word are visible; the tooltip says to click.
+  await expect(light).toHaveText(/^\s*(Measure|Medir)\s*$/);
+  await expect(light).toHaveAttribute('title', /Click to measure|Haz clic para medir/);
   // Nothing is requested without a click.
   expect(requests).toBe(0);
 
   await light.click();
-  await expect(light).toContainText(/in this branch|en esta rama/);
+  await expect(light).toHaveAttribute('data-detail', /in this branch|en esta rama/);
   // Exact: 8,877 characters on the branch and 59,312 in all, at 3.5 per token.
-  await expect(light).toContainText(/~2\.5K tokens in this branch, ~17K in the whole chat \(245 messages\)|~2\.5K tokens en esta rama, ~17K en todo el chat \(245 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /~2\.5K tokens in this branch, ~17K in the whole chat \(245 messages\)|~2\.5K tokens en esta rama, ~17K en todo el chat \(245 mensajes\)/);
   await expect(light.locator('.light')).not.toHaveClass(/light-gray/);
+  await expect(light).toHaveText(/^\s*(Short|Corto)\s*$/);
   expect(requests).toBeGreaterThan(0);
 });
 
@@ -116,9 +120,9 @@ test('grows with new messages after a full read, ignoring scrolling and streamin
   });
   await openPanel(page);
   const light = page.locator('.long-chat');
-  await expect(light).toContainText(/Click to measure|Haz clic para medirlo/);
+  await expect(light).toHaveAttribute('data-detail', /Click to measure|Haz clic para medirlo/);
   await light.click();
-  await expect(light).toContainText(/\(4 messages\)|\(4 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /\(4 messages\)|\(4 mensajes\)/);
   // The baseline is what the page shows once it is calm (two polls after the click).
   await page.waitForTimeout(7000);
 
@@ -135,18 +139,18 @@ test('grows with new messages after a full read, ignoring scrolling and streamin
       [streaming, replyHtml] as const,
     );
   await addTurn(true, '<p>Dictionaries are sor</p>');
-  await expect(light).toContainText(/\(5 messages\)|\(5 mensajes\)/, { timeout: 15_000 });
+  await expect(light).toHaveAttribute('data-detail', /\(5 messages\)|\(5 mensajes\)/, { timeout: 15_000 });
   // The reply ends: it is added once, at its final length.
   await addTurn(false, '<p>Dictionaries are sorted by key with <code>sorted(d)</code>.</p>');
-  await expect(light).toContainText(/\(6 messages\)|\(6 mensajes\)/, { timeout: 15_000 });
+  await expect(light).toHaveAttribute('data-detail', /\(6 messages\)|\(6 mensajes\)/, { timeout: 15_000 });
 
   // Scrolling up loads old messages and drops the new ones, then back down: still 6.
   await page.evaluate(() => (window as unknown as { show: (n: number) => void }).show(0));
   await page.waitForTimeout(7000);
-  await expect(light).toContainText(/\(6 messages\)|\(6 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /\(6 messages\)|\(6 mensajes\)/);
   await addTurn(false, '<p>Dictionaries are sorted by key with <code>sorted(d)</code>.</p>');
   await page.waitForTimeout(7000);
-  await expect(light).toContainText(/\(6 messages\)|\(6 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /\(6 messages\)|\(6 mensajes\)/);
 
   // The last question is edited: the figure is out of date.
   await page.evaluate(() => {
@@ -156,8 +160,8 @@ test('grows with new messages after a full read, ignoring scrolling and streamin
       (w.reply as (h: string, s: boolean) => string)('<p>Sets are unordered collections.</p>', false),
     ]);
   });
-  await expect(light).toContainText(/Click to measure|Haz clic para medirlo/, { timeout: 15_000 });
-  await expect(light).toContainText(/edit or retry|edición o reintento/);
+  await expect(light).toHaveAttribute('data-detail', /Click to measure|Haz clic para medirlo/, { timeout: 15_000 });
+  await expect(light).toHaveAttribute('data-detail', /edit or retry|edición o reintento/);
   await expect(light.locator('.light')).toHaveClass(/light-gray/);
 });
 
@@ -182,13 +186,13 @@ test('keeps the figure after a reload, and counts a chat from its first message 
   }, CLAUDE_ID);
   const light = page.locator('.long-chat');
   // No click and no request: the question is counted at once, the reply when it ends.
-  await expect(light).toContainText(/\(1 messages\)|\(1 mensajes\)/, { timeout: 15_000 });
+  await expect(light).toHaveAttribute('data-detail', /\(1 messages\)|\(1 mensajes\)/, { timeout: 15_000 });
   await page.evaluate(() => {
     document.getElementById('chat')!.innerHTML =
       '<div data-testid="user-message">Hello there, can you help me?</div>' +
       '<div data-is-streaming="false"><div class="font-claude-response">Of course, what do you need?</div></div>';
   });
-  await expect(light).toContainText(/\(2 messages\)|\(2 mensajes\)/, { timeout: 15_000 });
+  await expect(light).toHaveAttribute('data-detail', /\(2 messages\)|\(2 mensajes\)/, { timeout: 15_000 });
   expect(requests).toBe(0);
 
   // Reload: the last figure comes back from local storage and is checked against the page.
@@ -202,8 +206,8 @@ test('keeps the figure after a reload, and counts a chat from its first message 
   });
   // The panel remembers it was open.
   await expect(page.locator('.panel')).toBeVisible();
-  await expect(light).toContainText(/\(2 messages\)|\(2 mensajes\)/);
-  await expect(light).not.toContainText(/may be out of date|puede estar desactualizado/, { timeout: 10_000 });
+  await expect(light).toHaveAttribute('data-detail', /\(2 messages\)|\(2 mensajes\)/);
+  await expect(light).not.toHaveAttribute('data-detail', /may be out of date|puede estar desactualizado/, { timeout: 10_000 });
 });
 
 /**
@@ -271,11 +275,11 @@ test('odd renderings after a click are not a change', async () => {
   );
   const light = page.locator('.long-chat');
   await light.click();
-  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /\(9 messages\)|\(9 mensajes\)/);
   await page.waitForTimeout(10_000); // several polls
-  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
-  await expect(light).not.toContainText(/another branch|otra rama distinta/);
-  await expect(light).not.toContainText(/edit or retry|edición o reintento/);
+  await expect(light).toHaveAttribute('data-detail', /\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).not.toHaveAttribute('data-detail', /another branch|otra rama distinta/);
+  await expect(light).not.toHaveAttribute('data-detail', /edit or retry|edición o reintento/);
 });
 
 test('the page showing another branch than the current leaf is not a change either', async () => {
@@ -289,11 +293,11 @@ test('the page showing another branch than the current leaf is not a change eith
   );
   const light = page.locator('.long-chat');
   await light.click();
-  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).toHaveAttribute('data-detail', /\(9 messages\)|\(9 mensajes\)/);
   await page.waitForTimeout(10_000);
-  await expect(light).toContainText(/\(9 messages\)|\(9 mensajes\)/);
-  await expect(light).not.toContainText(/edit or retry|edición o reintento/);
+  await expect(light).toHaveAttribute('data-detail', /\(9 messages\)|\(9 mensajes\)/);
+  await expect(light).not.toHaveAttribute('data-detail', /edit or retry|edición o reintento/);
   // Said plainly, with positive evidence: that message is in the chat, on another branch.
-  await expect(light).toContainText(/another branch|otra rama distinta/);
+  await expect(light).toHaveAttribute('data-detail', /another branch|otra rama distinta/);
 
 });
