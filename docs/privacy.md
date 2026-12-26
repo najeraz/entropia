@@ -11,7 +11,7 @@ Last updated: December 26, 2026
 ## English
 
 Entropía is a browser extension that adds folders, search, export and chat
-migration to your chats on claude.ai and chatgpt.com. It is free, open source (GPL-3.0) and runs
+migration to your chats on claude.ai, chatgpt.com and (if you allow it) gemini.google.com. It is free, open source (GPL-3.0) and runs
 entirely in your browser.
 
 ### Short version
@@ -109,7 +109,7 @@ the extension's Chrome Web Store page.
 ## Español
 
 Entropía es una extensión del navegador que añade carpetas, búsqueda,
-exportación y migración de chats a tus chats de claude.ai y chatgpt.com. Es gratuita, de código
+exportación y migración de chats a tus chats de claude.ai, chatgpt.com y (si lo permites) gemini.google.com. Es gratuita, de código
 abierto (GPL-3.0) y funciona por completo en tu navegador.
 
 ### En resumen

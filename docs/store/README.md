@@ -19,8 +19,9 @@ claude.ai and chatgpt.com (no account and no real data), seeded with sample
 folders in each language. The same script renders the extension icons in
 `public/icon/` (16, 32, 48 and 128 px) from
 [`design/logo/icon/2d/icon.svg`](https://github.com/najeraz/entropia/blob/main/design/logo/icon/2d/icon.svg), the flat
-«E» from the wordmark, which is also the panel's toggle button. The promo tile uses the wordmark render
-[`design/logo/wordmark/concept-2/wordmark-color-a.png`](https://github.com/najeraz/entropia/blob/main/design/logo/wordmark/concept-2/wordmark-color-a.png).
+«E» from the wordmark, which is also the panel's toggle button. The promo tile uses the flat 2D wordmark
+[`design/logo/wordmark/2d/option-1b.svg`](https://github.com/najeraz/entropia/blob/main/design/logo/wordmark/2d/option-1b.svg)
+(`gen.py` next to it draws it); change `WORDMARK_FILE` in `scripts/store-assets.mjs` to use another one.
 
 ```bash
 npm run build
