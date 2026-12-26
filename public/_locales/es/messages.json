@@ -131,5 +131,6 @@
   "starterSubfolder": {"message": "Una adentro de otra"},
   "startHint": {"message": "Arrastra un chat o crea una carpeta"},
   "chatActions": {"message": "Acciones del chat"},
-  "chatMenuExport": {"message": "Exportar"}
+  "chatMenuExport": {"message": "Exportar"},
+  "exportOpening": {"message": "Abriendo el chat para exportarlo…"}
 }
