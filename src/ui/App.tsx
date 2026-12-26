@@ -172,6 +172,7 @@ function ExportButtons({
         type="button"
         class="small"
         disabled={busy}
+        title={t("exportChat")}
         onClick={() => go("markdown")}
       >
         {t("exportMarkdown")}
@@ -180,6 +181,7 @@ function ExportButtons({
         type="button"
         class="small"
         disabled={busy}
+        title={t("exportChat")}
         onClick={() => go("pdf")}
       >
         {t("exportPdf")}
@@ -960,15 +962,6 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t("currentChat")} <strong>{title}</strong>
       </div>
-      {/* Only where the size can be measured (Claude); ChatGPT has no light yet. */}
-      {features.longChat && adapter.messageSelector && (
-        <LongChatLight
-          adapter={adapter}
-          chatId={chatId}
-          startedHere={startedHere}
-          onLevel={setLevel}
-        />
-      )}
       <label class="assign">
         {t("chatFolder")}
         <select
@@ -1000,14 +993,24 @@ function CurrentChat({
           ))}
         </select>
       </label>
-      {features.export && (
+      {/* The light (only where the size can be measured: Claude) and export share a row. */}
+      {(features.export || (features.longChat && adapter.messageSelector)) && (
         <div class="export">
-          <span>{t("exportLabel")}</span>
-          <ExportButtons
-            exporter={exporter}
-            externalId={chatId}
-            fallbackTitle={title}
-          />
+          {features.longChat && adapter.messageSelector && (
+            <LongChatLight
+              adapter={adapter}
+              chatId={chatId}
+              startedHere={startedHere}
+              onLevel={setLevel}
+            />
+          )}
+          {features.export && (
+            <ExportButtons
+              exporter={exporter}
+              externalId={chatId}
+              fallbackTitle={title}
+            />
+          )}
         </div>
       )}
       {features.migrate && (
@@ -1217,7 +1220,7 @@ function LongChatLight({
   return (
     <button
       type="button"
-      class="long-chat"
+      class={level === "gray" ? "long-chat idle" : "long-chat"}
       title={DEBUG ? text : tip}
       data-detail={text}
       disabled={!selector || busy}
@@ -1294,20 +1297,64 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
       setMsg({ text: t(key), error: true });
     }
   };
+  const [menuOpen, setMenuOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget))
+        setMenuOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [menuOpen]);
   return (
-    <div class="backup">
-      {hasContent && (
-        <button type="button" class="small" onClick={exportJson}>
-          {t("backupExport")}
-        </button>
-      )}
+    <div class="backup" ref={root}>
       <button
         type="button"
-        class="small"
-        onClick={() => input.current?.click()}
+        class="icon more-button"
+        aria-label={t("moreActions")}
+        title={t("moreActions")}
+        aria-haspopup="menu"
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen((o) => !o)}
       >
-        {t("backupImport")}
+        ⋯
       </button>
+      {menuOpen && (
+        <div class="more-menu" role="menu">
+          {hasContent && (
+            <button
+              type="button"
+              role="menuitem"
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
+                void exportJson();
+              }}
+            >
+              {t("backupExport")}
+            </button>
+          )}
+          <button
+            type="button"
+            role="menuitem"
+            class="menu-item"
+            onClick={() => {
+              setMenuOpen(false);
+              input.current?.click();
+            }}
+          >
+            {t("backupImport")}
+          </button>
+        </div>
+      )}
       <input
         ref={input}
         type="file"
@@ -1485,6 +1532,15 @@ export function App({
             >
               + {t("newFolder")}
             </button>
+            {features.backup && (
+              <BackupControls
+                hasContent={
+                  !!data &&
+                  (Object.keys(data.folders).length > 0 ||
+                    Object.keys(data.items).length > 0)
+                }
+              />
+            )}
             <button
               type="button"
               class="icon help-button"
@@ -1584,15 +1640,6 @@ export function App({
                 copy={copyArrival}
                 dismiss={dismissArrival}
               />
-              {features.backup && (
-                <BackupControls
-                  hasContent={
-                    !!data &&
-                    (Object.keys(data.folders).length > 0 ||
-                      Object.keys(data.items).length > 0)
-                  }
-                />
-              )}
             </footer>
           )}
         </section>

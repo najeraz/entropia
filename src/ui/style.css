@@ -400,7 +400,20 @@ button {
 }
 
 .export {
+  flex-wrap: wrap;
   margin-top: 6px;
+}
+
+.export .long-chat {
+  flex: 1;
+  width: auto;
+  margin-bottom: 0;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.export .light {
+  margin-top: 0;
 }
 
 .chats .export-menu {
@@ -467,11 +480,45 @@ button {
   z-index: 1;
 }
 
+/* Folder backup lives in the header's "more" menu. */
 .backup {
+  position: relative;
+}
+
+.more-button {
+  font-size: 16px;
+  line-height: 1;
+}
+
+.more-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 3;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  flex-direction: column;
+  min-width: 190px;
+  margin-top: 4px;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+}
+
+.more-menu .menu-item {
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--fg);
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.more-menu .menu-item:hover {
+  background: var(--hover);
 }
 
 /* Temporary notice over the bottom of the panel; click to close it early. */
@@ -510,6 +557,11 @@ button {
 
 .long-chat:disabled {
   cursor: default;
+}
+
+.long-chat.idle .long-chat-text {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
 }
 
 .long-chat-text {
@@ -569,12 +621,15 @@ button {
   border-radius: 0 8px 8px 0;
 }
 
-.split-main.accent,
-.split-arrow.accent {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: #1a1a1a;
-  font-weight: 600;
+/* Same button for every chat; a long chat only tints its border. */
+.split-main.level-yellow,
+.split-arrow.level-yellow {
+  border-color: #f0b429;
+}
+
+.split-main.level-red,
+.split-arrow.level-red {
+  border-color: #e03131;
 }
 
 .split-main:disabled {
