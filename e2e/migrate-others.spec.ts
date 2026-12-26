@@ -73,7 +73,33 @@ test('waits for a box that appears late, and gives up when there is none', async
   await page.close();
 });
 
-test('does not press send', async () => {
+test('fills again when the site wipes the box while it finishes starting (signed-in Gemini)', async () => {
+  // The app clears the box once at 1 s, then replaces it by a new one at 2 s.
+  await serve(
+    context,
+    'https://gemini.google.com',
+    'Gemini',
+    `${PASTE_EDITOR}<script>
+      setTimeout(() => (box.textContent = ''), 1000);
+      setTimeout(() => {
+        const old = document.getElementById('box');
+        const fresh = old.cloneNode(false);
+        fresh.id = 'box';
+        fresh.addEventListener('paste', (e) => { e.preventDefault(); fresh.textContent = e.clipboardData.getData('text/plain'); });
+        old.replaceWith(fresh);
+      }, 2000);
+    </script>`,
+  );
+  const page = await context.newPage();
+  await page.goto('https://gemini.google.com/app');
+  expect(await fill(page, ['#box'], 'resumen', 15000)).toBe(true);
+  await page.waitForTimeout(2500);
+  expect(await page.locator('#box').textContent()).toBe('resumen');
+  await page.close();
+});
+
+test('does not press send',
+ async () => {
   await serve(context, 'https://grok.com', 'Grok', `${PASTE_EDITOR}<button id="send" onclick="window.sent=1">Send</button>`);
   const page = await context.newPage();
   await page.goto('https://grok.com/');
