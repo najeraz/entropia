@@ -51,6 +51,7 @@ sites.
 - Grok may show extra blank lines between paragraphs in the box.
 - Signed-in sites keep starting after the box shows up and can wipe or replace it (0.8.0 left Gemini's box empty in a real signed-in Chrome). `fillPrompt` now watches the box for 3 s after filling and fills again if the text vanished or the box was replaced; it runs in the page's own world (`world: 'MAIN'`). The cause was not reproduced on the real signed-in site, only the symptom in an e2e copy.
 - A run that returns no result means the page navigated while the script ran (seen on the real signed-in Gemini in 0.8.3: "no result from the page"). It used to count as "box not filled"; now it is retried (up to 10 injections, 1 s apart), and every failure goes in the report shown on the destination page.
+- Copilot (real page, 0.8.4 report): the box at first is a placeholder span that the app swaps for a Fluent editor (`.fai-EditorInput__input`). A fill that looked empty on the placeholder had landed in the new box, so the retry doubled the text (564 chars for a 282-char text). `fillPrompt` now empties a non-empty box before pasting and, if the box ends up more than ~1.5x the text, clears it and fills again. Gemini signed in was verified in 0.8.4; Grok is still unverified signed in.
 - Privacy policy and store data-usage text were updated for the optional
   permissions; the store listing needs the new permission justification.
 
