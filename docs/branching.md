@@ -59,10 +59,10 @@ A clean history is part of the flow, because the repository is public.
 - **From `develop` into `main`: merge commit, never squash.** Squashing would
   make `main` and `develop` diverge (the same changes with different commits)
   and every release would show phantom differences.
-- **Merged branches are deleted automatically** (the repository setting
-  "Automatically delete head branches" is on). That includes `develop` when its
-  pull request into `main` merges, so `develop` is created again from `main`
-  right after every release (`git push origin origin/main:refs/heads/develop`),
-  before the next change starts. Do not turn the setting off.
+- **Merged branches are not deleted automatically** (the repository setting
+  "Automatically delete head branches" is off), so `develop` survives the
+  release and does not need to be created again. Stale work branches are
+  cleaned up in bulk: delete only those whose pull request is merged and that
+  have no later commits (`git push origin --delete <branch> ...`).
 - **Published history is not rewritten**: no force-push and no rebase of a
   branch that others may have.
