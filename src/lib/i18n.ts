@@ -72,6 +72,8 @@ export type MessageKey =
   | 'longChatOtherBranch'
   | 'migrateButton'
   | 'migrateButtonBig'
+  | 'moreActions'
+  | 'importNothing'
   | 'migrateMenu'
   | 'migrateTo'
   | 'migrateThisSite'

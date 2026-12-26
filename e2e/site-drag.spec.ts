@@ -199,14 +199,19 @@ test("accepts a native HTML5 drag of a chat link", async () => {
 test("shows the JSON export once there is a folder or a chat; import is always there", async () => {
   await start("https://claude.ai", "Claude", claudePage, "/");
   await openPanel(page);
-  const exportBtn = page.locator(".backup button", {
+  // The backup actions live in the header's "more" menu.
+  const menu = page.locator(".backup .more-button");
+  const exportBtn = page.locator(".more-menu button", {
     hasText: /export|exportar/i,
   });
-  const importBtn = page.locator(".backup button", { hasText: /import/i });
+  const importBtn = page.locator(".more-menu button", { hasText: /import/i });
+  await menu.click();
   await expect(importBtn).toBeVisible();
   await expect(exportBtn).toHaveCount(0);
+  await menu.click();
   // Folders without chats are worth backing up too.
   await createFolder(page, "Work");
+  await menu.click();
   await expect(exportBtn).toBeVisible();
   await expect(importBtn).toBeVisible();
 });
@@ -221,6 +226,8 @@ test("the import result is a toast that closes by itself", async () => {
   });
   const toast = page.locator(".toast");
   await expect(toast).toBeVisible();
+  // It spans the panel, not the narrow menu button it comes from.
+  expect((await toast.boundingBox())!.width).toBeGreaterThan(200);
   await expect(page.locator(".backup .export-status")).toHaveCount(0);
   await toast.click();
   await expect(toast).toHaveCount(0);

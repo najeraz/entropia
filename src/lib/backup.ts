@@ -147,7 +147,10 @@ export function mergeBackup(current: EntropiaData, incoming: EntropiaData): Merg
     Object.values(items).flatMap((i) => (i.kind === 'chat' ? [`${i.platform}:${i.externalId}`] : [])),
   );
   for (const i of Object.values(incoming.items)) {
-    if (items[i.id]) continue;
+    if (items[i.id]) {
+      skippedItems++; // the same item is already saved
+      continue;
+    }
     if (i.kind === 'chat') {
       const key = `${i.platform}:${i.externalId}`;
       if (saved.has(key)) {

@@ -21,8 +21,8 @@ test("help window switches features off and on, and remembers them", async () =>
   await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
   await openPanel(page);
 
-  const exportLabel = page.locator(".panel .export");
-  await expect(exportLabel).toBeVisible();
+  const exportLabel = page.locator(".panel .export .small");
+  await expect(exportLabel.first()).toBeVisible();
 
   await page
     .getByRole("button", { name: /Help and features|Ayuda y funciones/ })
@@ -41,7 +41,7 @@ test("help window switches features off and on, and remembers them", async () =>
   await page.reload();
   // The panel stays open across reloads.
   await expect(page.locator(".panel")).toBeVisible();
-  await expect(page.locator(".panel .export")).toHaveCount(0);
+  await expect(page.locator(".panel .export .small")).toHaveCount(0);
 
   await page
     .getByRole("button", { name: /Help and features|Ayuda y funciones/ })
@@ -50,5 +50,5 @@ test("help window switches features off and on, and remembers them", async () =>
   await page
     .getByRole("button", { name: /Back to folders|Volver a las carpetas/ })
     .click();
-  await expect(page.locator(".panel .export")).toBeVisible();
+  await expect(page.locator(".panel .export .small").first()).toBeVisible();
 });
