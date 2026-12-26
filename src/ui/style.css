@@ -133,6 +133,11 @@ button {
   cursor: pointer;
 }
 
+/* While dragging: only the marker of each folder that accepts the drop. */
+.row.can-drop .twisty {
+  color: var(--accent);
+}
+
 .twisty:disabled {
   cursor: default;
 }
@@ -316,6 +321,30 @@ button {
 }
 
 .drop-target {
+  outline: 1px dashed var(--accent);
+  outline-offset: -1px;
+  background: var(--hover);
+}
+
+/* While a chat is dragged, only the "+" of "+ New folder" turns orange (like
+   the marker of the folders that accept the chat); the dashed outline of
+   .drop-target shows when the pointer is over the button, as on folders. */
+.panel-header button .plus {
+  /* Fixed box, so the bolder "+" while dragging does not move the text. */
+  display: inline-block;
+  width: 0.8em;
+  line-height: 1;
+  text-align: center;
+}
+
+.panel-header button.drop-hint .plus {
+  color: var(--accent);
+  font-size: 1.35em;
+  font-weight: 700;
+  line-height: 0.7;
+}
+
+button.drop-hint.drop-target {
   outline: 1px dashed var(--accent);
   outline-offset: -1px;
   background: var(--hover);

@@ -271,6 +271,12 @@ function NameInput({
 }
 
 /**
+ * Pseudo-target for the "+ New folder" button: dropping a chat there creates a
+ * folder holding it. Never a real folder id.
+ */
+const NEW_FOLDER = "@new-folder";
+
+/**
  * Drag and drop state and handlers. The dragged reference lives here, not in
  * dataTransfer, because the browser does not let dragover read it. Chats
  * dragged from the site's own chat list are accepted too: they are recognised
@@ -282,6 +288,8 @@ interface Dnd {
   over: Id | null | undefined;
   sourceProps: (ref: DragRef, label: string) => Record<string, unknown>;
   targetProps: (target: Id | null) => Record<string, unknown>;
+  /** Drag and drop handlers of the "+ New folder" button. */
+  newFolderProps: Record<string, unknown>;
   /** Clears the highlight (the pointer left the panel). */
   clearOver: () => void;
   /** Starts or ends a drag that did not start in the panel. */
@@ -309,7 +317,8 @@ function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
 
 function useDnd(
   data: EntropiaData | null,
-  onDropped: (target: Id | null) => void,
+  /** `created`: the target is a folder made by the drop (to name it). */
+  onDropped: (target: Id | null, created: boolean) => void,
 ): Dnd {
   const [dragging, setDragging] = useState<DragRef | null>(null);
   const [over, setOver] = useState<Id | null | undefined>(undefined);
@@ -321,7 +330,21 @@ function useDnd(
     ref: DragRef,
     target: Id | null | undefined,
   ): target is Id | null =>
-    target !== undefined && !!data && canDrop(data, ref, target);
+    target !== undefined &&
+    !!data &&
+    (target === NEW_FOLDER
+      ? ref.kind === "chat" || ref.kind === "item"
+      : canDrop(data, ref, target));
+  /** Applies the drop; on the new-folder button it makes the folder first. */
+  const run = (ref: DragRef, target: Id | null) => {
+    let created: Id | null = null;
+    return update((d) => {
+      if (target !== NEW_FOLDER) return drop(d, ref, target);
+      const [withFolder, folder] = createFolder(d, t("newFolder"), null);
+      created = folder.id;
+      return drop(withFolder, ref, folder.id);
+    }).then(() => onDropped(created ?? target, created !== null));
+  };
   return {
     dragging,
     over,
@@ -331,8 +354,7 @@ function useDnd(
       setOver(accepts(ref, target) ? target : undefined),
     dropOn: (ref, target) => {
       end();
-      if (accepts(ref, target))
-        update((d) => drop(d, ref, target)).then(() => onDropped(target));
+      if (accepts(ref, target)) run(ref, target);
     },
     sourceProps: (ref, label) => ({
       draggable: true,
@@ -347,6 +369,29 @@ function useDnd(
       },
       onDragEnd: end,
     }),
+    newFolderProps: {
+      "data-drop-new": "",
+      onDragOver: (e: DragEvent) => {
+        const dt = e.dataTransfer;
+        const unknownLink = !dragging && !!dt && hasLink([...dt.types]);
+        if (dragging ? !accepts(dragging, NEW_FOLDER) : !unknownLink) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (dt) {
+          const internal = dragging?.kind === "item";
+          dt.dropEffect = internal ? "move" : dropEffectFor(dt.effectAllowed);
+        }
+        setOver(NEW_FOLDER);
+      },
+      onDragLeave: () => setOver((o) => (o === NEW_FOLDER ? undefined : o)),
+      onDrop: (e: DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const ref = dragging ?? chatFromTransfer(e.dataTransfer);
+        end();
+        if (ref && accepts(ref, NEW_FOLDER)) run(ref, NEW_FOLDER);
+      },
+    },
     targetProps: (target) => ({
       // Lets the pointer drag find the folder under the pointer.
       "data-drop-folder": target ?? "",
@@ -379,8 +424,7 @@ function useDnd(
         e.stopPropagation();
         const ref = dragging ?? chatFromTransfer(e.dataTransfer);
         end();
-        if (ref)
-          update((d) => drop(d, ref, target)).then(() => onDropped(target));
+        if (ref) run(ref, target);
       },
     }),
   };
@@ -485,6 +529,7 @@ function useSiteChatDrag(
       const root = shadow();
       if (!root) return undefined;
       const insideHere = (el: Element | null) => inside(el, x, y);
+      if (insideHere(root.querySelector("[data-drop-new]"))) return NEW_FOLDER;
       if (insideHere(root.querySelector("button.toggle"))) {
         openPanel();
         return undefined;
@@ -646,6 +691,8 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const rowClass = [
     "row",
     dnd.over === folder.id && "drop-target",
+    // Folders that accept what is being dragged light up their marker.
+    dnd.dragging && canDrop(data, dnd.dragging, folder.id) && "can-drop",
     isDragged && "dragging",
   ]
     .filter(Boolean)
@@ -1469,8 +1516,13 @@ export function App({
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // Dropping into a collapsed folder expands it to show the result.
-  const dnd = useDnd(data, (target) => {
-    if (target !== null && collapsed.has(target)) toggle(target);
+  const dnd = useDnd(data, (target, created) => {
+    if (created && target !== null) {
+      // Name the new folder right away; leaving it empty keeps the temporary name.
+      setQuery("");
+      setHelpOpen(false);
+      setEditing({ kind: "rename", id: target });
+    } else if (target !== null && collapsed.has(target)) toggle(target);
   });
   useEffect(() => onTogglePanel(() => setOpen((o) => !o)), []);
   const toggleButton = useRef<HTMLButtonElement>(null);
@@ -1528,14 +1580,24 @@ export function App({
             <h1>{t("extName")}</h1>
             <button
               type="button"
-              class="small"
+              class={[
+                "small",
+                // A chat is being dragged: this button takes it into a new folder.
+                (dnd.dragging?.kind === "chat" ||
+                  dnd.dragging?.kind === "item") &&
+                  "drop-hint",
+                dnd.over === NEW_FOLDER && "drop-target",
+              ]
+                .filter(Boolean)
+                .join(" ")}
+              {...dnd.newFolderProps}
               onClick={() => {
                 setQuery("");
                 setHelpOpen(false);
                 setEditing({ kind: "create", parentId: null });
               }}
             >
-              + {t("newFolder")}
+              <span class="plus">+</span> {t("newFolder")}
             </button>
             {features.backup && (
               <BackupControls
