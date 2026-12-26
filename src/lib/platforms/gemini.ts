@@ -63,6 +63,7 @@ export const gemini: PlatformAdapter = {
   site: 'gemini.google.com',
   matches: ['https://gemini.google.com/*'],
   readsOpenChatOnly: true,
+  isChatLoaded: (doc) => doc.querySelector('user-query, model-response') !== null,
   chatIdFromUrl(url) {
     if (url.hostname !== 'gemini.google.com') return null;
     return CHAT_PATH.exec(url.pathname)?.[1] ?? null;

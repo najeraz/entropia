@@ -131,6 +131,7 @@ export type MessageKey =
   | 'featureBackupDesc'
   | 'helpMore'
   | 'chatActions'
+  | 'exportOpening'
   | 'chatMenuExport'
   | 'geminiMenu'
   | 'geminiTitle'

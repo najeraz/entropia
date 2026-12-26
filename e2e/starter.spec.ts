@@ -39,7 +39,8 @@ test("deleting the example folders does not bring them back", async () => {
   await openPanel(page);
   for (const name of [/One inside another|Una adentro de otra/, /My first folder|Mi primera carpeta/]) {
     await folderRow(page, name).hover();
-    await folderRow(page, name).locator('button[title="Delete"], button[title="Borrar"]').click();
+    await folderRow(page, name).locator(".chat-menu-wrap > button").click();
+    await page.getByRole("menuitem", { name: /^(Delete|Borrar)$/ }).click();
     await page.locator(".confirm .danger").click();
   }
   await expect(page.locator(".panel .empty")).toBeVisible();

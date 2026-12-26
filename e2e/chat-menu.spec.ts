@@ -104,3 +104,20 @@ test("Remove from folder takes the chat out of the list", async () => {
   await page.locator(".chat-menu").getByRole("menuitem", { name: /Remove from folder|Quitar de la carpeta/ }).click();
   await expect(page.locator(".panel .chats li")).toHaveCount(2);
 });
+
+test("each folder has a single ⋯ with New subfolder, Rename and Delete", async () => {
+  const page = await setup();
+  const row = page.locator(".panel .row", { hasText: "Trabajo" }).first();
+  await row.hover();
+  await expect(row.locator("button:not(.twisty)")).toHaveCount(1);
+  await row.locator(".chat-menu-wrap > button").click();
+  await expect(page.locator(".chat-menu").getByRole("menuitem")).toHaveText([
+    /New subfolder|Nueva subcarpeta/,
+    /Rename|Renombrar/,
+    /Delete|Borrar|Eliminar/,
+  ]);
+  await page.locator(".panel").screenshot({ path: "test-results/folder-menu.png" });
+  // Delete keeps its confirmation.
+  await page.getByRole("menuitem", { name: /Delete|Borrar|Eliminar/ }).click();
+  await expect(page.locator(".confirm")).toBeVisible();
+});
