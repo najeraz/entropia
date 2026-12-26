@@ -28,7 +28,7 @@ for later.
 - `main`: what is published or ready to publish. Nothing lands here until it
   has been tried in a real browser (stage 2).
 - `develop`: integration branch. Every change is a pull request into it.
-- Work branches: `claude/<topic>` or `feat/<topic>`, created from `develop`.
+- Work branches: `feat/<topic>`, `fix/<topic>` or `docs/<topic>`, created from `develop`.
 - Hot fix for the published version: pull request straight into `main`, then
   merge `main` back into `develop`.
 - Stacked pull requests: merge in order and retarget the upper one to
@@ -45,7 +45,7 @@ for later.
 4. Bump `version` in `package.json` when the change is user visible.
 5. Open a PR into `develop`. CI must be green: types, unit tests, build and
    end-to-end tests against local copies of the sites.
-6. Merge into `develop`.
+6. Merge into `develop` with a merge commit (not squash), so every commit is kept.
 
 ## Testing a build (stage 2)
 
