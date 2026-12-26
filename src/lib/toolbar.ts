@@ -4,7 +4,7 @@
  * active tab to toggle the panel. No extra permissions: the tab URL is
  * readable because the supported sites are already in host_permissions.
  */
-import { browser, storage } from '#imports';
+import { browser } from '#imports';
 
 export const TOGGLE_PANEL_MESSAGE = 'entropia:toggle-panel';
 
@@ -50,17 +50,3 @@ const HOST_SITE: Record<string, Site> = {
   'chatgpt.com': 'chatgpt',
   'gemini.google.com': 'gemini',
 };
-
-/** Only the site is remembered, never the address of a chat. */
-export const lastSiteItem = storage.defineItem<Site | null>('local:lastSite', { fallback: null });
-
-export function siteOf(url: string | undefined): Site | null {
-  if (!isSupportedUrl(url)) return null;
-  return HOST_SITE[new URL(url as string).hostname] ?? null;
-}
-
-/** The menu order: the last used site first, then the rest in a fixed order. */
-export function orderSites(last: Site | null): Site[] {
-  const all: Site[] = ['claude', 'chatgpt', 'gemini'];
-  return last ? [last, ...all.filter((s) => s !== last)] : all;
-}

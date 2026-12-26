@@ -23,4 +23,3 @@ button {
   cursor: pointer;
 }
 button:hover, button:focus-visible { background: #2c2c2c; outline: none; }
-.last { color: #d97757; font-size: 11px; }
