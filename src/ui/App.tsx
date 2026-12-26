@@ -900,7 +900,8 @@ function ChatMenu({
   } | null>(null);
   const root = useRef<HTMLSpanElement>(null);
   const open = pos !== null;
-  useEffect(() => {
+  // Layout effect: the listeners are live as soon as the menu is on screen.
+  useLayoutEffect(() => {
     if (!open) return;
     const close = () => setPos(null);
     const away = (e: Event) => {

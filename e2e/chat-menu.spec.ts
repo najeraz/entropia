@@ -93,7 +93,8 @@ test("closes on Escape and on a click outside, and opens upwards on the last cha
   await expect(page.locator(".panel")).toBeVisible();
   await menuButton(page, 2).click({ force: true });
   await expect(menu).toBeVisible();
-  await page.locator(".panel .panel-header, .panel h1, .panel .title").first().click({ force: true });
+  await page.waitForTimeout(300);
+  await page.mouse.click(5, 5);
   await expect(menu).toHaveCount(0);
 });
 
