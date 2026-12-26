@@ -13,8 +13,10 @@ browser: the file is created and read locally, nothing is uploaded.
 ## How to use it
 
 1. Open the panel and scroll to the footer.
-2. **Export folders (JSON)** downloads `entropia-backup-YYYY-MM-DD.json`.
-3. **Import folders (JSON)** asks for such a file and adds its contents.
+2. **Export folders (JSON)** downloads `entropia-backup-YYYY-MM-DD.json`. It is hidden only while
+   there are no folders and no chats; folders without chats can be exported.
+3. **Import folders (JSON)** asks for such a file and adds its contents. The result shows as a toast over the bottom of the panel:
+   it closes by itself after 4 s (10 s for errors) or on click.
 
 ## How it works
 
