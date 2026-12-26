@@ -18,9 +18,9 @@ The screenshots run the real extension on mock pages that stand in for
 claude.ai and chatgpt.com (no account and no real data), seeded with sample
 folders in each language. The same script renders the extension icons in
 `public/icon/` (16, 32, 48 and 128 px) from
-[`design/logo/icon/2d/icon.svg`](../../design/logo/icon/2d/icon.svg), the flat
+[`design/logo/icon/2d/icon.svg`](https://github.com/najeraz/entropia/blob/main/design/logo/icon/2d/icon.svg), the flat
 «E» from the wordmark, which is also the panel's toggle button. The promo tile uses the wordmark render
-[`design/logo/wordmark/concept-2/wordmark-color-a.png`](../../design/logo/wordmark/concept-2/wordmark-color-a.png).
+[`design/logo/wordmark/concept-2/wordmark-color-a.png`](https://github.com/najeraz/entropia/blob/main/design/logo/wordmark/concept-2/wordmark-color-a.png).
 
 ```bash
 npm run build

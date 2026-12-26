@@ -1,6 +1,6 @@
 # Entropía documentation
 
-Technical and usage notes for each feature. The [project README](../README.md)
+Technical and usage notes for each feature. The [project README](https://github.com/najeraz/entropia/blob/main/README.md)
 covers installation and the development workflow; this folder explains what
 each feature does and how it works inside.
 

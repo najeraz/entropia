@@ -12,7 +12,7 @@ dashboard, in English (default locale) and Spanish. The images are in
 | Name | Entropía (taken from the manifest, `extName`) |
 | Category | Productivity › Tools (alternative: Productivity › Workflow & Planning) |
 | Language | English (default); add Spanish as a second listing language |
-| Store icon (128x128) | [`public/icon/128.png`](../../public/icon/128.png) |
+| Store icon (128x128) | [`public/icon/128.png`](https://github.com/najeraz/entropia/blob/main/public/icon/128.png) |
 | Small promo tile (440x280) | [`assets/promo-tile-440x280-en.png`](assets/promo-tile-440x280-en.png) / [`-es`](assets/promo-tile-440x280-es.png) |
 | Screenshots (1280x800) | `assets/screenshot-{1,2,3,4}-{en,es}.png` |
 | Homepage URL | <https://github.com/najeraz/entropia> (or the landing page, KAN-25) |
