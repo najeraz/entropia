@@ -56,6 +56,8 @@ import { onTogglePanel } from '@/lib/toolbar';
 import { panelOpenItem } from '@/lib/panel-state';
 import { BackupError, backupFileName, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
 import { chatFromLink, dropEffectFor, firstUri, hasLink } from '@/lib/native-drag';
+import { MigrateButton } from './Migrate';
+import { ArrivalNotice, useArrival } from './MigrationArrival';
 import iconSvg from '../../design/logo/icon/2d/icon.svg?raw';
 
 function useChatId(tracker: ChatTracker) {
@@ -807,6 +809,7 @@ function CurrentChat({
       update((d) => updateChatTitle(d, adapter.id, chatId, pageTitle));
     }
   }, [chatId, saved?.title, pageTitle, adapter]);
+  const [level, setLevel] = useState<ChatLevel>('gray');
   if (!chatId) return <>{t('noChatOpen')}</>;
   const title = pageTitle ?? (saved?.title || t('untitledChat'));
   const folders = flattenFolders(data);
@@ -815,7 +818,12 @@ function CurrentChat({
       <div class="current-title" title={chatId}>
         {t('currentChat')} <strong>{title}</strong>
       </div>
-      <LongChatLight adapter={adapter} chatId={chatId} startedHere={startedHere} />
+      <LongChatLight
+        adapter={adapter}
+        chatId={chatId}
+        startedHere={startedHere}
+        onLevel={setLevel}
+      />
       <label class="assign">
         {t('chatFolder')}
         <select
@@ -851,6 +859,7 @@ function CurrentChat({
         <span>{t('exportLabel')}</span>
         <ExportButtons exporter={exporter} externalId={chatId} fallbackTitle={title} />
       </div>
+      <MigrateButton adapter={adapter} chatId={chatId} title={title} level={level} />
     </>
   );
 }
@@ -873,11 +882,14 @@ function LongChatLight({
   adapter,
   chatId,
   startedHere,
+  onLevel,
 }: {
   adapter: PlatformAdapter;
   chatId: string;
   /** The chat was created in this tab (came from a blank page): everything was seen. */
   startedHere: boolean;
+  /** Tells the parent the colour shown (the migrate button leans on it). */
+  onLevel?: (level: ChatLevel) => void;
 }) {
   const selector = adapter.messageSelector;
   const key = `${adapter.id}:${chatId}`;
@@ -1005,6 +1017,7 @@ function LongChatLight({
       t(size.level === 'yellow' ? 'longChatMedium' : 'longChatLong', formatTokens(size.tokens)) +
       ` ${t('longChatPartialSuffix')}`;
   }
+  useEffect(() => onLevel?.(level), [level]);
   return (
     <button
       type="button"
@@ -1156,6 +1169,8 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
   }
   const data = useData();
   const exporter = useExporter(adapter);
+  // A chat carried over from another site: fill its message box, open the panel.
+  const [arrival, copyArrival] = useArrival(adapter, () => setOpen(true));
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
   const hasChats = !!data && Object.values(data.items).some((i) => i.kind === 'chat');
   // Dropping into a collapsed folder expands it to show the result.
@@ -1276,6 +1291,7 @@ export function App({ tracker, adapter }: { tracker: ChatTracker; adapter: Platf
               />
             )}
             <ExportStatus state={exporter.state} adapter={adapter} />
+            <ArrivalNotice state={arrival} copy={copyArrival} />
             <BackupControls hasItems={!!data && Object.keys(data.items).length > 0} />
           </footer>
         </section>

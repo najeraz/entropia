@@ -69,7 +69,30 @@ export type MessageKey =
   | 'longChatReadError'
   | 'longChatRestored'
   | 'longChatChanged'
-  | 'longChatOtherBranch';
+  | 'longChatOtherBranch'
+  | 'migrateButton'
+  | 'migrateButtonBig'
+  | 'migrateMenu'
+  | 'migrateTo'
+  | 'migrateThisSite'
+  | 'migrateSoon'
+  | 'migrateWhat'
+  | 'migrateFull'
+  | 'migrateRecent'
+  | 'migrateSummary'
+  | 'migrateNoFit'
+  | 'migrateFits'
+  | 'migrateOmitted'
+  | 'migrateHow'
+  | 'migrateReading'
+  | 'migrateError'
+  | 'migrateIntro'
+  | 'migrateOmittedNote'
+  | 'migrateArriving'
+  | 'migrateFilled'
+  | 'migrateFailed'
+  | 'migrateCopy'
+  | 'migrateCopied';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;
