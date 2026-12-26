@@ -15,7 +15,8 @@ export default defineConfig({
     },
   },
   manifest: {
-    name: '__MSG_extName__',
+    name: '__MSG_extStoreName__',
+    short_name: '__MSG_extName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
     // Without an `action` Chrome draws the toolbar icon greyed out as a

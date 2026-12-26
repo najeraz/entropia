@@ -32,6 +32,8 @@ Screenshots, in order. Each carries one short caption in a strip at the top:
 4. Prepare a new chat on another AI: where to (Claude, ChatGPT, Gemini, Copilot, Grok) and what to take along.
 5. Spot long chats: the yellow notice and the button, close up on the bottom of the panel.
 
+Store name (from the manifest, key `extStoreName`; the panel keeps saying "Entropía"): EN "Entropía: folders for AI chats", ES "Entropía: carpetas para chats de IA".
+
 ## English
 
 **Summary (manifest, 117 characters)**

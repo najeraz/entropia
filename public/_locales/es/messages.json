@@ -1,5 +1,6 @@
 {
   "extName": {"message": "Entropía"},
+  "extStoreName": {"message": "Entropía: carpetas para chats de IA"},
   "extDescription": {"message": "Organiza tus chats de ChatGPT, Claude y Gemini en carpetas. Busca conversaciones y expórtalas. Sin cuentas ni servidores propios."},
   "togglePanel": {"message": "Abrir o cerrar Entropía"},
   "closePanel": {"message": "Cerrar"},
