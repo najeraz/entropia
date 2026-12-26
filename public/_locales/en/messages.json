@@ -84,5 +84,13 @@
   "migrateFilled": {"message": "The previous chat is in the message box. Review it and press Send."},
   "migrateFailed": {"message": "Could not put the text in the message box."},
   "migrateCopy": {"message": "Copy text"},
-  "migrateCopied": {"message": "Copied. Paste it in the message box."}
+  "migrateCopied": {"message": "Copied. Paste it in the message box."},
+  "lightWordGray": {"message": "Measure"},
+  "lightWordGreen": {"message": "Short"},
+  "lightWordYellow": {"message": "Long"},
+  "lightWordRed": {"message": "Very long"},
+  "lightTipGray": {"message": "Click to measure how long this chat is."},
+  "lightTipGreen": {"message": "Short chat."},
+  "lightTipYellow": {"message": "Long chat: consider starting a new one."},
+  "lightTipRed": {"message": "Very long chat: start a new one."}
 }

@@ -92,7 +92,15 @@ export type MessageKey =
   | 'migrateFilled'
   | 'migrateFailed'
   | 'migrateCopy'
-  | 'migrateCopied';
+  | 'migrateCopied'
+  | 'lightWordGray'
+  | 'lightWordGreen'
+  | 'lightWordYellow'
+  | 'lightWordRed'
+  | 'lightTipGray'
+  | 'lightTipGreen'
+  | 'lightTipYellow'
+  | 'lightTipRed';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

@@ -84,5 +84,13 @@
   "migrateFilled": {"message": "El chat anterior está en la caja de mensaje. Revísalo y da Enviar."},
   "migrateFailed": {"message": "No se pudo poner el texto en la caja de mensaje."},
   "migrateCopy": {"message": "Copiar texto"},
-  "migrateCopied": {"message": "Copiado. Pégalo en la caja de mensaje."}
+  "migrateCopied": {"message": "Copiado. Pégalo en la caja de mensaje."},
+  "lightWordGray": {"message": "Medir"},
+  "lightWordGreen": {"message": "Corto"},
+  "lightWordYellow": {"message": "Largo"},
+  "lightWordRed": {"message": "Muy largo"},
+  "lightTipGray": {"message": "Haz clic para medir qué tan largo es este chat."},
+  "lightTipGreen": {"message": "Chat corto."},
+  "lightTipYellow": {"message": "Chat largo: considera empezar uno nuevo."},
+  "lightTipRed": {"message": "Chat muy largo: empieza uno nuevo."}
 }
