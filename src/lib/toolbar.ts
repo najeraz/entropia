@@ -39,7 +39,7 @@ export function onTogglePanel(cb: () => void): () => void {
 
 export type Site = 'claude' | 'chatgpt' | 'gemini';
 
-const SITE_URLS: Record<Site, string> = {
+export const SITE_URLS: Record<Site, string> = {
   claude: 'https://claude.ai/',
   chatgpt: 'https://chatgpt.com/',
   gemini: 'https://gemini.google.com/',
@@ -59,12 +59,8 @@ export function siteOf(url: string | undefined): Site | null {
   return HOST_SITE[new URL(url as string).hostname] ?? null;
 }
 
-/**
- * Where the toolbar icon goes from a page without a panel: the last site the
- * person used, Claude when there is none or when it was Gemini and Gemini is
- * no longer allowed.
- */
-export function lastSiteUrl(last: Site | null, geminiAllowed: boolean): string {
-  if (last === 'gemini' && !geminiAllowed) return SITE_URLS.claude;
-  return SITE_URLS[last ?? 'claude'];
+/** The menu order: the last used site first, then the rest in a fixed order. */
+export function orderSites(last: Site | null): Site[] {
+  const all: Site[] = ['claude', 'chatgpt', 'gemini'];
+  return last ? [last, ...all.filter((s) => s !== last)] : all;
 }

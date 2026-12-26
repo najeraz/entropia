@@ -132,5 +132,10 @@
   "startHint": {"message": "Drag a chat or create a folder"},
   "chatActions": {"message": "Chat actions"},
   "chatMenuExport": {"message": "Export"},
-  "exportOpening": {"message": "Opening the chat to export it…"}
+  "exportOpening": {"message": "Opening the chat to export it…"},
+  "openClaude": {"message": "Open Claude"},
+  "openChatgpt": {"message": "Open ChatGPT"},
+  "openGemini": {"message": "Open Gemini"},
+  "enableGemini": {"message": "Enable Gemini"},
+  "lastUsed": {"message": "last used"}
 }
