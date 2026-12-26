@@ -171,7 +171,8 @@ button {
 }
 
 .row:hover .actions,
-.row:focus-within .actions {
+.row:has(:focus-visible) .actions,
+.row:has(.chat-action[aria-expanded="true"]) .actions {
   visibility: visible;
 }
 
@@ -275,7 +276,7 @@ button {
 }
 
 .chats li:hover .chat-action,
-.chats li:focus-within .chat-action,
+.chats li:has(:focus-visible) .chat-action,
 .chats .chat-action[aria-expanded="true"] {
   visibility: visible;
 }
@@ -862,11 +863,6 @@ button.drop-hint.drop-target {
   padding: 0 8px 4px;
   font-size: 11px;
   white-space: normal;
-}
-
-/* The row keeps its "⋯" visible while its menu is open. */
-.row:has([aria-expanded="true"]) .actions {
-  visibility: visible;
 }
 
 .chat-menu .danger-item {

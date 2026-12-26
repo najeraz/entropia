@@ -30,7 +30,7 @@ export async function launch(extraArgs: string[] = [], keepStarter = false, exte
     await expect
       .poll(() => sw.evaluate(async () => Object.keys((await chrome.storage.local.get('entropia')).entropia?.folders ?? {}).length))
       .toBeGreaterThan(0);
-    await sw.evaluate(() => chrome.storage.local.remove(['entropia', 'entropia$', 'startHint', 'startHint$']));
+    await sw.evaluate(() => chrome.storage.local.remove(['entropia', 'entropia$', 'startHint', 'startHint$', 'startSeed', 'startSeed$']));
   }
   return context;
 }

@@ -62,7 +62,7 @@ import {
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onTogglePanel } from "@/lib/toolbar";
 import { panelOpenItem } from "@/lib/panel-state";
-import { hasChat, startHintItem } from "@/lib/starter";
+import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
   backupFileName,
@@ -1688,16 +1688,23 @@ export function App({
     () => setOpen(true),
   );
   const isEmpty = data !== null && Object.keys(data.folders).length === 0;
-  // Start hint: only after a fresh install, gone for good once a chat is saved.
+  // Start hint: only while the data is exactly what the install wrote; any
+  // change (save, import, create, rename, delete, move) removes it for good.
   const [startHint, setStartHint] = useState(false);
+  const [startSeed, setStartSeed] = useState<string | null | undefined>(
+    undefined,
+  );
   useEffect(() => {
     startHintItem.getValue().then(setStartHint);
+    startSeedItem.getValue().then(setStartSeed);
     return startHintItem.watch((v) => setStartHint(!!v));
   }, []);
-  const chatSaved = data !== null && hasChat(data);
+  const hintApplies =
+    data !== null && startSeed !== undefined && startHintApplies(data, startSeed);
   useEffect(() => {
-    if (startHint && chatSaved) void startHintItem.setValue(false);
-  }, [startHint, chatSaved]);
+    if (startHint && data !== null && startSeed !== undefined && !hintApplies)
+      void startHintItem.setValue(false);
+  }, [startHint, hintApplies, data === null, startSeed]);
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // Dropping into a collapsed folder expands it to show the result.
@@ -1864,7 +1871,7 @@ export function App({
                 features={features}
               />
             )}
-            {!helpOpen && startHint && data && !chatSaved && !searching && (
+            {!helpOpen && startHint && hintApplies && !searching && (
               <p
                 class={
                   dnd.dragging?.kind === "chat"
