@@ -46,7 +46,8 @@ test.afterEach(async () => {
   await context?.close();
 });
 
-test('claude.ai to a new claude.ai chat: current branch only, in the box, not sent', async () => {
+/** A Claude chat with the panel open, in a browser where tabs opened by the extension load offline. */
+async function openChat() {
   context = await launchOffline('claude.ai');
   await serve(context, 'https://claude.ai', 'Trip - Claude', composer);
   await context.route('https://claude.ai/api/**', (route) =>
@@ -60,6 +61,12 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
   const page = await context.newPage();
   await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
   await openPanel(page);
+
+  return page;
+}
+
+test('claude.ai to a new claude.ai chat: current branch only, in the box, not sent', async () => {
+  const page = await openChat();
 
   // Default: the site you are on. The menu lists every destination.
   const main = page.locator('.split-main');
@@ -86,6 +93,16 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
   // Nothing was sent, and the panel there says what happened.
   expect(await fresh.evaluate(() => (window as unknown as { sent: number }).sent)).toBe(0);
   await expect(fresh.locator('.arrival')).toContainText(/Review it and press Send|Revísalo y da Enviar/);
-  // The confirmation closes by itself after a few seconds.
-  await expect(fresh.locator('.arrival')).toHaveCount(0, { timeout: 8000 });
+  // The confirmation closes by itself, after 10 seconds at most.
+  await expect(fresh.locator('.arrival')).toHaveCount(0, { timeout: 12_000 });
+});
+
+test('the confirmation also goes away when the person moves to another chat', async () => {
+  const page = await openChat();
+  await page.locator('.split-main').click();
+  const fresh = await openedTab(context, /^https:\/\/claude\.ai\/new#entropia-/);
+  await expect(fresh.locator('.arrival')).toContainText(/Review it and press Send|Revísalo y da Enviar/);
+  // Sending the message makes the site move to the new chat's address.
+  await fresh.evaluate((id) => history.pushState({}, '', `/chat/${id}`), CLAUDE_ID);
+  await expect(fresh.locator('.arrival')).toHaveCount(0, { timeout: 4000 });
 });

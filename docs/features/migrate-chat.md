@@ -1,7 +1,7 @@
 # Migrate chat
 
 - **Jira:** KAN-39 (milestone); the summary option is KAN-35
-- **Version:** 0.8.7
+- **Version:** 0.8.8
 - **Status:** In progress (Claude and ChatGPT; Gemini, Copilot and Grok are listed as "soon")
 
 ## What it does
@@ -25,7 +25,10 @@ to change the destination and what is carried:
 
 A new tab opens with the text already in the message box. You review it and
 press Send; Entropía never sends it. The confirmation in the panel closes by
-itself after 4 seconds. If the box cannot be filled, the panel
+itself after 10 seconds at most (or on a click). Moving to another chat in that tab
+(which is what sending the message does) removes any notice, the failure one
+included; otherwise the failure notice with the copy button stays. If the box
+cannot be filled, the panel
 offers a button that copies the text.
 
 The long-chat light only changes the emphasis: when it is yellow or red the
