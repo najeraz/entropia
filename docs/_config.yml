@@ -1,0 +1,8 @@
+# GitHub Pages (Jekyll) settings for the docs folder.
+# Turns links to other .md files into links to the published pages.
+title: Entropía
+plugins:
+  - jekyll-relative-links
+relative_links:
+  enabled: true
+  collections: false

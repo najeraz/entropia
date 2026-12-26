@@ -1,6 +1,6 @@
 # Landing page
 
-Static site in [`site/`](../../site) (Astro + TypeScript) in English (`/`) and
+Static site in [`site/`](https://github.com/najeraz/entropia/tree/main/site) (Astro + TypeScript) in English (`/`) and
 Spanish (`/es/`), with an install button for the Chrome Web Store.
 
 - **Jira:** KAN-25
