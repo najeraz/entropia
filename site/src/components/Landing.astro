@@ -110,13 +110,13 @@ const home = lang === 'es' ? '/es/' : '/';
     const dlg = document.getElementById('zoom') as HTMLDialogElement;
     const big = dlg.querySelector('img') as HTMLImageElement;
     const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    // Touch devices (no mouse): tap opens the full-size view. With a mouse, hovering does it instead.
-    if (!hasMouse) {
-      document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
-        img.classList.add('tap-zoom');
-        img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
-      });
-    }
+    // The hero screenshot always opens on click. Gallery screenshots open on tap without a mouse;
+    // with a mouse they show large on hover instead (never both).
+    const clickable = hasMouse ? '.hero-shot' : '.hero-shot, .shots img';
+    document.querySelectorAll<HTMLImageElement>(clickable).forEach((img) => {
+      img.classList.add('tap-zoom');
+      img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
+    });
     dlg.addEventListener('click', () => dlg.close());
 
     // Desktop: hovering a gallery screenshot shows it large; it never captures the mouse.
