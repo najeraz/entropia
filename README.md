@@ -34,6 +34,8 @@ The final layout is being designed separately.
 
 ## Documentation
 
+- [Branches and testing in two stages](docs/branching.md): `develop`, CI and
+  when something may reach `main`.
 - [Privacy policy](docs/privacy.md): nothing leaves your browser.
 - [docs/store/](docs/store/README.md): Chrome Web Store listing, privacy
   answers, screenshots and how to publish.
