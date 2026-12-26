@@ -52,6 +52,13 @@ export async function fillPrompt(
       box.dispatchEvent(new Event('input', { bubbles: true }));
       return current(box).trim() !== '';
     }
+    // Start from an empty box: a failed earlier try may have left text there
+    // (or the site may prefill it), and a paste adds to what is in the box.
+    if (current(box).trim() !== '') {
+      document.execCommand('selectAll');
+      document.execCommand('delete');
+      await sleep(100);
+    }
     // Rich editors (Quill, ProseMirror): a paste event is handled by their
     // own paste logic, which also copes with very long text and line breaks.
     const data = new DataTransfer();
@@ -87,6 +94,22 @@ export async function fillPrompt(
       continue;
     }
     note(`filled len=${current(box).length}`);
+    // The text must be in the box once. Copilot's box is swapped at startup
+    // and a fill that looked empty can still have landed in the new one, so a
+    // second fill doubled the text (seen on the real site).
+    // (Compared by length: a chat can repeat its own lines.)
+    const expected = text.replace(/\s+/g, ' ').trim().length;
+    const copies = () => Math.round(current(box).replace(/\s+/g, ' ').trim().length / Math.max(expected, 1));
+    if (copies() > 1) {
+      note(`text is ${copies()}x too long; clearing and filling again`);
+      document.execCommand('selectAll');
+      document.execCommand('delete');
+      await sleep(200);
+      if (!(await fillOnce(box)) || copies() !== 1) {
+        note(`still ${copies()} copies`);
+        continue;
+      }
+    }
     // Watch: the text must still be there, in a box still on the page.
     let stable = true;
     for (let i = 0; i < 12; i++) {

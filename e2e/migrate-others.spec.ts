@@ -114,6 +114,21 @@ test('the report banner shows on the destination page and can be copied', async 
   await page.close();
 });
 
+test('a box that already has text, and adds on paste, ends with the text once', async () => {
+  await serve(
+    context,
+    'https://copilot.com',
+    'Copilot',
+    `<div id="box" contenteditable="true" role="textbox" style="min-height:40px">texto previo</div>
+<script>box.addEventListener('paste', (e) => { e.preventDefault(); box.textContent += e.clipboardData.getData('text/plain'); });</script>`,
+  );
+  const page = await context.newPage();
+  await page.goto('https://copilot.com/home');
+  expect(await fill(page, ['#box'], 'resumen del chat', 8000)).toBe(true);
+  expect(await page.locator('#box').textContent()).toBe('resumen del chat');
+  await page.close();
+});
+
 test('does not press send',
  async () => {
   await serve(context, 'https://grok.com', 'Grok', `${PASTE_EDITOR}<button id="send" onclick="window.sent=1">Send</button>`);
