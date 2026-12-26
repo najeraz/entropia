@@ -201,7 +201,10 @@ async function shoot(lang) {
     const page = ctx.pages()[0] ?? (await ctx.newPage());
     const open = async (url) => {
       await page.goto(url);
-      await page.locator('button.toggle').click();
+      // The panel remembers whether it was open, so only click when it is closed.
+      await page.locator('button.toggle').waitFor();
+      await page.waitForTimeout(500);
+      if (!(await page.locator('section.panel').isVisible())) await page.locator('button.toggle').click();
       await page.locator('section.panel').waitFor();
       await page.waitForTimeout(300);
     };
@@ -218,9 +221,7 @@ async function shoot(lang) {
     await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
     await shot(3);
     // 4. Dragging a chat from the site's own sidebar onto a folder.
-    await page.goto(`https://claude.ai/chat/${ID.claude[0]}`);
-    await page.locator('button.toggle').click();
-    await page.locator('section.panel').waitFor();
+    await open(`https://claude.ai/chat/${ID.claude[0]}`);
     const from = await page.locator('aside a[data-chat="1"]').boundingBox();
     const to = await page.locator('.panel .row', { hasText: tx.folders.research }).first().boundingBox();
     await page.mouse.move(from.x + 60, from.y + from.height / 2);
