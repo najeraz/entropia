@@ -1,11 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
-import { content, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
+import { content, langPath, langName, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = content[lang];
-const home = lang === 'es' ? '/es/' : '/';
+const home = langPath[lang];
+const langs = Object.keys(langPath) as Lang[];
 ---
 <Base lang={lang}>
   <header class="top">
@@ -15,7 +16,14 @@ const home = lang === 'es' ? '/es/' : '/';
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
       <a class="hide-sm" href="#faq">{t.nav.faq}</a>
       <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
-      <a class="lang" href={t.switchHref} hreflang={lang === 'es' ? 'en' : 'es'}>{t.switchLabel}</a>
+      <details class="langmenu">
+        <summary>{langName[lang]}</summary>
+        <ul>
+          {langs.map((l) => (
+            <li><a href={langPath[l]} hreflang={content[l].htmlLang} lang={content[l].htmlLang} aria-current={l === lang ? 'page' : undefined}>{langName[l]}</a></li>
+          ))}
+        </ul>
+      </details>
     </nav>
   </header>
 

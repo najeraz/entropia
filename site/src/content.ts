@@ -1,10 +1,17 @@
-export type Lang = 'en' | 'es';
+import { more } from './content-more';
+
+export type Lang = 'en' | 'es' | 'pt-br' | 'ja' | 'de';
+
+/** Path of each language's page. */
+export const langPath: Record<Lang, string> = { en: '/', es: '/es/', 'pt-br': '/pt-br/', ja: '/ja/', de: '/de/' };
+/** Name of each language in its own language, for the language menu. */
+export const langName: Record<Lang, string> = { en: 'English', es: 'Español', 'pt-br': 'Português (Brasil)', ja: '日本語', de: 'Deutsch' };
 
 export const STORE_URL =
   'https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco';
 export const REPO_URL = 'https://github.com/najeraz/entropia';
 /** Store link tagged so the Chrome Web Store dashboard can attribute listing views to the website. */
-export const storeUrl = (medium: 'hero' | 'demo' | 'final', lang: 'en' | 'es') =>
+export const storeUrl = (medium: 'hero' | 'demo' | 'final', lang: Lang) =>
   `${STORE_URL}?utm_source=website&utm_medium=${medium}&utm_campaign=landing-${lang}`;
 export const PRIVACY_URL = 'https://najeraz.github.io/entropia/privacy';
 
@@ -15,13 +22,11 @@ interface Feature {
   shot?: number;
 }
 
-interface Content {
+export interface Content {
   htmlLang: string;
   title: string;
   description: string;
   nav: { features: string; privacy: string; faq: string; github: string };
-  switchLabel: string;
-  switchHref: string;
   hero: { kicker: string; h1: string; lead: string; cta: string; ctaMobile: string; code: string; desktop: string; note: string };
   shots: { src: string; panel: string; alt: string; caption: string }[];
   demoTitle: string;
@@ -40,15 +45,13 @@ interface Content {
   footer: { disclaimer: string; privacy: string; source: string; issues: string; license: string };
 }
 
-export const content: Record<Lang, Content> = {
+const base: Record<'en' | 'es', Content> = {
   en: {
     htmlLang: 'en',
     title: 'Entropía: folders for your Claude, ChatGPT and Gemini chats',
     description:
       'Chrome extension that adds folders to Claude, ChatGPT and Gemini. Save, find, export and continue your chats elsewhere. Free, open source, and everything stays in your browser.',
     nav: { features: 'Features', privacy: 'Privacy', faq: 'FAQ', github: 'GitHub' },
-    switchLabel: 'Español',
-    switchHref: '/es/',
     hero: {
       kicker: 'Chrome extension for Claude, ChatGPT and Gemini',
       h1: 'Your AI chats pile up fast. Give them folders.',
@@ -124,8 +127,6 @@ export const content: Record<Lang, Content> = {
     description:
       'Extensión de Chrome que añade carpetas a Claude, ChatGPT y Gemini. Guarda, encuentra, exporta y continúa tus chats en otra IA. Gratis, de código abierto y todo se queda en tu navegador.',
     nav: { features: 'Funciones', privacy: 'Privacidad', faq: 'Preguntas', github: 'GitHub' },
-    switchLabel: 'English',
-    switchHref: '/',
     hero: {
       kicker: 'Extensión de Chrome para Claude, ChatGPT y Gemini',
       h1: 'Tus chats de IA se acumulan rápido. Dales carpetas.',
@@ -196,3 +197,5 @@ export const content: Record<Lang, Content> = {
     },
   },
 };
+
+export const content: Record<Lang, Content> = { ...base, ...more };
