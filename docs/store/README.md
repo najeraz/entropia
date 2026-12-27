@@ -7,6 +7,7 @@ Everything needed to publish Entropía on the Chrome Web Store.
 | File | What it is |
 | --- | --- |
 | [listing.md](listing.md) | Store listing texts in English and Spanish, category, URLs and image list |
+| [listing-ja.md](listing-ja.md), [listing-de.md](listing-de.md) | Store listing texts in Japanese and German |
 | [listing-pt-br.md](listing-pt-br.md) | Store listing texts in Brazilian Portuguese |
 | [privacy-practices.md](privacy-practices.md) | Single purpose, permission justifications, remote code and data usage answers |
 | [publishing.md](publishing.md) | Step by step: developer account, upload, listing, review |

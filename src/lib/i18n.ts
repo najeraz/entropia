@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * UI strings. They live in public/_locales/{es,en,pt_BR}/messages.json; Chrome
+ * UI strings. They live in public/_locales/{es,en,pt_BR,ja,de}/messages.json; Chrome
  * picks the browser's language and falls back to English when a translation
  * is missing.
  */
