@@ -3,6 +3,9 @@ export type Lang = 'en' | 'es';
 export const STORE_URL =
   'https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco';
 export const REPO_URL = 'https://github.com/najeraz/entropia';
+/** Store link tagged so the Chrome Web Store dashboard can attribute listing views to the website. */
+export const storeUrl = (medium: 'hero' | 'demo' | 'final', lang: 'en' | 'es') =>
+  `${STORE_URL}?utm_source=website&utm_medium=${medium}&utm_campaign=landing-${lang}`;
 export const PRIVACY_URL = 'https://najeraz.github.io/entropia/privacy';
 
 interface Feature {

@@ -6,7 +6,7 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 26, 2026
+Last updated: December 27, 2026
 
 ## English
 
@@ -72,6 +72,14 @@ messages and does not read any other site.
 - No selling, sharing or transferring of user data to third parties.
 - No use of data for purposes unrelated to the extension's single purpose
   (organizing your AI chats and continuing them in a new chat), and no use for creditworthiness or lending.
+
+### This website
+
+The extension never measures anything. The website (entropia.javiernajera.com)
+uses Cloudflare Web Analytics to count visits (pages, country and where the
+visit came from). It sets no cookies and does not identify visitors or track
+them across sites. Links from the website to the Chrome Web Store carry
+`utm_` tags so the store can show how many visits come from the website.
 
 ### Permissions
 
@@ -171,6 +179,14 @@ mensajes y no lee ningún otro sitio web.
 - No vende, comparte ni transfiere datos de usuarios a terceros.
 - No usa datos para fines ajenos a su único propósito (organizar tus chats de
   IA y continuarlos en un chat nuevo), ni para evaluar solvencia o conceder créditos.
+
+### Este sitio web
+
+La extensión nunca mide nada. El sitio web (entropia.javiernajera.com) usa
+Cloudflare Web Analytics para contar visitas (páginas, país y de dónde llega la
+visita). No usa cookies ni identifica a los visitantes ni los sigue entre
+sitios. Los enlaces del sitio a la Chrome Web Store llevan etiquetas `utm_`
+para que la tienda muestre cuántas visitas vienen del sitio.
 
 ### Permisos
 
