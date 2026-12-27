@@ -1,11 +1,13 @@
 ---
-import { content, type Lang } from '../content';
+import { content, langPath, type Lang } from '../content';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = content[lang];
 const site = Astro.site!.origin;
-const canonical = site + (lang === 'es' ? '/es/' : '/');
-const ogImage = `${site}/img/screenshot-1-${lang}.png`;
+const canonical = site + langPath[lang];
+// Only English and Spanish have their own screenshots for now.
+const ogImage = `${site}/img/screenshot-1-${lang === 'es' ? 'es' : 'en'}.png`;
+const langs = Object.keys(langPath) as Lang[];
 ---
 <!doctype html>
 <html lang={t.htmlLang}>
@@ -15,8 +17,7 @@ const ogImage = `${site}/img/screenshot-1-${lang}.png`;
     <title>{t.title}</title>
     <meta name="description" content={t.description} />
     <link rel="canonical" href={canonical} />
-    <link rel="alternate" hreflang="en" href={site + '/'} />
-    <link rel="alternate" hreflang="es" href={site + '/es/'} />
+    {langs.map((l) => <link rel="alternate" hreflang={content[l].htmlLang} href={site + langPath[l]} />)}
     <link rel="alternate" hreflang="x-default" href={site + '/'} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:type" content="website" />
@@ -48,9 +49,16 @@ const ogImage = `${site}/img/screenshot-1-${lang}.png`;
   .top nav { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap; }
   .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
   .top nav a:hover { color: var(--text); }
+  .langmenu { position: relative; }
+  .langmenu summary { list-style: none; cursor: pointer; border: 1px solid var(--line); border-radius: 999px; padding: .15rem .75rem; color: var(--text); font-size: .95rem; }
+  .langmenu summary::-webkit-details-marker { display: none; }
+  .langmenu ul { position: absolute; right: 0; top: calc(100% + .4rem); margin: 0; padding: .4rem; list-style: none; background: var(--bg, #0b0d11); border: 1px solid var(--line); border-radius: 12px; min-width: 11rem; z-index: 20; box-shadow: 0 12px 40px rgba(0,0,0,.6); }
+  .langmenu li a { display: block; padding: .4rem .7rem; border-radius: 8px; }
+  .langmenu li a:hover, .langmenu li a[aria-current] { background: rgba(255,255,255,.07); color: var(--text); }
   .top nav .lang { border: 1px solid var(--line); border-radius: 999px; padding: .15rem .75rem; color: var(--text); }
   section { padding-block: 3.5rem; }
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; margin: .3rem 0 1rem; letter-spacing: -.02em; }
+  :lang(ja) h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.3; }
   h2 { font-size: 1.8rem; margin: 0 0 1.5rem; letter-spacing: -.01em; }
   h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
   .hero { text-align: center; padding-top: 3rem; }
