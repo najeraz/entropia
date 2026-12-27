@@ -19,3 +19,9 @@ npm install
 npm run dev     # local preview
 npm run build   # output in site/dist
 ```
+
+## Visit measurement
+
+- The site is measured with Cloudflare Web Analytics, enabled in the Cloudflare dashboard (no code, no cookies). The extension itself measures nothing.
+- Store links carry `utm_source=website`, `utm_medium=hero|demo|final` and `utm_campaign=landing-en|es` (see `storeUrl` in `site/src/content.ts`), so the Chrome Web Store dashboard breaks listing page views down by source. Cloudflare does not log query strings, so UTM tags are only read by the store.
+- `docs/privacy.md` has a "This website" section describing this.
