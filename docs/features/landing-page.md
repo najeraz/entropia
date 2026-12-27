@@ -25,3 +25,10 @@ npm run build   # output in site/dist
 - The site is measured with Cloudflare Web Analytics, enabled in the Cloudflare dashboard (no code, no cookies). The extension itself measures nothing.
 - Store links carry `utm_source=website`, `utm_medium=hero|demo|final` and `utm_campaign=landing-en|es` (see `storeUrl` in `site/src/content.ts`), so the Chrome Web Store dashboard breaks listing page views down by source. Cloudflare does not log query strings, so UTM tags are only read by the store.
 - `docs/privacy.md` has a "This website" section describing this.
+
+## Languages
+
+- The page exists in English (`/`), Spanish (`/es/`), Brazilian Portuguese (`/pt-br/`), Japanese (`/ja/`) and German (`/de/`). Texts for the last three are in `site/src/content-more.ts` and reuse the terms of `docs/store/listing-*.md`.
+- Screenshots and the demo video are still the English ones in the new languages (their captions say so). The page never claims the extension itself is available in those languages; that depends on the version published in the store.
+- The privacy policy link points to the English and Spanish policy.
+- The language menu in the header lists every language; each page declares all of them with `hreflang`.
