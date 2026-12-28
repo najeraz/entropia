@@ -109,7 +109,7 @@ test('the ⋯ menu holds the copies switch; the help window shows their number a
   // Turning it off from the menu.
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
   await page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ }).click();
-  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  // The menu stays open, so the switch is seen moving.
   await expect(page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ })).toHaveAttribute('aria-checked', 'false');
 });
 

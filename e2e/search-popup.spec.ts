@@ -56,6 +56,52 @@ test('toolbar search finds titles and text inside chats', async () => {
   await expect(page.locator('#help button')).toHaveText(/Help|Ayuda/);
 });
 
+test('the site of the tab offers "Open panel", and "You are here" once it is open', async () => {
+  context = await launch();
+  let [sw] = context.serviceWorkers();
+  if (!sw) sw = await context.waitForEvent('serviceworker');
+  const id = new URL(sw.url()).host;
+  await serve(context, 'https://claude.ai', 'Claude', '<p>hi</p>');
+  const site = await context.newPage();
+  await site.goto('https://claude.ai/');
+  await site.locator('entropia-root').waitFor({ state: 'attached' });
+
+  // Opened as a tab, the menu would see itself as the current tab: answer with the given one.
+  const openMenu = async (url: string) => {
+    const page = await context.newPage();
+    await page.addInitScript((u) => {
+      const query = chrome.tabs.query.bind(chrome.tabs);
+      chrome.tabs.query = async () => {
+        const [tab] = await query({ url: `${u}*` });
+        return tab ? [tab] : [{ id: 1, url: u }];
+      };
+    }, url);
+    await page.goto(`chrome-extension://${id}/popup.html`);
+    await expect(page.locator('#help button')).toBeVisible();
+    return page;
+  };
+  const action = /Open panel|Abrir panel/;
+
+  // Anywhere else: just the three sites.
+  const other = await openMenu('https://example.com/');
+  await expect(other.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+  await expect(other.locator('#sites')).not.toContainText(action);
+
+  // Panel closed: the row of the site opens it.
+  const closed = await openMenu('https://claude.ai/');
+  const main = closed.locator('#sites button.main');
+  await expect(main).toHaveText(/Claude/);
+  await expect(main).toHaveText(action);
+  await main.click();
+  await expect(site.locator('.panel')).toBeVisible();
+
+  // Panel open: same rows in the same order, nothing to open.
+  const open = await openMenu('https://claude.ai/');
+  await expect(open.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+  await expect(open.locator('#sites .here')).toHaveText(/You are here|Estás aquí/);
+  await expect(open.locator('#sites')).not.toContainText(action);
+});
+
 test('the open-panel message opens a closed panel and leaves an open one open', async () => {
   context = await launch();
   let [sw] = context.serviceWorkers();

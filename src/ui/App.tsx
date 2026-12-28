@@ -60,7 +60,8 @@ import {
   stateFromPage,
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
-import { onOpenPanel } from "@/lib/toolbar";
+import { onOpenPanel, onPanelStatus } from "@/lib/toolbar";
+import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
@@ -1432,6 +1433,22 @@ function ExportStatus({
   return null;
 }
 
+/** Titled group of entries of the panel's "⋯" menu. */
+function MenuSection({ title, children }: { title: string; children: ComponentChildren }) {
+  return (
+    <div class="menu-section" role="group" aria-label={title}>
+      <div class="menu-title" aria-hidden="true">
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function MenuGlyph({ icon }: { icon: MenuIcon }) {
+  return <span class="menu-glyph" dangerouslySetInnerHTML={{ __html: menuIconSvg(icon) }} />;
+}
+
 /**
  * Export / import the folders as a JSON file. Import only adds, never overwrites.
  * Export is hidden only when there is nothing to save (no folders and no chats);
@@ -1506,6 +1523,12 @@ function BackupControls({
   };
   const [menuOpen, setMenuOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (menuOpen && el) el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
+  }, [menuOpen]);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {
     if (!menuOpen) return;
@@ -1536,58 +1559,68 @@ function BackupControls({
           ⋯
         </button>
         {menuOpen && (
-          <div class="more-menu" role="menu">
-            {hasContent && (
+          <div class="more-menu" role="menu" ref={menu}>
+            <MenuSection title={t("menuFolders")}>
+              {hasContent && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void exportJson();
+                  }}
+                >
+                  <MenuGlyph icon="export" />
+                  <span class="menu-label">{t("backupExport")}</span>
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitem"
                 class="menu-item"
                 onClick={() => {
                   setMenuOpen(false);
-                  void exportJson();
+                  input.current?.click();
                 }}
               >
-                {t("backupExport")}
+                <MenuGlyph icon="import" />
+                <span class="menu-label">{t("backupImport")}</span>
               </button>
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onClick={() => {
-                setMenuOpen(false);
-                input.current?.click();
-              }}
-            >
-              {t("backupImport")}
-            </button>
+            </MenuSection>
             {copies && (
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={mode === "on"}
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setMode(mode === "on" ? "off" : "on");
-                }}
-              >
-                {mode === "on" ? "✓ " : ""}
-                {t("copyMenuSwitch")}
-              </button>
+              <MenuSection title={t("menuSearch")}>
+                {/* The menu stays open so the switch is seen moving. */}
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={mode === "on"}
+                  aria-label={t("copyMenuSwitch")}
+                  title={t("copyMenuSwitch")}
+                  class="menu-item"
+                  onClick={() => setMode(mode === "on" ? "off" : "on")}
+                >
+                  <MenuGlyph icon="copy" />
+                  <span class="menu-label">{t("copyMenuShort")}</span>
+                  <span class={mode === "on" ? "switch on" : "switch"} aria-hidden="true" />
+                </button>
+              </MenuSection>
             )}
             {geminiOff && (
-              <button
-                type="button"
-                role="menuitem"
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
-                }}
-              >
-                {t("geminiMenu")}
-              </button>
+              <MenuSection title={t("menuSites")}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
+                  }}
+                >
+                  <MenuGlyph icon="go" />
+                  <span class="menu-label">{t("enableGemini")}</span>
+                </button>
+              </MenuSection>
             )}
           </div>
         )}
@@ -1747,6 +1780,8 @@ export function App({
     } else if (target !== null && collapsed.has(target)) toggle(target);
   });
   useEffect(() => onOpenPanel(() => setOpen(true)), []);
+  // The toolbar menu asks, so it does not offer to open an open panel.
+  useEffect(() => onPanelStatus(() => open), [open]);
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);

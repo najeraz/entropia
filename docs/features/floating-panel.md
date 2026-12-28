@@ -19,8 +19,8 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
 1. Open [claude.ai](https://claude.ai).
 2. Click **E** in the bottom-right corner to open the panel.
 3. Clicking Entropía's icon in the Chrome toolbar opens a small menu (the same
-   on every page, see "Toolbar icon" below). On Claude, ChatGPT and Gemini it
-   has "Open panel".
+   on every page, see "Toolbar icon" below). On Claude, ChatGPT and Gemini,
+   the row of that site opens the panel.
 4. Click **E** again, or the **×** in the panel header, to close it.
 5. The **⇤** button in the header expands the panel to fill the right side of the page, top to bottom (more room for search results); **⇥** makes it small again. It is drawn inside the page, so dragging chats from the site's list into folders still works. How it was left is remembered (`local:panelExpanded`). While expanded it covers the **E** button; close it with **×**.
 
@@ -91,10 +91,13 @@ A toggle by the user always wins over the restored value.
 The toolbar icon opens the same small menu on every page. A search box on top
 (shown once a chat is saved) finds saved chats by title and, below, inside their
 saved copies ("Inside chats", with the matching words marked; arrows and Enter
-pick a result, which opens in a new tab). Under it: "Open panel" (only on
-Claude, ChatGPT and Gemini tabs), then Open Claude, Open ChatGPT and Open Gemini
-(or Enable Gemini until the site is allowed). Going to a site from the menu
+pick a result, which opens in a new tab). Under it, "Go to" lists
+Claude, ChatGPT and Gemini, always in that order; Gemini says "Enable" until the
+site is allowed. The row of the site you are on is different: with the panel
+closed it is raised and says "Open panel"; with the panel open it is muted, says
+"You are here" and does nothing. The menu learns which from the page
+(`entropia:panel-status`; no answer within 300 ms counts as closed). Going to a site from the menu
 opens it in a new tab and opens its panel once the page has loaded
 (`entropia:go-site` to the service worker, then `entropia:open-panel` to the
 tab). "Help" is always the last entry and opens the help page on the website in a new tab, in the browser's language (`helpPageUrl`, the same address the panel's help window links to). The **E** button on the page still toggles the panel directly.
-Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`.
+Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`, `src/lib/menu-icons.ts` (icons shared with the panel's ⋯ menu).

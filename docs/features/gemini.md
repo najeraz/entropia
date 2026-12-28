@@ -17,7 +17,7 @@ documentation and mean nothing for Gemini's context size.
 
 ## How to use it
 
-Pick **Use Entropía on Gemini** in the ⋯ menu of the panel on Claude or
+Pick **Enable Gemini** in the ⋯ menu of the panel on Claude or
 ChatGPT (or click the toolbar icon on a Gemini tab) and allow the site once.
 Then click the **E** button in the bottom-right corner.
 Everything works as on the other sites. On a saved Gemini chat, the **Export** item
@@ -46,7 +46,7 @@ of the ⋯ menu is enabled only while that chat is the open one.
   (`registration: 'runtime'` in WXT) is registered with
   `chrome.scripting.registerContentScripts` (`persistAcrossSessions`) by
   `src/lib/gemini-site.ts`, once the site is allowed: from the ⋯ menu on
-  Claude/ChatGPT ("Use Entropía on Gemini") or the toolbar icon on a Gemini
+  Claude/ChatGPT ("Enable Gemini") or the toolbar icon on a Gemini
   tab, both opening `gemini-enable.html`, where one click asks for the
   permission. People who already allowed Gemini to migrate a chat get the panel
   on the next browser start or update, with no new prompt. A WXT hook removes

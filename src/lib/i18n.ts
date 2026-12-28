@@ -138,13 +138,9 @@ export type MessageKey =
   | 'chatActions'
   | 'exportOpening'
   | 'chatMenuExport'
-  | 'geminiMenu'
   | 'popupSearch'
   | 'popupNoChats'
   | 'popupOpenPanel'
-  | 'openClaude'
-  | 'openChatgpt'
-  | 'openGemini'
   | 'enableGemini'
   | 'geminiTitle'
   | 'geminiAsk'
@@ -172,7 +168,14 @@ export type MessageKey =
   | 'searchCopiesOff'
   | 'searchUnavailable'
   | 'noFolderShort'
-  | 'importCopies';
+  | 'importCopies'
+  | 'popupGoTo'
+  | 'popupHere'
+  | 'popupEnable'
+  | 'menuFolders'
+  | 'menuSearch'
+  | 'menuSites'
+  | 'copyMenuShort';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;
