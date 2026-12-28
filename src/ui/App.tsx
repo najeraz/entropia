@@ -12,6 +12,7 @@
  * shared and each chat carries its platform. Chats from another platform are
  * labeled with its name and open in a new tab.
  */
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type PendingExport, savePending, takePending } from "../lib/pending-export";
 import type { ChatItem, EntropiaData, Folder, Id } from "@/lib/model";
@@ -35,7 +36,6 @@ import {
   folderPath,
   itemsIn,
   renameFolder,
-  searchChats,
   unassignChat,
   updateChatTitle,
 } from "@/lib/tree";
@@ -81,6 +81,9 @@ import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { CopyPrompt, useCopies } from "./Copies";
+import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
+import { FolderScope, SearchResults } from "./SearchPanel";
+import { type Scope, emptyScope } from "@/lib/search/panel";
 import iconSvg from "../../design/logo/icon/2d/icon.svg?raw";
 
 function useChatId(tracker: ChatTracker) {
@@ -244,42 +247,6 @@ function canExportHere(
   // Chats that can only be read while open (Gemini) are opened first.
   return chat.platform === adapter.id;
 }
-
-/** Platform name for a chat that isn't from the current page. */
-function PlatformBadge({
-  chat,
-  adapter,
-}: {
-  chat: ChatItem;
-  adapter: PlatformAdapter;
-}) {
-  if (chat.platform === adapter.id) return null;
-  const name = platforms[chat.platform]?.name ?? chat.platform;
-  return (
-    <span class="badge" title={t("otherPlatformChat", name)}>
-      {name}
-    </span>
-  );
-}
-
-/** Where a saved chat opens from this page. */
-const chatHref = (chat: ChatItem, adapter: PlatformAdapter) =>
-  chat.platform === adapter.id && adapter.openUrl
-    ? adapter.openUrl(chat.url)
-    : chat.url;
-
-/** Link to a saved chat: chats from another platform open in a new tab. */
-function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
-  return chat.platform === adapter.id
-    ? {}
-    : { target: "_blank", rel: "noopener noreferrer" };
-}
-
-const isCurrent = (
-  chat: ChatItem,
-  adapter: PlatformAdapter,
-  chatId: string | null,
-) => chat.platform === adapter.id && chat.externalId === chatId;
 
 /** Text field that saves on Enter and cancels on Escape. */
 function NameInput({
@@ -1029,9 +996,11 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
 function SearchBox({
   value,
   onChange,
+  trailing,
 }: {
   value: string;
   onChange: (q: string) => void;
+  trailing?: ComponentChildren;
 }) {
   return (
     <div class="search">
@@ -1060,48 +1029,8 @@ function SearchBox({
           ×
         </button>
       )}
+      {trailing}
     </div>
-  );
-}
-
-/** Search results: flat list with each chat's folder path. */
-function SearchResults({
-  data,
-  query,
-  chatId,
-  adapter,
-}: {
-  data: EntropiaData;
-  query: string;
-  chatId: string | null;
-  adapter: PlatformAdapter;
-}) {
-  // Folders are shared: search chats from every platform.
-  const results = searchChats(data, null, query);
-  if (results.length === 0) return <p class="empty">{t("noResults")}</p>;
-  return (
-    <ul class="results" aria-label={t("searchResults")}>
-      {results.map((c) => (
-        <li
-          key={c.id}
-          class={isCurrent(c, adapter, chatId) ? "current" : undefined}
-        >
-          <a
-            href={chatHref(c, adapter)}
-            title={c.title || c.url}
-            {...chatLinkProps(c, adapter)}
-          >
-            <span class="result-title">
-              {c.title || t("untitledChat")}
-              <PlatformBadge chat={c} adapter={adapter} />
-            </span>
-            <span class="result-path">
-              {folderPath(data, c.folderId).join(" / ")}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -1660,7 +1589,13 @@ export function App({
   }, []);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
-  const [query, setQuery] = useState("");
+  const [query, setQueryState] = useState("");
+  const [scope, setScope] = useState<Scope>(emptyScope);
+  // Clearing the search also clears the platform and folder filters.
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    if (q.trim() === "") setScope(emptyScope);
+  };
   const [features, setFeatureOn] = useFeatures();
   const [helpOpen, setHelpOpen] = useState(false);
   const searching = features.search && query.trim() !== "";
@@ -1847,14 +1782,25 @@ export function App({
               <CopyPrompt answer={copies.answer} />
             )}
             {!helpOpen && features.search && (hasChats || searching) && (
-              <SearchBox value={query} onChange={setQuery} />
+              <SearchBox
+                value={query}
+                onChange={setQuery}
+                trailing={
+                  searching && data ? (
+                    <FolderScope data={data} scope={scope} onChange={setScope} />
+                  ) : undefined
+                }
+              />
             )}
             {!helpOpen && data && searching && (
               <SearchResults
                 data={data}
                 query={query}
+                scope={scope}
+                onScope={setScope}
                 chatId={chatId}
                 adapter={adapter}
+                onOpenHelp={() => setHelpOpen(true)}
               />
             )}
             {!helpOpen &&

@@ -156,7 +156,16 @@ export type MessageKey =
   | 'copyBackfillDone'
   | 'copyDelete'
   | 'copyDeleteConfirm'
-  | 'copyUninstallNote';
+  | 'copyUninstallNote'
+  | 'searchAllFolders'
+  | 'searchAllPlatforms'
+  | 'searchFolderFilter'
+  | 'searchTitles'
+  | 'searchInside'
+  | 'searchOnlySaved'
+  | 'searchCopiesOff'
+  | 'searchUnavailable'
+  | 'noFolderShort';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

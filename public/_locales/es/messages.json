@@ -151,5 +151,14 @@
   "copyBackfillDone": {"message": "Listo. Las copias están al día."},
   "copyDelete": {"message": "Borrar todas las copias"},
   "copyDeleteConfirm": {"message": "¿Borrar todas las copias? Tus carpetas y chats no se tocan."},
-  "copyUninstallNote": {"message": "Las copias viven solo en este navegador y se borran si quitas la extensión. Exporta antes una copia de seguridad."}
+  "copyUninstallNote": {"message": "Las copias viven solo en este navegador y se borran si quitas la extensión. Exporta antes una copia de seguridad."},
+  "searchAllFolders": {"message": "Todas las carpetas"},
+  "searchAllPlatforms": {"message": "Todas"},
+  "searchFolderFilter": {"message": "Buscar en la carpeta"},
+  "searchTitles": {"message": "Títulos · $N$", "placeholders": {"n": {"content": "$1"}}},
+  "searchInside": {"message": "Dentro de los chats · $N$", "placeholders": {"n": {"content": "$1"}}},
+  "searchOnlySaved": {"message": "Solo se busca en los chats guardados en tus carpetas."},
+  "searchCopiesOff": {"message": "Para buscar dentro de los chats, activa las copias en la ayuda."},
+  "searchUnavailable": {"message": "La búsqueda dentro de los chats no está disponible ahora. Recarga la página e inténtalo de nuevo."},
+  "noFolderShort": {"message": "Sin carpeta"}
 }

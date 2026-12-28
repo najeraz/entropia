@@ -151,5 +151,14 @@
   "copyBackfillDone": {"message": "完了しました。コピーは最新です。"},
   "copyDelete": {"message": "すべてのコピーを削除"},
   "copyDeleteConfirm": {"message": "保存したコピーをすべて削除しますか？フォルダとチャットには影響しません。"},
-  "copyUninstallNote": {"message": "コピーはこのブラウザ内にのみ保存され、拡張機能を削除すると消えます。先にバックアップをエクスポートしてください。"}
+  "copyUninstallNote": {"message": "コピーはこのブラウザ内にのみ保存され、拡張機能を削除すると消えます。先にバックアップをエクスポートしてください。"},
+  "searchAllFolders": {"message": "すべてのフォルダ"},
+  "searchAllPlatforms": {"message": "すべて"},
+  "searchFolderFilter": {"message": "フォルダ内を検索"},
+  "searchTitles": {"message": "タイトル · $N$", "placeholders": {"n": {"content": "$1"}}},
+  "searchInside": {"message": "チャットの中身 · $N$", "placeholders": {"n": {"content": "$1"}}},
+  "searchOnlySaved": {"message": "検索対象は、フォルダに保存したチャットだけです。"},
+  "searchCopiesOff": {"message": "チャットの中身を検索するには、ヘルプでコピーをオンにしてください。"},
+  "searchUnavailable": {"message": "チャット内検索は現在利用できません。ページを再読み込みしてもう一度お試しください。"},
+  "noFolderShort": {"message": "フォルダなし"}
 }

@@ -37,3 +37,14 @@ The rules live in `src/lib/search/copies.ts` (`COPY_POLICY`, `diffChats`, `needs
 - Copies are stored in the extension's own format (`StoredChat`), with the messages of every branch of the chat.
 
 `e2e/search-copies.spec.ts` covers the question, the copy, the deletion and the help settings.
+
+## Stage 3: search in the panel (KAN-47)
+
+The panel's search box now has a folder picker and platform chips (All, Claude, ChatGPT, Gemini), as in the approved mock-up.
+
+- **Titles · N** lists saved chats whose title matches (the older search, unchanged).
+- **Inside chats · N** lists matches inside the copies, one per chat, with the matching words marked and the folder path under each excerpt. Chats already listed by title are not repeated.
+- The folder filter includes subfolders. Platform and folder filters are cleared with the search.
+- Results appear while typing (200 ms pause). With copies off, only titles are searched and a line points to Help.
+- A copy whose chat is no longer in the folders (for example restored from a backup) is still found and shown as "No folder".
+- Logic is in `src/lib/search/panel.ts` (tested in `tests/search-panel.test.ts`); the UI is `src/ui/SearchPanel.tsx`; `e2e/search-inside.spec.ts` drives it in the browser.
