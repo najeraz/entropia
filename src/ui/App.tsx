@@ -62,6 +62,7 @@ import {
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onOpenPanel } from "@/lib/toolbar";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
+import { pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -83,7 +84,7 @@ import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
+import { keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -1680,6 +1681,19 @@ export function App({
     panelExpandedItem.getValue().then(setExpandedState);
     return panelExpandedItem.watch(setExpandedState);
   }, []);
+  // Open and expanded: the page gives up the right side, so the site and the
+  // panel sit side by side (on a narrow window the panel stays on top instead).
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const room = open && expanded ? pushAmount(windowWidth) : 0;
+  useEffect(() => {
+    if (room === 0) return;
+    return pushPage(document, room);
+  }, [room]);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQueryState] = useState("");
@@ -1701,7 +1715,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
-  const copies = useCopies(adapter, data, chatId, features.search);
+  useCopies(adapter, data, features.search);
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1884,9 +1898,6 @@ export function App({
                 data={data}
               />
             )}
-            {!helpOpen && features.search && copies.asking && (
-              <CopyPrompt answer={copies.answer} />
-            )}
             {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
@@ -1906,7 +1917,6 @@ export function App({
                 onScope={setScope}
                 chatId={chatId}
                 adapter={adapter}
-                onOpenHelp={() => setHelpOpen(true)}
               />
             )}
             {!helpOpen &&
