@@ -5,6 +5,9 @@ AI assistants; the contribution flow itself is in
 [CONTRIBUTING.md](https://github.com/najeraz/entropia/blob/main/CONTRIBUTING.md),
 [branching.md](branching.md) and [releasing.md](releasing.md).
 
+Adapted from the Symbiotic Intelligence framework, v0.1.0, without its prompt
+trailers or document versioning.
+
 This repository is public: never put private material in it (conversation
 links, prompts, secrets, hosting or account details).
 
