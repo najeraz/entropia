@@ -11,6 +11,7 @@ export type StoreRequest =
   | { op: 'save'; chat: StoredChat; /** Skip when the copy is newer than this many ms. */ unlessNewerThanMs?: number }
   | { op: 'remove'; platform: string; externalId: string }
   | { op: 'savedAt'; platform: string; externalId: string }
+  | { op: 'get'; platform: string; externalId: string }
   | { op: 'search'; filter: SearchFilter }
   | { op: 'stats' }
   | { op: 'list'; after: number; count: number }
@@ -21,6 +22,7 @@ export interface StoreResults {
   save: { saved: boolean };
   remove: { removed: boolean };
   savedAt: { savedAt: number | null };
+  get: { chat: StoredChat | null };
   search: { hits: SearchHit[] };
   stats: StoreStats;
   list: { chats: StoredChat[]; cursor: number | null };

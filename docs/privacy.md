@@ -32,7 +32,11 @@ To show your folders, Entropía saves in your browser's local extension storage
   you save a chat, Entropía asks whether to keep a copy of your saved chats in
   this browser so you can search inside them. If you agree, it keeps the
   messages of each chat you put in a folder (text, who wrote it and when) in a
-  local database in the browser's private file system. You can turn it off or
+  local database in the browser's private file system. A copy is taken when you
+  put a chat in a folder, when you press "Save for searching" on a chat, or
+  when you click to read a whole chat for something else (measure its size,
+  export it, continue it in a new chat). Entropía never reads a chat just
+  because you opened it. You can turn copies off from the panel's "⋯" menu and
   delete every copy from the help window at any time. A copy is also deleted
   when its chat leaves your folders. If you export your folders, the file
   includes these copies, so keep it as private as the chats themselves.
@@ -161,8 +165,12 @@ extensiones de tu navegador (`chrome.storage.local`):
   chats guardados en este navegador para poder buscar dentro de ellos. Si
   aceptas, guarda los mensajes de cada chat que pones en una carpeta (texto,
   quién lo escribió y cuándo) en una base de datos local en el sistema de
-  archivos privado del navegador. Puedes apagarlo o borrar todas las copias
-  desde la ventana de ayuda cuando quieras. La copia también se borra cuando su
+  archivos privado del navegador. Se toma una copia cuando pones un chat en una
+  carpeta, cuando pulsas "Guardar para buscar" en un chat, o cuando haces clic
+  para leer un chat completo con otro fin (medir su tamaño, exportarlo,
+  seguirlo en un chat nuevo). Entropía nunca lee un chat solo porque lo abras.
+  Puedes apagar las copias desde el menú "⋯" del panel y borrarlas todas desde
+  la ventana de ayuda cuando quieras. La copia también se borra cuando su
   chat sale de tus carpetas. Si exportas tus carpetas, el archivo incluye estas
   copias: cuídalo igual que tus chats.
 

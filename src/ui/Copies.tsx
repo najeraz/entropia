@@ -2,41 +2,56 @@
 /**
  * Copies of saved chats for searching inside them (KAN-46). Applies the rules
  * in lib/search/copies.ts: a chat put in a folder gets a copy (after the
- * person agreed once), the copy is refreshed when the chat is opened, and it
- * is deleted when the chat leaves the folders.
+ * person agreed once), a copy is refreshed when a click of the person already
+ * reads the whole chat, and it is deleted when the chat leaves the folders.
+ * Opening a chat never reads it.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { EntropiaData } from "@/lib/model";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { findChat } from "@/lib/tree";
+import type { Conversation } from "@/lib/conversation";
+import { loadData } from "@/lib/storage";
 import { t } from "@/lib/i18n";
 import {
   COPY_POLICY,
   type CopyMode,
   copyModeItem,
   diffChats,
-  needsRefresh,
   normalizeCopyMode,
   toStoredChat,
 } from "@/lib/search/copies";
 import { storeRequest } from "@/lib/search/client";
 
-/** Reads the chat from its platform and stores its copy. Failures are silent: the next open tries again. */
-async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string) {
+/** Reads the chat from its platform and stores its copy. Failures are silent. */
+export async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string, force = false) {
   try {
     const conv = await adapter.fetchConversation(externalId);
     await storeRequest({
       op: "save",
       chat: toStoredChat(conv, adapter.id, externalId, title, Date.now()),
-      unlessNewerThanMs: COPY_POLICY.duplicateWindowMs,
+      ...(force ? {} : { unlessNewerThanMs: COPY_POLICY.duplicateWindowMs }),
     });
   } catch {
     /* nothing to do */
   }
 }
 
-/** Platforms that can only be read from the page scroll it to load the chat, so they are not read on open. */
-const canReadAnyChat = (adapter: PlatformAdapter) => !adapter.readsOpenChatOnly;
+/**
+ * A click of the person has just read a whole chat (measure, export, continue
+ * in a new chat): if the chat is in a folder and copies are on, keep that
+ * reading as its copy. No extra request to the site.
+ */
+export async function keepCopyFromRead(adapter: PlatformAdapter, externalId: string, conv: Conversation) {
+  try {
+    if (normalizeCopyMode(await copyModeItem.getValue()) !== "on") return;
+    const saved = findChat(await loadData(), adapter.id, externalId);
+    if (!saved || conv.partial) return;
+    await storeRequest({ op: "save", chat: toStoredChat(conv, adapter.id, externalId, saved.title, Date.now()) });
+  } catch {
+    /* nothing to do */
+  }
+}
 
 export function useCopyMode(): [CopyMode | null, (m: CopyMode) => void] {
   const [mode, setMode] = useState<CopyMode | null>(null);
@@ -83,24 +98,10 @@ export function useCopies(
     }
   }, [data, mode, enabled]);
 
-  // The open chat is saved: ask once if undecided, and refresh its copy if it is old.
+  // The open chat is saved: ask once if undecided. It is not read here.
   const open = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
   useEffect(() => {
-    if (!enabled || !open || mode === null || mode === "off") return;
-    if (mode === "ask") {
-      setAsking(true);
-      return;
-    }
-    if (!canReadAnyChat(adapter)) return;
-    let live = true;
-    storeRequest({ op: "savedAt", platform: adapter.id, externalId: open.externalId })
-      .then(({ savedAt }) => {
-        if (live && needsRefresh(savedAt, Date.now())) return saveCopy(adapter, open.externalId, open.title);
-      })
-      .catch(() => {});
-    return () => {
-      live = false;
-    };
+    if (enabled && open && mode === "ask") setAsking(true);
   }, [mode, open?.externalId, enabled]);
 
   const answer = (yes: boolean) => {
@@ -132,42 +133,15 @@ export function CopyPrompt({ answer }: { answer: (yes: boolean) => void }) {
   );
 }
 
-/** Switch, numbers and actions for the copies, shown in the help window. */
-export function CopySettings({
-  adapter,
-  data,
-}: {
-  adapter: PlatformAdapter;
-  data: EntropiaData | null;
-}) {
-  const [mode, setMode] = useCopyMode();
+/** Numbers and the delete action for the copies, shown in the help window. */
+export function CopySettings() {
   const [count, setCount] = useState<number | null>(null);
   const [confirming, setConfirming] = useState(false);
-  const [progress, setProgress] = useState<{ n: number; total: number } | "done" | null>(null);
   const refresh = () =>
     storeRequest({ op: "stats" })
       .then((s) => setCount(s.chats))
       .catch(() => setCount(null));
   useEffect(() => void refresh(), []);
-
-  // Saved chats of this site that have no copy yet (not possible where chats can only be read from their page).
-  const backfill = async () => {
-    if (!data) return;
-    const mine = Object.values(data.items).filter((i) => i.kind === "chat" && i.platform === adapter.id);
-    let n = 0;
-    setProgress({ n, total: mine.length });
-    for (const c of mine) {
-      if (c.kind !== "chat") continue;
-      const { savedAt } = await storeRequest({ op: "savedAt", platform: adapter.id, externalId: c.externalId }).catch(() => ({ savedAt: null }));
-      if (savedAt === null) {
-        await saveCopy(adapter, c.externalId, c.title);
-        await new Promise((r) => setTimeout(r, 400));
-      }
-      setProgress({ n: ++n, total: mine.length });
-    }
-    setProgress("done");
-    void refresh();
-  };
 
   const deleteAll = async () => {
     setConfirming(false);
@@ -177,30 +151,7 @@ export function CopySettings({
 
   return (
     <div class="copy-settings">
-      <label class="feature">
-        <input
-          type="checkbox"
-          role="switch"
-          checked={mode === "on"}
-          onChange={(e) => setMode(e.currentTarget.checked ? "on" : "off")}
-        />
-        <span class="feature-text">
-          <strong>{t("copyHelpLabel")}</strong>
-          <span class="hint">{t("copyHelpDesc")}</span>
-        </span>
-      </label>
       {count !== null && <p class="hint">{t("copyStats", String(count))}</p>}
-      {mode === "on" && canReadAnyChat(adapter) && (
-        <p>
-          <button type="button" class="small" disabled={typeof progress === "object" && progress !== null} onClick={backfill}>
-            {t("copyBackfill", adapter.site)}
-          </button>
-          {typeof progress === "object" && progress !== null && (
-            <span class="hint"> {t("copyBackfillProgress", [String(progress.n), String(progress.total)])}</span>
-          )}
-          {progress === "done" && <span class="hint"> {t("copyBackfillDone")}</span>}
-        </p>
-      )}
       {count !== null && count > 0 && (
         <p>
           {confirming ? (

@@ -1,12 +1,15 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Toolbar icon click: the service worker tells the content script of the
- * active tab to toggle the panel. No extra permissions: the tab URL is
- * readable because the supported sites are already in host_permissions.
+ * Toolbar menu: asks the content script of a tab to open the panel, and asks
+ * the service worker to go to a site and open its panel there. No extra
+ * permissions: the tab URL is readable because the supported sites are
+ * already in host_permissions.
  */
 import { browser } from '#imports';
 
-export const TOGGLE_PANEL_MESSAGE = 'entropia:toggle-panel';
+export const OPEN_PANEL_MESSAGE = 'entropia:open-panel';
+/** Popup to service worker: open a site in a new tab and its panel once it has loaded. */
+export const GO_SITE_MESSAGE = 'entropia:go-site';
 
 const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com', 'gemini.google.com']);
 
@@ -29,9 +32,9 @@ export function isGeminiUrl(url: string | undefined): boolean {
 }
 
 /** Content script side. Returns an unsubscribe function. */
-export function onTogglePanel(cb: () => void): () => void {
+export function onOpenPanel(cb: () => void): () => void {
   const listener = (msg: unknown) => {
-    if ((msg as { type?: string } | undefined)?.type === TOGGLE_PANEL_MESSAGE) cb();
+    if ((msg as { type?: string } | undefined)?.type === OPEN_PANEL_MESSAGE) cb();
   };
   browser.runtime.onMessage.addListener(listener);
   return () => browser.runtime.onMessage.removeListener(listener);

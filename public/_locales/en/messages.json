@@ -144,11 +144,7 @@
   "copyPromptYes": {"message": "Yes, save copies"},
   "copyPromptNo": {"message": "No, thanks"},
   "copyHelpLabel": {"message": "Copies for searching inside chats"},
-  "copyHelpDesc": {"message": "Keeps a copy of each chat you save in a folder, in this browser only. You can turn it off at any time."},
   "copyStats": {"message": "$N$ chats saved in this browser", "placeholders": {"n": {"content": "$1"}}},
-  "copyBackfill": {"message": "Save copies of my saved chats on $SITE$ now", "placeholders": {"site": {"content": "$1"}}},
-  "copyBackfillProgress": {"message": "Saving $N$ of $TOTAL$…", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
-  "copyBackfillDone": {"message": "Done. Copies are up to date."},
   "copyDelete": {"message": "Delete all copies"},
   "copyDeleteConfirm": {"message": "Delete every saved copy? Your folders and chats are not affected."},
   "copyUninstallNote": {"message": "Copies live only in this browser and are deleted if you remove the extension. Export a backup first."},
@@ -161,5 +157,11 @@
   "searchCopiesOff": {"message": "To search inside chats, turn on copies in Help."},
   "searchUnavailable": {"message": "Search inside chats is not available right now. Reload the page and try again."},
   "noFolderShort": {"message": "No folder"},
-  "importCopies": {"message": "Also restored $N$ saved copies for searching inside chats.", "placeholders": {"n": {"content": "$1"}}}
+  "importCopies": {"message": "Also restored $N$ saved copies for searching inside chats.", "placeholders": {"n": {"content": "$1"}}},
+  "copyMenuSwitch": {"message": "Save copies for searching"},
+  "popupOpenPanel": {"message": "Open panel"},
+  "longChatFromCopy": {"message": "From the copy saved on $DATE$; may be out of date. Click to read it again.", "placeholders": {"date": {"content": "$1"}}},
+  "copySaveChat": {"message": "Save for searching"},
+  "copyUpdateChat": {"message": "Update copy ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyOpenFirst": {"message": "Open the chat on $SITE$ to save it for searching.", "placeholders": {"site": {"content": "$1"}}}
 }

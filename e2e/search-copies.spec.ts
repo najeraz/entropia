@@ -88,20 +88,46 @@ test('saying no keeps copies off and the question does not come back', async () 
   expect((await store(id, { op: 'stats' })).chats).toBe(0);
 });
 
-test('the help window shows the copies switch, their number, and deletes them after a confirmation', async () => {
+test('the ⋯ menu holds the copies switch; the help window shows their number and deletes them', async () => {
   const { page, id } = await setup();
   await saveInFolder(page);
   await page.locator('.copy-prompt').getByRole('button', { name: /Yes, save copies|Sí, guardar copias/ }).click();
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
 
+  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  const sw = page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ });
+  await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await page.screenshot({ path: 'test-results/copy-menu.png' });
+  await page.keyboard.press('Escape');
+
   await page.getByRole('button', { name: /Help and features|Ayuda y funciones/ }).click();
-  const sw = page.getByRole('switch', { name: /Copies for searching|Copias para buscar/ });
-  await expect(sw).toBeChecked();
   await expect(page.locator('.copy-settings')).toContainText(/1 chats? (saved|guardados)/);
-  await page.screenshot({ path: 'test-results/copy-help.png' });
   await page.getByRole('button', { name: /Delete all copies|Borrar todas las copias/ }).click();
   await page.locator('.copy-settings').getByRole('button', { name: /^(Delete|Borrar|Eliminar)$/ }).click();
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
-  await sw.uncheck();
-  await expect(sw).not.toBeChecked();
+
+  // Turning it off from the menu.
+  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ }).click();
+  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  await expect(page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ })).toHaveAttribute('aria-checked', 'false');
+});
+
+test('a saved chat is never read just by opening it, and its menu saves and updates its copy', async () => {
+  const { page, id } = await setup();
+  await saveInFolder(page);
+  await page.locator('.copy-prompt').getByRole('button', { name: /No, thanks|No, gracias/ }).click();
+  // Copies off: opening and reloading the chat must not read it.
+  await page.waitForTimeout(500);
+  expect((await store(id, { op: 'stats' })).chats).toBe(0);
+
+  const menu = page.locator('.panel .chats li').first().locator('.chat-menu-wrap > button');
+  await page.locator('.panel .chats li').first().hover();
+  await menu.click();
+  await page.getByRole('menuitem', { name: /Save for searching|Guardar para buscar/ }).click();
+  await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
+
+  await page.locator('.panel .chats li').first().hover();
+  await menu.click();
+  await expect(page.getByRole('menuitem', { name: /Update copy|Actualizar copia/ })).toBeVisible();
 });

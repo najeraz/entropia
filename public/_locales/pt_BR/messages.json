@@ -144,11 +144,7 @@
   "copyPromptYes": {"message": "Sim, salvar cópias"},
   "copyPromptNo": {"message": "Não, obrigado"},
   "copyHelpLabel": {"message": "Cópias para pesquisar dentro dos chats"},
-  "copyHelpDesc": {"message": "Guarda uma cópia de cada chat que você coloca em uma pasta, somente neste navegador. Você pode desativar quando quiser."},
   "copyStats": {"message": "$N$ chats salvos neste navegador", "placeholders": {"n": {"content": "$1"}}},
-  "copyBackfill": {"message": "Salvar agora cópias dos meus chats salvos em $SITE$", "placeholders": {"site": {"content": "$1"}}},
-  "copyBackfillProgress": {"message": "Salvando $N$ de $TOTAL$…", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
-  "copyBackfillDone": {"message": "Pronto. As cópias estão atualizadas."},
   "copyDelete": {"message": "Apagar todas as cópias"},
   "copyDeleteConfirm": {"message": "Apagar todas as cópias? Suas pastas e chats não são afetados."},
   "copyUninstallNote": {"message": "As cópias ficam somente neste navegador e são apagadas se você remover a extensão. Exporte um backup antes."},
@@ -161,5 +157,11 @@
   "searchCopiesOff": {"message": "Para pesquisar dentro dos chats, ative as cópias na ajuda."},
   "searchUnavailable": {"message": "A pesquisa dentro dos chats não está disponível agora. Recarregue a página e tente de novo."},
   "noFolderShort": {"message": "Sem pasta"},
-  "importCopies": {"message": "Também foram restauradas $N$ cópias para pesquisar dentro dos chats.", "placeholders": {"n": {"content": "$1"}}}
+  "importCopies": {"message": "Também foram restauradas $N$ cópias para pesquisar dentro dos chats.", "placeholders": {"n": {"content": "$1"}}},
+  "copyMenuSwitch": {"message": "Salvar cópias para pesquisar"},
+  "popupOpenPanel": {"message": "Abrir painel"},
+  "longChatFromCopy": {"message": "Da cópia salva em $DATE$; pode estar desatualizado. Clique para ler de novo.", "placeholders": {"date": {"content": "$1"}}},
+  "copySaveChat": {"message": "Salvar para pesquisar"},
+  "copyUpdateChat": {"message": "Atualizar cópia ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyOpenFirst": {"message": "Abra o chat no $SITE$ para salvá-lo para pesquisar.", "placeholders": {"site": {"content": "$1"}}}
 }

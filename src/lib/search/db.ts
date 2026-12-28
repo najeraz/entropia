@@ -125,6 +125,16 @@ export function savedAt(db: Db, platform: string, externalId: string): number | 
   return typeof v === 'number' ? v : null;
 }
 
+/** The copy of one chat, or null if there is none. */
+export function getChat(db: Db, platform: string, externalId: string): StoredChat | null {
+  const [r] = db.selectObjects('SELECT id, title, url, saved_at AS savedAt FROM chat WHERE platform = ? AND external_id = ?', [platform, externalId]);
+  if (!r) return null;
+  const messages = db
+    .selectObjects('SELECT role, text, created_at AS createdAt FROM message WHERE chat_id = ? ORDER BY pos', [r.id])
+    .map((m): StoredMessage => ({ role: m.role, text: m.text, ...(m.createdAt ? { createdAt: m.createdAt } : {}) }));
+  return { platform: platform as PlatformId, externalId, title: r.title, url: r.url, savedAt: r.savedAt, messages };
+}
+
 export function stats(db: Db): StoreStats {
   return {
     chats: Number(db.selectValue('SELECT count(*) FROM chat')),

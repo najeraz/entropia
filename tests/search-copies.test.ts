@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Conversation } from '../src/lib/conversation';
 import { type EntropiaData, emptyData } from '../src/lib/model';
-import { COPY_POLICY, diffChats, needsRefresh, normalizeCopyMode, toStoredChat } from '../src/lib/search/copies';
+import { COPY_POLICY, diffChats, normalizeCopyMode, toStoredChat } from '../src/lib/search/copies';
 import { addItem } from '../src/lib/tree';
 
 const withChats = (...ids: string[]): EntropiaData =>
@@ -23,15 +23,6 @@ describe('diffChats', () => {
   });
   it('ignores changes that keep the same chats', () => {
     expect(diffChats(withChats('a'), withChats('a'))).toEqual({ added: [], removed: [] });
-  });
-});
-
-describe('needsRefresh', () => {
-  it('is true without a copy or with an old one', () => {
-    const now = 10_000_000;
-    expect(needsRefresh(null, now)).toBe(true);
-    expect(needsRefresh(now - COPY_POLICY.refreshOnOpenAfterMs, now)).toBe(true);
-    expect(needsRefresh(now - 1000, now)).toBe(false);
   });
 });
 

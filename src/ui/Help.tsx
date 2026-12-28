@@ -90,7 +90,7 @@ export function HelpWindow({
           </li>
         ))}
       </ul>
-      {features.search && <CopySettings adapter={adapter} data={data} />}
+      {features.search && <CopySettings />}
       <a
         class="help-link"
         href={ISSUES_URL}

@@ -60,7 +60,7 @@ import {
   stateFromPage,
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
-import { onTogglePanel } from "@/lib/toolbar";
+import { onOpenPanel } from "@/lib/toolbar";
 import { panelOpenItem } from "@/lib/panel-state";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
@@ -82,7 +82,8 @@ import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
-import { CopyPrompt, useCopies } from "./Copies";
+import { storeRequest } from "@/lib/search/client";
+import { CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -142,6 +143,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
     setState({ status: "busy" });
     try {
       const fetched = await adapter.fetchConversation(externalId);
+      void keepCopyFromRead(adapter, externalId, fetched);
       const conv = {
         ...fetched,
         title: fetched.title || fallbackTitle || "",
@@ -702,6 +704,8 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 }
 
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
+  // When each chat's copy was taken (null: none), looked up when its menu opens.
+  const [copyDates, setCopyDates] = useState<Record<string, number | null>>({});
   const { data, editing, setEditing } = p;
   const isOpen = !p.collapsed.has(folder.id);
   const chats = itemsIn(data, folder.id).filter(
@@ -837,7 +841,33 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
                   <RowMenu
+                    onOpen={() => {
+                      if (!p.features.search) return;
+                      void storeRequest({ op: "savedAt", platform: c.platform, externalId: c.externalId })
+                        .then(({ savedAt }) => setCopyDates((m) => ({ ...m, [c.id]: savedAt })))
+                        .catch(() => {});
+                    }}
                     actions={[
+                      ...(p.features.search
+                        ? [
+                            {
+                              label:
+                                copyDates[c.id] != null
+                                  ? t("copyUpdateChat", new Date(copyDates[c.id] as number).toLocaleDateString())
+                                  : t("copySaveChat"),
+                              // Only the open chat can be read on a site that reads it from the page.
+                              disabled:
+                                c.platform !== p.adapter.id ||
+                                (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
+                              note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
+                              onSelect: () => {
+                                void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
+                                  setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
+                                );
+                              },
+                            },
+                          ]
+                        : []),
                       ...(p.features.export
                         ? [
                             {
@@ -910,7 +940,7 @@ interface MenuAction {
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ actions }: { actions: MenuAction[] }) {
+function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when the menu opens. */ onOpen?: () => void }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
@@ -944,6 +974,7 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
   }, [open]);
   const toggle = (e: MouseEvent) => {
     if (open) return setPos(null);
+    onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const right = window.innerWidth - r.right;
     // Open upwards when there is no room below (e.g. the last row of the list).
@@ -1180,8 +1211,9 @@ function LongChatLight({
   const [live, setLiveState] = useState<LiveState | null>(null);
   const [read, setRead] = useState<FullRead>({ status: "idle" });
   const [note, setNote] = useState<
-    "none" | "restored" | "changed" | "incomplete"
+    "none" | "restored" | "changed" | "incomplete" | "copy"
   >("none");
+  const [copyDate, setCopyDate] = useState("");
   const [debug, setDebug] = useState("");
   const seen = useRef<Seen>(new Map());
   const lengths = useRef<number[]>([]);
@@ -1204,11 +1236,29 @@ function LongChatLight({
     setRead({ status: "idle" });
     setNote("none");
     let alive = true;
-    loadLive(key).then((saved) => {
-      if (!alive || !saved || liveRef.current) return;
-      liveRef.current = saved;
-      setLiveState(saved);
-      setNote("restored");
+    loadLive(key).then(async (saved) => {
+      if (!alive || liveRef.current) return;
+      if (saved) {
+        liveRef.current = saved;
+        setLiveState(saved);
+        setNote("restored");
+        return;
+      }
+      // No earlier reading: a saved copy of the chat gives the size without reading the site.
+      const { chat } = await storeRequest({ op: "get", platform: adapter.id, externalId: chatId }).catch(() => ({ chat: null }));
+      if (!alive || liveRef.current || !chat || chat.messages.length === 0) return;
+      const chars = chat.messages.reduce((n, m) => n + m.text.length, 0);
+      const count = { messages: chat.messages.length, chars };
+      const state = stateFromConversation({
+        size: { total: count, branch: count },
+        branchTail: chat.messages.slice(-8),
+        messages: chat.messages,
+      });
+      if (!state) return;
+      liveRef.current = state;
+      setLiveState(state);
+      setCopyDate(new Date(chat.savedAt).toLocaleDateString());
+      setNote("copy");
     });
     if (!selector) return;
     const poll = () => {
@@ -1256,6 +1306,7 @@ function LongChatLight({
     setRead({ status: "busy" });
     try {
       const conv = await adapter.fetchConversation(chatId);
+      void keepCopyFromRead(adapter, chatId, conv);
       const state = stateFromConversation(conv);
       if (!state) throw new Error("empty");
       setLive(state);
@@ -1291,6 +1342,7 @@ function LongChatLight({
       advice +
       (note === "incomplete" ? ` ${t("longChatIncomplete")}` : "") +
       (note === "restored" ? ` ${t("longChatRestored")}` : "") +
+      (note === "copy" ? ` ${t("longChatFromCopy", copyDate)}` : "") +
       (live?.otherBranch ? ` ${t("longChatOtherBranch")}` : "");
   } else if (!size) {
     text = note === "changed" ? t("longChatChanged") : t("longChatUnknown");
@@ -1385,8 +1437,15 @@ function ExportStatus({
  * Export is hidden only when there is nothing to save (no folders and no chats);
  * import is always there so a backup can be restored into an empty install.
  */
-function BackupControls({ hasContent }: { hasContent: boolean }) {
-  // "Use on Gemini" shows on the other sites until Gemini has been allowed.
+function BackupControls({
+  hasContent,
+  copies,
+}: {
+  hasContent: boolean;
+  /** Show the entries for the copies of chats (search inside chats). */
+  copies: boolean;
+}) {
+  const [mode, setMode] = useCopyMode();
   const [geminiOff, setGeminiOff] = useState(false);
   useEffect(() => {
     if (location.hostname === "gemini.google.com") return;
@@ -1502,6 +1561,21 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
             >
               {t("backupImport")}
             </button>
+            {copies && (
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={mode === "on"}
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setMode(mode === "on" ? "off" : "on");
+                }}
+              >
+                {mode === "on" ? "✓ " : ""}
+                {t("copyMenuSwitch")}
+              </button>
+            )}
             {geminiOff && (
               <button
                 type="button"
@@ -1667,7 +1741,7 @@ export function App({
       setEditing({ kind: "rename", id: target });
     } else if (target !== null && collapsed.has(target)) toggle(target);
   });
-  useEffect(() => onTogglePanel(() => setOpen((o) => !o)), []);
+  useEffect(() => onOpenPanel(() => setOpen(true)), []);
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
@@ -1744,6 +1818,7 @@ export function App({
             </button>
             {features.backup && (
               <BackupControls
+                copies={features.search}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||

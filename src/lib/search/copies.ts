@@ -2,6 +2,8 @@
 /**
  * When and how a copy of a saved chat is taken. The rules live here and in
  * `COPY_POLICY` so they are easy to change; the panel only applies them.
+ * A chat is never read just because it was opened: it is read when it is put
+ * in a folder, or when the person's own click already reads it whole.
  */
 import { storage } from '#imports';
 import type { Conversation } from '../conversation';
@@ -15,8 +17,6 @@ import type { StoredChat } from './model';
 export type CopyMode = 'ask' | 'on' | 'off';
 
 export const COPY_POLICY = {
-  /** Take a new copy when a saved chat is opened and its copy is older than this. */
-  refreshOnOpenAfterMs: 10 * 60_000,
   /** Delete the copy when its chat leaves the folders. */
   deleteWhenUnfiled: true,
   /** Two tabs may react to the same change; ignore a save when the copy is this fresh. */
@@ -41,9 +41,6 @@ export function diffChats(prev: EntropiaData | null, next: EntropiaData): { adde
     removed: [...before].filter(([k]) => !after.has(k)).map(([, c]) => c),
   };
 }
-
-export const needsRefresh = (savedAt: number | null, now: number) =>
-  savedAt === null || now - savedAt >= COPY_POLICY.refreshOnOpenAfterMs;
 
 /** The platform's conversation in the extension's own format. */
 export function toStoredChat(conv: Conversation, platform: PlatformId, externalId: string, fallbackTitle: string, now: number): StoredChat {
