@@ -8,11 +8,11 @@ import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGem
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
-import { registerSearchSpike } from '@/lib/search-spike/background';
+import { registerStore } from '@/lib/search/background';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
-  registerSearchSpike();
+  registerStore();
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
