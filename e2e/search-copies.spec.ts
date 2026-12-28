@@ -97,6 +97,7 @@ test('the ⋯ menu holds the copies switch; the help window shows their number a
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
   const sw = page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.more-menu .menu-note')).toHaveText(/^1 (of|de) 1 /);
   await page.screenshot({ path: 'test-results/copy-menu.png' });
   await page.keyboard.press('Escape');
 

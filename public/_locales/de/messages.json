@@ -172,5 +172,6 @@
   "copyMenuShort": {"message": "Kopien speichern"},
   "deleteFolder": {"message": "Ordner löschen"},
   "openOnSite": {"message": "In $SITE$ öffnen", "placeholders": {"site": {"content": "$1"}}},
-  "openOnSiteNote": {"message": "Dort kannst du ihn exportieren und seine Kopie speichern."}
+  "openOnSiteNote": {"message": "Dort kannst du ihn exportieren und seine Kopie speichern."},
+  "copiesReady": {"message": "$N$ von $TOTAL$ Chats bereit", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}}
 }

@@ -1469,9 +1469,13 @@ function MenuGlyph({ icon }: { icon: MenuIcon }) {
  */
 function BackupControls({
   hasContent,
+  chatCount,
   copies,
 }: {
   hasContent: boolean;
+  /** Chats saved in folders: the total for the count of copies. */
+  chatCount: number;
+  /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
   const [mode, setMode] = useCopyMode();
@@ -1536,13 +1540,21 @@ function BackupControls({
   const [menuOpen, setMenuOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
+  // How many saved chats have a copy, looked up when the menu opens.
+  const [copyCount, setCopyCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (!menuOpen || !copies) return;
+    storeRequest({ op: "stats" })
+      .then((s) => setCopyCount(s.chats))
+      .catch(() => setCopyCount(null));
+  }, [menuOpen, copies]);
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
   useLayoutEffect(() => {
     const el = menu.current;
     if (!menuOpen || !el) return;
     el.classList.remove("up");
     el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
-  }, [menuOpen]);
+  }, [menuOpen, copyCount]);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {
     if (!menuOpen) return;
@@ -1618,6 +1630,11 @@ function BackupControls({
                   <span class="menu-label">{t("copyMenuShort")}</span>
                   <span class={mode === "on" ? "switch on" : "switch"} aria-hidden="true" />
                 </button>
+                {mode === "on" && copyCount !== null && chatCount > 0 && (
+                  <p class="menu-note">
+                    {t("copiesReady", [String(Math.min(copyCount, chatCount)), String(chatCount)])}
+                  </p>
+                )}
               </MenuSection>
             )}
             {geminiOff && (
@@ -1875,6 +1892,7 @@ export function App({
             {features.backup && (
               <BackupControls
                 copies={features.search}
+                chatCount={data ? Object.values(data.items).filter((i) => i.kind === "chat").length : 0}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
