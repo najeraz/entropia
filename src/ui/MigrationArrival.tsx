@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * The other end of a migration: this page was opened by "Migrate chat" (a
+ * The other end of a migration: this page was opened by "Continue in a new chat" (a
  * one-time code in the URL). Fills the message box with the waiting text,
  * never sends it, and deletes the text from storage. If the box cannot be
  * filled, the text stays in memory and a button copies it.

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * "Migrate chat": split button + menu. The main part carries the chat to a new
+ * "Continue in a new chat": split button + menu. The main part carries the chat to a new
  * one with what is selected (default: the site you are on, the full text, or
  * the last messages when it does not fit); the arrow opens the menu to change
  * the destination or what is carried. The light only changes its emphasis.
