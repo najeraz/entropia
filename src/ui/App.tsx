@@ -80,6 +80,7 @@ import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import { CopyPrompt, useCopies } from "./Copies";
 import iconSvg from "../../design/logo/icon/2d/icon.svg?raw";
 
 function useChatId(tracker: ChatTracker) {
@@ -1672,6 +1673,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
+  const copies = useCopies(adapter, data, chatId, features.search);
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1837,7 +1839,12 @@ export function App({
                 features={features}
                 onToggle={setFeatureOn}
                 onBack={() => setHelpOpen(false)}
+                adapter={adapter}
+                data={data}
               />
+            )}
+            {!helpOpen && features.search && copies.asking && (
+              <CopyPrompt answer={copies.answer} />
             )}
             {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox value={query} onChange={setQuery} />

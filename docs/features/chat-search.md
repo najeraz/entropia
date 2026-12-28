@@ -24,3 +24,16 @@ panel / background ── runtime message ──► background.ts (src/lib/searc
 - Folders and which chats are saved stay in `chrome.storage.local`; the database holds chat text only.
 
 `e2e/search-store.spec.ts` checks, in Chromium with the built extension, that copies survive the worker being destroyed and the browser being restarted.
+
+## Stage 2: saving copies (KAN-46)
+
+The rules live in `src/lib/search/copies.ts` (`COPY_POLICY`, `diffChats`, `needsRefresh`) and are applied by `src/ui/Copies.tsx`. They are not final, so they are kept in one place.
+
+- **Question once.** The first time a chat is put in a folder (or a saved chat is opened) the panel asks: "Save a copy of your saved chats in this browser so you can search inside them?" Yes turns copies on, No turns them off. The answer is `local:copyMode` (`ask`, `on`, `off`); the help window has a switch to change it later.
+- **Which chats.** Only chats in folders. A chat put in a folder gets its copy from the platform (same reader as export). Nothing is downloaded in bulk, except when the person presses "Save copies of my saved chats on … now" in help.
+- **Refresh.** Opening a saved chat takes a new copy if the old one is more than 10 minutes old (`refreshOnOpenAfterMs`). Gemini chats can only be read from the page, which scrolls it, so they are copied when put in a folder and not on open.
+- **Deleting.** A chat that leaves the folders loses its copy (`deleteWhenUnfiled`), as it already loses its saved record. Help has "Delete all copies" with a confirmation.
+- **Several tabs.** Every open tab sees the same change, so a save is ignored when the copy is less than 30 seconds old (`duplicateWindowMs`).
+- Copies are stored in the extension's own format (`StoredChat`), with the messages of every branch of the chat.
+
+`e2e/search-copies.spec.ts` covers the question, the copy, the deletion and the help settings.

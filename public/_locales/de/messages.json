@@ -139,5 +139,17 @@
   "openGemini": {"message": "Gemini öffnen"},
   "enableGemini": {"message": "Gemini aktivieren"},
   "popupSearch": {"message": "Chats nach Titel suchen"},
-  "popupNoChats": {"message": "Keine Chats gefunden"}
+  "popupNoChats": {"message": "Keine Chats gefunden"},
+  "copyPromptText": {"message": "Eine Kopie deiner gespeicherten Chats in diesem Browser ablegen, damit du darin suchen kannst? Nichts verlässt deinen Computer."},
+  "copyPromptYes": {"message": "Ja, Kopien speichern"},
+  "copyPromptNo": {"message": "Nein, danke"},
+  "copyHelpLabel": {"message": "Kopien für die Suche in Chats"},
+  "copyHelpDesc": {"message": "Speichert eine Kopie jedes Chats, den du in einen Ordner legst, nur in diesem Browser. Du kannst es jederzeit ausschalten."},
+  "copyStats": {"message": "$N$ Chats in diesem Browser gespeichert", "placeholders": {"n": {"content": "$1"}}},
+  "copyBackfill": {"message": "Jetzt Kopien meiner gespeicherten Chats auf $SITE$ anlegen", "placeholders": {"site": {"content": "$1"}}},
+  "copyBackfillProgress": {"message": "Speichere $N$ von $TOTAL$…", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyBackfillDone": {"message": "Fertig. Die Kopien sind aktuell."},
+  "copyDelete": {"message": "Alle Kopien löschen"},
+  "copyDeleteConfirm": {"message": "Alle Kopien löschen? Deine Ordner und Chats bleiben unberührt."},
+  "copyUninstallNote": {"message": "Die Kopien liegen nur in diesem Browser und werden gelöscht, wenn du die Erweiterung entfernst. Exportiere vorher ein Backup."}
 }

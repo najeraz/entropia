@@ -139,5 +139,17 @@
   "openGemini": {"message": "Abrir o Gemini"},
   "enableGemini": {"message": "Ativar o Gemini"},
   "popupSearch": {"message": "Buscar chats por título"},
-  "popupNoChats": {"message": "Nenhum chat encontrado"}
+  "popupNoChats": {"message": "Nenhum chat encontrado"},
+  "copyPromptText": {"message": "Salvar uma cópia dos seus chats salvos neste navegador para poder pesquisar dentro deles? Nada sai do seu computador."},
+  "copyPromptYes": {"message": "Sim, salvar cópias"},
+  "copyPromptNo": {"message": "Não, obrigado"},
+  "copyHelpLabel": {"message": "Cópias para pesquisar dentro dos chats"},
+  "copyHelpDesc": {"message": "Guarda uma cópia de cada chat que você coloca em uma pasta, somente neste navegador. Você pode desativar quando quiser."},
+  "copyStats": {"message": "$N$ chats salvos neste navegador", "placeholders": {"n": {"content": "$1"}}},
+  "copyBackfill": {"message": "Salvar agora cópias dos meus chats salvos em $SITE$", "placeholders": {"site": {"content": "$1"}}},
+  "copyBackfillProgress": {"message": "Salvando $N$ de $TOTAL$…", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyBackfillDone": {"message": "Pronto. As cópias estão atualizadas."},
+  "copyDelete": {"message": "Apagar todas as cópias"},
+  "copyDeleteConfirm": {"message": "Apagar todas as cópias? Suas pastas e chats não são afetados."},
+  "copyUninstallNote": {"message": "As cópias ficam somente neste navegador e são apagadas se você remover a extensão. Exporte um backup antes."}
 }

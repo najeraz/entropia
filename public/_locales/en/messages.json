@@ -139,5 +139,17 @@
   "openGemini": {"message": "Open Gemini"},
   "enableGemini": {"message": "Enable Gemini"},
   "popupSearch": {"message": "Search chats by title"},
-  "popupNoChats": {"message": "No chats found"}
+  "popupNoChats": {"message": "No chats found"},
+  "copyPromptText": {"message": "Save a copy of your saved chats in this browser so you can search inside them? Nothing leaves your computer."},
+  "copyPromptYes": {"message": "Yes, save copies"},
+  "copyPromptNo": {"message": "No, thanks"},
+  "copyHelpLabel": {"message": "Copies for searching inside chats"},
+  "copyHelpDesc": {"message": "Keeps a copy of each chat you save in a folder, in this browser only. You can turn it off at any time."},
+  "copyStats": {"message": "$N$ chats saved in this browser", "placeholders": {"n": {"content": "$1"}}},
+  "copyBackfill": {"message": "Save copies of my saved chats on $SITE$ now", "placeholders": {"site": {"content": "$1"}}},
+  "copyBackfillProgress": {"message": "Saving $N$ of $TOTAL$…", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyBackfillDone": {"message": "Done. Copies are up to date."},
+  "copyDelete": {"message": "Delete all copies"},
+  "copyDeleteConfirm": {"message": "Delete every saved copy? Your folders and chats are not affected."},
+  "copyUninstallNote": {"message": "Copies live only in this browser and are deleted if you remove the extension. Export a backup first."}
 }
