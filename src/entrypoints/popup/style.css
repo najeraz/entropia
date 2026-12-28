@@ -23,7 +23,9 @@ button {
   text-align: left;
   cursor: pointer;
 }
-button:hover, button:focus-visible { background: #2f2f2f; outline: none; }
+button:hover:not(:disabled), button:focus-visible { background: #2f2f2f; outline: none; }
+button:disabled { opacity: 0.45; cursor: default; }
+.note { display: block; padding: 0 10px 4px 36px; color: #a3a3a3; font-size: 11px; }
 button:focus-visible { box-shadow: inset 0 0 0 2px #d97757; }
 
 #search { padding: 8px 8px 0; }

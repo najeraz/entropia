@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Toolbar menu, the same everywhere: search of saved chats on top, then the
- * three sites. A site opens in a new tab with its panel; the site of the
+ * Toolbar menu, the same everywhere: search of saved chats on top, the entry
+ * that saves the chat of the current tab if there is one, then the three sites. A site opens in a new tab with its panel; the site of the
  * current tab offers "Open panel" instead, or says "You are here" when its
  * panel is already open.
  */
 import { browser } from '#imports';
 import { hasGemini } from '@/lib/gemini-site';
 import { t } from '@/lib/i18n';
+import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
 import { searchChats } from '@/lib/tree';
 import { storeRequest } from '@/lib/search/client';
@@ -15,18 +16,25 @@ import { chatKey } from '@/lib/search/model';
 import { contentResults } from '@/lib/search/panel';
 import { splitHighlight } from '@/lib/search/query';
 import { type MenuIcon, menuIconSvg } from '@/lib/menu-icons';
-import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, PANEL_STATUS_MESSAGE, type Site, siteOf } from '@/lib/toolbar';
+import {
+  GO_SITE_MESSAGE,
+  OPEN_CHAT_MESSAGE,
+  OPEN_PANEL_MESSAGE,
+  type OpenChat,
+  PANEL_STATUS_MESSAGE,
+  SAVE_OPEN_CHAT_MESSAGE,
+  type Site,
+  siteOf,
+} from '@/lib/toolbar';
 
 const SITES: Site[] = ['claude', 'chatgpt', 'gemini'];
 
 const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
 
-/** Whether the panel is open in a tab. A page that does not answer in time counts as closed. */
-async function panelIsOpen(tabId: number): Promise<boolean> {
-  const late = new Promise<boolean>((resolve) => setTimeout(() => resolve(false), 300));
-  const asked = browser.tabs
-    .sendMessage(tabId, { type: PANEL_STATUS_MESSAGE })
-    .then((open) => open === true, () => false);
+/** Asks the page of a tab. Null when it does not answer in time (for example, it was open before an update). */
+async function ask<T>(tabId: number, type: string): Promise<T | null> {
+  const late = new Promise<null>((resolve) => setTimeout(() => resolve(null), 300));
+  const asked = browser.tabs.sendMessage(tabId, { type }).then((r) => (r ?? null) as T | null, () => null);
   return Promise.race([asked, late]);
 }
 
@@ -46,10 +54,13 @@ async function main() {
   // The site of this tab (Gemini counts only once it is allowed: before that it has no panel).
   const site = siteOf(tab?.url);
   const here = tab?.id !== undefined && site && (site !== 'gemini' || geminiAllowed) ? { site, tabId: tab.id } : null;
-  const hereOpen = here ? await panelIsOpen(here.tabId) : false;
+  const [hereOpen, openChat] = here
+    ? await Promise.all([ask<boolean>(here.tabId, PANEL_STATUS_MESSAGE), ask<OpenChat>(here.tabId, OPEN_CHAT_MESSAGE)])
+    : [false, null];
+  const saveEntry = here && openChat ? saveChatRow(here.tabId, openChat) : null;
   const list = document.getElementById('sites') as HTMLElement;
   const showSites = () => {
-    list.replaceChildren(heading(t('popupGoTo')));
+    list.replaceChildren(...(saveEntry ? [saveEntry] : []), heading(t('popupGoTo')));
     for (const site of SITES) {
       const name = PLATFORM_NAME[site];
       if (here?.site === site) {
@@ -175,6 +186,33 @@ function hereRow(label: string): HTMLLIElement {
   return li;
 }
 
+/** Saves the chat of this tab for searching, or updates it. The menu stays open to show the date. */
+function saveChatRow(tabId: number, chat: OpenChat): HTMLLIElement {
+  const li = document.createElement('li');
+  const draw = (savedAt: number | null, busy: boolean) => {
+    const entry = row({
+      label: t(savedAt !== null ? 'copyUpdateChat' : 'copySaveOpenChat'),
+      icon: 'saved',
+      tag: savedAt !== null ? shortDate(savedAt) : undefined,
+      disabled: busy || !chat.filed,
+      onClick: async () => {
+        draw(savedAt, true);
+        await browser.tabs.sendMessage(tabId, { type: SAVE_OPEN_CHAT_MESSAGE }).catch(() => {});
+        await refresh();
+      },
+    });
+    li.replaceChildren(...entry.childNodes);
+    if (!chat.filed) li.append(span('note', t('copyFileFirst')));
+  };
+  const refresh = () =>
+    storeRequest({ op: 'savedAt', platform: chat.platform, externalId: chat.externalId })
+      .then(({ savedAt }) => draw(savedAt, false))
+      .catch(() => draw(null, false));
+  draw(null, true);
+  if (chat.filed) void refresh();
+  return li;
+}
+
 interface Row {
   label: string;
   icon?: MenuIcon;
@@ -184,13 +222,15 @@ interface Row {
   action?: string;
   snippet?: string;
   className?: string;
+  disabled?: boolean;
   onClick: () => void;
 }
 
-function row({ label, icon, tag, action, snippet, className, onClick }: Row): HTMLLIElement {
+function row({ label, icon, tag, action, snippet, className, disabled, onClick }: Row): HTMLLIElement {
   const li = document.createElement('li');
   const b = document.createElement('button');
   b.type = 'button';
+  b.disabled = !!disabled;
   if (className) b.classList.add(className);
   if (icon) b.append(iconOf(icon));
   b.append(span('name', label));

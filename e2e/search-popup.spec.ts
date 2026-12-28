@@ -134,3 +134,55 @@ test('the open-panel message opens a closed panel and leaves an open one open', 
   await open();
   await expect(page.locator('.panel')).toBeVisible();
 });
+
+test('the toolbar menu saves the chat of the current tab, then shows its date', async () => {
+  context = await launch();
+  let [sw] = context.serviceWorkers();
+  if (!sw) sw = await context.waitForEvent('serviceworker');
+  const id = new URL(sw.url()).host;
+  const folders = { f: { id: 'f', name: 'Pagos', parentId: null, order: 0, createdAt: NOW, updatedAt: NOW } };
+  const setItems = (items: object) =>
+    sw.evaluate((d) => chrome.storage.local.set({ entropia: d }), { schemaVersion: 1, folders, items });
+  await setItems({});
+  await serve(context, 'https://claude.ai', 'Webhook - Claude', '<div data-testid="user-message">Hi</div>');
+  await context.route('https://claude.ai/api/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(
+        route.request().url().includes('/chat_conversations/')
+          ? {
+              name: 'Webhook', current_leaf_message_uuid: 'a0',
+              chat_messages: [{ uuid: 'a0', parent_message_uuid: UUID(0), sender: 'human', created_at: '2026-12-24T10:00:00Z', content: [{ type: 'text', text: 'Hola' }] }],
+            }
+          : [{ uuid: 'org-1' }],
+      ),
+    }),
+  );
+  const site = await context.newPage();
+  await site.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
+  await site.locator('entropia-root').waitFor({ state: 'attached' });
+
+  // The popup runs in its own tab here, so tell it which tab is the current one.
+  const popup = await context.newPage();
+  await popup.addInitScript(() => {
+    const query = chrome.tabs?.query.bind(chrome.tabs);
+    if (query) chrome.tabs.query = () => query({ url: 'https://claude.ai/*' });
+  });
+  await popup.goto(`chrome-extension://${id}/popup.html`);
+  const save = popup.getByRole('button', { name: /Save this chat|Guardar este chat/ });
+  await expect(save).toBeDisabled();
+  await expect(popup.locator('#sites .note')).toHaveText(/folder first|ponlo en una carpeta/);
+
+  // The panel is closed all along: the menu does not need it.
+  await setItems({ a: chat('a', CLAUDE_ID, 'Webhook') });
+  await popup.reload();
+  await save.click();
+  await expect(popup.getByRole('button', { name: /Update this chat|Actualizar este chat/ }).locator('.ai')).toHaveText(/\d/);
+
+  // No chat open: no entry.
+  await site.goto('https://claude.ai/new');
+  await site.locator('entropia-root').waitFor({ state: 'attached' });
+  await popup.reload();
+  await expect(popup.locator('#sites .main')).toBeVisible();
+  await expect(popup.getByRole('button', { name: /this chat|este chat/ })).toHaveCount(0);
+});

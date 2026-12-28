@@ -60,7 +60,8 @@ import {
   stateFromPage,
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
-import { onOpenPanel, onPanelStatus } from "@/lib/toolbar";
+import { type OpenChat, onOpenChat, onOpenPanel, onPanelStatus } from "@/lib/toolbar";
+import { shortDate } from "@/lib/short-date";
 import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
 import { pushAmount, pushPage } from "@/lib/page-push";
@@ -921,13 +922,6 @@ interface MenuAction {
 
 /** An action, the title of a section, or a line that sets apart what follows. */
 type MenuEntry = MenuAction | { title: string } | "separator";
-
-/** Day and month in the browser's language, with the year when it is not this one. */
-function shortDate(ms: number): string {
-  const date = new Date(ms);
-  const year = date.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return date.toLocaleDateString(browser.i18n.getUILanguage(), { day: "numeric", month: "short", year });
-}
 
 /**
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
@@ -1794,6 +1788,12 @@ export function App({
   const knownDates = useCopyDates(open && features.search);
   const copyDates = features.search ? knownDates : null;
   const openSaved = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
+  const openChat: OpenChat | null =
+    data && chatId ? { platform: adapter.id, externalId: chatId, filed: !!openSaved } : null;
+  const openSavedAt = chatId ? copyDates?.[chatKey(adapter.id, chatId)] : undefined;
+  const saveOpenChat = async () => {
+    if (openSaved) await saveCopy(adapter, openSaved.externalId, openSaved.title, true);
+  };
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
@@ -1842,6 +1842,11 @@ export function App({
   useEffect(() => onOpenPanel(() => setOpen(true)), []);
   // The toolbar menu asks, so it does not offer to open an open panel.
   useEffect(() => onPanelStatus(() => open), [open]);
+  // It also saves the open chat for searching, with the panel open or closed.
+  useEffect(
+    () => onOpenChat(() => (features.search ? openChat : null), saveOpenChat),
+    [features.search, data, chatId],
+  );
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
@@ -1922,16 +1927,8 @@ export function App({
               <BackupControls
                 copies={features.search}
                 chatCount={savedChats.length}
-                openChat={
-                  data && chatId
-                    ? {
-                        filed: !!openSaved,
-                        savedAt: copyDates?.[chatKey(adapter.id, chatId)],
-                        save: () => saveCopy(adapter, chatId, openSaved?.title ?? "", true),
-                      }
-                    : null
-                }
                 copiesReady={copyDates && savedChats.filter((c) => copyDates[chatKey(c.platform, c.externalId)] != null).length}
+                openChat={openChat && { ...openChat, savedAt: openSavedAt, save: saveOpenChat }}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
