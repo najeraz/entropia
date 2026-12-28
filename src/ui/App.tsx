@@ -82,9 +82,10 @@ import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import { chatKey } from "@/lib/search/model";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
+import { type CopyDates, CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyDates, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -659,6 +660,8 @@ interface TreeProps {
   exporter: Exporter;
   adapter: PlatformAdapter;
   features: Features;
+  /** Null while the copies are not known, or with search switched off. */
+  copyDates: CopyDates | null;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -688,8 +691,6 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 }
 
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
-  // When each chat's copy was taken (null: none), looked up when its menu opens.
-  const [copyDates, setCopyDates] = useState<Record<string, number | null>>({});
   const { data, editing, setEditing } = p;
   const isOpen = !p.collapsed.has(folder.id);
   const chats = itemsIn(data, folder.id).filter(
@@ -741,7 +742,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
     }
     const entries: MenuEntry[] = [];
     if (p.features.search) {
-      const savedAt = copyDates[c.id];
+      const savedAt = p.copyDates?.[chatKey(c.platform, c.externalId)];
       // Only the open chat can be read on a site that reads it from the page.
       const closed = !!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId;
       entries.push(
@@ -752,11 +753,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           detail: savedAt != null ? shortDate(savedAt) : undefined,
           disabled: closed,
           note: closed ? t("copyOpenFirst", site) : undefined,
-          onSelect: () => {
-            void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
-              setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
-            );
-          },
+          onSelect: () => void saveCopy(p.adapter, c.externalId, c.title, true),
         },
       );
     }
@@ -886,15 +883,12 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  <RowMenu
-                    onOpen={() => {
-                      if (!p.features.search) return;
-                      void storeRequest({ op: "savedAt", platform: c.platform, externalId: c.externalId })
-                        .then(({ savedAt }) => setCopyDates((m) => ({ ...m, [c.id]: savedAt })))
-                        .catch(() => {});
-                    }}
-                    entries={chatEntries(c)}
-                  />
+                  {p.copyDates?.[chatKey(c.platform, c.externalId)] != null && (
+                    <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
+                      <MenuGlyph icon="copied" />
+                    </span>
+                  )}
+                  <RowMenu entries={chatEntries(c)} />
                 </li>
               ))}
               {preview && (
@@ -938,7 +932,7 @@ function shortDate(ms: number): string {
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ entries, onOpen }: { entries: MenuEntry[]; /** Called when the menu opens. */ onOpen?: () => void }) {
+function RowMenu({ entries }: { entries: MenuEntry[] }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
@@ -988,7 +982,6 @@ function RowMenu({ entries, onOpen }: { entries: MenuEntry[]; /** Called when th
   }, [open]);
   const toggle = (e: MouseEvent) => {
     if (open) return setPos(null);
-    onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setPos({ right: window.innerWidth - r.right, top: r.bottom + 2 });
   };
@@ -1470,11 +1463,14 @@ function MenuGlyph({ icon }: { icon: MenuIcon }) {
 function BackupControls({
   hasContent,
   chatCount,
+  copiesReady,
   copies,
 }: {
   hasContent: boolean;
   /** Chats saved in folders: the total for the count of copies. */
   chatCount: number;
+  /** How many of them have a copy, or null while it is not known. */
+  copiesReady: number | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
@@ -1540,21 +1536,13 @@ function BackupControls({
   const [menuOpen, setMenuOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
-  // How many saved chats have a copy, looked up when the menu opens.
-  const [copyCount, setCopyCount] = useState<number | null>(null);
-  useEffect(() => {
-    if (!menuOpen || !copies) return;
-    storeRequest({ op: "stats" })
-      .then((s) => setCopyCount(s.chats))
-      .catch(() => setCopyCount(null));
-  }, [menuOpen, copies]);
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
   useLayoutEffect(() => {
     const el = menu.current;
     if (!menuOpen || !el) return;
     el.classList.remove("up");
     el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
-  }, [menuOpen, copyCount]);
+  }, [menuOpen, copiesReady]);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {
     if (!menuOpen) return;
@@ -1630,9 +1618,9 @@ function BackupControls({
                   <span class="menu-label">{t("copyMenuShort")}</span>
                   <span class={mode === "on" ? "switch on" : "switch"} aria-hidden="true" />
                 </button>
-                {mode === "on" && copyCount !== null && chatCount > 0 && (
+                {mode === "on" && copiesReady !== null && chatCount > 0 && (
                   <p class="menu-note">
-                    {t("copiesReady", [String(Math.min(copyCount, chatCount)), String(chatCount)])}
+                    {t("copiesReady", [String(copiesReady), String(chatCount)])}
                   </p>
                 )}
               </MenuSection>
@@ -1766,6 +1754,9 @@ export function App({
   }
   const data = useData();
   const copies = useCopies(adapter, data, chatId, features.search);
+  const knownDates = useCopyDates(open && features.search);
+  const copyDates = features.search ? knownDates : null;
+  const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1892,7 +1883,8 @@ export function App({
             {features.backup && (
               <BackupControls
                 copies={features.search}
-                chatCount={data ? Object.values(data.items).filter((i) => i.kind === "chat").length : 0}
+                chatCount={savedChats.length}
+                copiesReady={copyDates && savedChats.filter((c) => copyDates[chatKey(c.platform, c.externalId)] != null).length}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
@@ -1995,6 +1987,7 @@ export function App({
                 exporter={exporter}
                 adapter={adapter}
                 features={features}
+                copyDates={copyDates}
               />
             )}
             {!helpOpen && startHint && hintApplies && !searching && (

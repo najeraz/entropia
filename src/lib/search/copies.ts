@@ -27,6 +27,9 @@ export const normalizeCopyMode = (raw: unknown): CopyMode => (raw === 'on' || ra
 
 export const copyModeItem = storage.defineItem<CopyMode>('local:copyMode', { fallback: 'ask' });
 
+/** Set each time a copy is added or deleted, so every open panel looks the copies up again. */
+export const copiesChangedItem = storage.defineItem<number>('local:copiesChangedAt', { fallback: 0 });
+
 const chats = (data: EntropiaData | null) =>
   Object.values(data?.items ?? {}).filter((i): i is ChatItem => i.kind === 'chat');
 const key = (c: ChatItem) => `${c.platform}:${c.externalId}`;

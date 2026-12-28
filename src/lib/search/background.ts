@@ -3,7 +3,10 @@
  * Background side of the chat-copy store: creates the offscreen document that
  * hosts the database worker, and relays requests to it.
  */
+import { copiesChangedItem } from './copies';
 import { STORE_MESSAGE, type StoreEnvelope, type StoreReply } from './protocol';
+
+const CHANGES_COPIES = new Set(['save', 'remove', 'import', 'clear']);
 
 async function ensureOffscreen() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -24,7 +27,10 @@ export function registerStore() {
     if (msg?.type !== STORE_MESSAGE || msg.target === 'offscreen') return;
     ensureOffscreen()
       .then(() => browser.runtime.sendMessage({ ...msg, target: 'offscreen' }))
-      .then((r) => sendResponse(r as StoreReply))
+      .then((r) => {
+        sendResponse(r as StoreReply);
+        if ((r as StoreReply)?.ok && CHANGES_COPIES.has(msg.req?.op ?? '')) void copiesChangedItem.setValue(Date.now());
+      })
       .catch((e) => sendResponse({ ok: false, error: String(e) } satisfies StoreReply));
     return true;
   });

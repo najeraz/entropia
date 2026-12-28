@@ -173,5 +173,6 @@
   "deleteFolder": {"message": "Delete folder"},
   "openOnSite": {"message": "Open on $SITE$", "placeholders": {"site": {"content": "$1"}}},
   "openOnSiteNote": {"message": "You can export it and save its copy there."},
-  "copiesReady": {"message": "$N$ of $TOTAL$ chats ready", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}}
+  "copiesReady": {"message": "$N$ of $TOTAL$ chats ready", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyMark": {"message": "You can search inside this chat"}
 }

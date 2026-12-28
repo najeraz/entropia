@@ -173,5 +173,6 @@
   "deleteFolder": {"message": "フォルダを削除"},
   "openOnSite": {"message": "$SITE$で開く", "placeholders": {"site": {"content": "$1"}}},
   "openOnSiteNote": {"message": "そこでエクスポートやコピーの保存ができます。"},
-  "copiesReady": {"message": "$TOTAL$件中$N$件のチャットが準備完了", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}}
+  "copiesReady": {"message": "$TOTAL$件中$N$件のチャットが準備完了", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyMark": {"message": "このチャットの中身を検索できます"}
 }

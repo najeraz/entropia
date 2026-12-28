@@ -71,6 +71,8 @@ test('after one yes, a chat put in a folder is copied, searchable, and deleted w
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
   const found = await store(id, { op: 'search', filter: { query: 'mercado' } });
   expect(found.hits.map((h: { externalId: string }) => h.externalId)).toEqual([CLAUDE_ID]);
+  // Its row says so, without reopening the panel.
+  await expect(page.locator('.panel .chats li .copy-mark')).toHaveAttribute('title', /search inside|buscar por dentro/);
 
   await page.locator('.panel .assign select').selectOption({ index: 0 });
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
@@ -106,6 +108,7 @@ test('the ⋯ menu holds the copies switch; the help window shows their number a
   await page.getByRole('button', { name: /Delete all copies|Borrar todas las copias/ }).click();
   await page.locator('.copy-settings').getByRole('button', { name: /^(Delete|Borrar|Eliminar)$/ }).click();
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
+  await expect(page.locator('.copy-mark')).toHaveCount(0);
 
   // Turning it off from the menu.
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
@@ -125,7 +128,9 @@ test('a saved chat is never read just by opening it, and its menu saves and upda
   const menu = page.locator('.panel .chats li').first().locator('.chat-menu-wrap > button');
   await page.locator('.panel .chats li').first().hover();
   await menu.click();
+  await expect(page.locator('.copy-mark')).toHaveCount(0);
   await page.getByRole('menuitem', { name: /Save for searching|Guardar para buscar/ }).click();
+  await expect(page.locator('.copy-mark')).toHaveCount(1);
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
 
   await page.locator('.panel .chats li').first().hover();

@@ -173,5 +173,6 @@
   "deleteFolder": {"message": "Borrar carpeta"},
   "openOnSite": {"message": "Abrir en $SITE$", "placeholders": {"site": {"content": "$1"}}},
   "openOnSiteNote": {"message": "Ahí puedes exportarlo y guardar su copia."},
-  "copiesReady": {"message": "$N$ de $TOTAL$ chats listos", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}}
+  "copiesReady": {"message": "$N$ de $TOTAL$ chats listos", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
+  "copyMark": {"message": "Se puede buscar por dentro"}
 }

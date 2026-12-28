@@ -16,12 +16,14 @@ import { t } from "@/lib/i18n";
 import {
   COPY_POLICY,
   type CopyMode,
+  copiesChangedItem,
   copyModeItem,
   diffChats,
   normalizeCopyMode,
   toStoredChat,
 } from "@/lib/search/copies";
 import { storeRequest } from "@/lib/search/client";
+import { chatKey } from "@/lib/search/model";
 
 /** Reads the chat from its platform and stores its copy. Failures are silent. */
 export async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string, force = false) {
@@ -60,6 +62,24 @@ export function useCopyMode(): [CopyMode | null, (m: CopyMode) => void] {
     return copyModeItem.watch((v) => setMode(normalizeCopyMode(v)));
   }, []);
   return [mode, (m) => void copyModeItem.setValue(m)];
+}
+
+/** When the copy of each chat was taken, by `chatKey`. */
+export type CopyDates = Record<string, number>;
+
+/** Looks the copies up while `active`, and again each time one is added or deleted. */
+export function useCopyDates(active: boolean): CopyDates | null {
+  const [dates, setDates] = useState<CopyDates | null>(null);
+  useEffect(() => {
+    if (!active) return;
+    const load = () =>
+      storeRequest({ op: "dates" })
+        .then(({ copies }) => setDates(Object.fromEntries(copies.map((c) => [chatKey(c.platform, c.externalId), c.savedAt]))))
+        .catch(() => {});
+    void load();
+    return copiesChangedItem.watch(() => void load());
+  }, [active]);
+  return dates;
 }
 
 export function useCopies(

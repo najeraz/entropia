@@ -472,6 +472,13 @@ button.drop-hint.drop-target {
 }
 
 /* Chat from another platform (folders are shared) */
+/* This chat has a copy: its text can be searched. */
+.copy-mark {
+  display: flex;
+  flex: none;
+  margin: 0 4px;
+}
+
 .badge {
   flex: none;
   margin: 0 4px;

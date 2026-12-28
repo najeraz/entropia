@@ -178,7 +178,8 @@ export type MessageKey =
   | 'deleteFolder'
   | 'openOnSite'
   | 'openOnSiteNote'
-  | 'copiesReady';
+  | 'copiesReady'
+  | 'copyMark';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;
