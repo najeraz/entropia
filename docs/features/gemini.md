@@ -9,7 +9,7 @@
 Entropía now also works on [gemini.google.com](https://gemini.google.com), with
 the same panel as on Claude and ChatGPT: folders and subfolders, putting the
 open chat in a folder, drag and drop (also from Gemini's own chat list),
-search by title, JSON backup, export to Markdown or PDF, and "Migrate chat"
+search by title, JSON backup, export to Markdown or PDF, and "Continue in a new chat"
 from Gemini to any destination. The folders are the same on all three sites.
 
 The long-chat light stays Claude-only: its thresholds come from Anthropic's

@@ -70,7 +70,7 @@ test('claude.ai to a new claude.ai chat: current branch only, in the box, not se
 
   // Default: the site you are on. The menu lists every destination.
   const main = page.locator('.split-main');
-  await expect(main).toContainText(/Migrate chat · Claude|Migrar chat · Claude/);
+  await expect(main).toContainText(/Continue in a new chat · Claude|Seguir en un chat nuevo · Claude/);
   await page.locator('.split-arrow').click();
   const items = page.locator('.menu-item');
   await expect(items.filter({ hasText: 'ChatGPT' })).toBeEnabled();

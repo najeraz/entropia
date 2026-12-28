@@ -10,6 +10,9 @@ Carries a chat into a new one, in the same AI or another one, in one go. It does
 not sync anything: the old chat stays as it is and the new one starts from the
 text. Use it when a chat has become very long or the free usage ran out.
 
+The button is labelled "Continue in a new chat" (Spanish: "Seguir en un chat nuevo").
+"Migrate chat" is the feature name used in code and docs.
+
 A split button in the panel footer does it. The main part uses the default (the
 site you are on, the full text of the branch you are on). The arrow opens a menu
 to change the destination and what is carried:
