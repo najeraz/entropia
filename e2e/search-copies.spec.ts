@@ -61,7 +61,7 @@ const saveInFolder = (page: Page) => page.locator('.panel .assign select').selec
 
 const turnOn = async (page: Page) => {
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
-  await page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ }).click();
+  await page.getByRole('menuitemcheckbox', { name: /Save the chats you put|Guardar los chats que metas/ }).click();
   // The menu stays open so the switch is seen moving.
   await page.keyboard.press('Escape');
 };
@@ -95,7 +95,7 @@ test('the ⋯ menu holds the copies switch; the help window shows their number a
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
 
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
-  const sw = page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ });
+  const sw = page.getByRole('menuitemcheckbox', { name: /Save the chats you put|Guardar los chats que metas/ });
   await expect(sw).toHaveAttribute('aria-checked', 'true');
   await expect(page.locator('.more-menu .menu-note')).toHaveText(/^1 (of|de) 1 /);
   await page.screenshot({ path: 'test-results/copy-menu.png' });
@@ -111,7 +111,7 @@ test('the ⋯ menu holds the copies switch; the help window shows their number a
   // Turning it off from the menu, and it stays off.
   await turnOn(page);
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
-  await expect(page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ })).toHaveAttribute('aria-checked', 'false');
+  await expect(page.getByRole('menuitemcheckbox', { name: /Save the chats you put|Guardar los chats que metas/ })).toHaveAttribute('aria-checked', 'false');
 });
 
 test('the first "Save for searching" on a chat saves it and turns copies on; the menu then offers to update', async () => {
@@ -131,10 +131,10 @@ test('the first "Save for searching" on a chat saves it and turns copies on; the
 
   await page.locator('.panel .chats li').first().hover();
   await menu.click();
-  await expect(page.getByRole('menuitem', { name: /Update copy|Actualizar copia/ })).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ })).toBeVisible();
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
-  await expect(page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.getByRole('menuitemcheckbox', { name: /Save the chats you put|Guardar los chats que metas/ })).toHaveAttribute('aria-checked', 'true');
 });
 
 test('a chat that leaves the folders loses its copy even with copies off', async () => {
@@ -143,10 +143,35 @@ test('a chat that leaves the folders loses its copy even with copies off', async
   await saveInFolder(page);
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
   // Turn copies off (the menu may or may not still be open), then take the chat out of its folder.
-  const sw = page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ });
+  const sw = page.getByRole('menuitemcheckbox', { name: /Save the chats you put|Guardar los chats que metas/ });
   if (!(await sw.isVisible())) await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
   await sw.click();
   await page.keyboard.press('Escape');
   await page.locator('.panel .assign select').selectOption({ index: 0 });
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
+});
+
+test('the ⋯ menu of the panel saves the open chat once it is in a folder, then offers to update it', async () => {
+  const { page, id } = await setup();
+  const more = page.getByRole('button', { name: /More actions|Más acciones/ });
+  const save = page.getByRole('menuitem', { name: /Save this chat|Guardar este chat/ });
+  await more.click();
+  await expect(save).toBeDisabled();
+  await expect(page.locator('.more-menu .menu-note')).toHaveText(/folder first|ponlo en una carpeta/);
+  await page.keyboard.press('Escape');
+
+  await saveInFolder(page);
+  await more.click();
+  await save.click();
+  // The menu stays open and shows the date of the new copy.
+  await expect(page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).locator('small')).toHaveText(/\d/);
+  await expect(page.locator('.copy-mark')).toHaveCount(1);
+  expect((await store(id, { op: 'stats' })).chats).toBe(1);
+
+  // No chat open: nothing to save.
+  await page.goto('https://claude.ai/new');
+  await expect(page.locator('.panel')).toBeVisible();
+  await more.click();
+  await expect(page.locator('.more-menu')).toBeVisible();
+  await expect(page.getByRole('menuitem', { name: /this chat|este chat/ })).toHaveCount(0);
 });

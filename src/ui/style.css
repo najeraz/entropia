@@ -549,7 +549,7 @@ button.drop-hint.drop-target {
   top: 100%;
   right: 0;
   z-index: 3;
-  width: 208px;
+  width: 232px;
   margin-top: 4px;
   padding: 0 6px 6px;
 }
@@ -907,7 +907,7 @@ button.drop-hint.drop-target {
 .chat-menu {
   position: fixed;
   z-index: 3;
-  width: 220px;
+  width: 232px;
   padding: 6px;
 }
 

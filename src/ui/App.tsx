@@ -750,7 +750,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         { title: t("menuSearch") },
         {
           label: savedAt != null ? t("copyUpdateChat") : t("copySaveChat"),
-          icon: "copy",
+          icon: "saved",
           detail: savedAt != null ? shortDate(savedAt) : undefined,
           disabled: closed,
           note: closed ? t("copyOpenFirst", site) : undefined,
@@ -886,7 +886,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   <PlatformBadge chat={c} adapter={p.adapter} />
                   {p.copyDates?.[chatKey(c.platform, c.externalId)] != null && (
                     <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
-                      <MenuGlyph icon="copied" />
+                      <MenuGlyph icon="saved" />
                     </span>
                   )}
                   <RowMenu entries={chatEntries(c)} />
@@ -1465,6 +1465,7 @@ function BackupControls({
   hasContent,
   chatCount,
   copiesReady,
+  openChat,
   copies,
 }: {
   hasContent: boolean;
@@ -1472,6 +1473,8 @@ function BackupControls({
   chatCount: number;
   /** How many of them have a copy, or null while it is not known. */
   copiesReady: number | null;
+  /** The chat on the page, or null when none is open. */
+  openChat: { filed: boolean; savedAt?: number; save: () => Promise<void> } | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
@@ -1535,6 +1538,7 @@ function BackupControls({
     }
   };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
@@ -1605,7 +1609,26 @@ function BackupControls({
             </MenuSection>
             {copies && (
               <MenuSection title={t("menuSearch")}>
-                {/* The menu stays open so the switch is seen moving. */}
+                {/* The menu stays open so the date of the new copy, or the switch moving, is seen. */}
+                {openChat && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    disabled={!openChat.filed || saving}
+                    onClick={() => {
+                      setSaving(true);
+                      void openChat.save().finally(() => setSaving(false));
+                    }}
+                  >
+                    <MenuGlyph icon="saved" />
+                    <span class="menu-label">
+                      {t(openChat.savedAt != null ? "copyUpdateChat" : "copySaveOpenChat")}
+                    </span>
+                    {openChat.savedAt != null && <small>{shortDate(openChat.savedAt)}</small>}
+                  </button>
+                )}
+                {openChat && !openChat.filed && <p class="menu-note">{t("copyFileFirst")}</p>}
                 <button
                   type="button"
                   role="menuitemcheckbox"
@@ -1615,7 +1638,7 @@ function BackupControls({
                   class="menu-item"
                   onClick={() => setMode(mode === "on" ? "off" : "on")}
                 >
-                  <MenuGlyph icon="copy" />
+                  <MenuGlyph icon="folderSave" />
                   <span class="menu-label">{t("copyMenuShort")}</span>
                   <span class={mode === "on" ? "switch on" : "switch"} aria-hidden="true" />
                 </button>
@@ -1770,6 +1793,7 @@ export function App({
   useCopies(adapter, data, features.search);
   const knownDates = useCopyDates(open && features.search);
   const copyDates = features.search ? knownDates : null;
+  const openSaved = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
@@ -1898,6 +1922,15 @@ export function App({
               <BackupControls
                 copies={features.search}
                 chatCount={savedChats.length}
+                openChat={
+                  data && chatId
+                    ? {
+                        filed: !!openSaved,
+                        savedAt: copyDates?.[chatKey(adapter.id, chatId)],
+                        save: () => saveCopy(adapter, chatId, openSaved?.title ?? "", true),
+                      }
+                    : null
+                }
                 copiesReady={copyDates && savedChats.filter((c) => copyDates[chatKey(c.platform, c.externalId)] != null).length}
                 hasContent={
                   !!data &&

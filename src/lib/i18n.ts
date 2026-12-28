@@ -175,7 +175,9 @@ export type MessageKey =
   | 'openOnSite'
   | 'openOnSiteNote'
   | 'copiesReady'
-  | 'copyMark';
+  | 'copyMark'
+  | 'copySaveOpenChat'
+  | 'copyFileFirst';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;
