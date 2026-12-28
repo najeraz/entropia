@@ -23,8 +23,6 @@ const LABELS: Record<FeatureId, [MessageKey, MessageKey]> = {
   backup: ["featureBackup", "featureBackupDesc"],
 };
 
-const ISSUES_URL = "https://github.com/najeraz/entropia/issues";
-
 /** Current feature switches, kept in sync with storage. */
 export function useFeatures(): [
   Features,
@@ -85,7 +83,7 @@ export function HelpWindow({
       </ul>
       <a
         class="help-link"
-        href={ISSUES_URL}
+        href={t("helpPageUrl")}
         target="_blank"
         rel="noopener noreferrer"
       >

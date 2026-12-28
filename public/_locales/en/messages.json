@@ -123,6 +123,7 @@
   "featureBackup": {"message": "Folder backup"},
   "featureBackupDesc": {"message": "Export and import your folders as a file."},
   "helpMore": {"message": "Guides and bug reports"},
+  "helpPageUrl": {"message": "https://entropia.javiernajera.com/help/"},
   "geminiMenu": {"message": "Use Entropía on Gemini"},
   "geminiTitle": {"message": "Use Entropía on Gemini"},
   "geminiAsk": {"message": "Entropía needs your permission to show its panel on gemini.google.com. It only reads the chat you open, only when you export or move it, and nothing leaves your browser."},
