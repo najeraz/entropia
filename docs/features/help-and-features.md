@@ -47,6 +47,19 @@ never touched.
 
 The guide text is short on purpose; longer guides live on the website.
 
+## Help page on the website (1.1.0)
+
+- **Jira:** KAN-40
+
+The link at the bottom of the help window ("Guides and bug reports") opens
+the help page of the site, in the language of the browser (`helpPageUrl` in
+each `_locales` file): `/help/`, `/es/help/`, `/pt-br/help/`, `/ja/help/`,
+`/de/help/`. The page holds short answers (folders, search, export, continuing
+in a new chat, the long-chat light, backup and import, Gemini, privacy) and a
+link to report a problem on GitHub. Its text lives in `site/src/help-content.ts`,
+so it can be corrected without a new store version. Search inside chats is not
+described until it ships.
+
 ## Panel layout (0.9.1)
 
 Three independent reviews of the 0.8.8 panel agreed that the chat-actions block at the bottom took most of the height and left the folder tree cramped. So:
