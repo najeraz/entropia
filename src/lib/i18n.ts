@@ -130,6 +130,7 @@ export type MessageKey =
   | 'featureBackup'
   | 'featureBackupDesc'
   | 'helpMore'
+  | 'helpPageUrl'
   | 'chatActions'
   | 'exportOpening'
   | 'chatMenuExport'
