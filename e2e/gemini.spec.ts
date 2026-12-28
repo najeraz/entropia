@@ -198,11 +198,10 @@ test('exporting a saved Gemini chat that is not open opens it and exports it onc
   await folderRow(page, 'Travel').click();
 
   await page.locator('.panel .chats li').first().locator('.chat-menu-wrap > button').click({ force: true });
-  const item = page.getByRole('menuitem', { name: /^(Export|Exportar)$/ });
+  const item = page.getByRole('menuitem', { name: 'Markdown' });
   await expect(item).toBeEnabled();
-  await item.click();
   const download = page.waitForEvent('download');
-  await page.locator('.panel .export-menu button', { hasText: /markdown|\.md/i }).first().click();
+  await item.click();
   const file = await (await download).path();
   expect(readFileSync(file!, 'utf8')).toContain('Plan a trip to Oaxaca');
   await expect(page).toHaveURL(new RegExp(`/app/${OTHER}$`));

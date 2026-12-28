@@ -110,8 +110,6 @@ type Editing =
   | { kind: "create"; parentId: Id | null }
   | { kind: "rename"; id: Id }
   | { kind: "delete"; id: Id }
-  /** Export menu open under a saved chat (item id). */
-  | { kind: "export"; id: Id }
   | null;
 
 type ExportState =
@@ -206,19 +204,14 @@ function ExportButtons({
   exporter,
   externalId,
   fallbackTitle,
-  savedUrl,
-  onDone,
 }: {
   exporter: Exporter;
   externalId: string;
   fallbackTitle?: string;
-  savedUrl?: string;
-  onDone?: () => void;
 }) {
   const busy =
     exporter.state.status === "busy" || exporter.state.status === "opening";
-  const go = (format: ExportFormat) =>
-    exporter.run(externalId, format, fallbackTitle, savedUrl).then(() => onDone?.());
+  const go = (format: ExportFormat) => exporter.run(externalId, format, fallbackTitle);
   return (
     <>
       <button
@@ -241,16 +234,6 @@ function ExportButtons({
       </button>
     </>
   );
-}
-
-/** Can this saved chat be exported from the page that is open? */
-function canExportHere(
-  chat: ChatItem,
-  adapter: PlatformAdapter,
-  _chatId?: string | null,
-): boolean {
-  // Chats that can only be read while open (Gemini) are opened first.
-  return chat.platform === adapter.id;
 }
 
 /** Text field that saves on Enter and cancels on Escape. */
@@ -733,6 +716,64 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
     .filter(Boolean)
     .join(" ");
 
+  /** Entries of a saved chat's "⋯" menu. */
+  const chatEntries = (c: ChatItem): MenuEntry[] => {
+    const remove: MenuEntry[] = [
+      "separator",
+      {
+        label: t("removeFromFolder"),
+        icon: "folderRemove",
+        onSelect: () => update((d) => unassignChat(d, c.platform, c.externalId)),
+      },
+    ];
+    const site = platforms[c.platform]?.name ?? c.platform;
+    // A chat can only be read from its own site: offer the way there instead of dead entries.
+    if (c.platform !== p.adapter.id) {
+      return [
+        {
+          label: t("openOnSite", site),
+          icon: "go",
+          note: p.features.search && p.features.export ? t("openOnSiteNote") : undefined,
+          onSelect: () => void window.open(chatHref(c, p.adapter), "_blank", "noopener"),
+        },
+        ...remove,
+      ];
+    }
+    const entries: MenuEntry[] = [];
+    if (p.features.search) {
+      const savedAt = copyDates[c.id];
+      // Only the open chat can be read on a site that reads it from the page.
+      const closed = !!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId;
+      entries.push(
+        { title: t("menuSearch") },
+        {
+          label: savedAt != null ? t("copyUpdateChat") : t("copySaveChat"),
+          icon: "copy",
+          detail: savedAt != null ? shortDate(savedAt) : undefined,
+          disabled: closed,
+          note: closed ? t("copyOpenFirst", site) : undefined,
+          onSelect: () => {
+            void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
+              setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
+            );
+          },
+        },
+      );
+    }
+    if (p.features.export) {
+      const { status } = p.exporter.state;
+      const run = (format: ExportFormat): MenuAction => ({
+        label: t(format === "pdf" ? "exportPdf" : "exportMarkdown"),
+        icon: "file",
+        disabled: status === "busy" || status === "opening",
+        onSelect: () => void p.exporter.run(c.externalId, format, c.title, c.url),
+      });
+      entries.push({ title: t("chatMenuExport") }, run("markdown"), run("pdf"));
+    }
+    // Nothing above it to be separated from when both features are off.
+    return entries.length ? [...entries, ...remove] : remove.slice(1);
+  };
+
   return (
     <li {...dnd.targetProps(folder.id)}>
       {renaming ? (
@@ -764,9 +805,10 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           </span>
           <span class="actions">
             <RowMenu
-              actions={[
+              entries={[
                 {
                   label: t("newSubfolder"),
+                  icon: "folderAdd",
                   onSelect: () => {
                     if (!isOpen) p.toggle(folder.id);
                     setEditing({ kind: "create", parentId: folder.id });
@@ -774,10 +816,13 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                 },
                 {
                   label: t("rename"),
+                  icon: "rename",
                   onSelect: () => setEditing({ kind: "rename", id: folder.id }),
                 },
+                "separator",
                 {
-                  label: t("delete"),
+                  label: t("deleteFolder"),
+                  icon: "trash",
                   danger: true,
                   onSelect: () => setEditing({ kind: "delete", id: folder.id }),
                 },
@@ -814,7 +859,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           <FolderList parentId={folder.id} {...p} />
           {(chats.length > 0 || preview) && (
             <ul class="chats">
-              {chats.map((c) => [
+              {chats.map((c) => (
                 <li
                   key={c.id}
                   class={
@@ -848,71 +893,10 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                         .then(({ savedAt }) => setCopyDates((m) => ({ ...m, [c.id]: savedAt })))
                         .catch(() => {});
                     }}
-                    actions={[
-                      ...(p.features.search
-                        ? [
-                            {
-                              label:
-                                copyDates[c.id] != null
-                                  ? t("copyUpdateChat", new Date(copyDates[c.id] as number).toLocaleDateString())
-                                  : t("copySaveChat"),
-                              // Only the open chat can be read on a site that reads it from the page.
-                              disabled:
-                                c.platform !== p.adapter.id ||
-                                (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
-                              note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
-                              onSelect: () => {
-                                void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
-                                  setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
-                                );
-                              },
-                            },
-                          ]
-                        : []),
-                      ...(p.features.export
-                        ? [
-                            {
-                              label: t("chatMenuExport"),
-                              disabled: !canExportHere(c, p.adapter, p.chatId),
-                              note: t(
-                                "exportOnOtherPlatform",
-                                platforms[c.platform]?.name ?? c.platform,
-                              ),
-                              onSelect: () =>
-                                setEditing(
-                                  editing?.kind === "export" &&
-                                    editing.id === c.id
-                                    ? null
-                                    : { kind: "export", id: c.id },
-                                ),
-                            },
-                          ]
-                        : []),
-                      {
-                        label: t("removeFromFolder"),
-                        onSelect: () =>
-                          update((d) =>
-                            unassignChat(d, c.platform, c.externalId),
-                          ),
-                      },
-                    ]}
+                    entries={chatEntries(c)}
                   />
-                </li>,
-                p.features.export &&
-                  editing?.kind === "export" &&
-                  editing.id === c.id && (
-                    <li key={`${c.id}-export`} class="export-menu">
-                      <span>{t("exportLabel")}</span>
-                      <ExportButtons
-                        exporter={p.exporter}
-                        externalId={c.externalId}
-                        fallbackTitle={c.title}
-                        savedUrl={c.url}
-                        onDone={() => setEditing(null)}
-                      />
-                    </li>
-                  ),
-              ])}
+                </li>
+              ))}
               {preview && (
                 // Where a chat dragged from the site will land, before it is dropped.
                 <li class="drop-preview" aria-hidden="true">
@@ -930,25 +914,54 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
 /** One entry of a "⋯" menu. */
 interface MenuAction {
   label: string;
+  icon: MenuIcon;
   onSelect: () => void;
   disabled?: boolean;
-  /** Why it is disabled. */
+  /** Muted text at the end of the row. */
+  detail?: string;
+  /** Muted text under the row. */
   note?: string;
   danger?: boolean;
+}
+
+/** An action, the title of a section, or a line that sets apart what follows. */
+type MenuEntry = MenuAction | { title: string } | "separator";
+
+/** Day and month in the browser's language, with the year when it is not this one. */
+function shortDate(ms: number): string {
+  const date = new Date(ms);
+  const year = date.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
+  return date.toLocaleDateString(browser.i18n.getUILanguage(), { day: "numeric", month: "short", year });
 }
 
 /**
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when the menu opens. */ onOpen?: () => void }) {
+function RowMenu({ entries, onOpen }: { entries: MenuEntry[]; /** Called when the menu opens. */ onOpen?: () => void }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
     bottom?: number;
   } | null>(null);
   const root = useRef<HTMLSpanElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const open = pos !== null;
+  // Below the button if it fits, else above it, else as low as the window allows.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    const button = root.current;
+    if (!open || !el || !button) return;
+    const height = el.offsetHeight;
+    const r = button.getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    if (r.bottom + 2 + height <= window.innerHeight) return;
+    setPos(
+      r.top - 2 - height >= 0
+        ? { right, bottom: window.innerHeight - r.top + 2 }
+        : { right, top: Math.max(4, window.innerHeight - height - 4) },
+    );
+  }, [open]);
   // Layout effect: the listeners are live as soon as the menu is on screen.
   useLayoutEffect(() => {
     if (!open) return;
@@ -977,13 +990,7 @@ function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when t
     if (open) return setPos(null);
     onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const right = window.innerWidth - r.right;
-    // Open upwards when there is no room below (e.g. the last row of the list).
-    setPos(
-      window.innerHeight - r.bottom < 110
-        ? { right, bottom: window.innerHeight - r.top + 2 }
-        : { right, top: r.bottom + 2 },
-    );
+    setPos({ right: window.innerWidth - r.right, top: r.bottom + 2 });
   };
   return (
     <span class="chat-menu-wrap" ref={root}>
@@ -999,27 +1006,33 @@ function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when t
         ⋯
       </button>
       {pos && (
-        <div class="chat-menu" role="menu" style={pos}>
-          {actions.map((a) => [
-            <button
-              key={a.label}
-              type="button"
-              role="menuitem"
-              class={a.danger ? "menu-item danger-item" : "menu-item"}
-              disabled={a.disabled}
-              onClick={() => {
-                setPos(null);
-                a.onSelect();
-              }}
-            >
-              {a.label}
-            </button>,
-            a.disabled && a.note && (
-              <p key={`${a.label}-note`} class="menu-note">
-                {a.note}
-              </p>
-            ),
-          ])}
+        <div class="chat-menu" role="menu" style={pos} ref={menu}>
+          {entries.map((e, i) => {
+            if (e === "separator") return <div key={i} class="menu-line" role="separator" />;
+            if ("title" in e) return <div key={i} class="menu-title">{e.title}</div>;
+            return [
+              <button
+                key={i}
+                type="button"
+                role="menuitem"
+                class={e.danger ? "menu-item danger-item" : "menu-item"}
+                disabled={e.disabled}
+                onClick={() => {
+                  setPos(null);
+                  e.onSelect();
+                }}
+              >
+                <MenuGlyph icon={e.icon} />
+                <span class="menu-label">{e.label}</span>
+                {e.detail && <small>{e.detail}</small>}
+              </button>,
+              e.note && (
+                <p key={`${i}-note`} class="menu-note">
+                  {e.note}
+                </p>
+              ),
+            ];
+          })}
         </div>
       )}
     </span>
@@ -1459,7 +1472,6 @@ function BackupControls({
   copies,
 }: {
   hasContent: boolean;
-  /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
   const [mode, setMode] = useCopyMode();
@@ -1527,7 +1539,9 @@ function BackupControls({
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
   useLayoutEffect(() => {
     const el = menu.current;
-    if (menuOpen && el) el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
+    if (!menuOpen || !el) return;
+    el.classList.remove("up");
+    el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
   }, [menuOpen]);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {

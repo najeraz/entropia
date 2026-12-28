@@ -28,7 +28,6 @@
   "noResults": {"message": "No saved chats match"},
   "clearSearch": {"message": "Clear search"},
   "searchResults": {"message": "Search results"},
-  "exportLabel": {"message": "Export:"},
   "exportChat": {"message": "Export chat"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
@@ -42,7 +41,6 @@
   "printAgain": {"message": "Print or save as PDF"},
   "printMissing": {"message": "Nothing to show. Export the chat again from the Entropía panel."},
   "otherPlatformChat": {"message": "Chat on $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "Open it on $PLATFORM$ to export it", "placeholders": {"platform": {"content": "$1"}}},
   "moreActions": {"message": "More actions"},
   "backupExport": {"message": "Export JSON"},
   "backupImport": {"message": "Import JSON"},
@@ -160,7 +158,7 @@
   "popupOpenPanel": {"message": "Open panel"},
   "longChatFromCopy": {"message": "From the copy saved on $DATE$; may be out of date. Click to read it again.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Save for searching"},
-  "copyUpdateChat": {"message": "Update copy ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyUpdateChat": {"message": "Update copy"},
   "copyOpenFirst": {"message": "Open the chat on $SITE$ to save it for searching.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Help"},
   "expandPanel": {"message": "Expand"},
@@ -171,5 +169,8 @@
   "menuFolders": {"message": "Folders"},
   "menuSearch": {"message": "Search"},
   "menuSites": {"message": "Sites"},
-  "copyMenuShort": {"message": "Save copies"}
+  "copyMenuShort": {"message": "Save copies"},
+  "deleteFolder": {"message": "Delete folder"},
+  "openOnSite": {"message": "Open on $SITE$", "placeholders": {"site": {"content": "$1"}}},
+  "openOnSiteNote": {"message": "You can export it and save its copy there."}
 }

@@ -28,7 +28,6 @@
   "noResults": {"message": "一致する保存済みチャットはありません"},
   "clearSearch": {"message": "検索をクリア"},
   "searchResults": {"message": "検索結果"},
-  "exportLabel": {"message": "エクスポート:"},
   "exportChat": {"message": "チャットをエクスポート"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
@@ -42,7 +41,6 @@
   "printAgain": {"message": "印刷またはPDFで保存"},
   "printMissing": {"message": "表示するものがありません。Entropíaのパネルからもう一度エクスポートしてください。"},
   "otherPlatformChat": {"message": "$PLATFORM$のチャット", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "エクスポートするには$PLATFORM$で開いてください", "placeholders": {"platform": {"content": "$1"}}},
   "moreActions": {"message": "その他の操作"},
   "backupExport": {"message": "JSONをエクスポート"},
   "backupImport": {"message": "JSONをインポート"},
@@ -160,7 +158,7 @@
   "popupOpenPanel": {"message": "パネルを開く"},
   "longChatFromCopy": {"message": "$DATE$に保存したコピーから。古い可能性があります。クリックで再読込。", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "検索用に保存"},
-  "copyUpdateChat": {"message": "コピーを更新（$DATE$）", "placeholders": {"date": {"content": "$1"}}},
+  "copyUpdateChat": {"message": "コピーを更新"},
   "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},
@@ -171,5 +169,8 @@
   "menuFolders": {"message": "フォルダ"},
   "menuSearch": {"message": "検索"},
   "menuSites": {"message": "サイト"},
-  "copyMenuShort": {"message": "コピーを保存"}
+  "copyMenuShort": {"message": "コピーを保存"},
+  "deleteFolder": {"message": "フォルダを削除"},
+  "openOnSite": {"message": "$SITE$で開く", "placeholders": {"site": {"content": "$1"}}},
+  "openOnSiteNote": {"message": "そこでエクスポートやコピーの保存ができます。"}
 }

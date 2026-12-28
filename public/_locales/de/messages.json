@@ -28,7 +28,6 @@
   "noResults": {"message": "Keine gespeicherten Chats gefunden"},
   "clearSearch": {"message": "Suche zurücksetzen"},
   "searchResults": {"message": "Suchergebnisse"},
-  "exportLabel": {"message": "Exportieren:"},
   "exportChat": {"message": "Chat exportieren"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
@@ -42,7 +41,6 @@
   "printAgain": {"message": "Drucken oder als PDF speichern"},
   "printMissing": {"message": "Nichts anzuzeigen. Exportiere den Chat erneut über das Entropía-Panel."},
   "otherPlatformChat": {"message": "Chat auf $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "Zum Exportieren auf $PLATFORM$ öffnen", "placeholders": {"platform": {"content": "$1"}}},
   "moreActions": {"message": "Weitere Aktionen"},
   "backupExport": {"message": "JSON exportieren"},
   "backupImport": {"message": "JSON importieren"},
@@ -160,7 +158,7 @@
   "popupOpenPanel": {"message": "Panel öffnen"},
   "longChatFromCopy": {"message": "Aus der am $DATE$ gespeicherten Kopie; möglicherweise veraltet. Klicken, um neu zu lesen.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Für die Suche speichern"},
-  "copyUpdateChat": {"message": "Kopie aktualisieren ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyUpdateChat": {"message": "Kopie aktualisieren"},
   "copyOpenFirst": {"message": "Öffne den Chat auf $SITE$, um ihn für die Suche zu speichern.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},
@@ -171,5 +169,8 @@
   "menuFolders": {"message": "Ordner"},
   "menuSearch": {"message": "Suche"},
   "menuSites": {"message": "Websites"},
-  "copyMenuShort": {"message": "Kopien speichern"}
+  "copyMenuShort": {"message": "Kopien speichern"},
+  "deleteFolder": {"message": "Ordner löschen"},
+  "openOnSite": {"message": "In $SITE$ öffnen", "placeholders": {"site": {"content": "$1"}}},
+  "openOnSiteNote": {"message": "Dort kannst du ihn exportieren und seine Kopie speichern."}
 }

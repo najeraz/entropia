@@ -37,7 +37,6 @@ export type MessageKey =
   | 'noResults'
   | 'clearSearch'
   | 'searchResults'
-  | 'exportLabel'
   | 'exportChat'
   | 'exportMarkdown'
   | 'exportPdf'
@@ -51,7 +50,6 @@ export type MessageKey =
   | 'printAgain'
   | 'printMissing'
   | 'otherPlatformChat'
-  | 'exportOnOtherPlatform'
   | 'backupExport'
   | 'backupImport'
   | 'importDone'
@@ -176,7 +174,10 @@ export type MessageKey =
   | 'menuFolders'
   | 'menuSearch'
   | 'menuSites'
-  | 'copyMenuShort';
+  | 'copyMenuShort'
+  | 'deleteFolder'
+  | 'openOnSite'
+  | 'openOnSiteNote';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

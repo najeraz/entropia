@@ -55,29 +55,33 @@ async function setup() {
 const menuButton = (page: import("@playwright/test").Page, n: number) =>
   page.locator(".panel .chats li").nth(n).locator(".chat-menu-wrap > button");
 
-test("the row has a single ⋯ button that opens Export and Remove from folder", async () => {
+test("the row has a single ⋯ button: search, export, and Remove from folder set apart", async () => {
   const page = await setup();
   const row = page.locator(".panel .chats li").first();
   await row.hover();
   await expect(row.locator("button")).toHaveCount(1);
   await menuButton(page, 0).click();
   const menu = page.locator(".chat-menu");
-  await expect(menu.getByRole("menuitem")).toHaveText([/Save for searching|Guardar para buscar/, /^(Export|Exportar)$/, /Remove from folder|Quitar de la carpeta/]);
+  await expect(menu.getByRole("menuitem")).toHaveText([/Save for searching|Guardar para buscar/, "Markdown", "PDF", /Remove from folder|Quitar de la carpeta/]);
   await page.locator(".panel").screenshot({ path: "test-results/chat-menu.png" });
 
-  // Export leads to Markdown / PDF, as before.
-  await menu.getByRole("menuitem", { name: /^(Export|Exportar)$/ }).click();
-  await expect(menu).toHaveCount(0);
-  await expect(page.locator(".export-menu")).toBeVisible();
+  await expect(menu.locator(".menu-title")).toHaveText([/Search|Búsqueda/, /Export|Exportar/]);
+  await expect(menu.getByRole("separator")).toHaveCount(1);
 });
 
-test("a chat from another site cannot be exported, and says why", async () => {
+test("a chat from another site offers to open it there instead of dead entries", async () => {
   const page = await setup();
   await page.locator(".panel .chats li").nth(1).hover();
   await menuButton(page, 1).click();
   const menu = page.locator(".chat-menu");
-  await expect(menu.getByRole("menuitem", { name: /^(Export|Exportar)$/ })).toBeDisabled();
-  await expect(menu.locator(".menu-note").first()).toContainText(/ChatGPT/);
+  await expect(menu.getByRole("menuitem")).toHaveText([/(Open on|Abrir en) ChatGPT/, /Remove from folder|Quitar de la carpeta/]);
+  await expect(menu.locator(".menu-note")).toBeVisible();
+  await serve(context, "https://chatgpt.com", "ChatGPT", "");
+  const [opened] = await Promise.all([
+    context.waitForEvent("page"),
+    menu.getByRole("menuitem", { name: /ChatGPT/ }).click(),
+  ]);
+  await expect(opened).toHaveURL(`https://chatgpt.com/c/${CHATGPT_ID}`);
 });
 
 test("closes on Escape and on a click outside, and opens upwards on the last chat", async () => {
@@ -87,6 +91,7 @@ test("closes on Escape and on a click outside, and opens upwards on the last cha
   await expect(menu).toBeVisible();
   const box = (await menu.boundingBox())!;
   const vp = page.viewportSize()!;
+  expect(box.y).toBeGreaterThanOrEqual(0);
   expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
   await page.keyboard.press("Escape");
   await expect(menu).toHaveCount(0);
@@ -114,11 +119,11 @@ test("each folder has a single ⋯ with New subfolder, Rename and Delete", async
   await expect(page.locator(".chat-menu").getByRole("menuitem")).toHaveText([
     /New subfolder|Nueva subcarpeta/,
     /Rename|Renombrar/,
-    /Delete|Borrar|Eliminar/,
+    /Delete folder|Borrar carpeta/,
   ]);
   await page.locator(".panel").screenshot({ path: "test-results/folder-menu.png" });
   // Delete keeps its confirmation.
-  await page.getByRole("menuitem", { name: /Delete|Borrar|Eliminar/ }).click();
+  await page.getByRole("menuitem", { name: /Delete folder|Borrar carpeta/ }).click();
   await expect(page.locator(".confirm")).toBeVisible();
 });
 

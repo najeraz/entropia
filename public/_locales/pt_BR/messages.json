@@ -28,7 +28,6 @@
   "noResults": {"message": "Nenhum chat salvo corresponde"},
   "clearSearch": {"message": "Limpar busca"},
   "searchResults": {"message": "Resultados da busca"},
-  "exportLabel": {"message": "Exportar:"},
   "exportChat": {"message": "Exportar chat"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
@@ -42,7 +41,6 @@
   "printAgain": {"message": "Imprimir ou salvar como PDF"},
   "printMissing": {"message": "Nada para mostrar. Exporte o chat novamente pelo painel do Entropía."},
   "otherPlatformChat": {"message": "Chat no $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "Abra no $PLATFORM$ para exportar", "placeholders": {"platform": {"content": "$1"}}},
   "moreActions": {"message": "Mais ações"},
   "backupExport": {"message": "Exportar JSON"},
   "backupImport": {"message": "Importar JSON"},
@@ -160,7 +158,7 @@
   "popupOpenPanel": {"message": "Abrir painel"},
   "longChatFromCopy": {"message": "Da cópia salva em $DATE$; pode estar desatualizado. Clique para ler de novo.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Salvar para pesquisar"},
-  "copyUpdateChat": {"message": "Atualizar cópia ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyUpdateChat": {"message": "Atualizar cópia"},
   "copyOpenFirst": {"message": "Abra o chat no $SITE$ para salvá-lo para pesquisar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ajuda"},
   "expandPanel": {"message": "Expandir"},
@@ -171,5 +169,8 @@
   "menuFolders": {"message": "Pastas"},
   "menuSearch": {"message": "Pesquisa"},
   "menuSites": {"message": "Sites"},
-  "copyMenuShort": {"message": "Salvar cópias"}
+  "copyMenuShort": {"message": "Salvar cópias"},
+  "deleteFolder": {"message": "Excluir pasta"},
+  "openOnSite": {"message": "Abrir no $SITE$", "placeholders": {"site": {"content": "$1"}}},
+  "openOnSiteNote": {"message": "Lá você pode exportá-lo e salvar a cópia."}
 }

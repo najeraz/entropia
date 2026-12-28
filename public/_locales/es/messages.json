@@ -28,7 +28,6 @@
   "noResults": {"message": "Ningún chat guardado coincide"},
   "clearSearch": {"message": "Borrar búsqueda"},
   "searchResults": {"message": "Resultados de la búsqueda"},
-  "exportLabel": {"message": "Exportar:"},
   "exportChat": {"message": "Exportar chat"},
   "exportMarkdown": {"message": "Markdown"},
   "exportPdf": {"message": "PDF"},
@@ -42,7 +41,6 @@
   "printAgain": {"message": "Imprimir o guardar como PDF"},
   "printMissing": {"message": "No hay nada que mostrar. Vuelve a exportar el chat desde el panel de Entropía."},
   "otherPlatformChat": {"message": "Chat de $PLATFORM$", "placeholders": {"platform": {"content": "$1"}}},
-  "exportOnOtherPlatform": {"message": "Ábrelo en $PLATFORM$ para exportarlo", "placeholders": {"platform": {"content": "$1"}}},
   "moreActions": {"message": "Más acciones"},
   "backupExport": {"message": "Exportar JSON"},
   "backupImport": {"message": "Importar JSON"},
@@ -160,7 +158,7 @@
   "popupOpenPanel": {"message": "Abrir panel"},
   "longChatFromCopy": {"message": "De la copia guardada el $DATE$; puede estar desactualizado. Haz clic para leerlo de nuevo.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Guardar para buscar"},
-  "copyUpdateChat": {"message": "Actualizar copia ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
+  "copyUpdateChat": {"message": "Actualizar copia"},
   "copyOpenFirst": {"message": "Abre el chat en $SITE$ para guardarlo para buscar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ayuda"},
   "expandPanel": {"message": "Expandir"},
@@ -171,5 +169,8 @@
   "menuFolders": {"message": "Carpetas"},
   "menuSearch": {"message": "Búsqueda"},
   "menuSites": {"message": "Sitios"},
-  "copyMenuShort": {"message": "Guardar copias"}
+  "copyMenuShort": {"message": "Guardar copias"},
+  "deleteFolder": {"message": "Borrar carpeta"},
+  "openOnSite": {"message": "Abrir en $SITE$", "placeholders": {"site": {"content": "$1"}}},
+  "openOnSiteNote": {"message": "Ahí puedes exportarlo y guardar su copia."}
 }
