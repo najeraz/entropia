@@ -5,6 +5,7 @@
  * the last messages when it does not fit); the arrow opens the menu to change
  * the destination or what is carried. The light only changes its emphasis.
  */
+import { keepCopyFromRead } from './Copies';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Conversation } from '@/lib/conversation';
 import type { PlatformAdapter } from '@/lib/platforms/types';
@@ -66,6 +67,7 @@ export function MigrateButton({
     setRead({ status: 'busy' });
     try {
       const fetched = await adapter.fetchConversation(chatId);
+      void keepCopyFromRead(adapter, chatId, fetched);
       const full = { ...fetched, title: fetched.title || title };
       setConv(full);
       setRead({ status: 'idle' });

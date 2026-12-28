@@ -3,3 +3,6 @@
 import { storage } from '#imports';
 
 export const panelOpenItem = storage.defineItem<boolean>('local:panelOpen', { fallback: false });
+
+/** Whether the panel fills the right side of the page (it remembers how it was left). */
+export const panelExpandedItem = storage.defineItem<boolean>('local:panelExpanded', { fallback: false });

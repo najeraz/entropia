@@ -14,6 +14,9 @@ import {
   setFeature,
 } from "@/lib/features";
 import { type MessageKey, t } from "@/lib/i18n";
+import type { EntropiaData } from "@/lib/model";
+import type { PlatformAdapter } from "@/lib/platforms/types";
+import { CopySettings } from "./Copies";
 
 const LABELS: Record<FeatureId, [MessageKey, MessageKey]> = {
   search: ["featureSearch", "featureSearchDesc"],
@@ -47,10 +50,14 @@ export function HelpWindow({
   features,
   onToggle,
   onBack,
+  adapter,
+  data,
 }: {
   features: Features;
   onToggle: (id: FeatureId, on: boolean) => void;
   onBack: () => void;
+  adapter: PlatformAdapter;
+  data: EntropiaData | null;
 }) {
   return (
     <div class="help" role="region" aria-label={t("helpTitle")}>
@@ -83,6 +90,7 @@ export function HelpWindow({
           </li>
         ))}
       </ul>
+      {features.search && <CopySettings />}
       <a
         class="help-link"
         href={ISSUES_URL}

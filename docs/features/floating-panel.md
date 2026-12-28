@@ -18,10 +18,11 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
 
 1. Open [claude.ai](https://claude.ai).
 2. Click **E** in the bottom-right corner to open the panel.
-3. Clicking Entropía's icon in the Chrome toolbar does the same as **E**: it
-   toggles the panel on claude.ai and chatgpt.com. On any other site it opens
-   claude.ai in a new tab (there is no panel there).
+3. Clicking Entropía's icon in the Chrome toolbar opens a small menu (the same
+   on every page, see "Toolbar icon" below). On Claude, ChatGPT and Gemini it
+   has "Open panel".
 4. Click **E** again, or the **×** in the panel header, to close it.
+5. The **⇤** button in the header expands the panel to fill the right side of the page, top to bottom (more room for search results); **⇥** makes it small again. It is drawn inside the page, so dragging chats from the site's list into folders still works. How it was left is remembered (`local:panelExpanded`). While expanded it covers the **E** button; close it with **×**.
 
 ## How it works
 
@@ -39,11 +40,11 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
     `current()`, `check(href?)` and `subscribe(cb)`.
   - `src/lib/platforms/claude.ts`: the claude.ai adapter. A chat URL is
     `https://claude.ai/chat/<uuid>`; anything else means no chat is open.
-  - `src/lib/toolbar.ts`: toolbar click message (`entropia:toggle-panel`)
+  - `src/lib/toolbar.ts`: toolbar menu messages (`entropia:open-panel`, `entropia:go-site`)
     and `isSupportedUrl`. The service worker sends it to the active tab; if
     the content script is absent (tab opened before an update) the tab is
     reloaded.
-  - `src/entrypoints/background.ts`: handles the toolbar click; on first install, writes the empty data
+  - `src/entrypoints/background.ts`: handles `entropia:go-site`; on first install, writes the empty data
     document so it exists from the start.
 - **Data:** none written by this feature (besides the initial empty document).
 - **Flow:** WXT fires `wxt:locationchange` when the SPA changes URL. The
@@ -87,12 +88,13 @@ A toggle by the user always wins over the restored value.
 
 ## Toolbar icon
 
-On a page without a panel, the toolbar icon opens a small menu with Open
-Claude, Open ChatGPT and Open Gemini (or Enable Gemini until the site is
-allowed). Once a chat is saved, a search box on top finds saved chats by title
-(up to 5, with their site on the right; arrows and Enter pick one, which opens
-in a new tab). On the supported sites
-the icon still opens and closes the panel. The popup is switched off per tab
-there (`action.setPopup`, set again on every load); if it opens anyway, it
-toggles the panel itself.
+The toolbar icon opens the same small menu on every page. A search box on top
+(shown once a chat is saved) finds saved chats by title and, below, inside their
+saved copies ("Inside chats", with the matching words marked; arrows and Enter
+pick a result, which opens in a new tab). Under it: "Open panel" (only on
+Claude, ChatGPT and Gemini tabs), then Open Claude, Open ChatGPT and Open Gemini
+(or Enable Gemini until the site is allowed). Going to a site from the menu
+opens it in a new tab and opens its panel once the page has loaded
+(`entropia:go-site` to the service worker, then `entropia:open-panel` to the
+tab). "Help" is always the last entry and opens the help page on the website in a new tab, in the browser's language (`helpPageUrl`, the same address the panel's help window links to). The **E** button on the page still toggles the panel directly.
 Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`.

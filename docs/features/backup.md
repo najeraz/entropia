@@ -23,7 +23,7 @@ browser: the file is created and read locally, nothing is uploaded.
 - **Key files:** `src/lib/backup.ts` (build, validate and merge, pure
   functions), `src/ui/App.tsx` (`BackupControls` in the panel footer).
 - **Data:** reads the whole `EntropiaData`; import writes it through `update`.
-  The file is `{ format: "entropia-backup", exportedAt, data }`.
+  The file is `{ format: "entropia-backup", exportedAt, data, copies? }`; `copies` holds the chat copies used by search inside chats ([chat-search.md](chat-search.md)) when there are any.
 - **Flow:** import parses the file, drops invalid entries, merges, saves, and
   the panel refreshes through the storage watcher.
 - **Strings:** `backupExport`, `backupImport`, `importDone`, `importInvalid`,

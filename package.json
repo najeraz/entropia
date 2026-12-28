@@ -16,6 +16,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@sqlite.org/sqlite-wasm": "^3.55.0-build1",
     "marked": "^18.4.1",
     "preact": "^10.29.0"
   },

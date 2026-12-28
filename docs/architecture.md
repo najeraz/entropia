@@ -5,7 +5,7 @@
 Entropía is a Chrome (Manifest V3) extension built with
 [WXT](https://wxt.dev), TypeScript and [Preact](https://preactjs.com). It runs
 entirely in the browser: no accounts, no servers, no telemetry. The
-permissions are `storage`, `scripting` and host access to
+permissions are `storage`, `scripting`, `offscreen`, `unlimitedStorage` and host access to
 `https://claude.ai/*` and `https://chatgpt.com/*`, plus optional access to
 Gemini, Copilot and Grok for chat migration.
 

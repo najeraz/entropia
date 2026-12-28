@@ -62,11 +62,11 @@ test("the row has a single ⋯ button that opens Export and Remove from folder",
   await expect(row.locator("button")).toHaveCount(1);
   await menuButton(page, 0).click();
   const menu = page.locator(".chat-menu");
-  await expect(menu.getByRole("menuitem")).toHaveText([/^(Export|Exportar)$/, /Remove from folder|Quitar de la carpeta/]);
+  await expect(menu.getByRole("menuitem")).toHaveText([/Save for searching|Guardar para buscar/, /^(Export|Exportar)$/, /Remove from folder|Quitar de la carpeta/]);
   await page.locator(".panel").screenshot({ path: "test-results/chat-menu.png" });
 
   // Export leads to Markdown / PDF, as before.
-  await menu.getByRole("menuitem").first().click();
+  await menu.getByRole("menuitem", { name: /^(Export|Exportar)$/ }).click();
   await expect(menu).toHaveCount(0);
   await expect(page.locator(".export-menu")).toBeVisible();
 });
@@ -76,8 +76,8 @@ test("a chat from another site cannot be exported, and says why", async () => {
   await page.locator(".panel .chats li").nth(1).hover();
   await menuButton(page, 1).click();
   const menu = page.locator(".chat-menu");
-  await expect(menu.getByRole("menuitem").first()).toBeDisabled();
-  await expect(menu.locator(".menu-note")).toContainText(/ChatGPT/);
+  await expect(menu.getByRole("menuitem", { name: /^(Export|Exportar)$/ })).toBeDisabled();
+  await expect(menu.locator(".menu-note").first()).toContainText(/ChatGPT/);
 });
 
 test("closes on Escape and on a click outside, and opens upwards on the last chat", async () => {

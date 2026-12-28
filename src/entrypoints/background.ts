@@ -6,11 +6,13 @@
 import { dataItem } from '@/lib/storage';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
-import { TOGGLE_PANEL_MESSAGE, isGeminiUrl, isSupportedUrl } from '@/lib/toolbar';
+import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
+import { registerStore } from '@/lib/search/background';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
+  registerStore();
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
@@ -35,44 +37,41 @@ export default defineBackground(() => {
     }
   });
 
-  // The toolbar icon has a popup (a menu to open Claude, ChatGPT or Gemini)
-  // for pages without a panel. On the supported sites the popup is switched
-  // off for that tab so the click toggles the panel; Chrome forgets a tab's
-  // setting when it navigates, hence it is set again on every load. If the
-  // popup still opens there, it toggles the panel itself (see popup/main.ts).
-  const sync = (tabId: number | undefined, url: string | undefined) => {
-    if (!isSupportedUrl(url)) return;
-    if (tabId !== undefined) void browser.action.setPopup({ tabId, popup: '' });
-  };
-  browser.tabs.onUpdated.addListener((id, change, tab) => {
-    if (change.status === 'loading' || change.status === 'complete' || change.url) sync(id, tab.url);
-  });
-  browser.tabs.onActivated.addListener(({ tabId }) => {
-    browser.tabs.get(tabId).then((t) => sync(tabId, t.url), () => {});
-  });
-
-  // Toolbar click, reached only where the popup is off (a supported site).
-  browser.action.onClicked.addListener(async (tab) => {
-    // Gemini not allowed yet: the toolbar click is the place to ask.
-    if (tab.id !== undefined && isGeminiUrl(tab.url) && !(await ensureGeminiScript())) {
-      await browser.tabs.create({ url: browser.runtime.getURL('/gemini-enable.html') });
-      return;
-    }
-    if (tab.id !== undefined && isSupportedUrl(tab.url)) {
+  // From the toolbar menu: open a site in a new tab and, once it has loaded,
+  // its panel (the content script may need a moment after the page is ready).
+  const goToSite = async (site: Site) => {
+    const tab = await browser.tabs.create({ url: SITE_URLS[site] });
+    if (tab.id === undefined) return;
+    const tabId = tab.id;
+    const loaded = new Promise<void>((resolve) => {
+      const done = (id: number, change: { status?: string }) => {
+        if (id !== tabId || change.status !== 'complete') return;
+        browser.tabs.onUpdated.removeListener(done);
+        resolve();
+      };
+      browser.tabs.onUpdated.addListener(done);
+      setTimeout(() => resolve(), 15000);
+    });
+    await loaded;
+    for (let i = 0; i < 10; i++) {
       try {
-        await browser.tabs.sendMessage(tab.id, { type: TOGGLE_PANEL_MESSAGE });
+        await browser.tabs.sendMessage(tabId, { type: OPEN_PANEL_MESSAGE });
         return;
       } catch {
-        // Content script not there yet (tab opened before install/update).
+        await new Promise((r) => setTimeout(r, 500));
       }
-      await browser.tabs.reload(tab.id);
     }
-  });
+  };
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;
     if (m?.type === GEMINI_STATUS_MESSAGE) {
       hasGemini().then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    const go = msg as { type?: string; site?: Site } | undefined;
+    if (go?.type === GO_SITE_MESSAGE && go.site) {
+      goToSite(go.site).then(() => sendResponse(true), () => sendResponse(false));
       return true;
     }
     if (m?.type === GEMINI_OPEN_MESSAGE) {

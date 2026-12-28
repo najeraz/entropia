@@ -12,6 +12,7 @@
  * shared and each chat carries its platform. Chats from another platform are
  * labeled with its name and open in a new tab.
  */
+import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { type PendingExport, savePending, takePending } from "../lib/pending-export";
 import type { ChatItem, EntropiaData, Folder, Id } from "@/lib/model";
@@ -35,7 +36,6 @@ import {
   folderPath,
   itemsIn,
   renameFolder,
-  searchChats,
   unassignChat,
   updateChatTitle,
 } from "@/lib/tree";
@@ -60,14 +60,15 @@ import {
   stateFromPage,
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
-import { onTogglePanel } from "@/lib/toolbar";
-import { panelOpenItem } from "@/lib/panel-state";
+import { onOpenPanel } from "@/lib/toolbar";
+import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
   backupFileName,
   mergeBackup,
   parseBackup,
+  parseBackupCopies,
   toBackupJson,
 } from "@/lib/backup";
 import {
@@ -80,6 +81,12 @@ import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
+import { storeRequest } from "@/lib/search/client";
+import { CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
+import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
+import { FolderScope, SearchResults } from "./SearchPanel";
+import { type Scope, emptyScope } from "@/lib/search/panel";
 import iconSvg from "../../design/logo/icon/2d/icon.svg?raw";
 
 function useChatId(tracker: ChatTracker) {
@@ -136,6 +143,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
     setState({ status: "busy" });
     try {
       const fetched = await adapter.fetchConversation(externalId);
+      void keepCopyFromRead(adapter, externalId, fetched);
       const conv = {
         ...fetched,
         title: fetched.title || fallbackTitle || "",
@@ -243,42 +251,6 @@ function canExportHere(
   // Chats that can only be read while open (Gemini) are opened first.
   return chat.platform === adapter.id;
 }
-
-/** Platform name for a chat that isn't from the current page. */
-function PlatformBadge({
-  chat,
-  adapter,
-}: {
-  chat: ChatItem;
-  adapter: PlatformAdapter;
-}) {
-  if (chat.platform === adapter.id) return null;
-  const name = platforms[chat.platform]?.name ?? chat.platform;
-  return (
-    <span class="badge" title={t("otherPlatformChat", name)}>
-      {name}
-    </span>
-  );
-}
-
-/** Where a saved chat opens from this page. */
-const chatHref = (chat: ChatItem, adapter: PlatformAdapter) =>
-  chat.platform === adapter.id && adapter.openUrl
-    ? adapter.openUrl(chat.url)
-    : chat.url;
-
-/** Link to a saved chat: chats from another platform open in a new tab. */
-function chatLinkProps(chat: ChatItem, adapter: PlatformAdapter) {
-  return chat.platform === adapter.id
-    ? {}
-    : { target: "_blank", rel: "noopener noreferrer" };
-}
-
-const isCurrent = (
-  chat: ChatItem,
-  adapter: PlatformAdapter,
-  chatId: string | null,
-) => chat.platform === adapter.id && chat.externalId === chatId;
 
 /** Text field that saves on Enter and cancels on Escape. */
 function NameInput({
@@ -732,6 +704,8 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 }
 
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
+  // When each chat's copy was taken (null: none), looked up when its menu opens.
+  const [copyDates, setCopyDates] = useState<Record<string, number | null>>({});
   const { data, editing, setEditing } = p;
   const isOpen = !p.collapsed.has(folder.id);
   const chats = itemsIn(data, folder.id).filter(
@@ -867,7 +841,33 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
                   <RowMenu
+                    onOpen={() => {
+                      if (!p.features.search) return;
+                      void storeRequest({ op: "savedAt", platform: c.platform, externalId: c.externalId })
+                        .then(({ savedAt }) => setCopyDates((m) => ({ ...m, [c.id]: savedAt })))
+                        .catch(() => {});
+                    }}
                     actions={[
+                      ...(p.features.search
+                        ? [
+                            {
+                              label:
+                                copyDates[c.id] != null
+                                  ? t("copyUpdateChat", new Date(copyDates[c.id] as number).toLocaleDateString())
+                                  : t("copySaveChat"),
+                              // Only the open chat can be read on a site that reads it from the page.
+                              disabled:
+                                c.platform !== p.adapter.id ||
+                                (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
+                              note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
+                              onSelect: () => {
+                                void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
+                                  setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
+                                );
+                              },
+                            },
+                          ]
+                        : []),
                       ...(p.features.export
                         ? [
                             {
@@ -940,7 +940,7 @@ interface MenuAction {
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ actions }: { actions: MenuAction[] }) {
+function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when the menu opens. */ onOpen?: () => void }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
@@ -974,6 +974,7 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
   }, [open]);
   const toggle = (e: MouseEvent) => {
     if (open) return setPos(null);
+    onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const right = window.innerWidth - r.right;
     // Open upwards when there is no room below (e.g. the last row of the list).
@@ -1028,9 +1029,11 @@ function RowMenu({ actions }: { actions: MenuAction[] }) {
 function SearchBox({
   value,
   onChange,
+  trailing,
 }: {
   value: string;
   onChange: (q: string) => void;
+  trailing?: ComponentChildren;
 }) {
   return (
     <div class="search">
@@ -1059,48 +1062,8 @@ function SearchBox({
           ×
         </button>
       )}
+      {trailing}
     </div>
-  );
-}
-
-/** Search results: flat list with each chat's folder path. */
-function SearchResults({
-  data,
-  query,
-  chatId,
-  adapter,
-}: {
-  data: EntropiaData;
-  query: string;
-  chatId: string | null;
-  adapter: PlatformAdapter;
-}) {
-  // Folders are shared: search chats from every platform.
-  const results = searchChats(data, null, query);
-  if (results.length === 0) return <p class="empty">{t("noResults")}</p>;
-  return (
-    <ul class="results" aria-label={t("searchResults")}>
-      {results.map((c) => (
-        <li
-          key={c.id}
-          class={isCurrent(c, adapter, chatId) ? "current" : undefined}
-        >
-          <a
-            href={chatHref(c, adapter)}
-            title={c.title || c.url}
-            {...chatLinkProps(c, adapter)}
-          >
-            <span class="result-title">
-              {c.title || t("untitledChat")}
-              <PlatformBadge chat={c} adapter={adapter} />
-            </span>
-            <span class="result-path">
-              {folderPath(data, c.folderId).join(" / ")}
-            </span>
-          </a>
-        </li>
-      ))}
-    </ul>
   );
 }
 
@@ -1248,8 +1211,9 @@ function LongChatLight({
   const [live, setLiveState] = useState<LiveState | null>(null);
   const [read, setRead] = useState<FullRead>({ status: "idle" });
   const [note, setNote] = useState<
-    "none" | "restored" | "changed" | "incomplete"
+    "none" | "restored" | "changed" | "incomplete" | "copy"
   >("none");
+  const [copyDate, setCopyDate] = useState("");
   const [debug, setDebug] = useState("");
   const seen = useRef<Seen>(new Map());
   const lengths = useRef<number[]>([]);
@@ -1272,11 +1236,29 @@ function LongChatLight({
     setRead({ status: "idle" });
     setNote("none");
     let alive = true;
-    loadLive(key).then((saved) => {
-      if (!alive || !saved || liveRef.current) return;
-      liveRef.current = saved;
-      setLiveState(saved);
-      setNote("restored");
+    loadLive(key).then(async (saved) => {
+      if (!alive || liveRef.current) return;
+      if (saved) {
+        liveRef.current = saved;
+        setLiveState(saved);
+        setNote("restored");
+        return;
+      }
+      // No earlier reading: a saved copy of the chat gives the size without reading the site.
+      const { chat } = await storeRequest({ op: "get", platform: adapter.id, externalId: chatId }).catch(() => ({ chat: null }));
+      if (!alive || liveRef.current || !chat || chat.messages.length === 0) return;
+      const chars = chat.messages.reduce((n, m) => n + m.text.length, 0);
+      const count = { messages: chat.messages.length, chars };
+      const state = stateFromConversation({
+        size: { total: count, branch: count },
+        branchTail: chat.messages.slice(-8),
+        messages: chat.messages,
+      });
+      if (!state) return;
+      liveRef.current = state;
+      setLiveState(state);
+      setCopyDate(new Date(chat.savedAt).toLocaleDateString());
+      setNote("copy");
     });
     if (!selector) return;
     const poll = () => {
@@ -1324,6 +1306,7 @@ function LongChatLight({
     setRead({ status: "busy" });
     try {
       const conv = await adapter.fetchConversation(chatId);
+      void keepCopyFromRead(adapter, chatId, conv);
       const state = stateFromConversation(conv);
       if (!state) throw new Error("empty");
       setLive(state);
@@ -1359,6 +1342,7 @@ function LongChatLight({
       advice +
       (note === "incomplete" ? ` ${t("longChatIncomplete")}` : "") +
       (note === "restored" ? ` ${t("longChatRestored")}` : "") +
+      (note === "copy" ? ` ${t("longChatFromCopy", copyDate)}` : "") +
       (live?.otherBranch ? ` ${t("longChatOtherBranch")}` : "");
   } else if (!size) {
     text = note === "changed" ? t("longChatChanged") : t("longChatUnknown");
@@ -1453,8 +1437,15 @@ function ExportStatus({
  * Export is hidden only when there is nothing to save (no folders and no chats);
  * import is always there so a backup can be restored into an empty install.
  */
-function BackupControls({ hasContent }: { hasContent: boolean }) {
-  // "Use on Gemini" shows on the other sites until Gemini has been allowed.
+function BackupControls({
+  hasContent,
+  copies,
+}: {
+  hasContent: boolean;
+  /** Show the entries for the copies of chats (search inside chats). */
+  copies: boolean;
+}) {
+  const [mode, setMode] = useCopyMode();
   const [geminiOff, setGeminiOff] = useState(false);
   useEffect(() => {
     if (location.hostname === "gemini.google.com") return;
@@ -1473,24 +1464,36 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
   }, [msg]);
   const exportJson = async () => {
     const data = await loadData();
-    download(backupFileName(), toBackupJson(data), "application/json");
+    // The copies of saved chats travel in the same file; without them the file still works.
+    const copies = await exportAllCopies().catch(() => []);
+    download(backupFileName(), toBackupJson(data, new Date(), copies), "application/json");
     setMsg(null);
   };
   const importFile = async (file: File) => {
     try {
-      const incoming = parseBackup(await file.text());
+      const text = await file.text();
+      const incoming = parseBackup(text);
       let result: ReturnType<typeof mergeBackup> | undefined;
       await update((d) => (result = mergeBackup(d, incoming)).data);
       const r = result!;
+      const copies = parseBackupCopies(text);
+      const restored = copies.length
+        ? await importAllCopies(copies).then((c) => c.added + c.updated).catch(() => 0)
+        : 0;
+      const folders =
+        r.addedFolders === 0 && r.addedItems === 0
+          ? restored > 0
+            ? ""
+            : t("importNothing")
+          : t("importDone", [
+              String(r.addedFolders),
+              String(r.addedItems),
+              String(r.skippedItems),
+            ]);
       setMsg({
-        text:
-          r.addedFolders === 0 && r.addedItems === 0
-            ? t("importNothing")
-            : t("importDone", [
-                String(r.addedFolders),
-                String(r.addedItems),
-                String(r.skippedItems),
-              ]),
+        text: [folders, restored > 0 ? t("importCopies", String(restored)) : ""]
+          .filter(Boolean)
+          .join(" "),
         error: false,
       });
     } catch (e) {
@@ -1558,6 +1561,21 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
             >
               {t("backupImport")}
             </button>
+            {copies && (
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                aria-checked={mode === "on"}
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setMode(mode === "on" ? "off" : "on");
+                }}
+              >
+                {mode === "on" ? "✓ " : ""}
+                {t("copyMenuSwitch")}
+              </button>
+            )}
             {geminiOff && (
               <button
                 type="button"
@@ -1657,9 +1675,20 @@ export function App({
       if (!userChoice.current) setOpenState(v);
     });
   }, []);
+  const [expanded, setExpandedState] = useState(false);
+  useEffect(() => {
+    panelExpandedItem.getValue().then(setExpandedState);
+    return panelExpandedItem.watch(setExpandedState);
+  }, []);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
-  const [query, setQuery] = useState("");
+  const [query, setQueryState] = useState("");
+  const [scope, setScope] = useState<Scope>(emptyScope);
+  // Clearing the search also clears the platform and folder filters.
+  const setQuery = (q: string) => {
+    setQueryState(q);
+    if (q.trim() === "") setScope(emptyScope);
+  };
   const [features, setFeatureOn] = useFeatures();
   const [helpOpen, setHelpOpen] = useState(false);
   const searching = features.search && query.trim() !== "";
@@ -1672,6 +1701,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
+  const copies = useCopies(adapter, data, chatId, features.search);
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1716,7 +1746,7 @@ export function App({
       setEditing({ kind: "rename", id: target });
     } else if (target !== null && collapsed.has(target)) toggle(target);
   });
-  useEffect(() => onTogglePanel(() => setOpen((o) => !o)), []);
+  useEffect(() => onOpenPanel(() => setOpen(true)), []);
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
@@ -1759,7 +1789,9 @@ export function App({
     <>
       {open && (
         <section
-          class={siteDrag ? "panel site-drag" : "panel"}
+          class={["panel", siteDrag && "site-drag", expanded && "expanded"]
+            .filter(Boolean)
+            .join(" ")}
           role="dialog"
           aria-label={t("extName")}
           // The panel's drags must not reach the platform (its file drop zone).
@@ -1793,6 +1825,7 @@ export function App({
             </button>
             {features.backup && (
               <BackupControls
+                copies={features.search}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
@@ -1812,6 +1845,16 @@ export function App({
               }}
             >
               ?
+            </button>
+            <button
+              type="button"
+              class="icon expand-button"
+              aria-label={expanded ? t("shrinkPanel") : t("expandPanel")}
+              aria-pressed={expanded}
+              title={expanded ? t("shrinkPanel") : t("expandPanel")}
+              onClick={() => void panelExpandedItem.setValue(!expanded)}
+            >
+              {expanded ? "⇥" : "⇤"}
             </button>
             <button
               class="close"
@@ -1837,17 +1880,33 @@ export function App({
                 features={features}
                 onToggle={setFeatureOn}
                 onBack={() => setHelpOpen(false)}
+                adapter={adapter}
+                data={data}
               />
             )}
+            {!helpOpen && features.search && copies.asking && (
+              <CopyPrompt answer={copies.answer} />
+            )}
             {!helpOpen && features.search && (hasChats || searching) && (
-              <SearchBox value={query} onChange={setQuery} />
+              <SearchBox
+                value={query}
+                onChange={setQuery}
+                trailing={
+                  searching && data ? (
+                    <FolderScope data={data} scope={scope} onChange={setScope} />
+                  ) : undefined
+                }
+              />
             )}
             {!helpOpen && data && searching && (
               <SearchResults
                 data={data}
                 query={query}
+                scope={scope}
+                onScope={setScope}
                 chatId={chatId}
                 adapter={adapter}
+                onOpenHelp={() => setHelpOpen(true)}
               />
             )}
             {!helpOpen &&
@@ -1916,7 +1975,9 @@ export function App({
       )}
       <button
         ref={toggleButton}
-        class={siteDrag ? "toggle site-drag" : "toggle"}
+        class={["toggle", siteDrag && "site-drag", open && expanded && "behind-panel"]
+          .filter(Boolean)
+          .join(" ")}
         type="button"
         aria-expanded={open}
         aria-label={t("togglePanel")}
