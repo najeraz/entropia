@@ -160,5 +160,6 @@
   "searchOnlySaved": {"message": "Solo se busca en los chats guardados en tus carpetas."},
   "searchCopiesOff": {"message": "Para buscar dentro de los chats, activa las copias en la ayuda."},
   "searchUnavailable": {"message": "La búsqueda dentro de los chats no está disponible ahora. Recarga la página e inténtalo de nuevo."},
-  "noFolderShort": {"message": "Sin carpeta"}
+  "noFolderShort": {"message": "Sin carpeta"},
+  "importCopies": {"message": "También se restauraron $N$ copias para buscar dentro de los chats.", "placeholders": {"n": {"content": "$1"}}}
 }

@@ -160,5 +160,6 @@
   "searchOnlySaved": {"message": "検索対象は、フォルダに保存したチャットだけです。"},
   "searchCopiesOff": {"message": "チャットの中身を検索するには、ヘルプでコピーをオンにしてください。"},
   "searchUnavailable": {"message": "チャット内検索は現在利用できません。ページを再読み込みしてもう一度お試しください。"},
-  "noFolderShort": {"message": "フォルダなし"}
+  "noFolderShort": {"message": "フォルダなし"},
+  "importCopies": {"message": "チャット内検索用のコピー$N$件も復元しました。", "placeholders": {"n": {"content": "$1"}}}
 }

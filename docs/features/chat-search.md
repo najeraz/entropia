@@ -48,3 +48,15 @@ The panel's search box now has a folder picker and platform chips (All, Claude, 
 - Results appear while typing (200 ms pause). With copies off, only titles are searched and a line points to Help.
 - A copy whose chat is no longer in the folders (for example restored from a backup) is still found and shown as "No folder".
 - Logic is in `src/lib/search/panel.ts` (tested in `tests/search-panel.test.ts`); the UI is `src/ui/SearchPanel.tsx`; `e2e/search-inside.spec.ts` drives it in the browser.
+
+## Stage 4: backup of the copies (KAN-48)
+
+The backup file of folders (see [backup.md](backup.md)) also carries the copies, so one file restores everything.
+
+- Export writes `copies` (an array of `StoredChat`) next to `data`, read page by page from the database. The key is left out when there are no copies, and older files without it still import.
+- Import validates each copy (platform, url, roles, text) like the folders, drops invalid ones, and adds them. A copy that already exists is replaced only by a newer one. Restoring copies also turns copies on when the person had not answered the question yet.
+- The result toast adds "Also restored N saved copies…".
+- Copies live only in the browser: removing the extension deletes them. The help window says so and points to the backup.
+- The privacy policy and the Web Store notes (`docs/privacy.md`, `docs/store/privacy-practices.md`) describe the copies, the `offscreen` and `unlimitedStorage` permissions and that the backup file contains chat text. The store listing still needs a mention of search inside chats when this ships.
+
+`e2e/search-backup.spec.ts` exports, clears, imports and checks the search again.

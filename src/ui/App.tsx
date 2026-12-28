@@ -68,6 +68,7 @@ import {
   backupFileName,
   mergeBackup,
   parseBackup,
+  parseBackupCopies,
   toBackupJson,
 } from "@/lib/backup";
 import {
@@ -80,6 +81,7 @@ import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { CopyPrompt, useCopies } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
@@ -1403,24 +1405,36 @@ function BackupControls({ hasContent }: { hasContent: boolean }) {
   }, [msg]);
   const exportJson = async () => {
     const data = await loadData();
-    download(backupFileName(), toBackupJson(data), "application/json");
+    // The copies of saved chats travel in the same file; without them the file still works.
+    const copies = await exportAllCopies().catch(() => []);
+    download(backupFileName(), toBackupJson(data, new Date(), copies), "application/json");
     setMsg(null);
   };
   const importFile = async (file: File) => {
     try {
-      const incoming = parseBackup(await file.text());
+      const text = await file.text();
+      const incoming = parseBackup(text);
       let result: ReturnType<typeof mergeBackup> | undefined;
       await update((d) => (result = mergeBackup(d, incoming)).data);
       const r = result!;
+      const copies = parseBackupCopies(text);
+      const restored = copies.length
+        ? await importAllCopies(copies).then((c) => c.added + c.updated).catch(() => 0)
+        : 0;
+      const folders =
+        r.addedFolders === 0 && r.addedItems === 0
+          ? restored > 0
+            ? ""
+            : t("importNothing")
+          : t("importDone", [
+              String(r.addedFolders),
+              String(r.addedItems),
+              String(r.skippedItems),
+            ]);
       setMsg({
-        text:
-          r.addedFolders === 0 && r.addedItems === 0
-            ? t("importNothing")
-            : t("importDone", [
-                String(r.addedFolders),
-                String(r.addedItems),
-                String(r.skippedItems),
-              ]),
+        text: [folders, restored > 0 ? t("importCopies", String(restored)) : ""]
+          .filter(Boolean)
+          .join(" "),
         error: false,
       });
     } catch (e) {

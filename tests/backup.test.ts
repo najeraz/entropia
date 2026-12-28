@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { BackupError, mergeBackup, parseBackup, toBackupJson } from '@/lib/backup';
+import { BackupError, mergeBackup, parseBackup, parseBackupCopies, toBackupJson } from '@/lib/backup';
+import type { StoredChat } from '@/lib/search/model';
 import { emptyData } from '@/lib/model';
 import { addItem, createFolder } from '@/lib/tree';
 
@@ -64,5 +65,39 @@ describe('backup', () => {
     const r = mergeBackup(d, d);
     expect(r.addedFolders + r.addedItems).toBe(0);
     expect(r.data).toEqual(d);
+  });
+});
+
+describe('backup of chat copies', () => {
+  const copy: StoredChat = {
+    platform: 'claude',
+    externalId: 'c1',
+    title: 'A',
+    url: 'https://claude.ai/chat/c1',
+    savedAt: 5,
+    messages: [{ role: 'user', text: 'hola', createdAt: '2026-01-01T00:00:00Z' }, { role: 'assistant', text: 'qué tal' }],
+  };
+
+  it('writes the copies next to the folders and reads them back', () => {
+    const d = sample();
+    const json = toBackupJson(d, new Date(), [copy]);
+    expect(parseBackupCopies(json)).toEqual([copy]);
+    expect(parseBackup(json)).toEqual(d);
+  });
+
+  it('leaves the key out when there are no copies, and reads old files as having none', () => {
+    expect(JSON.parse(toBackupJson(sample())).copies).toBeUndefined();
+    expect(parseBackupCopies(toBackupJson(sample()))).toEqual([]);
+    expect(parseBackupCopies('nope')).toEqual([]);
+  });
+
+  it('drops invalid copies, messages and unsafe urls', () => {
+    const raw = JSON.parse(toBackupJson(sample(), new Date(), [copy]));
+    raw.copies.push({ platform: 'claude', externalId: 'x', title: 't', url: 'javascript:alert(1)', savedAt: 1, messages: [] });
+    raw.copies.push({ platform: 'other', externalId: 'y', title: 't', url: 'https://a.b', savedAt: 1, messages: [] });
+    raw.copies.push({ ...copy, externalId: 'z', messages: [{ role: 'system', text: 'x' }, { role: 'user', text: 5 }, { role: 'user', text: 'ok' }] });
+    const out = parseBackupCopies(JSON.stringify(raw));
+    expect(out.map((c) => c.externalId)).toEqual(['c1', 'z']);
+    expect(out[1]!.messages).toEqual([{ role: 'user', text: 'ok' }]);
   });
 });

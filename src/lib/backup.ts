@@ -5,6 +5,7 @@
  * current data: nothing existing is overwritten or removed.
  */
 import { type EntropiaData, type Folder, type Item, type PlatformId, SCHEMA_VERSION } from './model';
+import type { StoredChat, StoredMessage } from './search/model';
 
 export const BACKUP_FORMAT = 'entropia-backup';
 
@@ -12,6 +13,8 @@ export interface BackupFile {
   format: typeof BACKUP_FORMAT;
   exportedAt: string;
   data: EntropiaData;
+  /** Copies of saved chats (the search database), in the extension's own format. Absent in older files. */
+  copies?: StoredChat[];
 }
 
 export interface MergeResult {
@@ -24,8 +27,8 @@ export interface MergeResult {
 
 export class BackupError extends Error {}
 
-export function toBackupJson(data: EntropiaData, now = new Date()): string {
-  const file: BackupFile = { format: BACKUP_FORMAT, exportedAt: now.toISOString(), data };
+export function toBackupJson(data: EntropiaData, now = new Date(), copies: StoredChat[] = []): string {
+  const file: BackupFile = { format: BACKUP_FORMAT, exportedAt: now.toISOString(), data, ...(copies.length ? { copies } : {}) };
   return JSON.stringify(file, null, 2);
 }
 
@@ -168,4 +171,30 @@ export function mergeBackup(current: EntropiaData, incoming: EntropiaData): Merg
     addedItems,
     skippedItems,
   };
+}
+
+function cleanCopy(v: unknown): StoredChat | null {
+  if (!isObj(v) || !str(v.externalId) || !v.externalId || !str(v.title) || !isHttp(v.url) || !Array.isArray(v.messages)) return null;
+  if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini') return null;
+  const messages: StoredMessage[] = [];
+  for (const m of v.messages) {
+    if (!isObj(m) || !str(m.text) || (m.role !== 'user' && m.role !== 'assistant')) continue;
+    messages.push({ role: m.role, text: m.text, ...(str(m.createdAt) ? { createdAt: m.createdAt } : {}) });
+  }
+  return { platform: v.platform as PlatformId, externalId: v.externalId, title: v.title, url: v.url, savedAt: num(v.savedAt), messages };
+}
+
+/** The saved copies in a backup file; invalid entries are dropped, and a file without copies gives none. */
+export function parseBackupCopies(text: string): StoredChat[] {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(text);
+  } catch {
+    return [];
+  }
+  if (!isObj(raw) || raw.format !== BACKUP_FORMAT || !Array.isArray(raw.copies)) return [];
+  return raw.copies.flatMap((c) => {
+    const clean = cleanCopy(c);
+    return clean ? [clean] : [];
+  });
 }

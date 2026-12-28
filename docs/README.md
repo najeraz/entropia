@@ -13,7 +13,7 @@ each feature does and how it works inside.
 | Assign chats to folders | KAN-7 | Done (v0.3.0) | [assign-chats.md](features/assign-chats.md) |
 | Drag and drop chats and folders | KAN-13 | Done (v0.4.0) | [drag-and-drop.md](features/drag-and-drop.md) |
 | Search saved chats by title | KAN-14 | Done (v0.4.0) | [search.md](features/search.md) |
-| Search inside saved chats | KAN-36 | In progress (stages 1-3: store, copies, panel search) | [chat-search.md](features/chat-search.md) |
+| Search inside saved chats | KAN-36 | Done (in develop) | [chat-search.md](features/chat-search.md) |
 | Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
 | ChatGPT support, with folders shared across platforms | KAN-19 | Done (v0.6.0) | [chatgpt.md](features/chatgpt.md) |
 | Gemini support, with folders shared across platforms | n/a | In progress (v0.10.0) | [gemini.md](features/gemini.md) |

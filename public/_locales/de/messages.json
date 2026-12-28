@@ -160,5 +160,6 @@
   "searchOnlySaved": {"message": "Es werden nur Chats durchsucht, die in deinen Ordnern gespeichert sind."},
   "searchCopiesOff": {"message": "Um in Chats zu suchen, aktiviere die Kopien in der Hilfe."},
   "searchUnavailable": {"message": "Die Suche in Chats ist gerade nicht verfügbar. Lade die Seite neu und versuche es erneut."},
-  "noFolderShort": {"message": "Ohne Ordner"}
+  "noFolderShort": {"message": "Ohne Ordner"},
+  "importCopies": {"message": "Außerdem wurden $N$ Kopien für die Suche in Chats wiederhergestellt.", "placeholders": {"n": {"content": "$1"}}}
 }

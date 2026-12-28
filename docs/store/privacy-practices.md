@@ -13,7 +13,7 @@ Entropía organizes the user's AI chats on claude.ai, chatgpt.com and gemini.goo
 
 ## Permission justifications
 
-Manifest: `permissions: ["storage", "scripting"]`,
+Manifest: `permissions: ["storage", "scripting", "offscreen", "unlimitedStorage"]`,
 `host_permissions: ["https://claude.ai/*", "https://chatgpt.com/*"]`,
 `activeTab` is also declared (version 0.10.0, no install warning).
 `optional_host_permissions`: Gemini, Copilot and Grok (see below).
@@ -34,6 +34,18 @@ The content script shows the Entropía panel on claude.ai, reads the page URL an
 
 ```text
 The content script shows the Entropía panel on chatgpt.com, reads the page URL and title to know which chat is open. Only when the user clicks Export or Migrate, it requests that chat's messages from chatgpt.com's own API with the user's existing session, to build a Markdown file, a PDF print page or the text to carry to a new chat, all on the device. When the user migrates to ChatGPT, it also puts that text in the message box of a new chat; it never sends the message. The messages are not sent anywhere else.
+```
+
+**offscreen**
+
+```text
+Creates an offscreen document with the reason WORKERS. It only hosts a Web Worker that runs the local database (SQLite compiled to WebAssembly) holding the copies of chats the user chose to save, so they can be searched. It loads no remote content and never opens a visible page.
+```
+
+**unlimitedStorage**
+
+```text
+The local database of saved chat copies lives in the extension's private file system and can grow beyond the default quota when the user saves many long chats. It is stored only on the user's device and can be deleted from the extension's help window.
 ```
 
 **scripting** and optional host permissions (Gemini, Copilot, Grok)
@@ -82,9 +94,11 @@ The store asks for disclosure even when data stays on the device. Check:
   read from the site when the user exports or migrates a chat, and the text
   already on the page, to estimate the chat's length.
 - **Personal communications**: the messages of a chat are the user's
-  conversation with an AI assistant; they are read only to build the exported
-  file or the migration text on the device, and the migration text is put in
-  the message box of a new chat the user opens.
+  conversation with an AI assistant; they are read to build the exported
+  file or the migration text on the device (the migration text is put in the
+  message box of a new chat the user opens), and, if the user agrees, kept in a
+  local database on the device so they can search inside their saved chats.
+  They are never sent anywhere.
 - **Authentication information**: on chatgpt.com, exporting or migrating requests the
   site's own short-lived access token to call its API. It is held in memory for
   that request only and never stored or sent elsewhere.

@@ -160,5 +160,6 @@
   "searchOnlySaved": {"message": "Only chats saved in your folders are searched."},
   "searchCopiesOff": {"message": "To search inside chats, turn on copies in Help."},
   "searchUnavailable": {"message": "Search inside chats is not available right now. Reload the page and try again."},
-  "noFolderShort": {"message": "No folder"}
+  "noFolderShort": {"message": "No folder"},
+  "importCopies": {"message": "Also restored $N$ saved copies for searching inside chats.", "placeholders": {"n": {"content": "$1"}}}
 }
