@@ -139,6 +139,7 @@ export type MessageKey =
   | 'exportOpening'
   | 'chatMenuExport'
   | 'popupSearch'
+  | 'popupNothingSaved'
   | 'popupNoChats'
   | 'popupOpenPanel'
   | 'enableGemini'

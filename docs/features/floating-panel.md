@@ -89,7 +89,7 @@ A toggle by the user always wins over the restored value.
 ## Toolbar icon
 
 The toolbar icon opens the same small menu on every page. A search box on top
-(shown once a chat is saved) finds saved chats by title and, below, inside their
+(always there; with nothing saved yet it says to save a chat in a folder first) finds saved chats by title and, below, inside their
 saved copies ("Inside chats", with the matching words marked; arrows and Enter
 pick a result, which opens in a new tab). Under it, "Go to" lists
 Claude, ChatGPT and Gemini, always in that order; Gemini says "Enable" until the

@@ -37,6 +37,10 @@ async function openUrl(url: string) {
 
 async function main() {
   document.documentElement.lang = browser.i18n.getUILanguage();
+  const input = document.getElementById('q') as HTMLInputElement;
+  input.placeholder = t('popupSearch');
+  input.setAttribute('aria-label', t('popupSearch'));
+  input.focus();
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const geminiAllowed = await hasGemini().catch(() => false);
   // The site of this tab (Gemini counts only once it is allowed: before that it has no panel).
@@ -78,13 +82,8 @@ async function main() {
     row({ label: t('popupHelp'), icon: 'help', onClick: () => openUrl(t('helpPageUrl')) }),
   );
 
-  // The search box only appears once something is saved.
   const data = await loadData();
-  if (!Object.values(data.items).some((i) => i.kind === 'chat')) return;
-  const input = document.getElementById('q') as HTMLInputElement;
-  input.placeholder = t('popupSearch');
-  (document.getElementById('search') as HTMLElement).hidden = false;
-  input.focus();
+  const hasChats = Object.values(data.items).some((i) => i.kind === 'chat');
   let active = 0;
   const mark = () => {
     list.querySelectorAll('button').forEach((b, i) => b.classList.toggle('active', i === active));
@@ -104,7 +103,7 @@ async function main() {
       if (!found.length && !inside.length) {
         const li = document.createElement('li');
         li.className = 'empty';
-        li.textContent = t('popupNoChats');
+        li.textContent = t(hasChats ? 'popupNoChats' : 'popupNothingSaved');
         list.append(li);
         return;
       }
@@ -132,6 +131,7 @@ async function main() {
       .catch(() => {});
   };
   input.oninput = render;
+  if (input.value) render(); // typed before the menu was ready
   input.onkeydown = (e) => {
     const buttons = list.querySelectorAll('button');
     if (!input.value.trim() || !buttons.length) return;

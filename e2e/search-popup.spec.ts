@@ -56,6 +56,19 @@ test('toolbar search finds titles and text inside chats', async () => {
   await expect(page.locator('#help button')).toHaveText(/Help|Ayuda/);
 });
 
+test('with nothing saved the search box is still there and says what to do', async () => {
+  context = await launch();
+  const [sw] = context.serviceWorkers();
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${new URL(sw!.url()).host}/popup.html`);
+  await expect(page.locator('#q')).toBeVisible();
+  await expect(page.locator('#help button')).toBeVisible();
+  await page.locator('#q').fill('webhook');
+  await expect(page.locator('#sites .empty')).toHaveText(/Save a chat in a folder first|Primero guarda un chat en una carpeta/);
+  await page.locator('#q').fill('');
+  await expect(page.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+});
+
 test('the site of the tab offers "Open panel", and "You are here" once it is open', async () => {
   context = await launch();
   let [sw] = context.serviceWorkers();
