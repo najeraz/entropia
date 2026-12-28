@@ -84,7 +84,6 @@ import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { copyModeItem, normalizeCopyMode } from "@/lib/search/copies";
 import { keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
@@ -863,10 +862,6 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                                 (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
                               note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
                               onSelect: () => {
-                                // The first explicit save turns copies on (not when they were turned off on purpose).
-                                void copyModeItem.getValue().then((m) => {
-                                  if (normalizeCopyMode(m) === "ask") void copyModeItem.setValue("on");
-                                });
                                 void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
                                   setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
                                 );

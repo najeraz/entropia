@@ -26,6 +26,8 @@ import { storeRequest } from "@/lib/search/client";
 /** Reads the chat from its platform and stores its copy. Failures are silent. */
 export async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string, force = false) {
   try {
+    // An explicit save (the person's own click) turns copies on, unless they were turned off on purpose.
+    if (force && normalizeCopyMode(await copyModeItem.getValue()) === "ask") await copyModeItem.setValue("on");
     const conv = await adapter.fetchConversation(externalId);
     await storeRequest({
       op: "save",
