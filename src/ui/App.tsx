@@ -62,6 +62,7 @@ import {
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onOpenPanel } from "@/lib/toolbar";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
+import { pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -1680,6 +1681,19 @@ export function App({
     panelExpandedItem.getValue().then(setExpandedState);
     return panelExpandedItem.watch(setExpandedState);
   }, []);
+  // Open and expanded: the page gives up the right side, so the site and the
+  // panel sit side by side (on a narrow window the panel stays on top instead).
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const room = open && expanded ? pushAmount(windowWidth) : 0;
+  useEffect(() => {
+    if (room === 0) return;
+    return pushPage(document, room);
+  }, [room]);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQueryState] = useState("");
