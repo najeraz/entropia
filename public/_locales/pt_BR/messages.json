@@ -123,6 +123,7 @@
   "featureBackup": {"message": "Backup de pastas"},
   "featureBackupDesc": {"message": "Exporte e importe suas pastas como um arquivo."},
   "helpMore": {"message": "Guias e relatos de erros"},
+  "helpPageUrl": {"message": "https://entropia.javiernajera.com/pt-br/help/"},
   "geminiMenu": {"message": "Usar o Entropía no Gemini"},
   "geminiTitle": {"message": "Usar o Entropía no Gemini"},
   "geminiAsk": {"message": "O Entropía precisa da sua permissão para mostrar seu painel em gemini.google.com. Ele só lê o chat que você abre, só quando você o exporta ou move, e nada sai do seu navegador."},
@@ -163,5 +164,6 @@
   "longChatFromCopy": {"message": "Da cópia salva em $DATE$; pode estar desatualizado. Clique para ler de novo.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Salvar para pesquisar"},
   "copyUpdateChat": {"message": "Atualizar cópia ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
-  "copyOpenFirst": {"message": "Abra o chat no $SITE$ para salvá-lo para pesquisar.", "placeholders": {"site": {"content": "$1"}}}
+  "copyOpenFirst": {"message": "Abra o chat no $SITE$ para salvá-lo para pesquisar.", "placeholders": {"site": {"content": "$1"}}},
+  "popupHelp": {"message": "Ajuda"}
 }

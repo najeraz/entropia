@@ -131,6 +131,8 @@ export type MessageKey =
   | 'featureBackup'
   | 'featureBackupDesc'
   | 'helpMore'
+  | 'helpPageUrl'
+  | 'popupHelp'
   | 'chatActions'
   | 'exportOpening'
   | 'chatMenuExport'

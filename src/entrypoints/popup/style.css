@@ -55,3 +55,4 @@ button.with-snippet { flex-wrap: wrap; }
   overflow: hidden;
 }
 .snippet mark { background: rgba(217, 119, 87, 0.35); color: #fafafa; border-radius: 2px; }
+.help { border-top: 1px solid #3a3a3a; }

@@ -95,5 +95,5 @@ Claude, ChatGPT and Gemini tabs), then Open Claude, Open ChatGPT and Open Gemini
 (or Enable Gemini until the site is allowed). Going to a site from the menu
 opens it in a new tab and opens its panel once the page has loaded
 (`entropia:go-site` to the service worker, then `entropia:open-panel` to the
-tab). The **E** button on the page still toggles the panel directly.
+tab). "Help" is always the last entry and opens the help page on the website in a new tab, in the browser's language (`helpPageUrl`, the same address the panel's help window links to). The **E** button on the page still toggles the panel directly.
 Key files: `src/entrypoints/popup/`, `src/lib/toolbar.ts`.

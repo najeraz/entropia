@@ -52,6 +52,8 @@ test('toolbar search finds titles and text inside chats', async () => {
   await expect(page.locator('#sites .heading')).toBeVisible();
   await expect(page.locator('#sites mark')).toHaveText('webhook');
   await expect(page.locator('#sites li .name').nth(1)).toHaveText('Diseño de la API');
+  // Help stays at the bottom, below the results.
+  await expect(page.locator('#help button')).toHaveText(/Help|Ayuda/);
 });
 
 test('the open-panel message opens a closed panel and leaves an open one open', async () => {

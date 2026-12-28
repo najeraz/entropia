@@ -61,6 +61,10 @@ async function main() {
     }
   };
   showSites();
+  // Help is always the last entry, below the sites and the search results.
+  document.getElementById('help')!.replaceChildren(
+    row(t('popupHelp'), null, () => openUrl(t('helpPageUrl'))),
+  );
 
   // The search box only appears once something is saved.
   const data = await loadData();

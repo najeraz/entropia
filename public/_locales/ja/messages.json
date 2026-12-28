@@ -123,6 +123,7 @@
   "featureBackup": {"message": "フォルダのバックアップ"},
   "featureBackupDesc": {"message": "フォルダをファイルとしてエクスポート／インポートします。"},
   "helpMore": {"message": "ガイドと不具合報告"},
+  "helpPageUrl": {"message": "https://entropia.javiernajera.com/ja/help/"},
   "geminiMenu": {"message": "GeminiでEntropíaを使う"},
   "geminiTitle": {"message": "GeminiでEntropíaを使う"},
   "geminiAsk": {"message": "gemini.google.com にパネルを表示するには、Entropíaに許可が必要です。読み取るのは開いているチャットのみで、エクスポートまたは移行するときだけです。データがブラウザの外に出ることはありません。"},
@@ -163,5 +164,6 @@
   "longChatFromCopy": {"message": "$DATE$に保存したコピーから。古い可能性があります。クリックで再読込。", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "検索用に保存"},
   "copyUpdateChat": {"message": "コピーを更新（$DATE$）", "placeholders": {"date": {"content": "$1"}}},
-  "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}}
+  "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}},
+  "popupHelp": {"message": "ヘルプ"}
 }
