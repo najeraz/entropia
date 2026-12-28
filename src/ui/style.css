@@ -968,3 +968,19 @@ button.drop-hint.drop-target {
   cursor: pointer;
   text-align: left;
 }
+
+/* Expanded: the panel fills the right side of the page, top to bottom. */
+.panel.expanded {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: min(460px, 100vw);
+  max-height: none;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+
+/* The expanded panel covers the corner where the E button sits. */
+.toggle.behind-panel {
+  display: none;
+}

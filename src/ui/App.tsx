@@ -61,7 +61,7 @@ import {
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onOpenPanel } from "@/lib/toolbar";
-import { panelOpenItem } from "@/lib/panel-state";
+import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -1675,6 +1675,11 @@ export function App({
       if (!userChoice.current) setOpenState(v);
     });
   }, []);
+  const [expanded, setExpandedState] = useState(false);
+  useEffect(() => {
+    panelExpandedItem.getValue().then(setExpandedState);
+    return panelExpandedItem.watch(setExpandedState);
+  }, []);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQueryState] = useState("");
@@ -1784,7 +1789,9 @@ export function App({
     <>
       {open && (
         <section
-          class={siteDrag ? "panel site-drag" : "panel"}
+          class={["panel", siteDrag && "site-drag", expanded && "expanded"]
+            .filter(Boolean)
+            .join(" ")}
           role="dialog"
           aria-label={t("extName")}
           // The panel's drags must not reach the platform (its file drop zone).
@@ -1838,6 +1845,16 @@ export function App({
               }}
             >
               ?
+            </button>
+            <button
+              type="button"
+              class="icon expand-button"
+              aria-label={expanded ? t("shrinkPanel") : t("expandPanel")}
+              aria-pressed={expanded}
+              title={expanded ? t("shrinkPanel") : t("expandPanel")}
+              onClick={() => void panelExpandedItem.setValue(!expanded)}
+            >
+              {expanded ? "⇥" : "⇤"}
             </button>
             <button
               class="close"
@@ -1958,7 +1975,9 @@ export function App({
       )}
       <button
         ref={toggleButton}
-        class={siteDrag ? "toggle site-drag" : "toggle"}
+        class={["toggle", siteDrag && "site-drag", open && expanded && "behind-panel"]
+          .filter(Boolean)
+          .join(" ")}
         type="button"
         aria-expanded={open}
         aria-label={t("togglePanel")}

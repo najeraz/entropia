@@ -165,5 +165,7 @@
   "copySaveChat": {"message": "Save for searching"},
   "copyUpdateChat": {"message": "Update copy ($DATE$)", "placeholders": {"date": {"content": "$1"}}},
   "copyOpenFirst": {"message": "Open the chat on $SITE$ to save it for searching.", "placeholders": {"site": {"content": "$1"}}},
-  "popupHelp": {"message": "Help"}
+  "popupHelp": {"message": "Help"},
+  "expandPanel": {"message": "Expand"},
+  "shrinkPanel": {"message": "Make smaller"}
 }

@@ -82,6 +82,14 @@ test('finds titles first, then matches inside the chats, with the words marked',
   await page.locator('.panel').screenshot({ path: 'test-results/search-inside.png' });
 });
 
+test('expanded, the results use the whole right side', async () => {
+  const page = await setup();
+  await type(page, 'webhook');
+  await page.getByRole('button', { name: /^(Expand|Expandir)$/ }).click();
+  await expect(page.locator('.panel.expanded .result-heading')).toHaveCount(2);
+  await page.screenshot({ path: 'test-results/search-expanded.png' });
+});
+
 test('narrows by platform and by folder', async () => {
   const page = await setup();
   await type(page, 'webhook');

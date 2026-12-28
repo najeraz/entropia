@@ -11,6 +11,8 @@ export type MessageKey =
   | 'extDescription'
   | 'togglePanel'
   | 'closePanel'
+  | 'expandPanel'
+  | 'shrinkPanel'
   | 'emptyFolders'
   | 'currentChat'
   | 'noChatOpen'

@@ -22,6 +22,7 @@ or "No chat open" on pages that are not a chat (home, settings, projects).
    on every page, see "Toolbar icon" below). On Claude, ChatGPT and Gemini it
    has "Open panel".
 4. Click **E** again, or the **×** in the panel header, to close it.
+5. The **⇤** button in the header expands the panel to fill the right side of the page, top to bottom (more room for search results); **⇥** makes it small again. It is drawn inside the page, so dragging chats from the site's list into folders still works. How it was left is remembered (`local:panelExpanded`). While expanded it covers the **E** button; close it with **×**.
 
 ## How it works
 
