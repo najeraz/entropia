@@ -1,0 +1,22 @@
+#!/bin/sh
+# Checks the commit message: Conventional Commit subject, a Refs footer and no
+# conversation links. Merge, revert, fixup and squash commits are not checked.
+msg=$1
+subject=$(sed -n '1p' "$msg")
+
+case $subject in
+  Merge\ *|Revert\ *|fixup!\ *|squash!\ *) exit 0 ;;
+esac
+
+fail() { echo "commit-msg: $1" >&2; exit 1; }
+
+printf '%s\n' "$subject" |
+  grep -Eq '^(feat|fix|docs|style|refactor|perf|test|build|ci|chore)(\([a-z0-9._/-]+\))?!?: .+' ||
+  fail "the subject must be a Conventional Commit, e.g. 'feat(search): add titles search'."
+
+grep -Eq '^(Refs|Fixes): (KAN-[0-9]+|#[0-9]+|none)' "$msg" ||
+  fail "add a footer such as 'Refs: KAN-42' or 'Refs: #12' (or 'Refs: none' when there is no ticket)."
+
+if grep -Eiq 'claude\.ai/code|^Claude-Session:' "$msg"; then
+  fail "remove the conversation or session link."
+fi

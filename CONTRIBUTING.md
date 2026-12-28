@@ -30,3 +30,8 @@ The full flow is in [docs/branching.md](docs/branching.md) and
 - **Language:** code, comments, commits and documentation are in English.
   Only user interface strings are in Spanish and English, in
   `public/_locales`.
+- **Hooks:** run `git config core.hooksPath .githooks` once per clone. The
+  `commit-msg` hook checks the Conventional Commit subject, the `Refs:` footer
+  and that no conversation link slipped in.
+- **AI assistants:** [CLAUDE.md](CLAUDE.md) loads [docs/canon.md](docs/canon.md),
+  the rules an AI follows in every session.
