@@ -107,7 +107,6 @@ export function SearchResults({
   onScope,
   chatId,
   adapter,
-  onOpenHelp,
 }: {
   data: EntropiaData;
   query: string;
@@ -115,7 +114,6 @@ export function SearchResults({
   onScope: (s: Scope) => void;
   chatId: string | null;
   adapter: PlatformAdapter;
-  onOpenHelp: () => void;
 }) {
   const [mode] = useCopyMode();
   const titles = titleMatches(data, query, scope);
@@ -162,11 +160,7 @@ export function SearchResults({
         </>
       )}
       {mode !== null && mode !== "on" && (
-        <p class="hint">
-          <button type="button" class="link" onClick={onOpenHelp}>
-            {t("searchCopiesOff")}
-          </button>
-        </p>
+        <p class="hint">{t("searchCopiesOff")}</p>
       )}
       {inside.state === "error" && <p class="hint">{t("searchUnavailable")}</p>}
     </div>

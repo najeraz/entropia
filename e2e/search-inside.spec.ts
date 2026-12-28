@@ -115,11 +115,10 @@ test('says so when nothing matches, and clearing the search clears the filters',
   await expect(page.locator('.panel .search-folder')).toHaveValue('');
 });
 
-test('with copies off, only titles are searched and Help is offered', async () => {
+test('with copies off, only titles are searched and the menu switch is pointed to', async () => {
   const page = await setup();
   await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ copyMode: 'off' }));
   await type(page, 'webhook');
   await expect(page.locator('.panel .result-heading')).toHaveText([/(Titles|Títulos) · 2/]);
-  await page.locator('.panel .search-results .link').click();
-  await expect(page.locator('.help')).toBeVisible();
+  await expect(page.locator('.panel .search-results .hint')).toContainText(/⋯/);
 });

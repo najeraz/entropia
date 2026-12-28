@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
  * Copies of saved chats for searching inside them (KAN-46). Applies the rules
- * in lib/search/copies.ts: a chat put in a folder gets a copy (after the
- * person agreed once), a copy is refreshed when a click of the person already
- * reads the whole chat, and it is deleted when the chat leaves the folders.
- * Opening a chat never reads it.
+ * in lib/search/copies.ts: with copies on, a chat put in a folder gets a copy,
+ * a copy is refreshed when a click of the person already reads the whole chat,
+ * and it is deleted when the chat leaves the folders. Opening a chat never
+ * reads it, and nothing is asked: copies start off.
  */
 import { useEffect, useRef, useState } from "preact/hooks";
 import type { EntropiaData } from "@/lib/model";
@@ -62,32 +62,26 @@ export function useCopyMode(): [CopyMode | null, (m: CopyMode) => void] {
   return [mode, (m) => void copyModeItem.setValue(m)];
 }
 
+/**
+ * Keeps the copies in step with the folders once copies are on: a chat put in
+ * a folder gets its copy, and a chat that leaves the folders loses it. Copies
+ * start off: the switch in the panel's menu, or the first "Save for searching"
+ * on a chat, turns them on. Nothing is asked.
+ */
 export function useCopies(
   adapter: PlatformAdapter,
   data: EntropiaData | null,
-  chatId: string | null,
-  /** False while the search feature is switched off: nothing is copied or asked. */
+  /** False while the search feature is switched off: nothing is copied. */
   enabled: boolean,
 ) {
-  const [mode, setMode] = useCopyMode();
-  const [asking, setAsking] = useState(false);
+  const [mode] = useCopyMode();
   const previous = useRef<EntropiaData | null>(null);
-  // Chats that came in while the question was open: copied if the answer is yes.
-  const waiting = useRef<{ externalId: string; title: string }[]>([]);
-
-  // Chats added to or removed from the folders.
   useEffect(() => {
     if (!data || !enabled) return;
     const before = previous.current;
     previous.current = data;
-    if (mode === null || mode === "off") return;
+    if (mode !== "on") return;
     const { added, removed } = diffChats(before, data);
-    if (mode === "ask") {
-      const mine = added.filter((c) => c.platform === adapter.id);
-      if (added.length) setAsking(true);
-      waiting.current.push(...mine.map((c) => ({ externalId: c.externalId, title: c.title })));
-      return;
-    }
     if (COPY_POLICY.deleteWhenUnfiled) {
       for (const c of removed) {
         void storeRequest({ op: "remove", platform: c.platform, externalId: c.externalId }).catch(() => {});
@@ -97,40 +91,7 @@ export function useCopies(
       if (c.platform === adapter.id) void saveCopy(adapter, c.externalId, c.title);
     }
   }, [data, mode, enabled]);
-
-  // The open chat is saved: ask once if undecided. It is not read here.
-  const open = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
-  useEffect(() => {
-    if (enabled && open && mode === "ask") setAsking(true);
-  }, [mode, open?.externalId, enabled]);
-
-  const answer = (yes: boolean) => {
-    setAsking(false);
-    setMode(yes ? "on" : "off");
-    if (!yes) return;
-    const todo = [...waiting.current];
-    if (open && !todo.some((w) => w.externalId === open.externalId)) todo.push({ externalId: open.externalId, title: open.title });
-    for (const w of todo) void saveCopy(adapter, w.externalId, w.title);
-    waiting.current = [];
-  };
-  return { mode, asking: asking && mode === "ask", answer };
-}
-
-/** The one-time question. */
-export function CopyPrompt({ answer }: { answer: (yes: boolean) => void }) {
-  return (
-    <div class="copy-prompt" role="alertdialog" aria-label={t("copyHelpLabel")}>
-      <p>{t("copyPromptText")}</p>
-      <div class="copy-prompt-buttons">
-        <button type="button" class="small primary" onClick={() => answer(true)}>
-          {t("copyPromptYes")}
-        </button>
-        <button type="button" class="small" onClick={() => answer(false)}>
-          {t("copyPromptNo")}
-        </button>
-      </div>
-    </div>
-  );
+  return { mode };
 }
 
 /** Numbers and the delete action for the copies, shown in the help window. */

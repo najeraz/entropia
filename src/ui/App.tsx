@@ -84,7 +84,8 @@ import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
+import { copyModeItem, normalizeCopyMode } from "@/lib/search/copies";
+import { keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -862,6 +863,10 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                                 (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
                               note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
                               onSelect: () => {
+                                // The first explicit save turns copies on (not when they were turned off on purpose).
+                                void copyModeItem.getValue().then((m) => {
+                                  if (normalizeCopyMode(m) === "ask") void copyModeItem.setValue("on");
+                                });
                                 void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
                                   setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
                                 );
@@ -1715,7 +1720,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
-  const copies = useCopies(adapter, data, chatId, features.search);
+  useCopies(adapter, data, features.search);
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1898,9 +1903,6 @@ export function App({
                 data={data}
               />
             )}
-            {!helpOpen && features.search && copies.asking && (
-              <CopyPrompt answer={copies.answer} />
-            )}
             {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
@@ -1920,7 +1922,6 @@ export function App({
                 onScope={setScope}
                 chatId={chatId}
                 adapter={adapter}
-                onOpenHelp={() => setHelpOpen(true)}
               />
             )}
             {!helpOpen &&
