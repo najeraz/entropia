@@ -29,7 +29,7 @@ panel / background ── runtime message ──► background.ts (src/lib/searc
 
 The rules live in `src/lib/search/copies.ts` (`COPY_POLICY`, `diffChats`) and are applied by `src/ui/Copies.tsx`. They are not final, so they are kept in one place.
 
-- **Off until turned on, nothing is asked.** Copies start off (`local:copyMode`: `ask` means "not decided" and behaves as off; `on`; `off`). The panel's "⋯" menu has the switch "Save copies for searching", and the first "Save for searching" on a chat turns copies on (unless they were turned off on purpose). With copies on, a chat put in a folder gets its copy.
+- **Off until turned on, nothing is asked.** Copies start off (`local:copyMode`: `ask` means "not decided" and behaves as off; `on`; `off`). The panel's "⋯" menu has the switch "Save copies for searching", and the first "Save for searching" on a chat turns copies on (unless they were turned off on purpose). With copies on, a chat put in a folder gets its copy. Turning copies off only stops new copies: the ones already saved are still searched (panel and toolbar menu) until they are deleted, and a chat that leaves the folders loses its copy whether copies are on or off. "Save for searching" on a chat saves it even with copies off, because it is an explicit click.
 - **Which chats.** Only chats in folders. A chat put in a folder gets its copy from the platform (same reader as export). Nothing is downloaded in bulk.
 - **Reading only on a click.** Chats are read only when the person does something: puts the chat in a folder, or clicks something that already reads the whole chat (measure the long-chat light, export, continue in a new chat). Opening a chat never reads it, because the platforms' terms limit automated access. When one of those clicks reads a saved chat and copies are on, that reading also becomes (or updates) its copy, with no extra request (`keepCopyFromRead`). Gemini chats can only be read from the page, which scrolls it.
 - **Per chat.** The "⋯" menu of each saved chat has "Save for searching", or "Update copy (date)" when it has one. One click reads one chat. A button for a whole folder is not built yet: it would read many chats at once, and that is still to be decided.
@@ -47,7 +47,7 @@ The panel's search box now has a folder picker and platform chips (All, Claude, 
 - **Titles · N** lists saved chats whose title matches (the older search, unchanged).
 - **Inside chats · N** lists matches inside the copies, one per chat, with the matching words marked and the folder path under each excerpt. Chats already listed by title are not repeated.
 - The folder filter includes subfolders. Platform and folder filters are cleared with the search.
-- Results appear while typing (200 ms pause). With copies off, only titles are searched and a line points to the switch in the "⋯" menu.
+- Results appear while typing (200 ms pause). With copies off, the copies already saved are still searched; the line pointing to the switch in the "⋯" menu shows only when there are no copies at all.
 - A copy whose chat is no longer in the folders (for example restored from a backup) is still found and shown as "No folder".
 - Logic is in `src/lib/search/panel.ts` (tested in `tests/search-panel.test.ts`); the UI is `src/ui/SearchPanel.tsx`; `e2e/search-inside.spec.ts` drives it in the browser.
 

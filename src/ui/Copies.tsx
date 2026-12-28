@@ -63,8 +63,9 @@ export function useCopyMode(): [CopyMode | null, (m: CopyMode) => void] {
 }
 
 /**
- * Keeps the copies in step with the folders once copies are on: a chat put in
- * a folder gets its copy, and a chat that leaves the folders loses it. Copies
+ * Keeps the copies in step with the folders: with copies on, a chat put in a
+ * folder gets its copy; a chat that leaves the folders loses its copy whether
+ * copies are on or off. Copies
  * start off: the switch in the panel's menu, or the first "Save for searching"
  * on a chat, turns them on. Nothing is asked.
  */
@@ -80,13 +81,15 @@ export function useCopies(
     if (!data || !enabled) return;
     const before = previous.current;
     previous.current = data;
-    if (mode !== "on") return;
+    if (mode === null) return;
     const { added, removed } = diffChats(before, data);
+    // A chat that leaves the folders loses its copy, also with copies off.
     if (COPY_POLICY.deleteWhenUnfiled) {
       for (const c of removed) {
         void storeRequest({ op: "remove", platform: c.platform, externalId: c.externalId }).catch(() => {});
       }
     }
+    if (mode !== "on") return;
     for (const c of added) {
       if (c.platform === adapter.id) void saveCopy(adapter, c.externalId, c.title);
     }

@@ -128,3 +128,17 @@ test('the first "Save for searching" on a chat saves it and turns copies on; the
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
   await expect(page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ })).toHaveAttribute('aria-checked', 'true');
 });
+
+test('a chat that leaves the folders loses its copy even with copies off', async () => {
+  const { page, id } = await setup();
+  await turnOn(page);
+  await saveInFolder(page);
+  await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
+  // Turn copies off (the menu may or may not still be open), then take the chat out of its folder.
+  const sw = page.getByRole('menuitemcheckbox', { name: /Save copies for searching|Guardar copias para buscar/ });
+  if (!(await sw.isVisible())) await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  await sw.click();
+  await page.keyboard.press('Escape');
+  await page.locator('.panel .assign select').selectOption({ index: 0 });
+  await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
+});

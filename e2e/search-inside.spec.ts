@@ -115,9 +115,23 @@ test('says so when nothing matches, and clearing the search clears the filters',
   await expect(page.locator('.panel .search-folder')).toHaveValue('');
 });
 
-test('with copies off, only titles are searched and the menu switch is pointed to', async () => {
+test('with copies off, the copies already saved are still searched and no hint is shown', async () => {
   const page = await setup();
   await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ copyMode: 'off' }));
+  await type(page, 'webhook');
+  await expect(page.locator('.panel .result-heading')).toHaveText([/(Titles|Títulos) · 2/, /(Inside chats|Dentro de los chats) · 2/]);
+  await expect(page.locator('.panel .search-results .hint')).toHaveCount(0);
+});
+
+test('with copies off and none saved, only titles are searched and the menu switch is pointed to', async () => {
+  const page = await setup();
+  const sw = context.serviceWorkers()[0]!;
+  await sw.evaluate(() => chrome.storage.local.set({ copyMode: 'off' }));
+  const extension = new URL(sw.url()).host;
+  const admin = await context.newPage();
+  await admin.goto(`chrome-extension://${extension}/popup.html`);
+  await admin.evaluate(() => chrome.runtime.sendMessage({ type: 'entropia:store', req: { op: 'clear' } }));
+  await admin.close();
   await type(page, 'webhook');
   await expect(page.locator('.panel .result-heading')).toHaveText([/(Titles|Títulos) · 2/]);
   await expect(page.locator('.panel .search-results .hint')).toContainText(/⋯/);
