@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 import type { Conversation } from '../src/lib/conversation';
 import { type EntropiaData, emptyData } from '../src/lib/model';
-import { COPY_POLICY, diffChats, normalizeCopyMode, toStoredChat } from '../src/lib/search/copies';
+import { removedChats, toStoredChat } from '../src/lib/search/copies';
 import { addItem } from '../src/lib/tree';
 
 const withChats = (...ids: string[]): EntropiaData =>
@@ -12,26 +12,15 @@ const withChats = (...ids: string[]): EntropiaData =>
     emptyData(),
   );
 
-describe('diffChats', () => {
+describe('removedChats', () => {
   it('reports nothing on the first snapshot', () => {
-    expect(diffChats(null, withChats('a'))).toEqual({ added: [], removed: [] });
+    expect(removedChats(null, withChats('a'))).toEqual([]);
   });
-  it('finds added and removed chats', () => {
-    const { added, removed } = diffChats(withChats('a', 'b'), withChats('b', 'c'));
-    expect(added.map((c) => c.externalId)).toEqual(['c']);
-    expect(removed.map((c) => c.externalId)).toEqual(['a']);
+  it('finds the chats that left the folders, not the new ones', () => {
+    expect(removedChats(withChats('a', 'b'), withChats('b', 'c')).map((c) => c.externalId)).toEqual(['a']);
   });
   it('ignores changes that keep the same chats', () => {
-    expect(diffChats(withChats('a'), withChats('a'))).toEqual({ added: [], removed: [] });
-  });
-});
-
-describe('normalizeCopyMode', () => {
-  it('falls back to ask', () => {
-    expect(normalizeCopyMode('on')).toBe('on');
-    expect(normalizeCopyMode('off')).toBe('off');
-    expect(normalizeCopyMode('x')).toBe('ask');
-    expect(normalizeCopyMode(undefined)).toBe('ask');
+    expect(removedChats(withChats('a'), withChats('a'))).toEqual([]);
   });
 });
 

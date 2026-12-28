@@ -28,18 +28,17 @@ To show your folders, Entropía saves in your browser's local extension storage
 - The folders you create (their names and order).
 - For each chat you put in a folder: its title, its address (URL), the site it
   belongs to (Claude, ChatGPT or Gemini) and when it was added.
-- **Copies for searching inside chats (off until you turn them on).** You can
-  turn on, from the panel's "⋯" menu, keeping a copy of your saved chats in
-  this browser so you can search inside them. Once on, it keeps the
-  messages of each chat you put in a folder (text, who wrote it and when) in a
-  local database in the browser's private file system. A copy is taken when you
-  put a chat in a folder, when you press "Save for searching" on a chat, or
-  when you click to read a whole chat for something else (measure its size,
-  export it, continue it in a new chat). Entropía never reads a chat just
-  because you opened it. You can turn copies off from the panel's "⋯" menu and
-  delete every copy from the help window at any time. A copy is also deleted
-  when its chat leaves your folders. If you export your folders, the file
-  includes these copies, so keep it as private as the chats themselves.
+- **Copies for searching inside chats (only the chats you save).** When you
+  press "Save this chat" or "Save for searching", Entropía keeps a copy of that
+  chat in this browser so you can search inside it: its messages (text, who
+  wrote it and when), in a local database in the browser's private file system.
+  Opening a chat or putting it in a folder never takes a copy. If a chat is
+  already saved, its copy is updated when you press "Update this chat" or click
+  to read the whole chat for something else (measure its size, export it,
+  continue it in a new chat). You can delete every copy from the help window at
+  any time. A copy is also deleted when its chat leaves your folders. If you
+  export your folders, the file includes these copies, so keep it as private as
+  the chats themselves.
 
 - **Migrating a chat.** When you carry a chat to a new one, the text is kept
   in the same storage for at most five minutes, until the new tab picks it
@@ -79,7 +78,7 @@ Entropía runs on `https://claude.ai/*` and `https://chatgpt.com/*`, and on
   presses send, and it does not read anything from the destination site.
 
 Entropía does not send this content anywhere else, does not keep a copy of your
-messages unless you turn on copies for searching (above) and does not read any
+messages unless you save a chat for searching (above) and does not read any
 other site.
 
 ### What Entropía does not do
@@ -160,19 +159,17 @@ extensiones de tu navegador (`chrome.storage.local`):
   lo recoge, y entonces se borra. Para Gemini, Copilot y Grok se guarda en su
   lugar en la memoria de sesión del navegador. Entropía nunca lo envía a ningún
   lado.
-- **Copias para buscar dentro de los chats (apagadas hasta que las enciendas).**
-  Desde el menú "⋯" del panel puedes encender que Entropía guarde una copia de
-  tus chats guardados en este navegador para poder buscar dentro de ellos. Una
-  vez encendido, guarda los mensajes de cada chat que pones en una carpeta (texto,
-  quién lo escribió y cuándo) en una base de datos local en el sistema de
-  archivos privado del navegador. Se toma una copia cuando pones un chat en una
-  carpeta, cuando pulsas "Guardar para buscar" en un chat, o cuando haces clic
-  para leer un chat completo con otro fin (medir su tamaño, exportarlo,
-  seguirlo en un chat nuevo). Entropía nunca lee un chat solo porque lo abras.
-  Puedes apagar las copias desde el menú "⋯" del panel y borrarlas todas desde
-  la ventana de ayuda cuando quieras. La copia también se borra cuando su
-  chat sale de tus carpetas. Si exportas tus carpetas, el archivo incluye estas
-  copias: cuídalo igual que tus chats.
+- **Copias para buscar dentro de los chats (solo los que guardas).** Cuando
+  pulsas "Guardar este chat" o "Guardar para buscar", Entropía guarda una copia
+  de ese chat en este navegador para poder buscar dentro de él: sus mensajes
+  (texto, quién lo escribió y cuándo), en una base de datos local en el sistema
+  de archivos privado del navegador. Abrir un chat o ponerlo en una carpeta
+  nunca toma una copia. Si el chat ya está guardado, su copia se actualiza
+  cuando pulsas "Actualizar este chat" o haces clic para leerlo completo con
+  otro fin (medir su tamaño, exportarlo, seguirlo en un chat nuevo). Puedes
+  borrar todas las copias desde la ventana de ayuda cuando quieras. La copia
+  también se borra cuando su chat sale de tus carpetas. Si exportas tus
+  carpetas, el archivo incluye estas copias: cuídalo igual que tus chats.
 
 Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
 Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando
@@ -207,7 +204,7 @@ Entropía funciona en `https://claude.ai/*` y `https://chatgpt.com/*`, y en
   lee nada del sitio de destino.
 
 Entropía no envía este contenido a ningún otro sitio, no guarda copia de tus
-mensajes salvo que actives las copias para buscar (arriba) y no lee ningún otro
+mensajes salvo que guardes un chat para buscar (arriba) y no lee ningún otro
 sitio web.
 
 ### Qué no hace Entropía

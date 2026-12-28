@@ -27,7 +27,7 @@ test('toolbar search finds titles and text inside chats', async () => {
   let [sw] = context.serviceWorkers();
   if (!sw) sw = await context.waitForEvent('serviceworker');
   const id = new URL(sw.url()).host;
-  await sw.evaluate((d) => chrome.storage.local.set({ entropia: d, copyMode: 'on' }), {
+  await sw.evaluate((d) => chrome.storage.local.set({ entropia: d }), {
     schemaVersion: 1,
     folders: { f: { id: 'f', name: 'Pagos', parentId: null, order: 0, createdAt: NOW, updatedAt: NOW } },
     items: {

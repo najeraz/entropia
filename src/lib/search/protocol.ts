@@ -8,7 +8,7 @@ import type { CopyDate, SearchFilter, SearchHit, StoreStats, StoredChat } from '
 export const STORE_MESSAGE = 'entropia:store';
 
 export type StoreRequest =
-  | { op: 'save'; chat: StoredChat; /** Skip when the copy is newer than this many ms. */ unlessNewerThanMs?: number }
+  | { op: 'save'; chat: StoredChat }
   | { op: 'remove'; platform: string; externalId: string }
   | { op: 'savedAt'; platform: string; externalId: string }
   /** When every copy was taken, without its text. */

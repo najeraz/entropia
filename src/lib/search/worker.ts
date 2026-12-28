@@ -31,14 +31,9 @@ function open() {
 async function handle(req: StoreRequest): Promise<unknown> {
   const db = await open();
   switch (req.op) {
-    case 'save': {
-      const current = savedAt(db, req.chat.platform, req.chat.externalId);
-      if (req.unlessNewerThanMs !== undefined && current !== null && Date.now() - current < req.unlessNewerThanMs) {
-        return { saved: false };
-      }
+    case 'save':
       saveChat(db, req.chat);
       return { saved: true };
-    }
     case 'remove':
       return { removed: removeChat(db, req.platform, req.externalId) };
     case 'savedAt':

@@ -87,7 +87,7 @@ import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { chatKey } from "@/lib/search/model";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { type CopyDates, keepCopyFromRead, saveCopy, useCopies, useCopyDates, useCopyMode } from "./Copies";
+import { type CopyDates, keepCopyFromRead, saveCopy, useCopyCleanup, useCopyDates } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -755,7 +755,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           detail: savedAt != null ? shortDate(savedAt) : undefined,
           disabled: closed,
           note: closed ? t("copyOpenFirst", site) : undefined,
-          onSelect: () => void saveCopy(p.adapter, c.externalId, c.title, true),
+          onSelect: () => void saveCopy(p.adapter, c.externalId, c.title),
         },
       );
     }
@@ -1472,7 +1472,6 @@ function BackupControls({
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
-  const [mode, setMode] = useCopyMode();
   const [geminiOff, setGeminiOff] = useState(false);
   useEffect(() => {
     if (location.hostname === "gemini.google.com") return;
@@ -1603,7 +1602,7 @@ function BackupControls({
             </MenuSection>
             {copies && (
               <MenuSection title={t("menuSearch")}>
-                {/* The menu stays open so the date of the new copy, or the switch moving, is seen. */}
+                {/* The menu stays open so the date of the new copy is seen. */}
                 {openChat && (
                   <button
                     type="button"
@@ -1623,20 +1622,7 @@ function BackupControls({
                   </button>
                 )}
                 {openChat && !openChat.filed && <p class="menu-note">{t("copyFileFirst")}</p>}
-                <button
-                  type="button"
-                  role="menuitemcheckbox"
-                  aria-checked={mode === "on"}
-                  aria-label={t("copyMenuSwitch")}
-                  title={t("copyMenuSwitch")}
-                  class="menu-item"
-                  onClick={() => setMode(mode === "on" ? "off" : "on")}
-                >
-                  <MenuGlyph icon="folderSave" />
-                  <span class="menu-label">{t("copyMenuShort")}</span>
-                  <span class={mode === "on" ? "switch on" : "switch"} aria-hidden="true" />
-                </button>
-                {mode === "on" && copiesReady !== null && chatCount > 0 && (
+                {copiesReady !== null && chatCount > 0 && (
                   <p class="menu-note">
                     {t("copiesReady", [String(copiesReady), String(chatCount)])}
                   </p>
@@ -1784,7 +1770,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
-  useCopies(adapter, data, features.search);
+  useCopyCleanup(data, features.search);
   const knownDates = useCopyDates(open && features.search);
   const copyDates = features.search ? knownDates : null;
   const openSaved = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
@@ -1792,7 +1778,7 @@ export function App({
     data && chatId ? { platform: adapter.id, externalId: chatId, filed: !!openSaved } : null;
   const openSavedAt = chatId ? copyDates?.[chatKey(adapter.id, chatId)] : undefined;
   const saveOpenChat = async () => {
-    if (openSaved) await saveCopy(adapter, openSaved.externalId, openSaved.title, true);
+    if (openSaved) await saveCopy(adapter, openSaved.externalId, openSaved.title);
   };
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);

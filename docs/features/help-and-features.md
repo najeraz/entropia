@@ -66,6 +66,6 @@ Three independent reviews of the 0.8.8 panel agreed that the chat-actions block 
 
 - The bottom block is two rows shorter: the long-chat light shares a row with the export buttons.
 - "Export folders" and "Import folders" (JSON) moved to a "more actions" menu (⋯) in the header.
-- Later, that menu has titled sections: **Folders** (Export JSON, Import JSON), **Search** ("Save this chat" and the "Save new chats" switch; the menu stays open when it is pressed) and **Sites** (Enable Gemini, gone once it is allowed).
+- Later, that menu has titled sections: **Folders** (Export JSON, Import JSON), **Search** ("Save this chat", and how many saved chats can be searched inside; the menu stays open when it is pressed) and **Sites** (Enable Gemini, gone once it is allowed).
 - The migrate button looks the same for every chat; a long chat only tints its border (amber, red).
 - "Measure size" is underlined until measured, and its tooltip gives the thresholds (about 100K and 200K tokens).
