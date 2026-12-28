@@ -29,7 +29,7 @@ panel / background ── runtime message ──► background.ts (src/lib/searc
 
 The rules live in `src/lib/search/copies.ts` (`COPY_POLICY`, `diffChats`) and are applied by `src/ui/Copies.tsx`. They are not final, so they are kept in one place.
 
-- **Question once.** The first time a chat is put in a folder (or a saved chat is opened) the panel asks: "Save a copy of your saved chats in this browser so you can search inside them?" Yes turns copies on, No turns them off. The answer is `local:copyMode` (`ask`, `on`, `off`); the panel's "⋯" menu has the switch "Save copies" to change it later.
+- **Off until turned on, nothing is asked.** Copies start off (`local:copyMode`: `ask` means "not decided" and behaves as off; `on`; `off`). The panel's "⋯" menu has the switch "Save copies for searching", and the first "Save for searching" on a chat turns copies on (unless they were turned off on purpose). With copies on, a chat put in a folder gets its copy. Turning copies off only stops new copies: the ones already saved are still searched (panel and toolbar menu) until they are deleted, and a chat that leaves the folders loses its copy whether copies are on or off. "Save for searching" on a chat saves it even with copies off, because it is an explicit click.
 - **Which chats.** Only chats in folders. A chat put in a folder gets its copy from the platform (same reader as export). Nothing is downloaded in bulk.
 - **Reading only on a click.** Chats are read only when the person does something: puts the chat in a folder, or clicks something that already reads the whole chat (measure the long-chat light, export, continue in a new chat). Opening a chat never reads it, because the platforms' terms limit automated access. When one of those clicks reads a saved chat and copies are on, that reading also becomes (or updates) its copy, with no extra request (`keepCopyFromRead`). Gemini chats can only be read from the page, which scrolls it.
 - **Per chat.** The "⋯" menu of each saved chat has "Save for searching", or "Update copy" with the date of the copy when it has one. Under the "Save copies" switch, the panel's "⋯" menu says how many saved chats have a copy ("2 of 3 chats ready"), and each of those chats has a mark in the list (a sheet with an arrow). Panels look the copies up when they open and again when `local:copiesChangedAt` changes, which the background sets after every change to the copies. One click reads one chat. A button for a whole folder is not built yet: it would read many chats at once, and that is still to be decided.
@@ -38,7 +38,7 @@ The rules live in `src/lib/search/copies.ts` (`COPY_POLICY`, `diffChats`) and ar
 - **Several tabs.** Every open tab sees the same change, so a save is ignored when the copy is less than 30 seconds old (`duplicateWindowMs`).
 - Copies are stored in the extension's own format (`StoredChat`), with the messages of every branch of the chat.
 
-`e2e/search-copies.spec.ts` covers the question, the copy, the deletion and the help settings.
+`e2e/search-copies.spec.ts` covers that nothing is asked or copied while off, the switch, the copy, the deletion and the help settings.
 
 ## Stage 3: search in the panel (KAN-47)
 
@@ -47,7 +47,7 @@ The panel's search box now has a folder picker and platform chips (All, Claude, 
 - **Titles · N** lists saved chats whose title matches (the older search, unchanged).
 - **Inside chats · N** lists matches inside the copies, one per chat, with the matching words marked and the folder path under each excerpt. Chats already listed by title are not repeated.
 - The folder filter includes subfolders. Platform and folder filters are cleared with the search.
-- Results appear while typing (200 ms pause). With copies off, only titles are searched and a line points to Help.
+- Results appear while typing (200 ms pause). With copies off, the copies already saved are still searched; the line pointing to the switch in the "⋯" menu shows only when there are no copies at all.
 - A copy whose chat is no longer in the folders (for example restored from a backup) is still found and shown as "No folder".
 - Logic is in `src/lib/search/panel.ts` (tested in `tests/search-panel.test.ts`); the UI is `src/ui/SearchPanel.tsx`; `e2e/search-inside.spec.ts` drives it in the browser.
 
@@ -56,7 +56,7 @@ The panel's search box now has a folder picker and platform chips (All, Claude, 
 The backup file of folders (see [backup.md](backup.md)) also carries the copies, so one file restores everything.
 
 - Export writes `copies` (an array of `StoredChat`) next to `data`, read page by page from the database. The key is left out when there are no copies, and older files without it still import.
-- Import validates each copy (platform, url, roles, text) like the folders, drops invalid ones, and adds them. A copy that already exists is replaced only by a newer one. Restoring copies also turns copies on when the person had not answered the question yet.
+- Import validates each copy (platform, url, roles, text) like the folders, drops invalid ones, and adds them. A copy that already exists is replaced only by a newer one. Restoring copies also turns copies on when the person had not decided yet.
 - The result toast adds "Also restored N saved copies…".
 - Copies live only in the browser: removing the extension deletes them. The help window says so and points to the backup.
 - The privacy policy and the Web Store notes (`docs/privacy.md`, `docs/store/privacy-practices.md`) describe the copies, the `offscreen` and `unlimitedStorage` permissions and that the backup file contains chat text. The store listing still needs a mention of search inside chats when this ships.

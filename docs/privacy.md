@@ -28,9 +28,9 @@ To show your folders, Entropía saves in your browser's local extension storage
 - The folders you create (their names and order).
 - For each chat you put in a folder: its title, its address (URL), the site it
   belongs to (Claude, ChatGPT or Gemini) and when it was added.
-- **Copies for searching inside chats (only if you say yes).** The first time
-  you save a chat, Entropía asks whether to keep a copy of your saved chats in
-  this browser so you can search inside them. If you agree, it keeps the
+- **Copies for searching inside chats (off until you turn them on).** You can
+  turn on, from the panel's "⋯" menu, keeping a copy of your saved chats in
+  this browser so you can search inside them. Once on, it keeps the
   messages of each chat you put in a folder (text, who wrote it and when) in a
   local database in the browser's private file system. A copy is taken when you
   put a chat in a folder, when you press "Save for searching" on a chat, or
@@ -160,10 +160,10 @@ extensiones de tu navegador (`chrome.storage.local`):
   lo recoge, y entonces se borra. Para Gemini, Copilot y Grok se guarda en su
   lugar en la memoria de sesión del navegador. Entropía nunca lo envía a ningún
   lado.
-- **Copias para buscar dentro de los chats (solo si dices que sí).** La primera
-  vez que guardas un chat, Entropía pregunta si quieres guardar una copia de tus
-  chats guardados en este navegador para poder buscar dentro de ellos. Si
-  aceptas, guarda los mensajes de cada chat que pones en una carpeta (texto,
+- **Copias para buscar dentro de los chats (apagadas hasta que las enciendas).**
+  Desde el menú "⋯" del panel puedes encender que Entropía guarde una copia de
+  tus chats guardados en este navegador para poder buscar dentro de ellos. Una
+  vez encendido, guarda los mensajes de cada chat que pones en una carpeta (texto,
   quién lo escribió y cuándo) en una base de datos local en el sistema de
   archivos privado del navegador. Se toma una copia cuando pones un chat en una
   carpeta, cuando pulsas "Guardar para buscar" en un chat, o cuando haces clic

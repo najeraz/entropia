@@ -63,6 +63,7 @@ import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { onOpenPanel, onPanelStatus } from "@/lib/toolbar";
 import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
+import { pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -85,7 +86,7 @@ import { ArrivalNotice, useArrival } from "./MigrationArrival";
 import { chatKey } from "@/lib/search/model";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { type CopyDates, CopyPrompt, keepCopyFromRead, saveCopy, useCopies, useCopyDates, useCopyMode } from "./Copies";
+import { type CopyDates, keepCopyFromRead, saveCopy, useCopies, useCopyDates, useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -1732,6 +1733,19 @@ export function App({
     panelExpandedItem.getValue().then(setExpandedState);
     return panelExpandedItem.watch(setExpandedState);
   }, []);
+  // Open and expanded: the page gives up the right side, so the site and the
+  // panel sit side by side (on a narrow window the panel stays on top instead).
+  const [windowWidth, setWindowWidth] = useState(window.innerWidth);
+  useEffect(() => {
+    const onResize = () => setWindowWidth(window.innerWidth);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
+  const room = open && expanded ? pushAmount(windowWidth) : 0;
+  useEffect(() => {
+    if (room === 0) return;
+    return pushPage(document, room);
+  }, [room]);
   const [editing, setEditing] = useState<Editing>(null);
   const [collapsed, setCollapsed] = useState<Set<Id>>(new Set());
   const [query, setQueryState] = useState("");
@@ -1753,7 +1767,7 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
-  const copies = useCopies(adapter, data, chatId, features.search);
+  useCopies(adapter, data, features.search);
   const knownDates = useCopyDates(open && features.search);
   const copyDates = features.search ? knownDates : null;
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
@@ -1943,9 +1957,6 @@ export function App({
                 data={data}
               />
             )}
-            {!helpOpen && features.search && copies.asking && (
-              <CopyPrompt answer={copies.answer} />
-            )}
             {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
@@ -1965,7 +1976,6 @@ export function App({
                 onScope={setScope}
                 chatId={chatId}
                 adapter={adapter}
-                onOpenHelp={() => setHelpOpen(true)}
               />
             )}
             {!helpOpen &&

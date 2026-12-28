@@ -107,7 +107,6 @@ export function SearchResults({
   onScope,
   chatId,
   adapter,
-  onOpenHelp,
 }: {
   data: EntropiaData;
   query: string;
@@ -115,11 +114,23 @@ export function SearchResults({
   onScope: (s: Scope) => void;
   chatId: string | null;
   adapter: PlatformAdapter;
-  onOpenHelp: () => void;
 }) {
   const [mode] = useCopyMode();
   const titles = titleMatches(data, query, scope);
-  const inside = useInside(data, query, scope, mode === "on");
+  // Turning copies off only stops new copies: the ones already saved are still searched.
+  const inside = useInside(data, query, scope, mode !== null);
+  // With copies off, the hint is only needed while there are none to search.
+  const [copyCount, setCopyCount] = useState<number | null>(null);
+  useEffect(() => {
+    if (mode === null || mode === "on") return;
+    let live = true;
+    storeRequest({ op: "stats" })
+      .then((st) => live && setCopyCount(st.chats))
+      .catch(() => live && setCopyCount(null));
+    return () => {
+      live = false;
+    };
+  }, [mode]);
   const content =
     inside.state === "ok"
       ? contentResults(data, inside.hits, new Set(titles.map((c) => chatKey(c.platform, c.externalId))))
@@ -161,12 +172,8 @@ export function SearchResults({
           <p class="hint">{t("searchOnlySaved")}</p>
         </>
       )}
-      {mode !== null && mode !== "on" && (
-        <p class="hint">
-          <button type="button" class="link" onClick={onOpenHelp}>
-            {t("searchCopiesOff")}
-          </button>
-        </p>
+      {mode !== null && mode !== "on" && copyCount === 0 && (
+        <p class="hint">{t("searchCopiesOff")}</p>
       )}
       {inside.state === "error" && <p class="hint">{t("searchUnavailable")}</p>}
     </div>

@@ -931,22 +931,6 @@ button.drop-hint.drop-target {
 }
 
 /* One-time question about keeping copies of saved chats, and the copy settings in help. */
-.copy-prompt {
-  margin: 6px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--border, currentColor);
-  border-radius: 8px;
-}
-
-.copy-prompt p {
-  margin: 0 0 6px;
-}
-
-.copy-prompt-buttons {
-  display: flex;
-  gap: 6px;
-}
-
 .copy-settings {
   margin: 4px 0 8px;
 }
