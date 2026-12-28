@@ -54,3 +54,23 @@ test('on a narrow window the panel stays on top and the page keeps its width', a
   const width = await page.evaluate(() => document.body.getBoundingClientRect().width);
   expect(width).toBeGreaterThan(860);
 });
+
+test('a site laid out with 100vw is squeezed too, and gets its sizes back', async () => {
+  context = await launch();
+  await serve(
+    context,
+    'https://claude.ai',
+    'Chat - Claude',
+    '<style>body{margin:0}.app{width:100vw;height:300px;background:#eee}.main{margin-left:200px;width:calc(100vw - 200px);background:#ddd}</style><div class="app"><div class="main" data-testid="user-message">Hi</div></div>',
+  );
+  const page = await context.newPage();
+  await page.goto(`https://claude.ai/chat/${CLAUDE_ID}`);
+  await openPanel(page);
+  const right = () => page.evaluate(() => Math.round(document.querySelector('.main')!.getBoundingClientRect().right));
+  expect(await right()).toBe(1280);
+  await page.getByRole('button', { name: /^(Expand|Expandir)$/ }).click();
+  await expect.poll(right).toBeLessThanOrEqual(1280 - 460 + 1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  await page.getByRole('button', { name: /^(Make smaller|Hacer más chico)$/ }).click();
+  await expect.poll(right).toBe(1280);
+});
