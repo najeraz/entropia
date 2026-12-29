@@ -92,3 +92,24 @@ describe('zip', () => {
     expect(v.getUint16(z.length - 12, true)).toBe(2);
   });
 });
+
+describe('companion protocol', () => {
+  it('answers only the allowed extension and only with chats', async () => {
+    const { answerExternal } = await import('../src/lib/companions');
+    const { BULK_DOWNLOAD_ID, GET_FOLDERS } = await import('../src/lib/companion-protocol');
+    const { parseBackup } = await import('../src/lib/backup');
+    let [d, f] = createFolder(emptyData(), 'Work');
+    [d] = addItem(d, { kind: 'chat', platform: 'claude', externalId: 'a', url: 'https://claude.ai/chat/a', title: 'A', folderId: f.id });
+    [d] = addItem(d, { kind: 'note', title: 'secret', body: 'private', folderId: f.id });
+    const data = async () => d;
+    expect(answerExternal('someone-else', { type: GET_FOLDERS }, data)).toBeUndefined();
+    expect(answerExternal(BULK_DOWNLOAD_ID, { type: 'other' }, data)).toBeUndefined();
+    const reply = await answerExternal(BULK_DOWNLOAD_ID, { type: GET_FOLDERS }, data);
+    expect(reply?.ok).toBe(true);
+    if (!reply?.ok) return;
+    expect(reply.backup).not.toContain('private');
+    const back = parseBackup(reply.backup);
+    expect(Object.keys(back.folders)).toEqual([f.id]);
+    expect(Object.values(back.items).map((i) => i.kind)).toEqual(['chat']);
+  });
+});

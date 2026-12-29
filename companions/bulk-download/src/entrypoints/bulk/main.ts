@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { browser } from '#imports';
-import { BackupError, parseBackup } from '../../../../../src/lib/backup';
 import type { Conversation } from '../../../../../src/lib/conversation';
 import { toMarkdown } from '../../../../../src/lib/export';
 import type { EntropiaData } from '../../../../../src/lib/model';
+import { loadFolders, ENTROPIA_ID_KEY } from '../../lib/entropia';
 import { FETCH_CHAT, type FetchChatRequest, type FetchChatResponse } from '../../lib/messages';
 import { MAX_CHATS, type PlanEntry, archivePaths, folderOptions, planFolder } from '../../lib/plan';
 import { runBatch } from '../../lib/run';
@@ -24,7 +24,7 @@ function setText() {
   $('notice-body').textContent = t('noticeBody', String(MAX_CHATS));
   $('accept-label').textContent = t('noticeAccept');
   $('continue').textContent = t('noticeContinue');
-  $('file-hint').textContent = t('fileHint');
+  $('retry').textContent = t('retry');
   $('folder-label').textContent = t('folderLabel');
   $('start').textContent = t('start');
   $('cancel').textContent = t('cancel');
@@ -37,14 +37,16 @@ function showError(msg: string | null) {
   e.textContent = msg ?? '';
 }
 
-async function chooseFile(file: File) {
+async function loadFromEntropia() {
   showError(null);
+  $('retry').hidden = true;
   $('pick').hidden = true;
-  try {
-    data = parseBackup(await file.text());
-  } catch (e) {
-    data = null;
-    showError(e instanceof BackupError ? t('fileInvalid') : String(e));
+  const stored = await browser.storage.local.get(ENTROPIA_ID_KEY);
+  const known = stored[ENTROPIA_ID_KEY];
+  data = await loadFolders((id, msg) => browser.runtime.sendMessage(id, msg), typeof known === 'string' ? known : undefined);
+  if (!data) {
+    showError(t('loadError'));
+    $('retry').hidden = false;
     return;
   }
   const options = folderOptions(data).filter((o) => o.count > 0);
@@ -160,6 +162,7 @@ async function init() {
   const showTool = () => {
     $('notice').hidden = true;
     $('tool').hidden = false;
+    void loadFromEntropia();
   };
   if (stored[ACCEPTED_KEY] === true) showTool();
   else $('notice').hidden = false;
@@ -170,10 +173,7 @@ async function init() {
     await browser.storage.local.set({ [ACCEPTED_KEY]: true });
     showTool();
   });
-  $<HTMLInputElement>('file').addEventListener('change', (e) => {
-    const f = (e.target as HTMLInputElement).files?.[0];
-    if (f) void chooseFile(f);
-  });
+  $('retry').addEventListener('click', () => void loadFromEntropia());
   $('folder').addEventListener('change', updateSummary);
   $('start').addEventListener('click', () => void start());
   $('cancel').addEventListener('click', () => {

@@ -1,28 +1,153 @@
 {
-  "extName": {"message": "Entropía Bulk Download"},
-  "extShortName": {"message": "Bulk Download"},
-  "extDescription": {"message": "Compañera de Entropía: descarga de una vez todos los chats de una carpeta, como archivos Markdown."},
-  "noticeTitle": {"message": "Lee esto antes del primer uso"},
-  "noticeBody": {"message": "Esta herramienta lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro. Los términos de esos servicios restringen el acceso automatizado, así que usarla podría llevarlos a limitar o suspender tu cuenta. Trabaja con una carpeta a la vez, solo cuando haces clic, despacio y con un tope de $MAX$ chats, y se detiene al primer error. La usas bajo tu propio riesgo.", "placeholders": {"max": {"content": "$1"}}},
-  "noticeAccept": {"message": "Entiendo el riesgo y quiero continuar"},
-  "noticeContinue": {"message": "Continuar"},
-  "fileHint": {"message": "Paso 1. En Entropía, exporta tu respaldo (archivo de carpetas) y escógelo aquí. No sale de tu computadora."},
-  "fileInvalid": {"message": "Este no es un archivo de respaldo de Entropía."},
-  "noFolders": {"message": "El archivo no tiene carpetas con chats de Claude o ChatGPT."},
-  "folderLabel": {"message": "Paso 2. Carpeta a descargar"},
-  "folderOption": {"message": "$NAME$ ($N$)", "placeholders": {"name": {"content": "$1"}, "n": {"content": "$2"}}},
-  "summary": {"message": "Se descargarán $N$ chats, uno cada pocos segundos. Deja abierto claude.ai o chatgpt.com en una pestaña donde hayas iniciado sesión.", "placeholders": {"n": {"content": "$1"}}},
-  "summaryCapped": {"message": "Esta carpeta tiene $N$ chats. Solo se descargarán los primeros $MAX$; puedes volver a correrlo después para el resto.", "placeholders": {"n": {"content": "$1"}, "max": {"content": "$2"}}},
-  "start": {"message": "Empezar la descarga"},
-  "cancel": {"message": "Cancelar"},
-  "saveZip": {"message": "Guardar el .zip"},
-  "needTab": {"message": "Abre $SITE$ en una pestaña, con tu sesión iniciada, y recárgala. Luego vuelve a intentar.", "placeholders": {"site": {"content": "$1"}}},
-  "progress": {"message": "Descargados $DONE$ de $TOTAL$…", "placeholders": {"done": {"content": "$1"}, "total": {"content": "$2"}}},
-  "finished": {"message": "Listo: $N$ chats guardados en el .zip.", "placeholders": {"n": {"content": "$1"}}},
-  "cancelled": {"message": "Cancelado. Se leyeron $N$ chats; puedes guardarlos.", "placeholders": {"n": {"content": "$1"}}},
-  "stoppedError": {"message": "Se detuvo porque el sitio respondió con un error ($ERROR$). Se leyeron $N$ chats; puedes guardarlos. Espera un rato antes de volver a intentar.", "placeholders": {"error": {"content": "$1"}, "n": {"content": "$2"}}},
-  "roleUser": {"message": "Tú"},
-  "untitledChat": {"message": "Chat sin título"},
-  "exportSource": {"message": "Exportado de $URL$ el $DATE$ con Entropía Bulk Download.", "placeholders": {"url": {"content": "$1"}, "date": {"content": "$2"}}},
-  "exportBranch": {"message": "Rama $N$ de $TOTAL$ (una edición, un reintento o una continuación desde un mensaje anterior)", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}}
+  "extName": {
+    "message": "Entropía Bulk Download"
+  },
+  "extShortName": {
+    "message": "Bulk Download"
+  },
+  "extDescription": {
+    "message": "Compañera de Entropía: descarga de una vez todos los chats de una carpeta, como archivos Markdown."
+  },
+  "noticeTitle": {
+    "message": "Lee esto antes del primer uso"
+  },
+  "noticeBody": {
+    "message": "Esta herramienta lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro. Los términos de esos servicios restringen el acceso automatizado, así que usarla podría llevarlos a limitar o suspender tu cuenta. Trabaja con una carpeta a la vez, solo cuando haces clic, despacio y con un tope de $MAX$ chats, y se detiene al primer error. La usas bajo tu propio riesgo.",
+    "placeholders": {
+      "max": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticeAccept": {
+    "message": "Entiendo el riesgo y quiero continuar"
+  },
+  "noticeContinue": {
+    "message": "Continuar"
+  },
+  "noFolders": {
+    "message": "Entropía no tiene carpetas con chats de Claude o ChatGPT."
+  },
+  "folderLabel": {
+    "message": "Carpeta a descargar"
+  },
+  "folderOption": {
+    "message": "$NAME$ ($N$)",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "summary": {
+    "message": "Se descargarán $N$ chats, uno cada pocos segundos. Deja abierto claude.ai o chatgpt.com en una pestaña donde hayas iniciado sesión.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "summaryCapped": {
+    "message": "Esta carpeta tiene $N$ chats. Solo se descargarán los primeros $MAX$; puedes volver a correrlo después para el resto.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "start": {
+    "message": "Empezar la descarga"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "saveZip": {
+    "message": "Guardar el .zip"
+  },
+  "needTab": {
+    "message": "Abre $SITE$ en una pestaña, con tu sesión iniciada, y recárgala. Luego vuelve a intentar.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "progress": {
+    "message": "Descargados $DONE$ de $TOTAL$…",
+    "placeholders": {
+      "done": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "finished": {
+    "message": "Listo: $N$ chats guardados en el .zip.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "cancelled": {
+    "message": "Cancelado. Se leyeron $N$ chats; puedes guardarlos.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "stoppedError": {
+    "message": "Se detuvo porque el sitio respondió con un error ($ERROR$). Se leyeron $N$ chats; puedes guardarlos. Espera un rato antes de volver a intentar.",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      },
+      "n": {
+        "content": "$2"
+      }
+    }
+  },
+  "roleUser": {
+    "message": "Tú"
+  },
+  "untitledChat": {
+    "message": "Chat sin título"
+  },
+  "exportSource": {
+    "message": "Exportado de $URL$ el $DATE$ con Entropía Bulk Download.",
+    "placeholders": {
+      "url": {
+        "content": "$1"
+      },
+      "date": {
+        "content": "$2"
+      }
+    }
+  },
+  "exportBranch": {
+    "message": "Rama $N$ de $TOTAL$ (una edición, un reintento o una continuación desde un mensaje anterior)",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "loadError": {
+    "message": "No pude comunicarme con Entropía. Revisa que esté instalada y activada, recárgala en chrome://extensions y pulsa Reintentar."
+  },
+  "retry": {
+    "message": "Reintentar"
+  }
 }
