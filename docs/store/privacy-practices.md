@@ -61,7 +61,7 @@ scripting: used only after the user picks Gemini, Copilot or Grok as the place t
 
 activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini. Entropía reads nothing else from it.
 
-Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Use Entropía on Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
+Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Enable Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
 ```
 
 ## What changed since 0.8.8

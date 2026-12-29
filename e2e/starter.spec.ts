@@ -40,7 +40,7 @@ test("deleting the example folders does not bring them back", async () => {
   for (const name of [/One inside another|Una adentro de otra/, /My first folder|Mi primera carpeta/]) {
     await folderRow(page, name).hover();
     await folderRow(page, name).locator(".chat-menu-wrap > button").click();
-    await page.getByRole("menuitem", { name: /^(Delete|Borrar)$/ }).click();
+    await page.getByRole("menuitem", { name: /^(Delete folder|Borrar carpeta)$/ }).click();
     await page.locator(".confirm .danger").click();
   }
   await expect(page.locator(".panel .empty")).toBeVisible();

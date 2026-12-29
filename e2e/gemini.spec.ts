@@ -95,7 +95,7 @@ test('works on Gemini: folders, title from the side list, drag from it and a com
   expect(await page.evaluate(() => document.getElementById('scroller')!.scrollTop)).toBeGreaterThan(0);
 });
 
-test('until Gemini is allowed, the other sites offer "Use Entropía on Gemini", which opens the permission page', async () => {
+test('until Gemini is allowed, the other sites offer "Enable Gemini", which opens the permission page', async () => {
   context = await launch();
   await serve(context, 'https://claude.ai', 'Claude', '<p>hi</p>');
   const page = await context.newPage();
@@ -104,7 +104,7 @@ test('until Gemini is allowed, the other sites offer "Use Entropía on Gemini", 
   await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
   const [enable] = await Promise.all([
     context.waitForEvent('page'),
-    page.getByRole('menuitem', { name: /Use Entropía on Gemini|Usar Entropía en Gemini/ }).click(),
+    page.getByRole('menuitem', { name: /Enable Gemini|Activar Gemini/ }).click(),
   ]);
   await expect(enable).toHaveURL(/gemini-enable\.html$/);
   await expect(enable.locator('#allow')).toBeVisible();
@@ -198,11 +198,10 @@ test('exporting a saved Gemini chat that is not open opens it and exports it onc
   await folderRow(page, 'Travel').click();
 
   await page.locator('.panel .chats li').first().locator('.chat-menu-wrap > button').click({ force: true });
-  const item = page.getByRole('menuitem', { name: /^(Export|Exportar)$/ });
+  const item = page.getByRole('menuitem', { name: 'Markdown' });
   await expect(item).toBeEnabled();
-  await item.click();
   const download = page.waitForEvent('download');
-  await page.locator('.panel .export-menu button', { hasText: /markdown|\.md/i }).first().click();
+  await item.click();
   const file = await (await download).path();
   expect(readFileSync(file!, 'utf8')).toContain('Plan a trip to Oaxaca');
   await expect(page).toHaveURL(new RegExp(`/app/${OTHER}$`));

@@ -50,6 +50,7 @@ import { bulkAllEntries, bulkEntries } from "@/lib/bulk-plan";
 import { companionInstalled } from "@/lib/companion-status";
 import { bulkDownloadPage } from "@/lib/companion-protocol";
 import { BulkDownload } from "./BulkDownload";
+import { LogoSpinner } from "./LogoSpinner";
 import { exportLabels } from "@/lib/export-labels";
 import { requestPrint } from "@/lib/print";
 import { type ChatLevel, type ChatSize, formatTokens } from "@/lib/long-chat";
@@ -64,7 +65,9 @@ import {
   stateFromPage,
 } from "@/lib/long-chat-live";
 import { loadLive, saveLive } from "@/lib/long-chat-store";
-import { onOpenPanel } from "@/lib/toolbar";
+import { type OpenChat, onOpenChat, onOpenPanel, onPanelStatus } from "@/lib/toolbar";
+import { shortDate } from "@/lib/short-date";
+import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
 import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
 import { pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
@@ -86,9 +89,10 @@ import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
+import { chatKey } from "@/lib/search/model";
 import { exportAllCopies, importAllCopies } from "@/lib/search/transfer";
 import { storeRequest } from "@/lib/search/client";
-import { keepCopyFromRead, saveCopy, useCopies, useCopyMode } from "./Copies";
+import { type CopyDates, keepCopyFromRead, saveCopy, useCopyCleanup, useCopyDates } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 import { FolderScope, SearchResults } from "./SearchPanel";
 import { type Scope, emptyScope } from "@/lib/search/panel";
@@ -114,8 +118,6 @@ type Editing =
   | { kind: "create"; parentId: Id | null }
   | { kind: "rename"; id: Id }
   | { kind: "delete"; id: Id }
-  /** Export menu open under a saved chat (item id). */
-  | { kind: "export"; id: Id }
   | null;
 
 type ExportState =
@@ -210,19 +212,14 @@ function ExportButtons({
   exporter,
   externalId,
   fallbackTitle,
-  savedUrl,
-  onDone,
 }: {
   exporter: Exporter;
   externalId: string;
   fallbackTitle?: string;
-  savedUrl?: string;
-  onDone?: () => void;
 }) {
   const busy =
     exporter.state.status === "busy" || exporter.state.status === "opening";
-  const go = (format: ExportFormat) =>
-    exporter.run(externalId, format, fallbackTitle, savedUrl).then(() => onDone?.());
+  const go = (format: ExportFormat) => exporter.run(externalId, format, fallbackTitle);
   return (
     <>
       <button
@@ -245,16 +242,6 @@ function ExportButtons({
       </button>
     </>
   );
-}
-
-/** Can this saved chat be exported from the page that is open? */
-function canExportHere(
-  chat: ChatItem,
-  adapter: PlatformAdapter,
-  _chatId?: string | null,
-): boolean {
-  // Chats that can only be read while open (Gemini) are opened first.
-  return chat.platform === adapter.id;
 }
 
 /** Text field that saves on Enter and cancels on Escape. */
@@ -682,6 +669,10 @@ interface TreeProps {
   features: Features;
   /** "Download folder": starts a bulk download of this folder. */
   onBulk: (folderId: Id) => void;
+  /** Key of the chat the bulk save is on right now, shown with a spinner in place of its mark. */
+  bulkCurrent: string | null;
+  /** Null while the copies are not known, or with search switched off. */
+  copyDates: CopyDates | null;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -711,8 +702,6 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 }
 
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
-  // When each chat's copy was taken (null: none), looked up when its menu opens.
-  const [copyDates, setCopyDates] = useState<Record<string, number | null>>({});
   const { data, editing, setEditing } = p;
   // The download action only exists while the Bulk Download companion is installed.
   const [hasCompanion, setHasCompanion] = useState(false);
@@ -741,6 +730,60 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   ]
     .filter(Boolean)
     .join(" ");
+
+  /** Entries of a saved chat's "⋯" menu. */
+  const chatEntries = (c: ChatItem): MenuEntry[] => {
+    const remove: MenuEntry[] = [
+      "separator",
+      {
+        label: t("removeFromFolder"),
+        icon: "folderRemove",
+        onSelect: () => update((d) => unassignChat(d, c.platform, c.externalId)),
+      },
+    ];
+    const site = platforms[c.platform]?.name ?? c.platform;
+    // A chat can only be read from its own site: offer the way there instead of dead entries.
+    if (c.platform !== p.adapter.id) {
+      return [
+        {
+          label: t("openOnSite", site),
+          icon: "go",
+          note: p.features.search && p.features.export ? t("openOnSiteNote") : undefined,
+          onSelect: () => void window.open(chatHref(c, p.adapter), "_blank", "noopener"),
+        },
+        ...remove,
+      ];
+    }
+    const entries: MenuEntry[] = [];
+    if (p.features.search) {
+      const savedAt = p.copyDates?.[chatKey(c.platform, c.externalId)];
+      // Only the open chat can be read on a site that reads it from the page.
+      const closed = !!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId;
+      entries.push(
+        { title: t("menuSearch") },
+        {
+          label: savedAt != null ? t("copyUpdateChat") : t("copySaveChat"),
+          icon: "saved",
+          detail: savedAt != null ? shortDate(savedAt) : undefined,
+          disabled: closed,
+          note: closed ? t("copyOpenFirst", site) : undefined,
+          onSelect: () => void saveCopy(p.adapter, c.externalId, c.title),
+        },
+      );
+    }
+    if (p.features.export) {
+      const { status } = p.exporter.state;
+      const run = (format: ExportFormat): MenuAction => ({
+        label: t(format === "pdf" ? "exportPdf" : "exportMarkdown"),
+        icon: "file",
+        disabled: status === "busy" || status === "opening",
+        onSelect: () => void p.exporter.run(c.externalId, format, c.title, c.url),
+      });
+      entries.push({ title: t("chatMenuExport") }, run("markdown"), run("pdf"));
+    }
+    // Nothing above it to be separated from when both features are off.
+    return entries.length ? [...entries, ...remove] : remove.slice(1);
+  };
 
   return (
     <li {...dnd.targetProps(folder.id)}>
@@ -774,9 +817,11 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           <span class="actions">
             <RowMenu
               onOpen={checkCompanion}
-              actions={[
+              entries={[
+                { title: t("menuFolders") },
                 {
                   label: t("newSubfolder"),
+                  icon: "folderAdd",
                   onSelect: () => {
                     if (!isOpen) p.toggle(folder.id);
                     setEditing({ kind: "create", parentId: folder.id });
@@ -784,13 +829,20 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                 },
                 {
                   label: t("rename"),
+                  icon: "rename",
                   onSelect: () => setEditing({ kind: "rename", id: folder.id }),
                 },
+                // Same section and icon as "Update this chat" in a chat's menu.
                 ...(hasCompanion && hasContent
-                  ? [{ label: t("downloadFolder"), onSelect: () => p.onBulk(folder.id) }]
+                  ? [
+                      { title: t("menuSearch") },
+                      { label: t("downloadFolder"), icon: "saved" as const, onSelect: () => p.onBulk(folder.id) },
+                    ]
                   : []),
+                "separator",
                 {
-                  label: t("delete"),
+                  label: t("deleteFolder"),
+                  icon: "trash",
                   danger: true,
                   onSelect: () => setEditing({ kind: "delete", id: folder.id }),
                 },
@@ -827,7 +879,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           <FolderList parentId={folder.id} {...p} />
           {(chats.length > 0 || preview) && (
             <ul class="chats">
-              {chats.map((c) => [
+              {chats.map((c) => (
                 <li
                   key={c.id}
                   class={
@@ -854,78 +906,18 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  <RowMenu
-                    onOpen={() => {
-                      if (!p.features.search) return;
-                      void storeRequest({ op: "savedAt", platform: c.platform, externalId: c.externalId })
-                        .then(({ savedAt }) => setCopyDates((m) => ({ ...m, [c.id]: savedAt })))
-                        .catch(() => {});
-                    }}
-                    actions={[
-                      ...(p.features.search
-                        ? [
-                            {
-                              label:
-                                copyDates[c.id] != null
-                                  ? t("copyUpdateChat", new Date(copyDates[c.id] as number).toLocaleDateString())
-                                  : t("copySaveChat"),
-                              // Only the open chat can be read on a site that reads it from the page.
-                              disabled:
-                                c.platform !== p.adapter.id ||
-                                (!!p.adapter.readsOpenChatOnly && p.chatId !== c.externalId),
-                              note: t("copyOpenFirst", platforms[c.platform]?.name ?? c.platform),
-                              onSelect: () => {
-                                void saveCopy(p.adapter, c.externalId, c.title, true).then(() =>
-                                  setCopyDates((m) => ({ ...m, [c.id]: Date.now() })),
-                                );
-                              },
-                            },
-                          ]
-                        : []),
-                      ...(p.features.export
-                        ? [
-                            {
-                              label: t("chatMenuExport"),
-                              disabled: !canExportHere(c, p.adapter, p.chatId),
-                              note: t(
-                                "exportOnOtherPlatform",
-                                platforms[c.platform]?.name ?? c.platform,
-                              ),
-                              onSelect: () =>
-                                setEditing(
-                                  editing?.kind === "export" &&
-                                    editing.id === c.id
-                                    ? null
-                                    : { kind: "export", id: c.id },
-                                ),
-                            },
-                          ]
-                        : []),
-                      {
-                        label: t("removeFromFolder"),
-                        onSelect: () =>
-                          update((d) =>
-                            unassignChat(d, c.platform, c.externalId),
-                          ),
-                      },
-                    ]}
-                  />
-                </li>,
-                p.features.export &&
-                  editing?.kind === "export" &&
-                  editing.id === c.id && (
-                    <li key={`${c.id}-export`} class="export-menu">
-                      <span>{t("exportLabel")}</span>
-                      <ExportButtons
-                        exporter={p.exporter}
-                        externalId={c.externalId}
-                        fallbackTitle={c.title}
-                        savedUrl={c.url}
-                        onDone={() => setEditing(null)}
-                      />
-                    </li>
-                  ),
-              ])}
+                  {p.bulkCurrent === chatKey(c.platform, c.externalId) ? (
+                    <span class="copy-mark" role="img" aria-label={t("bulkSlow")} title={t("bulkSlow")}>
+                      <LogoSpinner size={14} />
+                    </span>
+                  ) : p.copyDates?.[chatKey(c.platform, c.externalId)] != null && (
+                    <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
+                      <MenuGlyph icon="saved" />
+                    </span>
+                  )}
+                  <RowMenu entries={chatEntries(c)} />
+                </li>
+              ))}
               {preview && (
                 // Where a chat dragged from the site will land, before it is dropped.
                 <li class="drop-preview" aria-hidden="true">
@@ -943,25 +935,47 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
 /** One entry of a "⋯" menu. */
 interface MenuAction {
   label: string;
+  icon: MenuIcon;
   onSelect: () => void;
   disabled?: boolean;
-  /** Why it is disabled. */
+  /** Muted text at the end of the row. */
+  detail?: string;
+  /** Muted text under the row. */
   note?: string;
   danger?: boolean;
 }
+
+/** An action, the title of a section, or a line that sets apart what follows. */
+type MenuEntry = MenuAction | { title: string } | "separator";
 
 /**
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when the menu opens. */ onOpen?: () => void }) {
+function RowMenu({ entries, onOpen }: { entries: MenuEntry[]; /** Called when the menu opens. */ onOpen?: () => void }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
     bottom?: number;
   } | null>(null);
   const root = useRef<HTMLSpanElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
   const open = pos !== null;
+  // Below the button if it fits, else above it, else as low as the window allows.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    const button = root.current;
+    if (!open || !el || !button) return;
+    const height = el.offsetHeight;
+    const r = button.getBoundingClientRect();
+    const right = window.innerWidth - r.right;
+    if (r.bottom + 2 + height <= window.innerHeight) return;
+    setPos(
+      r.top - 2 - height >= 0
+        ? { right, bottom: window.innerHeight - r.top + 2 }
+        : { right, top: Math.max(4, window.innerHeight - height - 4) },
+    );
+  }, [open]);
   // Layout effect: the listeners are live as soon as the menu is on screen.
   useLayoutEffect(() => {
     if (!open) return;
@@ -990,13 +1004,7 @@ function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when t
     if (open) return setPos(null);
     onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
-    const right = window.innerWidth - r.right;
-    // Open upwards when there is no room below (e.g. the last row of the list).
-    setPos(
-      window.innerHeight - r.bottom < 110
-        ? { right, bottom: window.innerHeight - r.top + 2 }
-        : { right, top: r.bottom + 2 },
-    );
+    setPos({ right: window.innerWidth - r.right, top: r.bottom + 2 });
   };
   return (
     <span class="chat-menu-wrap" ref={root}>
@@ -1012,27 +1020,33 @@ function RowMenu({ actions, onOpen }: { actions: MenuAction[]; /** Called when t
         ⋯
       </button>
       {pos && (
-        <div class="chat-menu" role="menu" style={pos}>
-          {actions.map((a) => [
-            <button
-              key={a.label}
-              type="button"
-              role="menuitem"
-              class={a.danger ? "menu-item danger-item" : "menu-item"}
-              disabled={a.disabled}
-              onClick={() => {
-                setPos(null);
-                a.onSelect();
-              }}
-            >
-              {a.label}
-            </button>,
-            a.disabled && a.note && (
-              <p key={`${a.label}-note`} class="menu-note">
-                {a.note}
-              </p>
-            ),
-          ])}
+        <div class="chat-menu" role="menu" style={pos} ref={menu}>
+          {entries.map((e, i) => {
+            if (e === "separator") return <div key={i} class="menu-line" role="separator" />;
+            if ("title" in e) return <div key={i} class="menu-title">{e.title}</div>;
+            return [
+              <button
+                key={i}
+                type="button"
+                role="menuitem"
+                class={e.danger ? "menu-item danger-item" : "menu-item"}
+                disabled={e.disabled}
+                onClick={() => {
+                  setPos(null);
+                  e.onSelect();
+                }}
+              >
+                <MenuGlyph icon={e.icon} />
+                <span class="menu-label">{e.label}</span>
+                {e.detail && <small>{e.detail}</small>}
+              </button>,
+              e.note && (
+                <p key={`${i}-note`} class="menu-note">
+                  {e.note}
+                </p>
+              ),
+            ];
+          })}
         </div>
       )}
     </span>
@@ -1446,6 +1460,22 @@ function ExportStatus({
   return null;
 }
 
+/** Titled group of entries of the panel's "⋯" menu. */
+function MenuSection({ title, children }: { title: string; children: ComponentChildren }) {
+  return (
+    <div class="menu-section" role="group" aria-label={title}>
+      <div class="menu-title" aria-hidden="true">
+        {title}
+      </div>
+      {children}
+    </div>
+  );
+}
+
+function MenuGlyph({ icon }: { icon: MenuIcon }) {
+  return <span class="menu-glyph" dangerouslySetInnerHTML={{ __html: menuIconSvg(icon) }} />;
+}
+
 /**
  * Export / import the folders as a JSON file. Import only adds, never overwrites.
  * Export is hidden only when there is nothing to save (no folders and no chats);
@@ -1453,16 +1483,27 @@ function ExportStatus({
  */
 function BackupControls({
   hasContent,
+  chatCount,
+  copiesReady,
+  otherCount,
+  openChat,
   copies,
   onBulkAll,
 }: {
   hasContent: boolean;
+  /** Chats saved in folders: the total for the count of copies. */
+  chatCount: number;
+  /** How many of them have a copy, or null while it is not known. */
+  copiesReady: number | null;
+  /** Chats in folders that belong to other sites than this one. */
+  otherCount: number;
+  /** The chat on the page, or null when none is open. */
+  openChat: { filed: boolean; savedAt?: number; save: () => Promise<boolean> } | null;
   /** "Update all chats": starts a bulk save of every chat in the folders (null when there are none). */
   onBulkAll: (() => void) | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
-  const [mode, setMode] = useCopyMode();
   const [geminiOff, setGeminiOff] = useState(false);
   useEffect(() => {
     if (location.hostname === "gemini.google.com") return;
@@ -1522,6 +1563,14 @@ function BackupControls({
     }
   };
   const [menuOpen, setMenuOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
+  // A check mark beside the date for a moment after a successful save.
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), 3000);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
   // The bulk action only exists while the Bulk Download companion is installed; without it, a way to get it.
   const [hasCompanion, setHasCompanion] = useState(false);
   const getBulkUrl = bulkDownloadPage(browser.i18n.getUILanguage());
@@ -1529,6 +1578,14 @@ function BackupControls({
     if (menuOpen) void companionInstalled().then(setHasCompanion);
   }, [menuOpen]);
   const root = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
+  useLayoutEffect(() => {
+    const el = menu.current;
+    if (!menuOpen || !el) return;
+    el.classList.remove("up");
+    el.classList.toggle("up", el.getBoundingClientRect().bottom > window.innerHeight);
+  }, [menuOpen, copiesReady]);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {
     if (!menuOpen) return;
@@ -1559,84 +1616,116 @@ function BackupControls({
           ⋯
         </button>
         {menuOpen && (
-          <div class="more-menu" role="menu">
-            {hasContent && (
+          <div class="more-menu" role="menu" ref={menu}>
+            <MenuSection title={t("menuFolders")}>
+              {hasContent && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void exportJson();
+                  }}
+                >
+                  <MenuGlyph icon="export" />
+                  <span class="menu-label">{t("backupExport")}</span>
+                </button>
+              )}
               <button
                 type="button"
                 role="menuitem"
                 class="menu-item"
                 onClick={() => {
                   setMenuOpen(false);
-                  void exportJson();
+                  input.current?.click();
                 }}
               >
-                {t("backupExport")}
+                <MenuGlyph icon="import" />
+                <span class="menu-label">{t("backupImport")}</span>
               </button>
-            )}
-            <button
-              type="button"
-              role="menuitem"
-              class="menu-item"
-              onClick={() => {
-                setMenuOpen(false);
-                input.current?.click();
-              }}
-            >
-              {t("backupImport")}
-            </button>
-            {!hasCompanion && getBulkUrl && (
-              <button
-                type="button"
-                role="menuitem"
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  window.open(getBulkUrl, "_blank", "noopener");
-                }}
-              >
-                {t("getBulk")}
-              </button>
-            )}
-            {onBulkAll && hasCompanion && (
-              <button
-                type="button"
-                role="menuitem"
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  onBulkAll();
-                }}
-              >
-                {t("downloadAll")}
-              </button>
-            )}
+            </MenuSection>
             {copies && (
-              <button
-                type="button"
-                role="menuitemcheckbox"
-                aria-checked={mode === "on"}
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  setMode(mode === "on" ? "off" : "on");
-                }}
-              >
-                {mode === "on" ? "✓ " : ""}
-                {t("copyMenuSwitch")}
-              </button>
+              <MenuSection title={t("menuSearch")}>
+                {/* The menu stays open so the date of the new copy is seen. */}
+                {openChat && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    disabled={!openChat.filed || saving}
+                    onClick={() => {
+                      setSaving(true);
+                      void openChat
+                        .save()
+                        .then((ok) => {
+                          setJustSaved(ok);
+                          setMsg({ text: t(ok ? "copyUpdated" : "copyFailed"), error: !ok });
+                        })
+                        .finally(() => setSaving(false));
+                    }}
+                  >
+                    <MenuGlyph icon="saved" />
+                    <span class="menu-label">
+                      {t(openChat.savedAt != null ? "copyUpdateChat" : "copySaveOpenChat")}
+                    </span>
+                    {openChat.savedAt != null && (
+                      <small>{justSaved ? "✓ " : ""}{shortDate(openChat.savedAt)}</small>
+                    )}
+                  </button>
+                )}
+                {!hasCompanion && getBulkUrl && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      window.open(getBulkUrl, "_blank", "noopener");
+                    }}
+                  >
+                    <MenuGlyph icon="go" />
+                    <span class="menu-label">{t("getBulk")}</span>
+                  </button>
+                )}
+                {onBulkAll && hasCompanion && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onBulkAll();
+                    }}
+                  >
+                    <MenuGlyph icon="saved" />
+                    <span class="menu-label">{t("downloadAll")}</span>
+                  </button>
+                )}
+                {openChat && !openChat.filed && <p class="menu-note">{t("copyFileFirst")}</p>}
+                {otherCount > 0 && <p class="menu-note">{t("copiesOther", [String(otherCount)])}</p>}
+                {copiesReady !== null && chatCount > 0 && (
+                  <p class="menu-note">
+                    {t("copiesReady", [String(copiesReady), String(chatCount)])}
+                  </p>
+                )}
+              </MenuSection>
             )}
             {geminiOff && (
-              <button
-                type="button"
-                role="menuitem"
-                class="menu-item"
-                onClick={() => {
-                  setMenuOpen(false);
-                  void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
-                }}
-              >
-                {t("geminiMenu")}
-              </button>
+              <MenuSection title={t("menuSites")}>
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void browser.runtime.sendMessage({ type: GEMINI_OPEN_MESSAGE });
+                  }}
+                >
+                  <MenuGlyph icon="go" />
+                  <span class="menu-label">{t("enableGemini")}</span>
+                </button>
+              </MenuSection>
             )}
           </div>
         )}
@@ -1725,6 +1814,7 @@ export function App({
     });
   }, []);
   const [bulk, setBulk] = useState<{ id: Id } | "all" | null>(null);
+  const [bulkCurrent, setBulkCurrent] = useState<string | null>(null);
   // Pressing update again, with the last result still open, starts a new run: a new count makes the block start over.
   const [bulkRun, setBulkRun] = useState(0);
   const startBulk = (what: { id: Id } | "all") => {
@@ -1775,7 +1865,18 @@ export function App({
     lastChatId.current = chatId;
   }
   const data = useData();
-  useCopies(adapter, data, features.search);
+  useCopyCleanup(data, features.search);
+  const knownDates = useCopyDates(open && features.search);
+  const copyDates = features.search ? knownDates : null;
+  const bulkSaved = new Set(Object.entries(copyDates ?? {}).filter(([, d]) => d != null).map(([k]) => k));
+  const openSaved = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
+  const openChat: OpenChat | null =
+    data && chatId ? { platform: adapter.id, externalId: chatId, filed: !!openSaved } : null;
+  const openSavedAt = chatId ? copyDates?.[chatKey(adapter.id, chatId)] : undefined;
+  const saveOpenChat = async () => {
+    return !openSaved || (await saveCopy(adapter, openSaved.externalId, openSaved.title));
+  };
+  const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -1812,7 +1913,7 @@ export function App({
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
   // The run reads only the chats of the site the panel is on; the others are said apart.
-  const bulkAllWanted = !bulk || !data ? [] : bulk === "all" ? bulkAllEntries(data) : bulkEntries(data, bulk.id);
+  const bulkAllWanted = !bulk || !data ? [] : bulk === "all" ? bulkAllEntries(data, bulkSaved) : bulkEntries(data, bulk.id);
   const bulkMine = bulkAllWanted.filter((e) => e.platform === adapter.id);
   const bulkOthers = bulkAllWanted.filter((e) => e.platform !== adapter.id);
   // Dropping into a collapsed folder expands it to show the result.
@@ -1825,6 +1926,13 @@ export function App({
     } else if (target !== null && collapsed.has(target)) toggle(target);
   });
   useEffect(() => onOpenPanel(() => setOpen(true)), []);
+  // The toolbar menu asks, so it does not offer to open an open panel.
+  useEffect(() => onPanelStatus(() => open), [open]);
+  // It also saves the open chat for searching, with the panel open or closed.
+  useEffect(
+    () => onOpenChat(() => (features.search ? openChat : null), async () => void (await saveOpenChat())),
+    [features.search, data, chatId],
+  );
   const toggleButton = useRef<HTMLButtonElement>(null);
   const dragSource = useRef<Element | null>(null);
   useSiteChatDrag(dnd, toggleButton, () => setOpen(true), dragSource);
@@ -1905,6 +2013,10 @@ export function App({
             {features.backup && (
               <BackupControls
                 copies={features.search}
+                chatCount={savedChats.filter((c) => c.platform === adapter.id).length}
+                otherCount={savedChats.filter((c) => c.platform !== adapter.id).length}
+                copiesReady={copyDates && savedChats.filter((c) => c.platform === adapter.id && copyDates[chatKey(c.platform, c.externalId)] != null).length}
+                openChat={openChat && { ...openChat, savedAt: openSavedAt, save: saveOpenChat }}
                 onBulkAll={hasChats ? () => startBulk("all") : null}
                 hasContent={
                   !!data &&
@@ -1969,6 +2081,7 @@ export function App({
             <div class="bulk-notice-slot" ref={setBulkNotice} />
             {bulk && data && (bulk === "all" || data.folders[bulk.id]) && (
               <BulkDownload
+                onCurrent={(c) => setBulkCurrent(c ? chatKey(c.platform as ChatItem["platform"], c.id) : null)}
                 platform={adapter.id as "claude" | "chatgpt"}
                 headerSlot={bulkHeader}
                 noticeSlot={bulkNotice}
@@ -2030,6 +2143,8 @@ export function App({
                 adapter={adapter}
                 features={features}
                 onBulk={(id) => startBulk({ id })}
+                bulkCurrent={bulkCurrent}
+                copyDates={copyDates}
               />
             )}
             {!(helpOpen || detailShown) && startHint && hintApplies && !searching && (

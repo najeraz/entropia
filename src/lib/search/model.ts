@@ -55,3 +55,10 @@ export const HIGHLIGHT_START = '\u0001';
 export const HIGHLIGHT_END = '\u0002';
 
 export const chatKey = (platform: string, externalId: string) => `${platform}:${externalId}`;
+
+/** When the copy of a chat was taken. */
+export interface CopyDate {
+  platform: PlatformId;
+  externalId: string;
+  savedAt: number;
+}

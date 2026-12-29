@@ -37,3 +37,4 @@ $('continue').addEventListener('click', async () => {
   await browser.storage.local.set({ [ACCEPTED_KEY]: NOTICE_VERSION });
   showReady();
 });
+

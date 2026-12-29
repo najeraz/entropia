@@ -20,7 +20,6 @@ import {
 } from '@/lib/companion-protocol';
 import { registerStore, storeCall } from '@/lib/search/background';
 import { bulkVerdict } from '@/lib/bulk-save';
-import { copyModeItem, normalizeCopyMode } from '@/lib/search/copies';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
@@ -42,11 +41,7 @@ export default defineBackground(() => {
       return;
     }
     const chat = verdict.chat;
-    (async () => {
-      // Asking for the whole folder is the person's own click, so saved chats are turned on.
-      if (normalizeCopyMode(await copyModeItem.getValue()) === 'ask') await copyModeItem.setValue('on');
-      await storeCall({ op: 'save', chat });
-    })().then(
+    storeCall({ op: 'save', chat }).then(
       () => sendResponse({ ok: true }),
       (e: unknown) => sendResponse({ ok: false, error: String(e) }),
     );

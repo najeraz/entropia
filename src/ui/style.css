@@ -441,12 +441,6 @@ button.drop-hint.drop-target {
 
 /* Export */
 .export,
-.chats .export-menu {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .export {
   flex-wrap: wrap;
   margin-top: 6px;
@@ -464,12 +458,6 @@ button.drop-hint.drop-target {
   margin-top: 0;
 }
 
-.chats .export-menu {
-  padding: 2px 4px 6px 20px;
-  color: var(--muted);
-  font-size: 12px;
-}
-
 .small:disabled {
   opacity: 0.5;
   cursor: default;
@@ -484,6 +472,13 @@ button.drop-hint.drop-target {
 }
 
 /* Chat from another platform (folders are shared) */
+/* This chat has a copy: its text can be searched. */
+.copy-mark {
+  display: flex;
+  flex: none;
+  margin: 0 4px;
+}
+
 .badge {
   flex: none;
   margin: 0 4px;
@@ -539,35 +534,80 @@ button.drop-hint.drop-target {
   line-height: 1;
 }
 
+/* Lighter than the panel and with a deeper shadow, so they read as a layer above it. */
+.more-menu,
+.chat-menu {
+  box-sizing: border-box;
+  border: 1px solid #444;
+  border-radius: 8px;
+  background: #262626;
+  box-shadow: 0 10px 28px rgb(0 0 0 / 0.6);
+}
+
 .more-menu {
   position: absolute;
   top: 100%;
   right: 0;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  min-width: 190px;
+  width: 232px;
   margin-top: 4px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  padding: 0 6px 6px;
 }
 
-.more-menu .menu-item {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
+.more-menu.up {
+  top: auto;
+  bottom: 100%;
+  margin: 0 0 4px;
+}
+
+.menu-title {
+  padding: 12px 10px 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.more-menu .menu-item,
+.chat-menu .menu-item {
+  align-items: center;
+  gap: 10px;
+  min-height: 32px;
+  padding: 6px 10px;
   color: var(--fg);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
+  font-size: 13px;
 }
 
-.more-menu .menu-item:hover {
-  background: var(--hover);
+.more-menu .menu-item:hover:not(:disabled),
+.chat-menu .menu-item:hover:not(:disabled) {
+  background: #353535;
+}
+
+.more-menu .menu-item:focus-visible,
+.chat-menu .menu-item:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* Lined up with the labels, past the icon. */
+.more-menu .menu-note,
+.chat-menu .menu-note {
+  margin: 0;
+  padding: 0 10px 6px 36px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+/* Long translations wrap instead of being cut. */
+.menu-label {
+  flex: 1;
+  min-width: 0;
+}
+
+.menu-glyph {
+  display: flex;
+  flex: none;
+  color: var(--muted);
 }
 
 /* Temporary notice over the bottom of the panel; click to close it early. */
@@ -837,20 +877,12 @@ button.drop-hint.drop-target {
 .chat-menu {
   position: fixed;
   z-index: 3;
-  display: flex;
-  flex-direction: column;
-  width: max-content;
-  max-width: 220px;
-  padding: 4px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--bg);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  width: 232px;
+  padding: 6px;
 }
 
-.chat-menu .menu-item {
-  color: var(--fg);
-  white-space: nowrap;
+.chat-menu .menu-title {
+  padding-top: 8px;
 }
 
 .chat-menu .menu-item:disabled {
@@ -858,15 +890,14 @@ button.drop-hint.drop-target {
   cursor: default;
 }
 
-.chat-menu .menu-note {
-  margin: 0;
-  padding: 0 8px 4px;
-  font-size: 11px;
-  white-space: normal;
+.chat-menu .danger-item,
+.chat-menu .danger-item .menu-glyph {
+  color: var(--danger);
 }
 
-.chat-menu .danger-item {
-  color: var(--danger);
+.menu-line {
+  margin: 6px 4px;
+  border-top: 1px solid #444;
 }
 
 /* One-time question about keeping copies of saved chats, and the copy settings in help. */

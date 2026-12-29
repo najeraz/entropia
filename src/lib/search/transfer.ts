@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /** Moving every chat copy in or out of the database, for backups. */
-import { copyModeItem, normalizeCopyMode } from './copies';
 import { storeRequest } from './client';
 import type { StoredChat } from './model';
 
@@ -18,10 +17,7 @@ export async function exportAllCopies(): Promise<StoredChat[]> {
   return out;
 }
 
-/**
- * Adds copies from a backup (a newer copy already here wins). Restoring copies
- * is the person's own choice, so it also turns copies on if nobody answered yet.
- */
+/** Adds copies from a backup (a newer copy already here wins). */
 export async function importAllCopies(chats: StoredChat[]): Promise<{ added: number; updated: number; skipped: number }> {
   const total = { added: 0, updated: 0, skipped: 0 };
   for (let i = 0; i < chats.length; i += PAGE) {
@@ -30,6 +26,5 @@ export async function importAllCopies(chats: StoredChat[]): Promise<{ added: num
     total.updated += r.updated;
     total.skipped += r.skipped;
   }
-  if (chats.length && normalizeCopyMode(await copyModeItem.getValue()) === 'ask') await copyModeItem.setValue('on');
   return total;
 }

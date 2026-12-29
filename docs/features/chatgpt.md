@@ -27,8 +27,8 @@ per-platform filter can be added later without a migration.
    example a small **Claude** label when you are on chatgpt.com). Clicking one
    opens it in a new tab on its own site.
 4. To export a chat, use the **Export** buttons at the bottom or the **⋯** menu
-   of a saved chat of the current site. **Export** is disabled for chats of
-   the other site: open the chat there to export it.
+   of a saved chat of the current site. The menu of a chat of the other site
+   has **Open on …** instead: export it there.
 
 ## How it works
 
@@ -56,7 +56,7 @@ per-platform filter can be added later without a migration.
   workspaces the active workspace id (cookie `_account`) is sent as the
   `ChatGPT-Account-Id` header. The rest (Markdown download, print page for
   PDF) is shared with claude.ai.
-- **Strings:** `otherPlatformChat` and `exportOnOtherPlatform` are new;
+- **Strings:** `otherPlatformChat` is new;
   `exportError` now takes the site name as a second placeholder;
   `roleAssistant` was removed because the model name comes from the platform.
 

@@ -85,7 +85,7 @@ npm run store-assets  # store screenshots and promo tile (after build)
 Permissions: `storage`, `scripting` and access to `https://claude.ai/*` and
 `https://chatgpt.com/*`. Gemini, Copilot and Grok are optional: Chrome asks the
 first time you pick one as the place to continue a chat, and for Gemini when you
-choose "Use Entropía on Gemini". Exporting or migrating
+choose "Enable Gemini". Exporting or migrating
 a chat reads it from its own site with your open session; nothing is sent
 anywhere else.
 
