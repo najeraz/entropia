@@ -11,6 +11,7 @@
   "newFolder": {"message": "New folder"},
   "searchPlaceholder": {"message": "Search by title"},
   "newSubfolder": {"message": "New subfolder"},
+  "downloadFolder": {"message": "Download folder"},
   "rename": {"message": "Rename"},
   "delete": {"message": "Delete"},
   "save": {"message": "Save"},

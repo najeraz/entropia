@@ -46,6 +46,7 @@ import {
   fileName,
   toMarkdown,
 } from "@/lib/export";
+import { companionInstalled, downloadFolder } from "@/lib/companion-status";
 import { exportLabels } from "@/lib/export-labels";
 import { requestPrint } from "@/lib/print";
 import { type ChatLevel, type ChatSize, formatTokens } from "@/lib/long-chat";
@@ -708,6 +709,9 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   // When each chat's copy was taken (null: none), looked up when its menu opens.
   const [copyDates, setCopyDates] = useState<Record<string, number | null>>({});
   const { data, editing, setEditing } = p;
+  // The download action only exists while the Bulk Download companion is installed.
+  const [hasCompanion, setHasCompanion] = useState(false);
+  const checkCompanion = () => void companionInstalled().then(setHasCompanion);
   const isOpen = !p.collapsed.has(folder.id);
   const chats = itemsIn(data, folder.id).filter(
     (i): i is ChatItem => i.kind === "chat",
@@ -764,6 +768,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           </span>
           <span class="actions">
             <RowMenu
+              onOpen={checkCompanion}
               actions={[
                 {
                   label: t("newSubfolder"),
@@ -776,6 +781,9 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   label: t("rename"),
                   onSelect: () => setEditing({ kind: "rename", id: folder.id }),
                 },
+                ...(hasCompanion && hasContent
+                  ? [{ label: t("downloadFolder"), onSelect: () => void downloadFolder(folder.id) }]
+                  : []),
                 {
                   label: t("delete"),
                   danger: true,

@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { serve } from './helpers';
+import { folderRow, openPanel, serve } from './helpers';
 import { CLAUDE_ID, CLAUDE_ID_2 } from './sites';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -33,7 +33,7 @@ test.afterEach(async () => {
   await context?.close();
 });
 
-test('lists the folders from Entropía and downloads them as a zip', async () => {
+async function setup() {
   context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     channel: 'chromium',
     headless: true,
@@ -71,6 +71,19 @@ test('lists the folders from Entropía and downloads them as a zip', async () =>
   const site = await context.newPage();
   await site.goto('https://claude.ai/');
 
+  return { site };
+}
+
+async function readZip(download: import('@playwright/test').Download) {
+  const file = join(mkdtempSync(join(tmpdir(), 'bulk-')), 'out.zip');
+  await download.saveAs(file);
+  const names = execFileSync('unzip', ['-Z1', file]).toString().trim().split('\n').sort();
+  expect(names).toEqual(['Otro chat.md', 'Viaje a Oaxaca.md']);
+  expect(execFileSync('unzip', ['-p', file, 'Viaje a Oaxaca.md']).toString()).toContain('Answer of Viaje a Oaxaca');
+}
+
+test('lists the folders from Entropía and downloads them as a zip', async () => {
+  await setup();
   const page = await context.newPage();
   await page.goto(`chrome-extension://${BULK_ID}/bulk.html`);
   await expect(page.locator('#notice')).toBeVisible();
@@ -82,9 +95,23 @@ test('lists the folders from Entropía and downloads them as a zip', async () =>
   await expect(page.locator('#save')).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('#status')).toContainText('2');
   const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
-  const file = join(mkdtempSync(join(tmpdir(), 'bulk-')), 'out.zip');
-  await download.saveAs(file);
-  const names = execFileSync('unzip', ['-Z1', file]).toString().trim().split('\n').sort();
-  expect(names).toEqual(['Otro chat.md', 'Viaje a Oaxaca.md']);
-  expect(execFileSync('unzip', ['-p', file, 'Viaje a Oaxaca.md']).toString()).toContain('Answer of Viaje a Oaxaca');
+  await readZip(download);
+});
+
+test("Entropía's folder menu starts the download once the companion is there", async () => {
+  const { site } = await setup();
+  // The notice was accepted on an earlier run.
+  const bulkWorker = context.serviceWorkers().find((s) => s.url().includes(BULK_ID));
+  await bulkWorker?.evaluate(() => chrome.storage.local.set({ noticeAccepted: true }));
+  await openPanel(site);
+  await folderRow(site, 'Trabajo').hover();
+  await folderRow(site, 'Trabajo').locator('button.chat-action').click();
+  const [page] = await Promise.all([
+    context.waitForEvent('page', (p) => p.url().includes(BULK_ID)),
+    site.getByRole('menuitem', { name: 'Download folder' }).click(),
+  ]);
+  expect(page.url()).toContain('?folder=f1');
+  await expect(page.locator('#save')).toBeVisible({ timeout: 20_000 });
+  const [download] = await Promise.all([page.waitForEvent('download'), page.click('#save')]);
+  await readZip(download);
 });

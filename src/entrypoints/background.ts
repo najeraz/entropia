@@ -8,7 +8,15 @@ import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGem
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
-import { COMPANION_IDS, HELLO } from '@/lib/companion-protocol';
+import {
+  BULK_DOWNLOAD_ID,
+  COMPANION_DOWNLOAD_MESSAGE,
+  COMPANION_IDS,
+  COMPANION_STATUS_MESSAGE,
+  DOWNLOAD_FOLDER,
+  HELLO,
+  PING,
+} from '@/lib/companion-protocol';
 import { answerExternal } from '@/lib/companions';
 import { registerStore } from '@/lib/search/background';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
@@ -80,6 +88,21 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;
+    if (m?.type === COMPANION_STATUS_MESSAGE) {
+      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: PING }).then(
+        (r: unknown) => sendResponse((r as { ok?: boolean } | undefined)?.ok === true),
+        () => sendResponse(false),
+      );
+      return true;
+    }
+    const dl = msg as { type?: string; folderId?: unknown } | undefined;
+    if (dl?.type === COMPANION_DOWNLOAD_MESSAGE && typeof dl.folderId === 'string') {
+      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: DOWNLOAD_FOLDER, folderId: dl.folderId }).then(
+        () => sendResponse(true),
+        () => sendResponse(false),
+      );
+      return true;
+    }
     if (m?.type === GEMINI_STATUS_MESSAGE) {
       hasGemini().then(sendResponse, () => sendResponse(false));
       return true;

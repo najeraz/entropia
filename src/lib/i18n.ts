@@ -20,6 +20,7 @@ export type MessageKey =
   | 'newFolder'
   | 'searchPlaceholder'
   | 'newSubfolder'
+  | 'downloadFolder'
   | 'rename'
   | 'delete'
   | 'save'

@@ -11,6 +11,7 @@
   "newFolder": {"message": "Nueva carpeta"},
   "searchPlaceholder": {"message": "Buscar por título"},
   "newSubfolder": {"message": "Nueva subcarpeta"},
+  "downloadFolder": {"message": "Descargar carpeta"},
   "rename": {"message": "Renombrar"},
   "delete": {"message": "Borrar"},
   "save": {"message": "Guardar"},

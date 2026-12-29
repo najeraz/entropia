@@ -11,6 +11,7 @@
   "newFolder": {"message": "Nova pasta"},
   "searchPlaceholder": {"message": "Buscar por título"},
   "newSubfolder": {"message": "Nova subpasta"},
+  "downloadFolder": {"message": "Baixar pasta"},
   "rename": {"message": "Renomear"},
   "delete": {"message": "Excluir"},
   "save": {"message": "Salvar"},

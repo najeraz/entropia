@@ -17,9 +17,12 @@ page, so they are left out.
 
 ## How to use it
 
-1. Click the toolbar icon. The first time, read the notice about the sites'
-   terms and accept it.
-2. The folders come from Entropía by themselves. If it cannot be reached,
+1. In Entropía's panel, open a folder's ⋯ menu and choose **Download
+   folder**. It only appears while this companion is installed. (The toolbar
+   icon opens the same page without a folder chosen.) The first time, read the
+   notice about the sites' terms and accept it; from then on the click in
+   Entropía starts the download by itself.
+2. Without Entropía's menu: the folders come from Entropía by themselves. If it cannot be reached,
    reload Entropía in `chrome://extensions` and press **Retry**.
 3. Choose a folder and press **Start download**. Keep claude.ai or
    chatgpt.com open in a signed-in tab, reloaded after installing.
@@ -39,7 +42,9 @@ page, so they are left out.
   identifiers: no notes, links, saved copies or chat contents. At install,
   update and browser start Entropía sends `entropia:hello` so the companion
   learns Entropía's id (an unpacked copy has a different one); the store id
-  is the fallback.
+  is the fallback. `entropia:ping` lets Entropía know the companion is there
+  (it then shows **Download folder**) and `entropia:download-folder` opens the
+  page with that folder chosen; the companion obeys it only from Entropía.
 - **Flow:** the download page (`bulk.html`) gets the folders, plans the
   folder (`lib/plan.ts`) and asks, one chat at a time, the content script
   (`page.content.ts`) of an open claude.ai / chatgpt.com tab to read it with

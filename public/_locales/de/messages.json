@@ -11,6 +11,7 @@
   "newFolder": {"message": "Neuer Ordner"},
   "searchPlaceholder": {"message": "Nach Titel suchen"},
   "newSubfolder": {"message": "Neuer Unterordner"},
+  "downloadFolder": {"message": "Ordner herunterladen"},
   "rename": {"message": "Umbenennen"},
   "delete": {"message": "Löschen"},
   "save": {"message": "Speichern"},

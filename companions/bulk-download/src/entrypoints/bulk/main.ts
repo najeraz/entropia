@@ -15,6 +15,9 @@ const SITES = { claude: 'claude.ai', chatgpt: 'chatgpt.com' } as const;
 const ACCEPTED_KEY = 'noticeAccepted';
 
 let data: EntropiaData | null = null;
+/** Set when the page was opened from Entropía's "Download folder". */
+const wantedFolder = new URLSearchParams(location.search).get('folder');
+let accepted = false;
 let cancelled = false;
 let zip: { name: string; bytes: Uint8Array } | null = null;
 
@@ -61,6 +64,13 @@ async function loadFromEntropia() {
     }),
   );
   $('pick').hidden = false;
+  if (wantedFolder && options.some((o) => o.id === wantedFolder)) {
+    select.value = wantedFolder;
+    updateSummary();
+    // The person already clicked "Download folder" in Entropía, and accepted the notice earlier.
+    if (accepted) void start();
+    return;
+  }
   updateSummary();
 }
 
@@ -171,14 +181,15 @@ async function init() {
     $('tool').hidden = false;
     void loadFromEntropia();
   };
-  if (stored[ACCEPTED_KEY] === true) showTool();
+  accepted = stored[ACCEPTED_KEY] === true;
+  if (accepted) showTool();
   else $('notice').hidden = false;
   $<HTMLInputElement>('accept').addEventListener('change', (e) => {
     $<HTMLButtonElement>('continue').disabled = !(e.target as HTMLInputElement).checked;
   });
   $('continue').addEventListener('click', async () => {
     await browser.storage.local.set({ [ACCEPTED_KEY]: true });
-    showTool();
+    showTool(); // just accepted: choose and press start yourself
   });
   $('retry').addEventListener('click', () => void loadFromEntropia());
   $('folder').addEventListener('change', updateSummary);
