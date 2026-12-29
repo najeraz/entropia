@@ -16,3 +16,6 @@ button#continue:not(:disabled) { background: #d97757; color: #1f1f1f; border-col
 button#continue:not(:disabled):hover { background: #e38a6c; }
 button:disabled { opacity: .5; cursor: default; }
 [hidden] { display: none !important; }
+a { color: #d97757; text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+#ready p { color: #d4d4d4; }

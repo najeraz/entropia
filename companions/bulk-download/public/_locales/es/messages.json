@@ -9,7 +9,7 @@
     "message": "Compañera de Entropía: guarda dentro de Entropía los chats de una carpeta, o de todas tus carpetas."
   },
   "aboutBody": {
-    "message": "Aceptado. Bulk Download funciona desde Entropía: abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Actualizar chats», o el ⋯ de arriba del panel y «Actualizar todos los chats»."
+    "message": "Úsalo desde el panel de Entropía en claude.ai o chatgpt.com: el menú ⋯ de una carpeta › «Actualizar chats»."
   },
   "noticeTitle": {
     "message": "Lee esto antes del primer uso"
@@ -22,5 +22,14 @@
   },
   "noticeContinue": {
     "message": "Aceptar"
+  },
+  "readyTitle": {
+    "message": "Listo para usar"
+  },
+  "readyLink": {
+    "message": "Cómo funciona"
+  },
+  "readyUrl": {
+    "message": "https://entropia.javiernajera.com/es/bulk-download"
   }
 }

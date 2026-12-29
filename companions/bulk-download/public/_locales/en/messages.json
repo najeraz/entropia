@@ -9,7 +9,7 @@
     "message": "Companion of Entropía: save the chats of one folder, or of all your folders, inside Entropía."
   },
   "aboutBody": {
-    "message": "Accepted. Bulk Download works from Entropía: open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose “Update chats”, or the panel's top ⋯ menu and “Update all chats”."
+    "message": "Use it from Entropía's panel on claude.ai or chatgpt.com: a folder's ⋯ menu › “Update chats”."
   },
   "noticeTitle": {
     "message": "Read this before the first use"
@@ -22,5 +22,14 @@
   },
   "noticeContinue": {
     "message": "Accept"
+  },
+  "readyTitle": {
+    "message": "Ready to use"
+  },
+  "readyLink": {
+    "message": "How it works"
+  },
+  "readyUrl": {
+    "message": "https://entropia.javiernajera.com/bulk-download"
   }
 }
