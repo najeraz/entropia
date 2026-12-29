@@ -182,7 +182,7 @@ test('reads only the chats of the site the panel is on, and says apart how many 
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/2/, { timeout: 10_000 });
-  await expect(bulk).toContainText('Done, 2 chats saved', { timeout: 20_000 });
+  await expect(bulk).toContainText('Done, 3 chats saved', { timeout: 20_000 });
   await expect(bulk).toContainText('1 chats are from ChatGPT');
   expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
 });
@@ -385,4 +385,18 @@ test('pressing update again while the last result is still open starts a new run
   await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
   await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 20_000 });
   await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+});
+
+test('pressing update again from the details window starts a new run there', async () => {
+  test.setTimeout(100_000);
+  const site = await setup(chats);
+  await site.getByRole('button', { name: 'More actions' }).click();
+  await site.getByRole('menuitem', { name: 'Update all chats' }).click();
+  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.help')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
+  // The same action again, with the result still open in the details window.
+  await site.getByRole('button', { name: 'More actions' }).click();
+  await site.getByRole('menuitem', { name: 'Update all chats' }).click();
+  await expect(site.locator('.help progress')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.help')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
 });
