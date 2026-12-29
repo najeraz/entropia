@@ -57,6 +57,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     stepsTitle: 'How to use it',
     steps: [
       'Install Entropía and Entropía Bulk Download.',
+      'Reload your open Claude and ChatGPT tabs, so they find the new extension.',
       'Go to Claude or ChatGPT, signed in, and use Entropía from there. Each run reads only the chats of the site you are on; the chats of the other site are left out and Entropía tells you, so run it again from that site.',
       'In Entropía’s panel, open a folder’s ⋯ menu and choose Update chats. The first time, read and accept the notice that opens.',
       'Watch the progress next to the panel’s name, or cancel whenever you want. What was saved before a cancel stays saved.',
@@ -111,6 +112,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     stepsTitle: 'Cómo se usa',
     steps: [
       'Instala Entropía y Entropía Bulk Download.',
+      'Recarga tus pestañas abiertas de Claude y ChatGPT, para que encuentren la extensión nueva.',
       'Entra a Claude o ChatGPT, con tu sesión iniciada, y usa Entropía desde ahí. Cada corrida lee solo los chats del sitio donde estás; los del otro sitio se quedan fuera y Entropía te lo avisa, así que vuelve a correrlo desde ese sitio.',
       'En el panel de Entropía, abre el menú ⋯ de una carpeta y elige Actualizar chats. La primera vez, lee y acepta el aviso que se abre.',
       'Mira el avance junto al nombre del panel, o cancela cuando quieras. Lo que se guardó antes de cancelar se queda guardado.',
