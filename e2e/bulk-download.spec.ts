@@ -122,9 +122,11 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
   await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/3/);
   await site.locator('.panel-header .bulk-pill').click();
-  await expect(site.locator('.bulk')).toContainText('Slow on purpose');
-  await site.locator('.panel-header .bulk-pill').click();
-  await expect(site.locator('.bulk')).toHaveCount(0);
+  await expect(site.locator('.help')).toContainText('Slow on purpose');
+  // It takes the panel's place like the help does, and the same button goes back.
+  await expect(site.locator('.panel .search, .panel input[type="search"]')).toHaveCount(0);
+  await site.locator('.help').getByRole('button', { name: /Back to folders/ }).click();
+  await expect(site.locator('.help')).toHaveCount(0);
   await expect(bulk).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
@@ -158,6 +160,15 @@ test('stops on an error from the site, says how many were not read, and keeps th
   await expect(site.locator('.bulk-left li')).toHaveCount(2);
   await expect(site.locator('.bulk-left')).toContainText('The site answered with an error');
   expect(await stored()).toEqual(['Viaje a Oaxaca']);
+});
+
+test('with the detail open when it ends, the result shows there and no separate notice appears', async () => {
+  const site = await setup(chats, { failOn: U(2) });
+  await pressSaveFolder(site);
+  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.help')).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
+  await expect(site.locator('.help')).toContainText('The site answered with an error (HTTP 429)');
+  await expect(site.locator('.bulk')).toHaveCount(0);
 });
 
 test('the action is not offered without the companion', async () => {

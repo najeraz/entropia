@@ -9,6 +9,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-protocol';
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
+import { HelpFrame } from './Help';
 
 /** How much pink (percent) each dot has: cyan to pink and back around the ring, with nothing but mixes of the two. */
 const PINK = [0, 30, 65, 100, 100, 65, 30];
@@ -61,6 +62,9 @@ export function BulkDownload({
   onCurrent,
   headerSlot,
   noticeSlot,
+  detailSlot,
+  detail,
+  onDetail,
 }: {
   name: string;
   entries: BulkEntry[];
@@ -69,6 +73,11 @@ export function BulkDownload({
   headerSlot: HTMLElement | null;
   /** Where the notices and the result go: a row of their own that pushes the content down. */
   noticeSlot: HTMLElement | null;
+  /** Where the detail goes: the place the help window takes, instead of the panel's content. */
+  detailSlot: HTMLElement | null;
+  /** Whether the detail is open, kept by the panel so it can step aside, as it does for the help. */
+  detail: boolean;
+  onDetail: (open: boolean) => void;
   /** Tells which chat is being saved right now (null when none), to show it in the list. */
   onCurrent?: (chat: { platform: string; id: string } | null) => void;
 }) {
@@ -154,14 +163,6 @@ export function BulkDownload({
       </>
     );
 
-  const [detail, setDetail] = useState(false);
-  useEffect(() => {
-    if (!detail) return;
-    const key = (e: KeyboardEvent) => e.key === 'Escape' && setDetail(false);
-    document.addEventListener('keydown', key);
-    return () => document.removeEventListener('keydown', key);
-  }, [detail]);
-
   // The spinner is a button like the panel's "?": it opens or closes the detail.
   const indicator =
     running && status ? (
@@ -170,7 +171,7 @@ export function BulkDownload({
         class="bulk-pill"
         aria-expanded={detail}
         aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
-        onClick={() => setDetail(!detail)}
+        onClick={() => onDetail(!detail)}
       >
         <EntropySpinner />
         {status.total > 0 && (
@@ -195,13 +196,8 @@ export function BulkDownload({
   // The window of details: while it runs and, if it is still open, when it ends.
   const detailCard =
     status && detail && status.state !== 'idle' ? (
-      <div class="bulk" role="region" aria-label={t('bulkTitle', name)}>
-        <div class="bulk-head">
-          <strong>{t('bulkTitle', name)}</strong>
-          <button type="button" class="icon" aria-label={t('closePanel')} onClick={running ? () => setDetail(false) : close}>
-            ×
-          </button>
-        </div>
+      <HelpFrame label={t('bulkTitle', name)} onBack={running ? () => onDetail(false) : close}>
+        <h2>{t('bulkTitle', name)}</h2>
         {running ? (
           <>
             <progress max={Math.max(status.total, 1)} value={status.done} />
@@ -216,9 +212,7 @@ export function BulkDownload({
         )}
         {status.left.length > 0 && (
           <>
-            <p class="hint">
-              <strong>{t('bulkLeftTitle')}</strong>
-            </p>
+            <h2>{t('bulkLeftTitle')}</h2>
             <ul class="bulk-left">
               {status.left.map((l, i) => (
                 <li key={i}>
@@ -229,12 +223,10 @@ export function BulkDownload({
             </ul>
           </>
         )}
-      </div>
+      </HelpFrame>
     ) : null;
 
-  const notice = detail && status && status.state !== 'idle'
-    ? detailCard
-    : running || (!body && !missing)
+  const notice = (detail && status && status.state !== 'idle') || running || (!body && !missing)
       ? null
       : (
         <div class="bulk" role="region" aria-label={t('downloadFolder')}>
@@ -246,7 +238,7 @@ export function BulkDownload({
           </div>
           {body}
           {status && status.state !== 'running' && status.state !== 'idle' && status.left.length > 0 && (
-            <button type="button" class="small" onClick={() => setDetail(true)}>
+            <button type="button" class="small" onClick={() => onDetail(true)}>
               {t('bulkDetails')}
             </button>
           )}
@@ -257,6 +249,7 @@ export function BulkDownload({
     <>
       {headerSlot && indicator && createPortal(indicator, headerSlot)}
       {noticeSlot && notice && createPortal(notice, noticeSlot)}
+      {detailSlot && detailCard && createPortal(detailCard, detailSlot)}
     </>
   );
 }

@@ -1691,6 +1691,9 @@ export function App({
   const [bulk, setBulk] = useState<{ id: Id } | null>(null);
   const [bulkHeader, setBulkHeader] = useState<HTMLElement | null>(null);
   const [bulkNotice, setBulkNotice] = useState<HTMLElement | null>(null);
+  const [bulkDetailSlot, setBulkDetailSlot] = useState<HTMLElement | null>(null);
+  const [bulkDetail, setBulkDetail] = useState(false);
+  const detailShown = bulkDetail && !!bulk;
   const [expanded, setExpandedState] = useState(false);
   useEffect(() => {
     panelExpandedItem.getValue().then(setExpandedState);
@@ -1871,6 +1874,7 @@ export function App({
               title={t("helpButton")}
               onClick={() => {
                 setEditing(null);
+                setBulkDetail(false);
                 setHelpOpen((h) => !h);
               }}
             >
@@ -1914,18 +1918,28 @@ export function App({
                 data={data}
               />
             )}
+            <div class="bulk-detail-slot" ref={setBulkDetailSlot} />
             <div class="bulk-notice-slot" ref={setBulkNotice} />
-            {!helpOpen && bulk && data?.folders[bulk.id] && (
+            {bulk && data?.folders[bulk.id] && (
               <BulkDownload
                 headerSlot={bulkHeader}
                 noticeSlot={bulkNotice}
+                detailSlot={bulkDetailSlot}
+                detail={bulkDetail}
+                onDetail={(open) => {
+                  setBulkDetail(open);
+                  if (open) setHelpOpen(false);
+                }}
                 key={bulk.id}
                 name={data.folders[bulk.id]!.name}
                 entries={bulkEntries(data, bulk.id)}
-                onClose={() => setBulk(null)}
+                onClose={() => {
+                  setBulk(null);
+                  setBulkDetail(false);
+                }}
               />
             )}
-            {!helpOpen && features.search && (hasChats || searching) && (
+            {!(helpOpen || detailShown) && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
                 onChange={setQuery}
@@ -1936,7 +1950,7 @@ export function App({
                 }
               />
             )}
-            {!helpOpen && data && searching && (
+            {!(helpOpen || detailShown) && data && searching && (
               <SearchResults
                 data={data}
                 query={query}
@@ -1946,13 +1960,13 @@ export function App({
                 adapter={adapter}
               />
             )}
-            {!helpOpen &&
+            {!(helpOpen || detailShown) &&
               !searching &&
               isEmpty &&
               editing?.kind !== "create" && (
                 <p class="empty">{t("emptyFolders")}</p>
               )}
-            {!helpOpen && data && !searching && (
+            {!(helpOpen || detailShown) && data && !searching && (
               <FolderList
                 parentId={null}
                 data={data}
@@ -1968,7 +1982,7 @@ export function App({
                 onBulk={(id) => setBulk({ id })}
               />
             )}
-            {!helpOpen && startHint && hintApplies && !searching && (
+            {!(helpOpen || detailShown) && startHint && hintApplies && !searching && (
               <p
                 class={
                   dnd.dragging?.kind === "chat"
@@ -1979,7 +1993,7 @@ export function App({
                 {t("startHint")}
               </p>
             )}
-            {!helpOpen && showRootZone && !searching && (
+            {!(helpOpen || detailShown) && showRootZone && !searching && (
               <div
                 class={
                   dnd.over === null ? "root-drop drop-target" : "root-drop"
@@ -1989,7 +2003,7 @@ export function App({
               </div>
             )}
           </div>
-          {!helpOpen && (
+          {!(helpOpen || detailShown) && (
             <footer class="panel-footer">
               {data && (
                 <CurrentChat
