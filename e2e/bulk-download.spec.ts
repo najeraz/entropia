@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * "Save folder" with Entropía and the Bulk Download companion loaded together,
+ * "Update chats" with Entropía and the Bulk Download companion loaded together,
  * on a local copy of claude.ai: the notice, the progress, the chats kept in
  * Entropía's store, and what happens when a site is not open or answers with
  * an error.
@@ -90,7 +90,7 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
 async function pressSaveFolder(site: Page, folder = 'Trabajo') {
   await folderRow(site, folder).hover();
   await folderRow(site, folder).locator('button.chat-action').click();
-  await site.getByRole('menuitem', { name: 'Save folder' }).click();
+  await site.getByRole('menuitem', { name: 'Update chats' }).click();
 }
 
 /** The titles of the chats kept in Entropía's store, sorted. */
@@ -118,7 +118,7 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(bulk.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await bulk.getByRole('checkbox').check();
   await bulk.getByRole('button', { name: 'Continue' }).click();
-  await expect(bulk).toContainText('Done: 3 of 3 chats saved in Entropía', { timeout: 30_000 });
+  await expect(bulk).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
 });
@@ -143,7 +143,7 @@ test('stops on an error from the site, says how many were not read, and keeps th
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
-  await expect(bulk).toContainText('1 of 3 chats were saved and 2 were not');
+  await expect(bulk).toContainText('1 of 3 chats were updated and 2 were not');
   expect(await stored()).toEqual(['Viaje a Oaxaca']);
 });
 
@@ -152,5 +152,5 @@ test('the action is not offered without the companion', async () => {
   await folderRow(site, 'Trabajo').hover();
   await folderRow(site, 'Trabajo').locator('button.chat-action').click();
   await expect(site.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
-  await expect(site.getByRole('menuitem', { name: 'Save folder' })).toHaveCount(0);
+  await expect(site.getByRole('menuitem', { name: 'Update chats' })).toHaveCount(0);
 });

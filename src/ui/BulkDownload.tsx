@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * "Save folder": the notice, progress and cancel of a bulk save. The Bulk
+ * "Update chats": the notice, progress and cancel of a bulk save. The Bulk
  * Download companion reads the chats and hands them to Entropía, which keeps
  * them in its store; this block only shows what happens, inside the panel.
  */

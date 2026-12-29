@@ -6,7 +6,7 @@
 
 ## What it does
 
-A second, separate extension that saves, in one go, all the chats of one
+A second, separate extension that saves or updates, in one go, all the chats of one
 Entropía folder (and its subfolders) inside Entropía, in the store that makes
 saved chats searchable (see [chat-search.md](chat-search.md)). They end up
 exactly like chats saved one by one, with the same icon. There is no zip and
@@ -21,8 +21,8 @@ page, so they are left out.
 
 ## How to use it
 
-1. In Entropía's panel, open a folder's ⋯ menu and choose **Save
-   folder**. It only appears while this companion is installed.
+1. In Entropía's panel, open a folder's ⋯ menu and choose **Update
+   chats**. It only appears while this companion is installed.
 2. Right after the install the companion opens a page with the notice about the
    sites' terms, to be read and accepted before any download (the toolbar icon
    opens it again). Once accepted, the click in Entropía starts the save at
@@ -76,7 +76,7 @@ page, so they are left out.
   chats, at most 50 chats per run, a cancel button, and it stops at the first
   error (a rate limit included). There is no randomised timing or anything
   meant to avoid detection, and there must not be.
-- A chat saved again replaces its earlier copy.
+- The action saves the chats not saved yet and brings the ones already saved up to date: a chat saved again replaces its earlier copy.
 - Only one save runs at a time; the progress lives in the companion's
   worker, so it is lost if Chrome stops the worker.
 
