@@ -22,13 +22,14 @@ import {
 import { storeRequest } from "@/lib/search/client";
 import { chatKey } from "@/lib/search/model";
 
-/** The person clicked "Save" or "Update": reads the chat from its platform and stores its copy. Failures are silent. */
-export async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string) {
+/** The person clicked "Save" or "Update": reads the chat from its platform and stores its copy. Says whether it worked. */
+export async function saveCopy(adapter: PlatformAdapter, externalId: string, title: string): Promise<boolean> {
   try {
     const conv = await adapter.fetchConversation(externalId);
     await storeRequest({ op: "save", chat: toStoredChat(conv, adapter.id, externalId, title, Date.now()) });
+    return true;
   } catch {
-    /* nothing to do */
+    return false;
   }
 }
 

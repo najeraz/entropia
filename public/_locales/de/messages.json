@@ -154,6 +154,7 @@
   "longChatFromCopy": {"message": "Aus der am $DATE$ gespeicherten Kopie; möglicherweise veraltet. Klicken, um neu zu lesen.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Für die Suche speichern"},
   "copyUpdateChat": {"message": "Chat aktualisieren"},
+  "copyFailed": {"message": "Der Chat konnte nicht gelesen werden. Bitte erneut versuchen."},
   "copyOpenFirst": {"message": "Öffne den Chat auf $SITE$, um ihn für die Suche zu speichern.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},

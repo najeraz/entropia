@@ -1468,7 +1468,7 @@ function BackupControls({
   /** How many of them have a copy, or null while it is not known. */
   copiesReady: number | null;
   /** The chat on the page, or null when none is open. */
-  openChat: { filed: boolean; savedAt?: number; save: () => Promise<void> } | null;
+  openChat: { filed: boolean; savedAt?: number; save: () => Promise<boolean> } | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
@@ -1611,7 +1611,10 @@ function BackupControls({
                     disabled={!openChat.filed || saving}
                     onClick={() => {
                       setSaving(true);
-                      void openChat.save().finally(() => setSaving(false));
+                      void openChat
+                        .save()
+                        .then((ok) => ok || setMsg({ text: t("copyFailed"), error: true }))
+                        .finally(() => setSaving(false));
                     }}
                   >
                     <MenuGlyph icon="saved" />
@@ -1778,7 +1781,7 @@ export function App({
     data && chatId ? { platform: adapter.id, externalId: chatId, filed: !!openSaved } : null;
   const openSavedAt = chatId ? copyDates?.[chatKey(adapter.id, chatId)] : undefined;
   const saveOpenChat = async () => {
-    if (openSaved) await saveCopy(adapter, openSaved.externalId, openSaved.title);
+    return !openSaved || (await saveCopy(adapter, openSaved.externalId, openSaved.title));
   };
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
   const exporter = useExporter(adapter);
@@ -1830,7 +1833,7 @@ export function App({
   useEffect(() => onPanelStatus(() => open), [open]);
   // It also saves the open chat for searching, with the panel open or closed.
   useEffect(
-    () => onOpenChat(() => (features.search ? openChat : null), saveOpenChat),
+    () => onOpenChat(() => (features.search ? openChat : null), async () => void (await saveOpenChat())),
     [features.search, data, chatId],
   );
   const toggleButton = useRef<HTMLButtonElement>(null);

@@ -154,6 +154,7 @@
   "longChatFromCopy": {"message": "De la copia guardada el $DATE$; puede estar desactualizado. Haz clic para leerlo de nuevo.", "placeholders": {"date": {"content": "$1"}}},
   "copySaveChat": {"message": "Guardar para buscar"},
   "copyUpdateChat": {"message": "Actualizar este chat"},
+  "copyFailed": {"message": "No se pudo leer el chat. Intenta de nuevo."},
   "copyOpenFirst": {"message": "Abre el chat en $SITE$ para guardarlo para buscar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ayuda"},
   "expandPanel": {"message": "Expandir"},

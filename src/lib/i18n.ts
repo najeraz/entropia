@@ -149,6 +149,7 @@ export type MessageKey =
   | 'copyStats'
   | 'copySaveChat'
   | 'copyUpdateChat'
+  | 'copyFailed'
   | 'copyOpenFirst'
   | 'copyDelete'
   | 'copyDeleteConfirm'
