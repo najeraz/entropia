@@ -17,8 +17,9 @@ export default defineConfig({
       default_title: '__MSG_extShortName__',
       default_icon: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },
     },
-    // `storage` only remembers that the person accepted the notice.
-    permissions: ['storage'],
+    // `storage` remembers that the person accepted the notice; `scripting` puts the
+    // reader into a claude.ai / chatgpt.com tab that was open before the install.
+    permissions: ['storage', 'scripting'],
     host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
   },
 });

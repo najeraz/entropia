@@ -45,7 +45,8 @@ page, so they are left out.
   (`page.content.ts`) of an open claude.ai / chatgpt.com tab to read it with
   the existing platform adapters; `lib/run.ts` paces the loop and
   `lib/zip.ts` builds the archive.
-- **Permissions:** `storage` (remembers the accepted notice) and host access
+- **Permissions:** `storage` (remembers the accepted notice), `scripting` (puts the reader into a
+  claude.ai / chatgpt.com tab that was open before the install) and host access
   to claude.ai and chatgpt.com. No server, no telemetry.
 
 ## Rules and edge cases

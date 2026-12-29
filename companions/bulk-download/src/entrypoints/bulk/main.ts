@@ -86,11 +86,18 @@ async function readChat(entry: PlanEntry): Promise<Conversation> {
   const platform = entry.chat.platform;
   const tabId = await tabFor(platform);
   const req: FetchChatRequest = { type: FETCH_CHAT, platform, id: entry.chat.externalId };
+  const ask = () => browser.tabs.sendMessage(tabId, req) as Promise<FetchChatResponse | undefined>;
   let res: FetchChatResponse | undefined;
   try {
-    res = (await browser.tabs.sendMessage(tabId, req)) as FetchChatResponse | undefined;
+    res = await ask();
   } catch {
-    throw new Error(`no-tab:${platform}`);
+    // A tab opened before the extension was loaded has no reader yet: put it there.
+    try {
+      await browser.scripting.executeScript({ target: { tabId }, files: ['/content-scripts/page.js'] });
+      res = await ask();
+    } catch (e) {
+      throw new Error(`no-reader:${e instanceof Error ? e.message : String(e)}`);
+    }
   }
   if (!res || !res.ok) throw new Error(res && !res.ok ? res.error : 'no answer');
   return res.conversation;
