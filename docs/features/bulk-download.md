@@ -19,8 +19,8 @@ page, so they are left out.
 
 1. Click the toolbar icon. The first time, read the notice about the sites'
    terms and accept it.
-2. Choose the backup file exported from Entropía (panel footer, **Export
-   folders (JSON)**). It is read locally.
+2. The folders come from Entropía by themselves. If it cannot be reached,
+   reload Entropía in `chrome://extensions` and press **Retry**.
 3. Choose a folder and press **Start download**. Keep claude.ai or
    chatgpt.com open in a signed-in tab, reloaded after installing.
 4. When it ends (or is cancelled, or stops on an error), press **Save the
@@ -33,7 +33,14 @@ page, so they are left out.
   (output in `.output/bulk-download/`). It imports the shared code from
   `src/lib` (backup parsing, chat readers, Markdown export), so a fix there
   reaches both extensions.
-- **Flow:** the download page (`bulk.html`) parses the backup, plans the
+- **Folders from Entropía:** the companion has a fixed extension id (the
+  `key` in its manifest). Entropía answers `entropia:get-folders` only from
+  that id (`src/lib/companions.ts`) and only with folders and chat
+  identifiers: no notes, links, saved copies or chat contents. At install,
+  update and browser start Entropía sends `entropia:hello` so the companion
+  learns Entropía's id (an unpacked copy has a different one); the store id
+  is the fallback.
+- **Flow:** the download page (`bulk.html`) gets the folders, plans the
   folder (`lib/plan.ts`) and asks, one chat at a time, the content script
   (`page.content.ts`) of an open claude.ai / chatgpt.com tab to read it with
   the existing platform adapters; `lib/run.ts` paces the loop and
@@ -53,15 +60,14 @@ page, so they are left out.
 
 ## Tests
 
-`tests/bulk-download.test.ts` (planning, pacing and stopping, zip format).
-By hand: load `.output/bulk-download/chrome-mv3` unpacked, with a real
-backup and a signed-in tab.
+`tests/bulk-download.test.ts` (planning, pacing and stopping, zip format,
+what Entropía answers) and `e2e/bulk-download.spec.ts` (both extensions loaded,
+two chats read through a local copy of claude.ai, zip checked). By hand: load
+both builds unpacked and try it on a signed-in tab.
 
 ## Known limitations and next steps
 
 - Markdown only; PDF and other formats are not planned.
-- The folder list comes from a backup file because the companion cannot read
-  Entropía's storage. Talking to Entropía directly would need a protocol
-  between extensions. That is only an idea: Entropía would offer its folders
-  and the companion would report progress back, with every message validated
-  and no new permission for Entropía. It is not built and not decided.
+- The messages above are the minimum needed and are expected to change.
+  Anything bigger (Entropía coordinating several companions, progress
+  reports back) is only an idea and is not built or decided.
