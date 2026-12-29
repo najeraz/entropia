@@ -164,13 +164,19 @@ test('the ⋯ menu of the panel saves the open chat once it is in a folder, then
   const { page, id } = await setup();
   const more = page.getByRole('button', { name: /More actions|Más acciones/ });
   const save = page.getByRole('menuitem', { name: /Save this chat|Guardar este chat/ });
-  await more.click();
+  // A click right after the menu closed can land on a menu that is still closing: press again until it shows.
+  const openMenu = () =>
+    expect(async () => {
+      if (!(await page.locator('.more-menu').isVisible())) await more.click();
+      await expect(save).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 15_000 });
+  await openMenu();
   await expect(save).toBeDisabled();
   await expect(page.locator('.more-menu .menu-note')).toHaveText(/folder first|ponlo en una carpeta/);
   await page.keyboard.press('Escape');
 
   await saveInFolder(page);
-  await more.click();
+  await openMenu();
   await save.click();
   // The menu stays open and shows the date of the new copy.
   await expect(page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).locator('small')).toHaveText(/\d/);
