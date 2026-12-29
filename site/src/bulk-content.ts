@@ -57,7 +57,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     stepsTitle: 'How to use it',
     steps: [
       'Install Entropía and Entropía Bulk Download.',
-      'Keep claude.ai and/or chatgpt.com open in a tab where you are signed in. Chats of a site that is not open are left out.',
+      'Go to Claude or ChatGPT, signed in, and use Entropía from there. Each run reads only the chats of the site you are on; the chats of the other site are left out and Entropía tells you, so run it again from that site.',
       'In Entropía’s panel, open a folder’s ⋯ menu and choose Update chats. The first time, read and accept the notice that opens.',
       'Watch the progress next to the panel’s name, or cancel whenever you want. What was saved before a cancel stays saved.',
     ],
@@ -71,7 +71,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     ],
     privacyTitle: 'Everything stays in your browser',
     privacy: [
-      'It has no servers, no accounts and no tracking. It reads the chats from your open tabs and hands each one to Entropía.',
+      'It has no servers, no accounts and no tracking. It reads the chats through the site tab you are on and hands each one to Entropía.',
       'Its permissions are storage (to remember the accepted notice), scripting, and access to claude.ai and chatgpt.com.',
       'Open source (GPL-3.0), in the same repository as Entropía.',
     ],
@@ -107,7 +107,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     stepsTitle: 'Cómo se usa',
     steps: [
       'Instala Entropía y Entropía Bulk Download.',
-      'Mantén claude.ai y/o chatgpt.com abiertos en una pestaña con tu sesión iniciada. Los chats de un sitio que no esté abierto se quedan fuera.',
+      'Entra a Claude o ChatGPT, con tu sesión iniciada, y usa Entropía desde ahí. Cada corrida lee solo los chats del sitio donde estás; los del otro sitio se quedan fuera y Entropía te lo avisa, así que vuelve a correrlo desde ese sitio.',
       'En el panel de Entropía, abre el menú ⋯ de una carpeta y elige Actualizar chats. La primera vez, lee y acepta el aviso que se abre.',
       'Mira el avance junto al nombre del panel, o cancela cuando quieras. Lo que se guardó antes de cancelar se queda guardado.',
     ],
@@ -121,7 +121,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     ],
     privacyTitle: 'Todo se queda en tu navegador',
     privacy: [
-      'No tiene servidores, ni cuentas, ni rastreo. Lee los chats de tus pestañas abiertas y entrega cada uno a Entropía.',
+      'No tiene servidores, ni cuentas, ni rastreo. Lee los chats a través de la pestaña del sitio donde estás y entrega cada uno a Entropía.',
       'Sus permisos son storage (para recordar el aviso aceptado), scripting, y acceso a claude.ai y chatgpt.com.',
       'Código abierto (GPL-3.0), en el mismo repositorio que Entropía.',
     ],
