@@ -4,7 +4,7 @@
  * hosts the database worker, and relays requests to it.
  */
 import { copiesChangedItem } from './copies';
-import { STORE_MESSAGE, type StoreEnvelope, type StoreReply } from './protocol';
+import { STORE_MESSAGE, type StoreEnvelope, type StoreReply, type StoreRequest } from './protocol';
 
 const CHANGES_COPIES = new Set(['save', 'remove', 'import', 'clear']);
 
@@ -20,6 +20,16 @@ async function ensureOffscreen() {
       justification: 'Hosts the worker that keeps the local copies of saved chats searchable.',
     });
   }
+}
+
+/** Runs a request on the store from the background itself. */
+export async function storeCall(req: StoreRequest): Promise<unknown> {
+  await ensureOffscreen();
+  const reply = (await browser.runtime.sendMessage({ type: STORE_MESSAGE, target: 'offscreen', req })) as StoreReply | undefined;
+  if (!reply?.ok) throw new Error(reply && !reply.ok ? reply.error : 'store unavailable');
+  // Open panels refresh the marks of saved chats when this changes.
+  if (CHANGES_COPIES.has(req.op)) await copiesChangedItem.setValue(Date.now());
+  return reply.data;
 }
 
 export function registerStore() {

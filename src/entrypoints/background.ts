@@ -8,11 +8,45 @@ import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGem
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
-import { registerStore } from '@/lib/search/background';
+import {
+  BULK,
+  BULK_DOWNLOAD_ID,
+  COMPANION_BULK_MESSAGE,
+  COMPANION_IDS,
+  COMPANION_STATUS_MESSAGE,
+  HELLO,
+  PING,
+  SAVE_CHAT,
+} from '@/lib/companion-protocol';
+import { registerStore, storeCall } from '@/lib/search/background';
+import { bulkVerdict } from '@/lib/bulk-save';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
   registerStore();
+  // Tells the companions which id Entropía has here (it differs for unpacked copies).
+  const sayHello = () => {
+    for (const id of COMPANION_IDS) browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {});
+  };
+  // Also every time the worker wakes up: reloading an unpacked copy does not always fire onInstalled.
+  sayHello();
+  // A chat read by the Bulk Download companion: kept in the store like a chat saved by hand.
+  browser.runtime.onMessageExternal.addListener((msg: unknown, sender, sendResponse) => {
+    if ((msg as { type?: string } | null)?.type !== SAVE_CHAT) return;
+    if (!sender.id || !COMPANION_IDS.includes(sender.id)) return;
+    const verdict = bulkVerdict(msg as Parameters<typeof bulkVerdict>[0], Date.now());
+    if ('reject' in verdict) {
+      // The reason is one word the companion understands: this chat is left out and the run goes on.
+      sendResponse({ ok: false, error: verdict.reject });
+      return;
+    }
+    const chat = verdict.chat;
+    storeCall({ op: 'save', chat }).then(
+      () => sendResponse({ ok: true }),
+      (e: unknown) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
+  });
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
@@ -65,6 +99,22 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;
+    if (m?.type === COMPANION_STATUS_MESSAGE) {
+      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: PING }).then(
+        (r: unknown) => sendResponse((r as { ok?: boolean } | undefined)?.ok === true),
+        () => sendResponse(false),
+      );
+      return true;
+    }
+    const bulk = msg as { type?: string; request?: unknown } | undefined;
+    if (bulk?.type === COMPANION_BULK_MESSAGE) {
+      // The panel's request goes to the companion as it is; the companion validates it.
+      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: BULK, ...(bulk.request as object) }).then(
+        sendResponse,
+        () => sendResponse(null),
+      );
+      return true;
+    }
     if (m?.type === GEMINI_STATUS_MESSAGE) {
       hasGemini().then(sendResponse, () => sendResponse(false));
       return true;

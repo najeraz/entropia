@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "Entropía Bulk Download"
+  },
+  "extShortName": {
+    "message": "Bulk Download"
+  },
+  "extDescription": {
+    "message": "Companion of Entropía: save the chats of one folder, or of all your folders, inside Entropía."
+  },
+  "aboutBody": {
+    "message": "Accepted. Bulk Download works from Entropía: open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose “Update chats”, or the panel's top ⋯ menu and “Update all chats”."
+  },
+  "noticeTitle": {
+    "message": "Read this before the first use"
+  },
+  "noticeBody": {
+    "message": "This tool reads your chats from claude.ai and chatgpt.com automatically, one after another, to save them inside Entropía: one folder at a time or all your folders. The terms of those services restrict automated access, so using it could lead them to limit or suspend your account. It works only when you click, slowly (3 seconds between chats), with a limit of $1 chats per run, and it stops at the first error. You use it at your own risk."
+  },
+  "noticeAccept": {
+    "message": "I understand the risk and want to continue"
+  },
+  "noticeContinue": {
+    "message": "Accept"
+  }
+}

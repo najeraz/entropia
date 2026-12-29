@@ -11,6 +11,7 @@
   "newFolder": {"message": "Neuer Ordner"},
   "searchPlaceholder": {"message": "Nach Titel suchen"},
   "newSubfolder": {"message": "Neuer Unterordner"},
+  "downloadFolder": {"message": "Chats aktualisieren"},
   "rename": {"message": "Umbenennen"},
   "delete": {"message": "Löschen"},
   "save": {"message": "Speichern"},
@@ -156,6 +157,7 @@
   "copyUpdateChat": {"message": "Chat aktualisieren"},
   "copyFailed": {"message": "Der Chat konnte nicht gelesen werden. Bitte erneut versuchen."},
   "copyUpdated": {"message": "Chat soeben gespeichert."},
+  "copyMarkUpdate": {"message": "Chat aktualisieren"},
   "copyOpenFirst": {"message": "Öffne den Chat auf $SITE$, um ihn für die Suche zu speichern.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},
@@ -172,5 +174,9 @@
   "copiesReady": {"message": "$N$ von $TOTAL$ Chats bereit", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
   "copyMark": {"message": "Dieser Chat ist durchsuchbar"},
   "copySaveOpenChat": {"message": "Diesen Chat speichern"},
-  "copyFileFirst": {"message": "Lege ihn zuerst in einen Ordner."}
+  "copyFileFirst": {"message": "Lege ihn zuerst in einen Ordner."},
+  "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."},
+  "downloadAll": {"message": "Alle Chats aktualisieren"},
+  "copiesOther": {"message": "$1 weitere sind von anderen Websites (dort öffnen)"},
+  "getBulk": {"message": "Bulk Download holen"}
 }

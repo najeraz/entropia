@@ -80,9 +80,16 @@ test('putting a chat in a folder, or measuring it, does not save it', async () =
   await expect(page.getByRole('alertdialog')).toHaveCount(0);
   expect((await store(id, { op: 'stats' })).chats).toBe(0);
 
+  // The faint mark of the unsaved chat is a button that saves it, once.
+  const faint = page.locator('.panel .chats li .copy-mark-button.unsaved');
+  await expect(faint).toHaveAttribute('title', /Save for searching|Guardar para buscar/);
+  await faint.click();
+  await expect(page.locator('.panel .chats li .copy-mark-button')).toHaveText('✓');
+  await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(1);
+
   // The menu says how many are ready, and has no switch.
   await more(page).click();
-  await expect(page.locator('.more-menu .menu-note')).toHaveText(/^0 (of|de) 1 /);
+  await expect(page.locator('.more-menu .menu-note')).toHaveText(/^1 (of|de) 1 /);
   await expect(page.getByRole('menuitemcheckbox')).toHaveCount(0);
 });
 
@@ -93,7 +100,16 @@ test('a saved chat is searchable, and its copy is deleted when it leaves the fol
   const found = await store(id, { op: 'search', filter: { query: 'mercado' } });
   expect(found.hits.map((h: { externalId: string }) => h.externalId)).toEqual([CLAUDE_ID]);
   // Its row says so, without reopening the panel.
-  await expect(page.locator('.panel .chats li .copy-mark')).toHaveAttribute('title', /search inside|buscar por dentro/);
+  // On its own site the mark is a button: pressing it updates that chat and shows a check.
+  const mark = page.locator('.panel .chats li .copy-mark-button');
+  await expect(mark).toHaveAttribute('title', /Update this chat|Actualizar este chat/);
+  await mark.click();
+  await expect(mark).toHaveText('✓');
+  await expect(mark).toHaveAttribute('title', /saved just now|guardado ahora mismo/);
+  await expect(mark).not.toHaveText('✓', { timeout: 5000 });
+  await mark.click();
+  await mark.click({ force: true });
+  await expect(mark).toHaveText('✓');
 
   await page.locator('.panel .assign select').selectOption({ index: 0 });
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
@@ -124,7 +140,7 @@ test('the ⋯ menu counts the saved chats; the help window shows their number an
   await page.getByRole('button', { name: /Delete all copies|Borrar todas las copias/ }).click();
   await page.locator('.copy-settings').getByRole('button', { name: /^(Delete|Borrar|Eliminar)$/ }).click();
   await expect.poll(async () => (await store(id, { op: 'stats' })).chats).toBe(0);
-  await expect(page.locator('.copy-mark')).toHaveCount(0);
+  await expect(page.locator('.copy-mark:not(.unsaved)')).toHaveCount(0);
 });
 
 test('"Save for searching" in the menu of a chat saves it; the menu then offers to update', async () => {
@@ -134,9 +150,9 @@ test('"Save for searching" in the menu of a chat saves it; the menu then offers 
   const menu = row.locator('.chat-menu-wrap > button');
   await row.hover();
   await menu.click();
-  await expect(page.locator('.copy-mark')).toHaveCount(0);
+  await expect(page.locator('.copy-mark:not(.unsaved)')).toHaveCount(0);
   await page.getByRole('menuitem', { name: /Save for searching|Guardar para buscar/ }).click();
-  await expect(page.locator('.copy-mark')).toHaveCount(1);
+  await expect(page.locator('.copy-mark:not(.unsaved)')).toHaveCount(1);
   expect((await store(id, { op: 'stats' })).chats).toBe(1);
 
   await row.hover();
@@ -158,7 +174,7 @@ test('the ⋯ menu of the panel saves the open chat once it is in a folder, then
   await save.click();
   // The menu stays open and shows the date of the new copy.
   await expect(page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).locator('small')).toHaveText(/\d/);
-  await expect(page.locator('.copy-mark')).toHaveCount(1);
+  await expect(page.locator('.copy-mark:not(.unsaved)')).toHaveCount(1);
   expect((await store(id, { op: 'stats' })).chats).toBe(1);
   // Updating again shows a message, since the time may read the same.
   await page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).click();

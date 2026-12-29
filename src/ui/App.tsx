@@ -46,6 +46,11 @@ import {
   fileName,
   toMarkdown,
 } from "@/lib/export";
+import { bulkAllEntries, bulkEntries } from "@/lib/bulk-plan";
+import { companionInstalled } from "@/lib/companion-status";
+import { bulkDownloadPage } from "@/lib/companion-protocol";
+import { BulkDownload } from "./BulkDownload";
+import { LogoSpinner } from "./LogoSpinner";
 import { exportLabels } from "@/lib/export-labels";
 import { requestPrint } from "@/lib/print";
 import { type ChatLevel, type ChatSize, formatTokens } from "@/lib/long-chat";
@@ -662,6 +667,10 @@ interface TreeProps {
   exporter: Exporter;
   adapter: PlatformAdapter;
   features: Features;
+  /** "Download folder": starts a bulk download of this folder. */
+  onBulk: (folderId: Id) => void;
+  /** Key of the chat the bulk save is on right now, shown with a spinner in place of its mark. */
+  bulkCurrent: string | null;
   /** Null while the copies are not known, or with search switched off. */
   copyDates: CopyDates | null;
 }
@@ -694,6 +703,9 @@ function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
 
 function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const { data, editing, setEditing } = p;
+  // The download action only exists while the Bulk Download companion is installed.
+  const [hasCompanion, setHasCompanion] = useState(false);
+  const checkCompanion = () => void companionInstalled().then(setHasCompanion);
   const isOpen = !p.collapsed.has(folder.id);
   const chats = itemsIn(data, folder.id).filter(
     (i): i is ChatItem => i.kind === "chat",
@@ -804,7 +816,9 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
           </span>
           <span class="actions">
             <RowMenu
+              onOpen={checkCompanion}
               entries={[
+                { title: t("menuFolders") },
                 {
                   label: t("newSubfolder"),
                   icon: "folderAdd",
@@ -818,6 +832,13 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   icon: "rename",
                   onSelect: () => setEditing({ kind: "rename", id: folder.id }),
                 },
+                // Same section and icon as "Update this chat" in a chat's menu.
+                ...(hasCompanion && hasContent
+                  ? [
+                      { title: t("menuSearch") },
+                      { label: t("downloadFolder"), icon: "saved" as const, onSelect: () => p.onBulk(folder.id) },
+                    ]
+                  : []),
                 "separator",
                 {
                   label: t("deleteFolder"),
@@ -885,10 +906,24 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     {c.title || t("untitledChat")}
                   </a>
                   <PlatformBadge chat={c} adapter={p.adapter} />
-                  {p.copyDates?.[chatKey(c.platform, c.externalId)] != null && (
-                    <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
-                      <MenuGlyph icon="saved" />
+                  {p.bulkCurrent === chatKey(c.platform, c.externalId) ? (
+                    <span class="copy-mark" role="img" aria-label={t("bulkSlow")} title={t("bulkSlow")}>
+                      <LogoSpinner size={14} />
                     </span>
+                  ) : p.copyDates && (
+                    c.platform === p.adapter.id && !(p.adapter.readsOpenChatOnly && p.chatId !== c.externalId) ? (
+                      <CopyMarkButton
+                        adapter={p.adapter}
+                        chat={c}
+                        saved={p.copyDates[chatKey(c.platform, c.externalId)] != null}
+                      />
+                    ) : (
+                      p.copyDates[chatKey(c.platform, c.externalId)] != null && (
+                        <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
+                          <MenuGlyph icon="saved" />
+                        </span>
+                      )
+                    )
                   )}
                   <RowMenu entries={chatEntries(c)} />
                 </li>
@@ -904,6 +939,35 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         </>
       )}
     </li>
+  );
+}
+
+/** The mark of a chat: lit when it has a copy, faint when it has none; pressing it saves or updates that one chat (a single read). */
+function CopyMarkButton({ adapter, chat, saved }: { adapter: PlatformAdapter; chat: ChatItem; saved: boolean }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  useEffect(() => {
+    if (state !== "done" && state !== "failed") return;
+    const timer = setTimeout(() => setState("idle"), state === "done" ? 2000 : 5000);
+    return () => clearTimeout(timer);
+  }, [state]);
+  const label = state === "failed" ? t("copyFailed") : state === "done" ? t("copyUpdated") : t(saved ? "copyMarkUpdate" : "copySaveChat");
+  return (
+    <button
+      type="button"
+      class={`copy-mark copy-mark-button${state === "failed" ? " failed" : ""}${saved ? "" : " unsaved"}`}
+      aria-label={label}
+      title={label}
+      disabled={state === "busy"}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state === "busy") return;
+        setState("busy");
+        void saveCopy(adapter, chat.externalId, chat.title).then((ok) => setState(ok ? "done" : "failed"));
+      }}
+    >
+      {state === "busy" ? <LogoSpinner size={14} /> : state === "done" ? <span aria-hidden="true">✓</span> : state === "failed" ? <span aria-hidden="true">!</span> : <MenuGlyph icon="saved" />}
+    </button>
   );
 }
 
@@ -927,7 +991,7 @@ type MenuEntry = MenuAction | { title: string } | "separator";
  * "⋯" menu of a folder or a saved chat. The menu is fixed to the viewport so
  * the scrolling tree can neither clip nor squash it.
  */
-function RowMenu({ entries }: { entries: MenuEntry[] }) {
+function RowMenu({ entries, onOpen }: { entries: MenuEntry[]; /** Called when the menu opens. */ onOpen?: () => void }) {
   const [pos, setPos] = useState<{
     right: number;
     top?: number;
@@ -977,6 +1041,7 @@ function RowMenu({ entries }: { entries: MenuEntry[] }) {
   }, [open]);
   const toggle = (e: MouseEvent) => {
     if (open) return setPos(null);
+    onOpen?.();
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     setPos({ right: window.innerWidth - r.right, top: r.bottom + 2 });
   };
@@ -1459,16 +1524,22 @@ function BackupControls({
   hasContent,
   chatCount,
   copiesReady,
+  otherCount,
   openChat,
   copies,
+  onBulkAll,
 }: {
   hasContent: boolean;
   /** Chats saved in folders: the total for the count of copies. */
   chatCount: number;
   /** How many of them have a copy, or null while it is not known. */
   copiesReady: number | null;
+  /** Chats in folders that belong to other sites than this one. */
+  otherCount: number;
   /** The chat on the page, or null when none is open. */
   openChat: { filed: boolean; savedAt?: number; save: () => Promise<boolean> } | null;
+  /** "Update all chats": starts a bulk save of every chat in the folders (null when there are none). */
+  onBulkAll: (() => void) | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
@@ -1539,6 +1610,12 @@ function BackupControls({
     const timer = setTimeout(() => setJustSaved(false), 3000);
     return () => clearTimeout(timer);
   }, [justSaved]);
+  // The bulk action only exists while the Bulk Download companion is installed; without it, a way to get it.
+  const [hasCompanion, setHasCompanion] = useState(false);
+  const getBulkUrl = bulkDownloadPage(browser.i18n.getUILanguage());
+  useEffect(() => {
+    if (menuOpen) void companionInstalled().then(setHasCompanion);
+  }, [menuOpen]);
   const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
@@ -1636,7 +1713,36 @@ function BackupControls({
                     )}
                   </button>
                 )}
+                {!hasCompanion && getBulkUrl && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      window.open(getBulkUrl, "_blank", "noopener");
+                    }}
+                  >
+                    <MenuGlyph icon="go" />
+                    <span class="menu-label">{t("getBulk")}</span>
+                  </button>
+                )}
+                {onBulkAll && hasCompanion && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      onBulkAll();
+                    }}
+                  >
+                    <MenuGlyph icon="saved" />
+                    <span class="menu-label">{t("downloadAll")}</span>
+                  </button>
+                )}
                 {openChat && !openChat.filed && <p class="menu-note">{t("copyFileFirst")}</p>}
+                {otherCount > 0 && <p class="menu-note">{t("copiesOther", [String(otherCount)])}</p>}
                 {copiesReady !== null && chatCount > 0 && (
                   <p class="menu-note">
                     {t("copiesReady", [String(copiesReady), String(chatCount)])}
@@ -1746,6 +1852,19 @@ export function App({
       if (!userChoice.current) setOpenState(v);
     });
   }, []);
+  const [bulk, setBulk] = useState<{ id: Id } | "all" | null>(null);
+  const [bulkCurrent, setBulkCurrent] = useState<string | null>(null);
+  // Pressing update again, with the last result still open, starts a new run: a new count makes the block start over.
+  const [bulkRun, setBulkRun] = useState(0);
+  const startBulk = (what: { id: Id } | "all") => {
+    setBulkRun((n) => n + 1);
+    setBulk(what);
+  };
+  const [bulkHeader, setBulkHeader] = useState<HTMLElement | null>(null);
+  const [bulkNotice, setBulkNotice] = useState<HTMLElement | null>(null);
+  const [bulkDetailSlot, setBulkDetailSlot] = useState<HTMLElement | null>(null);
+  const [bulkDetail, setBulkDetail] = useState(false);
+  const detailShown = bulkDetail && !!bulk;
   const [expanded, setExpandedState] = useState(false);
   useEffect(() => {
     panelExpandedItem.getValue().then(setExpandedState);
@@ -1788,6 +1907,7 @@ export function App({
   useCopyCleanup(data, features.search);
   const knownDates = useCopyDates(open && features.search);
   const copyDates = features.search ? knownDates : null;
+  const bulkSaved = new Set(Object.entries(copyDates ?? {}).filter(([, d]) => d != null).map(([k]) => k));
   const openSaved = data && chatId ? findChat(data, adapter.id, chatId) : undefined;
   const openChat: OpenChat | null =
     data && chatId ? { platform: adapter.id, externalId: chatId, filed: !!openSaved } : null;
@@ -1831,6 +1951,10 @@ export function App({
   }, [startHint, hintApplies, data === null, startSeed]);
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
+  // The run reads only the chats of the site the panel is on; the others are said apart.
+  const bulkAllWanted = !bulk || !data ? [] : bulk === "all" ? bulkAllEntries(data, bulkSaved) : bulkEntries(data, bulk.id);
+  const bulkMine = bulkAllWanted.filter((e) => e.platform === adapter.id);
+  const bulkOthers = bulkAllWanted.filter((e) => e.platform !== adapter.id);
   // Dropping into a collapsed folder expands it to show the result.
   const dnd = useDnd(data, (target, created) => {
     if (created && target !== null) {
@@ -1903,6 +2027,7 @@ export function App({
         >
           <header class="panel-header">
             <h1>{t("extName")}</h1>
+            <span class="bulk-slot" ref={setBulkHeader} />
             <button
               type="button"
               class={[
@@ -1922,14 +2047,16 @@ export function App({
                 setEditing({ kind: "create", parentId: null });
               }}
             >
-              <span class="plus">+</span> {t("newFolder")}
+              <span class="plus">+</span> <span class="new-label">{t("newFolder")}</span>
             </button>
             {features.backup && (
               <BackupControls
                 copies={features.search}
-                chatCount={savedChats.length}
-                copiesReady={copyDates && savedChats.filter((c) => copyDates[chatKey(c.platform, c.externalId)] != null).length}
+                chatCount={savedChats.filter((c) => c.platform === adapter.id).length}
+                otherCount={savedChats.filter((c) => c.platform !== adapter.id).length}
+                copiesReady={copyDates && savedChats.filter((c) => c.platform === adapter.id && copyDates[chatKey(c.platform, c.externalId)] != null).length}
                 openChat={openChat && { ...openChat, savedAt: openSavedAt, save: saveOpenChat }}
+                onBulkAll={hasChats ? () => startBulk("all") : null}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
@@ -1945,6 +2072,7 @@ export function App({
               title={t("helpButton")}
               onClick={() => {
                 setEditing(null);
+                setBulkDetail(false);
                 setHelpOpen((h) => !h);
               }}
             >
@@ -1988,7 +2116,32 @@ export function App({
                 data={data}
               />
             )}
-            {!helpOpen && features.search && (hasChats || searching) && (
+            <div class="bulk-detail-slot" ref={setBulkDetailSlot} />
+            <div class="bulk-notice-slot" ref={setBulkNotice} />
+            {bulk && data && (bulk === "all" || data.folders[bulk.id]) && (
+              <BulkDownload
+                onCurrent={(c) => setBulkCurrent(c ? chatKey(c.platform as ChatItem["platform"], c.id) : null)}
+                platform={adapter.id as "claude" | "chatgpt"}
+                headerSlot={bulkHeader}
+                noticeSlot={bulkNotice}
+                detailSlot={bulkDetailSlot}
+                detail={bulkDetail}
+                onDetail={(open) => {
+                  setBulkDetail(open);
+                  if (open) setHelpOpen(false);
+                }}
+                key={`${bulkRun}-${bulk === "all" ? "all" : bulk.id}`}
+                all={bulk === "all"}
+                name={bulk === "all" ? t("bulkAllName") : data.folders[bulk.id]!.name}
+                entries={bulkMine}
+                others={bulkOthers}
+                onClose={() => {
+                  setBulk(null);
+                  setBulkDetail(false);
+                }}
+              />
+            )}
+            {!(helpOpen || detailShown) && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
                 onChange={setQuery}
@@ -1999,7 +2152,7 @@ export function App({
                 }
               />
             )}
-            {!helpOpen && data && searching && (
+            {!(helpOpen || detailShown) && data && searching && (
               <SearchResults
                 data={data}
                 query={query}
@@ -2009,13 +2162,13 @@ export function App({
                 adapter={adapter}
               />
             )}
-            {!helpOpen &&
+            {!(helpOpen || detailShown) &&
               !searching &&
               isEmpty &&
               editing?.kind !== "create" && (
                 <p class="empty">{t("emptyFolders")}</p>
               )}
-            {!helpOpen && data && !searching && (
+            {!(helpOpen || detailShown) && data && !searching && (
               <FolderList
                 parentId={null}
                 data={data}
@@ -2028,10 +2181,12 @@ export function App({
                 exporter={exporter}
                 adapter={adapter}
                 features={features}
+                onBulk={(id) => startBulk({ id })}
+                bulkCurrent={bulkCurrent}
                 copyDates={copyDates}
               />
             )}
-            {!helpOpen && startHint && hintApplies && !searching && (
+            {!(helpOpen || detailShown) && startHint && hintApplies && !searching && (
               <p
                 class={
                   dnd.dragging?.kind === "chat"
@@ -2042,7 +2197,7 @@ export function App({
                 {t("startHint")}
               </p>
             )}
-            {!helpOpen && showRootZone && !searching && (
+            {!(helpOpen || detailShown) && showRootZone && !searching && (
               <div
                 class={
                   dnd.over === null ? "root-drop drop-target" : "root-drop"
@@ -2052,7 +2207,7 @@ export function App({
               </div>
             )}
           </div>
-          {!helpOpen && (
+          {!(helpOpen || detailShown) && (
             <footer class="panel-footer">
               {data && (
                 <CurrentChat

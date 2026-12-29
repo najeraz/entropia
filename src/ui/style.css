@@ -479,6 +479,31 @@ button.drop-hint.drop-target {
   margin: 0 4px;
 }
 
+.copy-mark-button {
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.copy-mark-button:hover:not(:disabled) {
+  opacity: 1;
+}
+.copy-mark-button.unsaved {
+  opacity: 0.35;
+}
+.copy-mark-button.unsaved:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.copy-mark-button.failed {
+  color: var(--danger);
+}
+
 .badge {
   flex: none;
   margin: 0 4px;
@@ -998,4 +1023,141 @@ button.drop-hint.drop-target {
 /* The expanded panel covers the corner where the E button sits. */
 .toggle.behind-panel {
   display: none;
+}
+
+.bulk {
+  margin: 4px 0 8px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface, transparent);
+  font: inherit;
+}
+
+.bulk-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bulk-result .logo-spinner {
+  margin-top: 1px;
+}
+
+.bulk-headline {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bulk .hint,
+.help .hint {
+  color: var(--muted);
+}
+
+.bulk-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cancel-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.bulk p {
+  margin: 4px 0;
+}
+
+.bulk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bulk progress {
+  width: 100%;
+}
+
+.bulk .error {
+  color: var(--danger, #e5736b);
+}
+
+.bulk-accept {
+  display: block;
+  margin: 6px 0;
+}
+
+/* Bulk save: a spinner next to the panel's name while it runs. */
+.bulk-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bulk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 0;
+  padding: 2px 3px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font-size: 10px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.bulk-pill:hover,
+.bulk-pill[aria-expanded="true"] {
+  background: var(--hover, rgba(255, 255, 255, 0.1));
+}
+
+.bulk-slot {
+  flex: none;
+}
+
+.logo-spinner {
+  display: block;
+  flex: none;
+}
+
+
+.bulk-left {
+  max-height: 140px;
+  margin: 4px 0 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.bulk-left li {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0;
+  border-top: 1px solid var(--border);
+}
+
+.bulk-left .left-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* While chats are being saved, the header needs the room: "+ New folder" keeps just its "+". */
+.panel-header:has(.bulk-pill) .new-label {
+  display: none;
+}
+
+.bulk-slot:empty {
+  display: none;
+}
+
+/* The header mark is 16 px; the margin keeps the clickable area at 20 px. */
+.bulk-pill .logo-spinner {
+  margin: 2px;
 }

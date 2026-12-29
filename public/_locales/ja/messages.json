@@ -11,6 +11,7 @@
   "newFolder": {"message": "新しいフォルダ"},
   "searchPlaceholder": {"message": "タイトルで検索"},
   "newSubfolder": {"message": "新しいサブフォルダ"},
+  "downloadFolder": {"message": "チャットを更新"},
   "rename": {"message": "名前を変更"},
   "delete": {"message": "削除"},
   "save": {"message": "保存"},
@@ -156,6 +157,7 @@
   "copyUpdateChat": {"message": "このチャットを更新"},
   "copyFailed": {"message": "チャットを読み取れませんでした。もう一度お試しください。"},
   "copyUpdated": {"message": "チャットを保存しました。"},
+  "copyMarkUpdate": {"message": "このチャットを更新"},
   "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},
@@ -172,5 +174,9 @@
   "copiesReady": {"message": "$TOTAL$件中$N$件のチャットが準備完了", "placeholders": {"n": {"content": "$1"}, "total": {"content": "$2"}}},
   "copyMark": {"message": "このチャットの中身を検索できます"},
   "copySaveOpenChat": {"message": "このチャットを保存"},
-  "copyFileFirst": {"message": "先にフォルダに入れてください。"}
+  "copyFileFirst": {"message": "先にフォルダに入れてください。"},
+  "bulkSlow": {"message": "サイトに負荷をかけないよう、わざとゆっくり進めています。"},
+  "downloadAll": {"message": "すべてのチャットを更新"},
+  "copiesOther": {"message": "ほかのサイトのチャットが$1件あります（そのサイトで開いてください）"},
+  "getBulk": {"message": "Bulk Downloadを入手"}
 }
