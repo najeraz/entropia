@@ -30,7 +30,7 @@ Screenshots, in order. Each carries one short caption in a strip at the top:
 2. Find any saved chat: the toolbar icon menu searching every saved chat by title.
 3. The same folders on Gemini, with chats from the other sites labeled.
 4. Prepare a new chat on another AI: where to (Claude, ChatGPT, Gemini, Copilot, Grok) and what to take along.
-5. Spot long chats: the yellow notice and the button, close up on the bottom of the panel.
+5. Search inside every saved chat: titles first, then the matches inside the chats, with the words marked.
 
 Store name (from the manifest, key `extStoreName`; the panel keeps saying "Entropía"): EN "Entropía: folders for AI chats", ES "Entropía: carpetas para chats de IA".
 
