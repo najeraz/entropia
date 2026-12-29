@@ -178,5 +178,6 @@
   "bulkTooMany": {"message": "This folder has $1 chats. Only the first $2 are updated; run it again later for the rest."},
   "bulkNoCompanion": {"message": "Entropía Bulk Download did not answer. Make sure it is installed and enabled, and try again."},
   "bulkEmpty": {"message": "This folder has no Claude or ChatGPT chats to update."},
-  "bulkStarting": {"message": "Starting…"}
+  "bulkStarting": {"message": "Starting…"},
+  "bulkSlow": {"message": "Slow on purpose, to go easy on the site."}
 }

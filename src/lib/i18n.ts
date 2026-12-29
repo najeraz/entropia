@@ -35,6 +35,7 @@ export type MessageKey =
   | 'bulkNoCompanion'
   | 'bulkEmpty'
   | 'bulkStarting'
+  | 'bulkSlow'
   | 'rename'
   | 'delete'
   | 'save'

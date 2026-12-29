@@ -164,5 +164,6 @@
   "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},
-  "shrinkPanel": {"message": "小さくする"}
+  "shrinkPanel": {"message": "小さくする"},
+  "bulkSlow": {"message": "サイトに負荷をかけないよう、わざとゆっくり進めています。"}
 }

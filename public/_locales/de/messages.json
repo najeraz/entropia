@@ -164,5 +164,6 @@
   "copyOpenFirst": {"message": "Öffne den Chat auf $SITE$, um ihn für die Suche zu speichern.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},
-  "shrinkPanel": {"message": "Verkleinern"}
+  "shrinkPanel": {"message": "Verkleinern"},
+  "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."}
 }

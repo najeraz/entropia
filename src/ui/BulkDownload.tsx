@@ -95,6 +95,7 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
           <>
             <progress max={Math.max(status.total, 1)} value={status.done} />
             <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
+            <p class="hint">{t('bulkSlow')}</p>
             <button type="button" class="small" onClick={() => void bulkCancel().then((s) => s && setStatus(s))}>
               {t('cancel')}
             </button>
