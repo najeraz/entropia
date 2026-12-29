@@ -37,13 +37,13 @@ export interface BulkContent {
 export const bulk: Record<BulkLang, BulkContent> = {
   en: {
     htmlLang: 'en',
-    title: 'Entropía Bulk Download: save a folder’s chats at once',
+    title: 'Entropía Bulk Download: save the chats of your folders at once',
     description:
       'A companion extension for Entropía. Save or update, in one go, every Claude and ChatGPT chat in a folder inside Entropía, so you can search their text. Slow on purpose, up to 50 chats per run.',
     back: 'Entropía',
     switchLabel: 'Español',
     kicker: 'Companion extension for Entropía',
-    h1: 'Save a whole folder’s chats at once.',
+    h1: 'Save the chats of your folders at once.',
     lead: 'Entropía Bulk Download saves or updates, in one go, the chats of a folder (or of all your folders) inside Entropía, so you can search their text instead of only their titles.',
     cta: 'Add to Chrome',
     ctaSoon: 'Coming soon to the Chrome Web Store',
@@ -65,7 +65,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     riskLead: 'The terms of Claude and ChatGPT restrict automated reading of your chats. Using this extension is your decision, and your account could be affected. To be careful, it:',
     risk: [
       'asks you to accept a notice before the first use;',
-      'works on one folder at a time, only when you click;',
+      'starts only when you click, and runs one save at a time;',
       'waits 3 seconds between chats and saves at most 50 per run;',
       'stops at the first error from the site, such as a rate limit, and lets you cancel at any moment.',
     ],
@@ -87,13 +87,13 @@ export const bulk: Record<BulkLang, BulkContent> = {
   },
   es: {
     htmlLang: 'es',
-    title: 'Entropía Bulk Download: guarda de una vez los chats de una carpeta',
+    title: 'Entropía Bulk Download: guarda de una vez los chats de tus carpetas',
     description:
       'Extensión compañera de Entropía. Guarda o actualiza de una vez todos los chats de Claude y ChatGPT de una carpeta dentro de Entropía, para buscar en su texto. Va despacio a propósito, hasta 50 chats por vez.',
     back: 'Entropía',
     switchLabel: 'English',
     kicker: 'Extensión compañera de Entropía',
-    h1: 'Guarda de una vez los chats de una carpeta.',
+    h1: 'Guarda de una vez los chats de tus carpetas.',
     lead: 'Entropía Bulk Download guarda o actualiza de una vez los chats de una carpeta (o de todas tus carpetas) dentro de Entropía, para que puedas buscar en su texto y no solo en sus títulos.',
     cta: 'Añadir a Chrome',
     ctaSoon: 'Próximamente en la Chrome Web Store',
@@ -115,7 +115,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     riskLead: 'Los términos de Claude y ChatGPT limitan la lectura automática de tus chats. Usar esta extensión es decisión tuya, y tu cuenta podría verse afectada. Para ir con cuidado, la extensión:',
     risk: [
       'te pide aceptar un aviso antes del primer uso;',
-      'trabaja con una carpeta a la vez, solo cuando tú pulsas;',
+      'empieza solo cuando tú pulsas y hace un guardado a la vez;',
       'espera 3 segundos entre chats y guarda como máximo 50 por vez;',
       'se detiene en el primer error del sitio, como un límite de peticiones, y te deja cancelar en cualquier momento.',
     ],

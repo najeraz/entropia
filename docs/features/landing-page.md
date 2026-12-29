@@ -37,5 +37,5 @@ npm run build   # output in site/dist
 
 - `/bulk-download/` (English) and `/es/bulk-download/` (Spanish) describe the companion extension (`companions/bulk-download/`). Texts are in `site/src/bulk-content.ts`, the layout in `site/src/components/BulkPage.astro`.
 - The companion is not in the Chrome Web Store yet, so the button reads "Coming soon". When it is published, set `BULK_STORE_URL` in `site/src/bulk-content.ts`: it is the only place the address lives, and the button becomes a link on both pages.
-- The page says plainly that the sites' terms restrict automated reading, and lists the limits the extension keeps (notice before first use, one folder per click, 3 s between chats, 50 chats per run, stop at the first error). Keep it in line with `docs/features/bulk-download.md`.
+- The page says plainly that the sites' terms restrict automated reading, and lists the limits the extension keeps (notice before first use, starts only on a click, one save at a time, 3 s between chats, 50 chats per run, stop at the first error). Keep it in line with `docs/features/bulk-download.md`.
 - The landing page does not link to it yet.
