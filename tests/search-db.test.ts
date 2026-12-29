@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import sqlite3InitModule from '@sqlite.org/sqlite-wasm';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type Db, MIGRATIONS, StoreError, clearAll, importChats, listChats, migrate, removeChat, saveChat, savedAt, search, stats } from '../src/lib/search/db';
+import { type Db, MIGRATIONS, StoreError, clearAll, importChats, listChats, migrate, removeChat, saveChat, copyDates, savedAt, search, stats } from '../src/lib/search/db';
 import { HIGHLIGHT_END, HIGHLIGHT_START, type StoredChat } from '../src/lib/search/model';
 
 let sqlite3: Awaited<ReturnType<typeof sqlite3InitModule>>;
@@ -74,6 +74,7 @@ describe('saveChat and search', () => {
     expect(search(db, { query: 'gamma' })[0]!.title).toBe('new');
     expect(stats(db)).toEqual({ chats: 1, messages: 1 });
     expect(savedAt(db, 'claude', 'a')).toBe(2000);
+    expect(copyDates(db)).toEqual([{ platform: 'claude', externalId: 'a', savedAt: 2000 }]);
   });
   it('filters by platform and by chat key', () => {
     const db = fresh();

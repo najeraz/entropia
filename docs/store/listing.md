@@ -59,7 +59,7 @@ FIND AND EXPORT
 
 THE SAME FOLDERS ON THREE SITES
 • Claude, ChatGPT and Gemini share one set of folders. A chat from another site is labeled and opens in a new tab.
-• Claude and ChatGPT work as soon as you install the extension. To use it on Gemini, choose "Use Entropía on Gemini".
+• Claude and ChatGPT work as soon as you install the extension. To use it on Gemini, choose "Enable Gemini".
 
 PREPARE A NEW CHAT ON ANOTHER AI
 • On Claude, an indicator tells you when a conversation is getting long.
@@ -103,7 +103,7 @@ ENCUENTRA Y EXPORTA
 
 LAS MISMAS CARPETAS EN TRES SITIOS
 • Claude, ChatGPT y Gemini comparten un solo juego de carpetas. Un chat de otro sitio aparece identificado y se abre en una pestaña nueva.
-• Claude y ChatGPT funcionan desde que instalas la extensión. Para usarla en Gemini, elige «Usar Entropía en Gemini».
+• Claude y ChatGPT funcionan desde que instalas la extensión. Para usarla en Gemini, elige «Activar Gemini».
 
 PREPARA UN CHAT NUEVO EN OTRA IA
 • En Claude, un indicador te avisa cuando una conversación se está alargando.

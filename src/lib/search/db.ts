@@ -4,7 +4,7 @@
  * SQLite connection, so it runs the same in the extension's worker and in the
  * Node tests.
  */
-import { HIGHLIGHT_END, HIGHLIGHT_START, type SearchFilter, type SearchHit, type StoreStats, type StoredChat, type StoredMessage, chatKey } from './model';
+import { HIGHLIGHT_END, HIGHLIGHT_START, type CopyDate, type SearchFilter, type SearchHit, type StoreStats, type StoredChat, type StoredMessage, chatKey } from './model';
 import { toMatchQuery } from './query';
 import type { PlatformId } from '../model';
 
@@ -123,6 +123,11 @@ export function removeChat(db: Db, platform: string, externalId: string): boolea
 export function savedAt(db: Db, platform: string, externalId: string): number | null {
   const v = db.selectValue('SELECT saved_at FROM chat WHERE platform = ? AND external_id = ?', [platform, externalId]);
   return typeof v === 'number' ? v : null;
+}
+
+/** When every copy was taken. */
+export function copyDates(db: Db): CopyDate[] {
+  return db.selectObjects('SELECT platform, external_id AS externalId, saved_at AS savedAt FROM chat') as unknown as CopyDate[];
 }
 
 /** The copy of one chat, or null if there is none. */

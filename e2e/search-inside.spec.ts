@@ -41,7 +41,7 @@ async function setup() {
     ].map((c) => [c.id, c]),
   );
   await sw.evaluate(
-    (d) => chrome.storage.local.set({ entropia: d, copyMode: 'on' }),
+    (d) => chrome.storage.local.set({ entropia: d }),
     {
       schemaVersion: 1,
       folders: { work: folder('work', 'Trabajo', null, 0), pay: folder('pay', 'Pagos', 'work', 0), proy: folder('proy', 'Proyectos', null, 1) },
@@ -115,18 +115,16 @@ test('says so when nothing matches, and clearing the search clears the filters',
   await expect(page.locator('.panel .search-folder')).toHaveValue('');
 });
 
-test('with copies off, the copies already saved are still searched and no hint is shown', async () => {
+test('with chats saved, no hint is shown', async () => {
   const page = await setup();
-  await context.serviceWorkers()[0]!.evaluate(() => chrome.storage.local.set({ copyMode: 'off' }));
   await type(page, 'webhook');
   await expect(page.locator('.panel .result-heading')).toHaveText([/(Titles|Títulos) · 2/, /(Inside chats|Dentro de los chats) · 2/]);
   await expect(page.locator('.panel .search-results .hint')).toHaveCount(0);
 });
 
-test('with copies off and none saved, only titles are searched and the menu switch is pointed to', async () => {
+test('with no chat saved, only titles are searched and the hint says how to save one', async () => {
   const page = await setup();
   const sw = context.serviceWorkers()[0]!;
-  await sw.evaluate(() => chrome.storage.local.set({ copyMode: 'off' }));
   const extension = new URL(sw.url()).host;
   const admin = await context.newPage();
   await admin.goto(`chrome-extension://${extension}/popup.html`);
@@ -134,5 +132,5 @@ test('with copies off and none saved, only titles are searched and the menu swit
   await admin.close();
   await type(page, 'webhook');
   await expect(page.locator('.panel .result-heading')).toHaveText([/(Titles|Títulos) · 2/]);
-  await expect(page.locator('.panel .search-results .hint')).toContainText(/⋯/);
+  await expect(page.locator('.panel .search-results .hint')).toContainText(/(Save this chat|Guardar este chat).*⋯/);
 });
