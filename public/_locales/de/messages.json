@@ -166,5 +166,6 @@
   "expandPanel": {"message": "Vergrößern"},
   "shrinkPanel": {"message": "Verkleinern"},
   "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."},
-  "downloadAll": {"message": "Alle Chats aktualisieren"}
+  "downloadAll": {"message": "Alle Chats aktualisieren"},
+  "getBulk": {"message": "Bulk Download holen"}
 }

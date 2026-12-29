@@ -48,6 +48,7 @@ import {
 } from "@/lib/export";
 import { bulkAllEntries, bulkEntries } from "@/lib/bulk-plan";
 import { companionInstalled } from "@/lib/companion-status";
+import { bulkDownloadPage } from "@/lib/companion-protocol";
 import { BulkDownload } from "./BulkDownload";
 import { exportLabels } from "@/lib/export-labels";
 import { requestPrint } from "@/lib/print";
@@ -1521,10 +1522,11 @@ function BackupControls({
     }
   };
   const [menuOpen, setMenuOpen] = useState(false);
-  // The bulk action only exists while the Bulk Download companion is installed.
+  // The bulk action only exists while the Bulk Download companion is installed; without it, a way to get it.
   const [hasCompanion, setHasCompanion] = useState(false);
+  const getBulkUrl = bulkDownloadPage(browser.i18n.getUILanguage());
   useEffect(() => {
-    if (menuOpen && onBulkAll) void companionInstalled().then(setHasCompanion);
+    if (menuOpen) void companionInstalled().then(setHasCompanion);
   }, [menuOpen]);
   const root = useRef<HTMLDivElement>(null);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
@@ -1582,6 +1584,19 @@ function BackupControls({
             >
               {t("backupImport")}
             </button>
+            {!hasCompanion && getBulkUrl && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  window.open(getBulkUrl, "_blank", "noopener");
+                }}
+              >
+                {t("getBulk")}
+              </button>
+            )}
             {onBulkAll && hasCompanion && (
               <button
                 type="button"
@@ -1790,6 +1805,10 @@ export function App({
   }, [startHint, hintApplies, data === null, startSeed]);
   const hasChats =
     !!data && Object.values(data.items).some((i) => i.kind === "chat");
+  // The run reads only the chats of the site the panel is on; the others are said apart.
+  const bulkAllWanted = !bulk || !data ? [] : bulk === "all" ? bulkAllEntries(data) : bulkEntries(data, bulk.id);
+  const bulkMine = bulkAllWanted.filter((e) => e.platform === adapter.id);
+  const bulkOthers = bulkAllWanted.filter((e) => e.platform !== adapter.id);
   // Dropping into a collapsed folder expands it to show the result.
   const dnd = useDnd(data, (target, created) => {
     if (created && target !== null) {
@@ -1955,7 +1974,8 @@ export function App({
                 key={bulk === "all" ? "all" : bulk.id}
                 all={bulk === "all"}
                 name={bulk === "all" ? t("bulkAllName") : data.folders[bulk.id]!.name}
-                entries={bulk === "all" ? bulkAllEntries(data) : bulkEntries(data, bulk.id)}
+                entries={bulkMine}
+                others={bulkOthers}
                 onClose={() => {
                   setBulk(null);
                   setBulkDetail(false);

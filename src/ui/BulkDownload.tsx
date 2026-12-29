@@ -15,6 +15,7 @@ import { LogoSpinner } from './LogoSpinner';
 /** One full turn of the mark's animation, about. */
 const MIN_MARK_MS = 5000;
 
+const siteName = (p: BulkEntry['platform']) => (p === 'claude' ? 'Claude' : 'ChatGPT');
 const sitesOf = (list: { site: string }[]) => [...new Set(list.map((x) => x.site))].join(', ');
 
 /** A plain sentence for the error that stopped a chat, with no codes. */
@@ -25,7 +26,7 @@ export function plainError(error: string | undefined): string {
 }
 
 /** How it ended: one human sentence, and grey notes on what was left out and why. */
-export function outcome(s: BulkStatus, tooMany: number, all = false): { head: string; notes: string[] } {
+export function outcome(s: BulkStatus, tooMany: number, all = false, others: BulkEntry[] = []): { head: string; notes: string[] } {
   const notes: string[] = [];
   const left = s.total - s.done;
   let head = '';
@@ -43,6 +44,7 @@ export function outcome(s: BulkStatus, tooMany: number, all = false): { head: st
   }
   if (s.skipped.length && s.total > 0) notes.push(t('bulkNoteSkipped', [String(s.skipped.length), sitesOf(s.skipped)]));
   if (tooMany > 0) notes.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
+  if (others.length) notes.push(t('bulkNoteOther', [String(others.length), siteName(others[0]!.platform)]));
   return { head, notes };
 }
 
@@ -50,6 +52,7 @@ export function BulkDownload({
   name,
   all = false,
   entries,
+  others = [],
   onClose,
   onCurrent,
   headerSlot,
@@ -62,6 +65,8 @@ export function BulkDownload({
   /** All the folders at once: the messages talk about every folder, not one. */
   all?: boolean;
   entries: BulkEntry[];
+  /** Chats of the run that belong to another site than the one the panel is on: not read, said apart. */
+  others?: BulkEntry[];
   onClose: () => void;
   /** Where the spinner goes while it runs: next to the panel's name, so nothing is covered. */
   headerSlot: HTMLElement | null;
@@ -131,7 +136,13 @@ export function BulkDownload({
 
   let body: preact.ComponentChildren = null;
   if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
-  else if (!entries.length) body = <p>{t(all ? 'bulkEmptyAll' : 'bulkEmpty')}</p>;
+  else if (!entries.length)
+    body = (
+      <>
+        <p>{t(all ? 'bulkEmptyAll' : 'bulkEmpty')}</p>
+        {others.length > 0 && <p class="hint">{t('bulkNoteOther', [String(others.length), siteName(others[0]!.platform)])}</p>}
+      </>
+    );
   else if (!status) body = <p>{t('bulkStarting')}</p>;
   else if (!status.accepted)
     body = (
@@ -168,8 +179,8 @@ export function BulkDownload({
             <div class="bulk-result">
               <LogoSpinner size={20} still />
               <div>
-                <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all).head}</p>
-                {outcome(status, entries.length - MAX_CHATS, all).notes.map((l) => (
+                <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all, others).head}</p>
+                {outcome(status, entries.length - MAX_CHATS, all, others).notes.map((l) => (
                   <p key={l} class="hint">
                     {l}
                   </p>
@@ -241,8 +252,8 @@ export function BulkDownload({
           </>
         ) : (
           <>
-            <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all).head}</p>
-            {outcome(status, entries.length - MAX_CHATS, all).notes.map((l) => (
+            <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all, others).head}</p>
+            {outcome(status, entries.length - MAX_CHATS, all, others).notes.map((l) => (
               <p key={l} class="hint">
                 {l}
               </p>
@@ -266,7 +277,7 @@ export function BulkDownload({
     ) : null;
 
   // Between accepting and the first answer there is nothing to say yet: no box that would appear and vanish.
-  const starting = !!status && status.accepted && status.state === 'idle';
+  const starting = entries.length > 0 && !!status && status.accepted && status.state === 'idle';
   const notice = (detail && status && status.state !== 'idle') || busy || starting || (!body && !missing)
       ? null
       : (

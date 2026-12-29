@@ -177,7 +177,7 @@
   "bulkSkipped": {"message": "$1 chats quedaron fuera porque $2 no está abierto en una pestaña. Ábrelo, con tu sesión iniciada, y vuelve a actualizar los chats."},
   "bulkTooMany": {"message": "Esta carpeta tiene $1 chats. Solo se actualizan los primeros $2; vuelve a correrlo después para el resto."},
   "bulkNoCompanion": {"message": "Entropía Bulk Download no respondió. Revisa que esté instalada y activada, y vuelve a intentar."},
-  "bulkEmpty": {"message": "Esta carpeta no tiene chats de Claude o ChatGPT para actualizar."},
+  "bulkEmpty": {"message": "Esta carpeta no tiene chats de este sitio para actualizar."},
   "bulkStarting": {"message": "Empezando…"},
   "bulkDetails": {"message": "Detalles"},
   "bulkLeftTitle": {"message": "No guardados"},
@@ -189,7 +189,7 @@
   "downloadAll": {"message": "Actualizar todos los chats"},
   "bulkAllName": {"message": "todas las carpetas"},
   "bulkTooManyAll": {"message": "Tus carpetas tienen $1 chats. Solo se actualizan los primeros $2 esta vez, primero los que aún no están guardados; vuelve a pulsar Actualizar todos los chats para seguir con el resto."},
-  "bulkEmptyAll": {"message": "Tus carpetas no tienen chats de Claude o ChatGPT para actualizar."},
+  "bulkEmptyAll": {"message": "Tus carpetas no tienen chats de este sitio para actualizar."},
   "bulkNothing": {"message": "No se guardó nada: ahora no se puede leer ninguno de estos chats. Los chats de $1 necesitan ese sitio abierto en una pestaña, con tu sesión iniciada. Ábrelo y vuelve a actualizar los chats."},
   "bulkHeadDone": {"message": "Listo, $1 chats guardados"},
   "bulkHeadPartial": {"message": "$1 de $2 chats guardados"},
@@ -203,5 +203,7 @@
   "bulkErrAuth": {"message": "no tienes la sesión iniciada en el sitio"},
   "bulkErrOther": {"message": "el sitio no respondió"},
   "bulkCancelling": {"message": "Cancelando…"},
-  "bulkClose": {"message": "Cerrar"}
+  "bulkClose": {"message": "Cerrar"},
+  "bulkNoteOther": {"message": "$1 chats son de $2, así que no se leyeron aquí. Abre $2 y actualízalos desde ahí."},
+  "getBulk": {"message": "Conseguir Bulk Download"}
 }

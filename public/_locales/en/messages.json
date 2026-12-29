@@ -177,7 +177,7 @@
   "bulkSkipped": {"message": "$1 chats were left out because $2 is not open in a tab. Open it, signed in, and update the chats again."},
   "bulkTooMany": {"message": "This folder has $1 chats. Only the first $2 are updated; run it again later for the rest."},
   "bulkNoCompanion": {"message": "Entropía Bulk Download did not answer. Make sure it is installed and enabled, and try again."},
-  "bulkEmpty": {"message": "This folder has no Claude or ChatGPT chats to update."},
+  "bulkEmpty": {"message": "This folder has no chats of this site to update."},
   "bulkStarting": {"message": "Starting…"},
   "bulkDetails": {"message": "Details"},
   "bulkLeftTitle": {"message": "Not saved"},
@@ -189,7 +189,7 @@
   "downloadAll": {"message": "Update all chats"},
   "bulkAllName": {"message": "all folders"},
   "bulkTooManyAll": {"message": "Your folders have $1 chats. Only the first $2 are updated this time, the ones not saved yet first; press Update all chats again to continue with the rest."},
-  "bulkEmptyAll": {"message": "Your folders have no Claude or ChatGPT chats to update."},
+  "bulkEmptyAll": {"message": "Your folders have no chats of this site to update."},
   "bulkNothing": {"message": "Nothing was saved: none of these chats can be read right now. Chats of $1 need that site open in a tab, signed in. Open it and update the chats again."},
   "bulkHeadDone": {"message": "Done, $1 chats saved"},
   "bulkHeadPartial": {"message": "$1 of $2 chats saved"},
@@ -203,5 +203,7 @@
   "bulkErrAuth": {"message": "you are not signed in on the site"},
   "bulkErrOther": {"message": "the site did not answer"},
   "bulkCancelling": {"message": "Cancelling…"},
-  "bulkClose": {"message": "Close"}
+  "bulkClose": {"message": "Close"},
+  "bulkNoteOther": {"message": "$1 chats are from $2, so they were not read here. Open $2 and update them from there."},
+  "getBulk": {"message": "Get Bulk Download"}
 }

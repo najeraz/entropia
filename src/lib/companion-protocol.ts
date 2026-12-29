@@ -75,3 +75,14 @@ export interface SaveChatMessage {
 
 /** Raised when what the person accepted no longer covers what the tool does: they accept again once. */
 export const NOTICE_VERSION = 2;
+
+/**
+ * Where "Get Bulk Download" leads: a page of Entropía's own site, by language. Empty while the
+ * companion is not published: the button is not shown until there is an address to go to.
+ */
+export const BULK_DOWNLOAD_PAGE: Record<'en' | 'es', string> = { en: '', es: '' };
+
+export function bulkDownloadPage(language: string): string {
+  const lang = language.toLowerCase().startsWith('es') ? 'es' : 'en';
+  return BULK_DOWNLOAD_PAGE[lang] || BULK_DOWNLOAD_PAGE.en;
+}

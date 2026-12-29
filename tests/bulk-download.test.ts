@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
 import { bulkAllEntries, bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
+import { bulkDownloadPage, BULK_DOWNLOAD_PAGE } from '../src/lib/companion-protocol';
 import { chatFromBulk } from '../src/lib/bulk-save';
 import { runBatch } from '../src/lib/bulk-run';
 import type { BulkEntry } from '../src/lib/companion-protocol';
@@ -223,5 +224,13 @@ describe('chatFromBulk', () => {
     expect(chatFromBulk(msg({ conversation: { title: 't', url: 'javascript:x', messages: [{ role: 'user', text: 'a' }] } }), 1)).toBeNull();
     expect(chatFromBulk(msg({ conversation: { ...msg().conversation, partial: true } }), 1)).toBeNull();
     expect(chatFromBulk(msg({ conversation: { ...msg().conversation, messages: [] } }), 1)).toBeNull();
+  });
+});
+
+describe('bulkDownloadPage', () => {
+  it('has no address while the companion is not published, so no button is shown', () => {
+    expect(BULK_DOWNLOAD_PAGE.en).toBe('');
+    expect(bulkDownloadPage('es-MX')).toBe('');
+    expect(bulkDownloadPage('en-US')).toBe('');
   });
 });

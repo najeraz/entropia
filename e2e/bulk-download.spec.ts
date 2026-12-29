@@ -165,15 +165,13 @@ test('once the notice is accepted, the click alone starts the save', async () =>
   await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 15_000 });
 });
 
-test('says which chats were left out when their site is not open', async () => {
+test('reads only the chats of the site the panel is on, and says apart how many are from the other', async () => {
   const site = await setup([chats[0]!, { uuid: U(4), title: 'De ChatGPT', platform: 'chatgpt' }, chats[1]!]);
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
+  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/2/, { timeout: 10_000 });
   await expect(bulk).toContainText('Done, 2 chats saved', { timeout: 20_000 });
-  await expect(bulk).toContainText('1 chats are from chatgpt.com');
-  await bulk.getByRole('button', { name: 'Details' }).click();
-  await expect(site.locator('.bulk-left')).toContainText('De ChatGPT');
-  await expect(site.locator('.bulk-left')).toContainText('chatgpt.com is not open in a tab');
+  await expect(bulk).toContainText('1 chats are from ChatGPT');
   expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
 });
 
@@ -213,19 +211,32 @@ test('works the same inside ChatGPT: a folder, and all folders from the top menu
   await expect(site.getByRole('menuitem', { name: 'Update all chats' })).toBeVisible();
 });
 
-test('says clearly that nothing could be read when the chats belong to a site that is not open', async () => {
-  // The panel is on ChatGPT but every chat of the folder is a Claude chat, and no Claude tab is open.
+test('says clearly that there is nothing to read here when every chat belongs to the other site', async () => {
+  // The panel is on ChatGPT but every chat of the folder is a Claude chat.
   const site = await setup(chats, { host: 'chatgpt' });
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(bulk).toContainText('Nothing to save right now', { timeout: 15_000 });
-  await expect(bulk).toContainText('claude.ai');
-  // It stays until it is closed, and the details say which chats and why.
+  await expect(bulk).toContainText('no chats of this site to update', { timeout: 15_000 });
+  await expect(bulk).toContainText('3 chats are from Claude');
+  // It stays until it is closed.
   await site.waitForTimeout(3000);
   await expect(bulk).toBeVisible();
-  await bulk.getByRole('button', { name: 'Details' }).click();
-  await expect(site.locator('.help')).toContainText('Viaje a Oaxaca');
-  await expect(site.locator('.help')).toContainText('claude.ai is not open in a tab');
+  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+});
+
+test('the total of "Update all chats" is only what is read here, with 7 chats of this site and 5 of the other', async () => {
+  const mix: Chat[] = [
+    ...Array.from({ length: 7 }, (_, i) => ({ uuid: U(i + 1), title: `G${i + 1}`, platform: 'chatgpt' as const })),
+    ...Array.from({ length: 5 }, (_, i) => ({ uuid: `00000000-0000-4000-8000-0000000001${i}0`, title: `C${i + 1}` })),
+  ];
+  const site = await setup(mix, { host: 'chatgpt' });
+  await site.getByRole('button', { name: 'More actions' }).click();
+  await site.getByRole('menuitem', { name: 'Update all chats' }).click();
+  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/7$/, { timeout: 10_000 });
+  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.help')).toContainText(/of 7/);
+  await site.locator('.help').getByRole('button', { name: 'Cancel' }).click();
+  await expect(site.locator('.help')).toContainText('5 chats are from Claude', { timeout: 8000 });
 });
 
 test('Cancel answers at once, cuts the wait and keeps what was already saved', async () => {
@@ -261,4 +272,6 @@ test('"Update all chats" in the top menu saves the chats of every folder, and is
   await bare.getByRole('button', { name: 'More actions' }).click();
   await expect(bare.getByRole('menuitem', { name: 'Export' })).toBeVisible();
   await expect(bare.getByRole('menuitem', { name: 'Update all chats' })).toHaveCount(0);
+  // No page of Entropía's site for the companion yet, so no button that leads nowhere.
+  await expect(bare.getByRole('menuitem', { name: 'Get Bulk Download' })).toHaveCount(0);
 });
