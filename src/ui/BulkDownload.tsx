@@ -11,7 +11,7 @@ import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-s
 import { t } from '@/lib/i18n';
 
 /** How much pink (percent) each dot has: cyan to pink and back around the ring, with nothing but mixes of the two. */
-const PINK = [0, 29, 57, 86, 86, 57, 29];
+const PINK = [0, 30, 65, 100, 100, 65, 30];
 /** Where each dot goes while the ring is scrambled (percent of the dot's own size). */
 const SCATTER: [number, number][] = [[30, -60], [-95, 15], [70, 75], [-20, -125], [110, -20], [-70, 95], [10, 30]];
 
