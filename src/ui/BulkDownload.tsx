@@ -145,7 +145,7 @@ export function BulkDownload({
         aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
         onClick={() => onDetail(!detail)}
       >
-        <PixelSpinner />
+        <PixelSpinner size={16} />
         {status.total > 0 && (
           <span class="pill-count">
             {status.done}/{status.total}

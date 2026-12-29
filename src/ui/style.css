@@ -1065,3 +1065,8 @@ button.drop-hint.drop-target {
 .bulk-slot:empty {
   display: none;
 }
+
+/* The header mark is 16 px; the margin keeps the clickable area at 20 px. */
+.bulk-pill .pixel-spinner {
+  margin: 2px;
+}
