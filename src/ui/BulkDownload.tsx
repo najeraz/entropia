@@ -10,7 +10,7 @@ import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-prot
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
 import { HelpFrame } from './Help';
-import { PixelSpinner } from './PixelSpinner';
+import { LogoSpinner } from './LogoSpinner';
 
 /** One line saying how it ended, and what was left out and why. */
 export function summary(s: BulkStatus, tooMany: number, withLeft = true): string[] {
@@ -145,7 +145,7 @@ export function BulkDownload({
         aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
         onClick={() => onDetail(!detail)}
       >
-        <PixelSpinner size={16} />
+        <LogoSpinner size={16} />
         {status.total > 0 && (
           <span class="pill-count">
             {status.done}/{status.total}

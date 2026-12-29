@@ -1029,10 +1029,9 @@ button.drop-hint.drop-target {
   flex: none;
 }
 
-.pixel-spinner {
+.logo-spinner {
   display: block;
   flex: none;
-  image-rendering: pixelated;
 }
 
 
@@ -1067,6 +1066,6 @@ button.drop-hint.drop-target {
 }
 
 /* The header mark is 16 px; the margin keeps the clickable area at 20 px. */
-.bulk-pill .pixel-spinner {
+.bulk-pill .logo-spinner {
   margin: 2px;
 }
