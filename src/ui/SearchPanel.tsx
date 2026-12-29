@@ -14,7 +14,6 @@ import { chatKey, type SearchHit } from "@/lib/search/model";
 import { storeRequest } from "@/lib/search/client";
 import { splitHighlight } from "@/lib/search/query";
 import { type Scope, contentResults, scopedKeys, titleMatches } from "@/lib/search/panel";
-import { useCopyMode } from "./Copies";
 import { PlatformBadge, chatHref, chatLinkProps, isCurrent } from "./chat-links";
 
 const DEBOUNCE_MS = 200;
@@ -79,13 +78,12 @@ function Snippet({ text }: { text: string }) {
 type Inside = { state: "idle" } | { state: "ok"; hits: SearchHit[] } | { state: "error" };
 
 /** Matches inside the copies, for the current query and scope; waits a moment while typing. */
-function useInside(data: EntropiaData, query: string, scope: Scope, enabled: boolean): Inside {
+function useInside(data: EntropiaData, query: string, scope: Scope): Inside {
   const [inside, setInside] = useState<Inside>({ state: "idle" });
   // The folder filter depends on which chats are in which folder.
   const keys = useMemo(() => scopedKeys(data, scope), [data, scope.folderId, scope.platform]);
   const keysSig = keys ? keys.join("|") : "";
   useEffect(() => {
-    if (!enabled) return setInside({ state: "idle" });
     let live = true;
     const timer = setTimeout(() => {
       storeRequest({ op: "search", filter: { query, ...(scope.platform ? { platforms: [scope.platform] } : {}), ...(keys ? { keys } : {}) } })
@@ -96,7 +94,7 @@ function useInside(data: EntropiaData, query: string, scope: Scope, enabled: boo
       live = false;
       clearTimeout(timer);
     };
-  }, [enabled, query, scope.platform, keysSig]);
+  }, [query, scope.platform, keysSig]);
   return inside;
 }
 
@@ -115,14 +113,11 @@ export function SearchResults({
   chatId: string | null;
   adapter: PlatformAdapter;
 }) {
-  const [mode] = useCopyMode();
   const titles = titleMatches(data, query, scope);
-  // Turning copies off only stops new copies: the ones already saved are still searched.
-  const inside = useInside(data, query, scope, mode !== null);
-  // With copies off, the hint is only needed while there are none to search.
+  const inside = useInside(data, query, scope);
+  // The hint on how to save a chat is only needed while none is saved.
   const [copyCount, setCopyCount] = useState<number | null>(null);
   useEffect(() => {
-    if (mode === null || mode === "on") return;
     let live = true;
     storeRequest({ op: "stats" })
       .then((st) => live && setCopyCount(st.chats))
@@ -130,7 +125,7 @@ export function SearchResults({
     return () => {
       live = false;
     };
-  }, [mode]);
+  }, []);
   const content =
     inside.state === "ok"
       ? contentResults(data, inside.hits, new Set(titles.map((c) => chatKey(c.platform, c.externalId))))
@@ -172,8 +167,8 @@ export function SearchResults({
           <p class="hint">{t("searchOnlySaved")}</p>
         </>
       )}
-      {mode !== null && mode !== "on" && copyCount === 0 && (
-        <p class="hint">{t("searchCopiesOff")}</p>
+      {copyCount === 0 && (
+        <p class="hint">{t("searchNoneSaved")}</p>
       )}
       {inside.state === "error" && <p class="hint">{t("searchUnavailable")}</p>}
     </div>

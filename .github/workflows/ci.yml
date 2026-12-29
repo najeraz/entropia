@@ -21,6 +21,8 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+      - name: Build the Bulk Download companion
+        run: npm run bulk:build
       - name: Install Chromium for e2e
         run: npx playwright install --with-deps chromium
       - name: E2E tests
@@ -34,3 +36,12 @@ jobs:
         with:
           name: entropia-chrome-zip
           path: .output/*-chrome.zip
+      - name: Build the Bulk Download zip to test (develop only)
+        if: github.ref == 'refs/heads/develop'
+        run: npm run bulk:zip
+      - name: Upload the Bulk Download zip (develop only)
+        if: github.ref == 'refs/heads/develop'
+        uses: actions/upload-artifact@v4
+        with:
+          name: entropia-bulk-download-chrome-zip
+          path: .output/bulk-download/*-chrome.zip

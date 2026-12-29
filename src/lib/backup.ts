@@ -173,7 +173,7 @@ export function mergeBackup(current: EntropiaData, incoming: EntropiaData): Merg
   };
 }
 
-function cleanCopy(v: unknown): StoredChat | null {
+export function cleanCopy(v: unknown): StoredChat | null {
   if (!isObj(v) || !str(v.externalId) || !v.externalId || !str(v.title) || !isHttp(v.url) || !Array.isArray(v.messages)) return null;
   if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini') return null;
   const messages: StoredMessage[] = [];

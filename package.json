@@ -9,10 +9,13 @@
     "dev": "wxt",
     "build": "wxt build",
     "zip": "wxt zip",
-    "compile": "tsc --noEmit",
+    "compile": "tsc --noEmit && tsc --noEmit -p companions/bulk-download",
+    "bulk:prepare": "cd companions/bulk-download && wxt prepare",
+    "bulk:build": "cd companions/bulk-download && wxt build",
+    "bulk:zip": "cd companions/bulk-download && wxt zip",
     "test": "vitest run",
     "store-assets": "node scripts/store-assets.mjs",
-    "postinstall": "wxt prepare",
+    "postinstall": "wxt prepare && npm run bulk:prepare",
     "e2e": "playwright test"
   },
   "dependencies": {

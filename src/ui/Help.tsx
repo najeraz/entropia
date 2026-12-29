@@ -3,6 +3,7 @@
  * Help window: a short guide and one switch per optional feature. It replaces
  * the folder list inside the panel while it is open.
  */
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import {
   FEATURE_IDS,
@@ -44,6 +45,22 @@ export function useFeatures(): [
   return [features, toggle];
 }
 
+/**
+ * The frame of a window that takes the panel's place: a back button and the
+ * content. The help and the bulk save's detail both use it, so they look and
+ * open and close the same way.
+ */
+export function HelpFrame({ label, onBack, children }: { label: string; onBack: () => void; children: ComponentChildren }) {
+  return (
+    <div class="help" role="region" aria-label={label}>
+      <button type="button" class="small ghost" onClick={onBack}>
+        ← {t("helpBack")}
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function HelpWindow({
   features,
   onToggle,
@@ -58,10 +75,7 @@ export function HelpWindow({
   data: EntropiaData | null;
 }) {
   return (
-    <div class="help" role="region" aria-label={t("helpTitle")}>
-      <button type="button" class="small ghost" onClick={onBack}>
-        ← {t("helpBack")}
-      </button>
+    <HelpFrame label={t("helpTitle")} onBack={onBack}>
       <h2>{t("helpHowTitle")}</h2>
       <ul class="help-steps">
         <li>{t("helpHow1")}</li>
@@ -97,6 +111,6 @@ export function HelpWindow({
       >
         {t("helpMore")}
       </a>
-    </div>
+    </HelpFrame>
   );
 }
