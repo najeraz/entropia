@@ -1532,6 +1532,13 @@ function BackupControls({
   };
   const [menuOpen, setMenuOpen] = useState(false);
   const [saving, setSaving] = useState(false);
+  // A check mark beside the date for a moment after a successful save.
+  const [justSaved, setJustSaved] = useState(false);
+  useEffect(() => {
+    if (!justSaved) return;
+    const timer = setTimeout(() => setJustSaved(false), 3000);
+    return () => clearTimeout(timer);
+  }, [justSaved]);
   const root = useRef<HTMLDivElement>(null);
   const menu = useRef<HTMLDivElement>(null);
   // A short panel sits near the bottom of the window: open upwards when the menu would not fit below.
@@ -1613,7 +1620,10 @@ function BackupControls({
                       setSaving(true);
                       void openChat
                         .save()
-                        .then((ok) => setMsg({ text: t(ok ? "copyUpdated" : "copyFailed"), error: !ok }))
+                        .then((ok) => {
+                          setJustSaved(ok);
+                          setMsg({ text: t(ok ? "copyUpdated" : "copyFailed"), error: !ok });
+                        })
                         .finally(() => setSaving(false));
                     }}
                   >
@@ -1621,7 +1631,9 @@ function BackupControls({
                     <span class="menu-label">
                       {t(openChat.savedAt != null ? "copyUpdateChat" : "copySaveOpenChat")}
                     </span>
-                    {openChat.savedAt != null && <small>{shortDate(openChat.savedAt)}</small>}
+                    {openChat.savedAt != null && (
+                      <small>{justSaved ? "✓ " : ""}{shortDate(openChat.savedAt)}</small>
+                    )}
                   </button>
                 )}
                 {openChat && !openChat.filed && <p class="menu-note">{t("copyFileFirst")}</p>}
