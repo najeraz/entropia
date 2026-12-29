@@ -26,7 +26,8 @@ export default defineBackground(() => {
   const sayHello = () => {
     for (const id of COMPANION_IDS) browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {});
   };
-  browser.runtime.onStartup.addListener(sayHello);
+  // Also every time the worker wakes up: reloading an unpacked copy does not always fire onInstalled.
+  sayHello();
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
@@ -38,7 +39,6 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     void syncGemini();
-    sayHello();
     if (reason === 'install') {
       // Fresh install: write the document with the example folders (only if
       // nothing is saved) and turn the start hint on.
