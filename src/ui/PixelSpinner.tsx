@@ -1,48 +1,55 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * The "updating" mark: Entropía's E in pixels that loses its signal and is
- * rebuilt. Drawn on a canvas, sharp at any pixel ratio. The timer stops when
- * the tab is hidden and when the component goes away; with reduced motion the
- * E stays still.
+ * The "updating" mark: Entropía's E in pixels whose pieces break loose at
+ * random. Drawn on a canvas, sharp at any pixel ratio. It stops when the tab is
+ * hidden or the component goes away; with reduced motion the E stays still.
  */
 import { useEffect, useRef } from 'preact/hooks';
-import { SIGNAL_CYAN, SIGNAL_GRID, SIGNAL_PINK, SIGNAL_STEP_MS, signalFrame } from '@/lib/signal-e';
+import { SCATTER_GRID, createScatter, pieceColor, type Scatter } from '@/lib/scatter-e';
 
-function draw(canvas: HTMLCanvasElement, t: number) {
+function draw(canvas: HTMLCanvasElement, scatter: Scatter) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const u = canvas.width / SIGNAL_GRID;
-  const gap = Math.max(1, Math.round(u * 0.12));
+  const u = canvas.width / SCATTER_GRID;
+  const s = u * 0.86;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
-  signalFrame(t).forEach((v, i) => {
-    if (!v) return;
-    ctx.fillStyle = v === 1 ? SIGNAL_CYAN : SIGNAL_PINK;
-    ctx.fillRect(
-      Math.round((i % SIGNAL_GRID) * u),
-      Math.round((Math.floor(i / SIGNAL_GRID) + 0.5) * u),
-      Math.round(u) - gap,
-      Math.round(u) - gap,
-    );
-  });
+  for (const p of scatter.pieces) {
+    ctx.setTransform(1, 0, 0, 1, canvas.width / 2 + (p.hx + p.x) * u, canvas.height / 2 + (p.hy + p.y) * u);
+    ctx.rotate(p.a);
+    ctx.fillStyle = pieceColor(p);
+    ctx.fillRect(-s / 2, -s / 2, s, s);
+  }
 }
 
-export function PixelSpinner({ size = 18 }: { size?: number }) {
+export function PixelSpinner({ size = 20 }: { size?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
     if (!canvas) return;
     const ratio = Math.max(2, Math.ceil(window.devicePixelRatio || 1));
     canvas.width = canvas.height = size * ratio;
-    draw(canvas, 0);
+    const scatter = createScatter();
+    draw(canvas, scatter);
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    let t = 0;
-    let timer: ReturnType<typeof setInterval> | undefined;
+    let frame = 0;
+    let last = 0;
+    const tick = (ms: number) => {
+      const t = Math.min(0.04, last ? (ms - last) / 1000 : 0.016);
+      last = ms;
+      scatter.step(t);
+      draw(canvas, scatter);
+      frame = requestAnimationFrame(tick);
+    };
     const start = () => {
-      if (timer === undefined) timer = setInterval(() => draw(canvas, ++t), SIGNAL_STEP_MS);
+      if (!frame) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      }
     };
     const stop = () => {
-      clearInterval(timer);
-      timer = undefined;
+      cancelAnimationFrame(frame);
+      frame = 0;
     };
     const onVisibility = () => (document.hidden ? stop() : start());
     if (!document.hidden) start();
