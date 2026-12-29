@@ -17,6 +17,7 @@ $('notice-body').textContent = t('noticeBody', String(MAX_CHATS));
 $('accept-label').textContent = t('noticeAccept');
 $('continue').textContent = t('noticeContinue');
 $('ready-title').textContent = `✓ ${t('readyTitle')}`;
+$('ready-reload').textContent = t('readyReload');
 $('ready-body').textContent = t('aboutBody');
 $<HTMLAnchorElement>('ready-link').textContent = `${t('readyLink')} →`;
 $<HTMLAnchorElement>('ready-link').href = t('readyUrl');

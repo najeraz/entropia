@@ -25,6 +25,7 @@ leaves it empty).
 Entropía Bulk Download is a companion of the Entropía extension (required: it does nothing on its own). It saves or updates, in one go, the chats of one Entropía folder, or of all your folders, inside Entropía, where they become searchable.
 
 HOW IT WORKS
+• After installing, reload your open Claude and ChatGPT tabs.
 • Open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose "Update chats", or the panel's top menu and "Update all chats".
 • It reads the chats one by one from the page you are on, at a slow fixed pace, at most 50 per run, and stops at the first sign of trouble. You can cancel at any time.
 • Chats are saved on your device, inside Entropía. There is no zip, no server and no account.
@@ -44,6 +45,7 @@ Entropía Bulk Download is an independent project, not affiliated with, endorsed
 Entropía Bulk Download es una compañera de la extensión Entropía (necesaria: sola no hace nada). Guarda o actualiza de una vez los chats de una carpeta de Entropía, o de todas tus carpetas, dentro de Entropía, donde pasan a ser buscables.
 
 CÓMO FUNCIONA
+• Tras instalarla, recarga tus pestañas abiertas de Claude y ChatGPT.
 • Abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Actualizar chats», o el menú de arriba del panel y «Actualizar todos los chats».
 • Lee los chats uno por uno desde la página donde estás, a un ritmo lento y fijo, hasta 50 por corrida, y se detiene a la primera señal de problema. Puedes cancelar cuando quieras.
 • Los chats se guardan en tu equipo, dentro de Entropía. Sin zip, sin servidor y sin cuenta.

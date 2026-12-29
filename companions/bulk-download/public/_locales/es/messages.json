@@ -31,5 +31,8 @@
   },
   "readyUrl": {
     "message": "https://entropia.javiernajera.com/es/bulk-download"
+  },
+  "readyReload": {
+    "message": "Primero, recarga tus pestañas abiertas de Claude y ChatGPT."
   }
 }
