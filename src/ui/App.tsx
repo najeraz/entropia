@@ -46,7 +46,9 @@ import {
   fileName,
   toMarkdown,
 } from "@/lib/export";
-import { companionInstalled, downloadFolder } from "@/lib/companion-status";
+import { bulkEntries } from "@/lib/bulk-plan";
+import { companionInstalled } from "@/lib/companion-status";
+import { BulkDownload } from "./BulkDownload";
 import { exportLabels } from "@/lib/export-labels";
 import { requestPrint } from "@/lib/print";
 import { type ChatLevel, type ChatSize, formatTokens } from "@/lib/long-chat";
@@ -677,6 +679,8 @@ interface TreeProps {
   exporter: Exporter;
   adapter: PlatformAdapter;
   features: Features;
+  /** "Download folder": starts a bulk download of this folder. */
+  onBulk: (folderId: Id) => void;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -782,7 +786,7 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                   onSelect: () => setEditing({ kind: "rename", id: folder.id }),
                 },
                 ...(hasCompanion && hasContent
-                  ? [{ label: t("downloadFolder"), onSelect: () => void downloadFolder(folder.id) }]
+                  ? [{ label: t("downloadFolder"), onSelect: () => p.onBulk(folder.id) }]
                   : []),
                 {
                   label: t("delete"),
@@ -1684,6 +1688,7 @@ export function App({
       if (!userChoice.current) setOpenState(v);
     });
   }, []);
+  const [bulk, setBulk] = useState<{ id: Id } | null>(null);
   const [expanded, setExpandedState] = useState(false);
   useEffect(() => {
     panelExpandedItem.getValue().then(setExpandedState);
@@ -1906,6 +1911,14 @@ export function App({
                 data={data}
               />
             )}
+            {!helpOpen && bulk && data?.folders[bulk.id] && (
+              <BulkDownload
+                key={bulk.id}
+                name={data.folders[bulk.id]!.name}
+                entries={bulkEntries(data, bulk.id)}
+                onClose={() => setBulk(null)}
+              />
+            )}
             {!helpOpen && features.search && (hasChats || searching) && (
               <SearchBox
                 value={query}
@@ -1946,6 +1959,7 @@ export function App({
                 exporter={exporter}
                 adapter={adapter}
                 features={features}
+                onBulk={(id) => setBulk({ id })}
               />
             )}
             {!helpOpen && startHint && hintApplies && !searching && (

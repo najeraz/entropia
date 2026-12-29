@@ -968,3 +968,33 @@ button.drop-hint.drop-target {
 .toggle.behind-panel {
   display: none;
 }
+
+.bulk {
+  margin: 4px 0 8px;
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.bulk p {
+  margin: 4px 0;
+}
+
+.bulk-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bulk progress {
+  width: 100%;
+}
+
+.bulk .error {
+  color: var(--danger, #e5736b);
+}
+
+.bulk-accept {
+  display: block;
+  margin: 6px 0;
+}

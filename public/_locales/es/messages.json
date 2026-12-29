@@ -164,5 +164,20 @@
   "copyOpenFirst": {"message": "Abre el chat en $SITE$ para guardarlo para buscar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ayuda"},
   "expandPanel": {"message": "Expandir"},
-  "shrinkPanel": {"message": "Hacer más chico"}
+  "shrinkPanel": {"message": "Hacer más chico"},
+  "bulkNoticeTitle": {"message": "Lee esto antes de la primera descarga"},
+  "bulkNoticeBody": {"message": "Bulk Download lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro. Los términos de esos servicios restringen el acceso automatizado, así que usarlo podría llevarlos a limitar o suspender tu cuenta. Trabaja con una carpeta a la vez, solo cuando haces clic, despacio y con un tope de $1 chats, y se detiene al primer error. Lo usas bajo tu propio riesgo."},
+  "bulkAccept": {"message": "Entiendo el riesgo y quiero continuar"},
+  "bulkContinue": {"message": "Continuar"},
+  "bulkTitle": {"message": "Descargando «$1»"},
+  "bulkProgress": {"message": "Descargados $1 de $2…"},
+  "bulkSave": {"message": "Guardar el .zip"},
+  "bulkDone": {"message": "Listo: $1 de $2 chats guardados en el .zip."},
+  "bulkCancelled": {"message": "Cancelado. Se leyeron $1 de $2 chats; puedes guardarlos."},
+  "bulkStopped": {"message": "Se detuvo porque el sitio respondió con un error ($1). Se leyeron $2 de $3 chats y faltaron $4; puedes guardar los primeros. Espera un rato antes de volver a intentar."},
+  "bulkSkipped": {"message": "$1 chats quedaron fuera porque $2 no está abierto en una pestaña. Ábrelo, con tu sesión iniciada, y vuelve a descargar."},
+  "bulkTooMany": {"message": "Esta carpeta tiene $1 chats. Solo se descargan los primeros $2; vuelve a correrlo después para el resto."},
+  "bulkNoCompanion": {"message": "Entropía Bulk Download no respondió. Revisa que esté instalada y activada, y vuelve a intentar."},
+  "bulkEmpty": {"message": "Esta carpeta no tiene chats de Claude o ChatGPT para descargar."},
+  "bulkStarting": {"message": "Empezando…"}
 }

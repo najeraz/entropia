@@ -164,5 +164,20 @@
   "copyOpenFirst": {"message": "Open the chat on $SITE$ to save it for searching.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Help"},
   "expandPanel": {"message": "Expand"},
-  "shrinkPanel": {"message": "Make smaller"}
+  "shrinkPanel": {"message": "Make smaller"},
+  "bulkNoticeTitle": {"message": "Read this before the first download"},
+  "bulkNoticeBody": {"message": "Bulk Download reads your chats from claude.ai and chatgpt.com automatically, one after another. The terms of those services restrict automated access, so using it could lead them to limit or suspend your account. It works on one folder at a time, only when you click, slowly and with a limit of $1 chats, and it stops at the first error. You use it at your own risk."},
+  "bulkAccept": {"message": "I understand the risk and want to continue"},
+  "bulkContinue": {"message": "Continue"},
+  "bulkTitle": {"message": "Downloading “$1”"},
+  "bulkProgress": {"message": "Downloaded $1 of $2…"},
+  "bulkSave": {"message": "Save the .zip"},
+  "bulkDone": {"message": "Done: $1 of $2 chats saved in the .zip."},
+  "bulkCancelled": {"message": "Cancelled. $1 of $2 chats were read; you can save them."},
+  "bulkStopped": {"message": "Stopped because the site answered with an error ($1). $2 of $3 chats were read and $4 were not; you can save the first ones. Wait a while before trying again."},
+  "bulkSkipped": {"message": "$1 chats were left out because $2 is not open in a tab. Open it, signed in, and download again."},
+  "bulkTooMany": {"message": "This folder has $1 chats. Only the first $2 are downloaded; run it again later for the rest."},
+  "bulkNoCompanion": {"message": "Entropía Bulk Download did not answer. Make sure it is installed and enabled, and try again."},
+  "bulkEmpty": {"message": "This folder has no Claude or ChatGPT chats to download."},
+  "bulkStarting": {"message": "Starting…"}
 }

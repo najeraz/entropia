@@ -19,7 +19,7 @@ export default defineConfig({
     },
     // `storage` remembers that the person accepted the notice; `scripting` puts the
     // reader into a claude.ai / chatgpt.com tab that was open before the install.
-    permissions: ['storage', 'scripting'],
+    permissions: ["storage", "scripting"],
     host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
   },
 });

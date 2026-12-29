@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /** Which chats a folder holds, and where each one goes inside the archive. */
-import type { ChatItem, EntropiaData, Folder } from '../../../../src/lib/model';
+import type { BulkEntry } from './companion-protocol';
+import type { ChatItem, EntropiaData, Folder } from './model';
 
-/** Most chats downloaded in one run. */
-export const MAX_CHATS = 50;
+export { MAX_CHATS } from './companion-protocol';
 
 export type Downloadable = ChatItem & { platform: 'claude' | 'chatgpt' };
 
@@ -72,11 +72,11 @@ const clean = (s: string) =>
     .trim();
 
 /** Archive paths for the entries: valid names, no two the same. */
-export function archivePaths(entries: PlanEntry[], titles: string[], fallback: string): string[] {
+export function archivePaths(entries: { dir: string[]; title?: string }[], titles: string[], fallback: string): string[] {
   const used = new Set<string>();
   return entries.map((e, i) => {
     const dir = e.dir.map((d) => clean(d) || fallback).join('/');
-    const base = clean(titles[i] ?? '') || clean(e.chat.title) || fallback;
+    const base = clean(titles[i] ?? '') || clean(e.title ?? '') || fallback;
     let n = 1;
     let path: string;
     do {
@@ -86,4 +86,14 @@ export function archivePaths(entries: PlanEntry[], titles: string[], fallback: s
     used.add(path.toLowerCase());
     return path;
   });
+}
+
+/** What the companion needs to read each chat of the folder (and its subfolders). */
+export function bulkEntries(data: EntropiaData, folderId: string): BulkEntry[] {
+  return planFolder(data, folderId).map((e) => ({
+    platform: e.chat.platform,
+    id: e.chat.externalId,
+    title: e.chat.title,
+    dir: e.dir,
+  }));
 }

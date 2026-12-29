@@ -9,27 +9,19 @@ import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/li
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import {
+  BULK,
   BULK_DOWNLOAD_ID,
-  COMPANION_DOWNLOAD_MESSAGE,
+  COMPANION_BULK_MESSAGE,
   COMPANION_IDS,
   COMPANION_STATUS_MESSAGE,
-  DOWNLOAD_FOLDER,
   HELLO,
   PING,
 } from '@/lib/companion-protocol';
-import { answerExternal } from '@/lib/companions';
 import { registerStore } from '@/lib/search/background';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
   registerStore();
-  // Companion extensions (Bulk Download) may ask for the folders; anyone else is ignored.
-  browser.runtime.onMessageExternal.addListener((msg: unknown, sender, sendResponse) => {
-    const answer = answerExternal(sender.id, msg, () => dataItem.getValue());
-    if (!answer) return;
-    answer.then(sendResponse);
-    return true;
-  });
   // Tells the companions which id Entropía has here (it differs for unpacked copies).
   const sayHello = () => {
     for (const id of COMPANION_IDS) browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {});
@@ -95,11 +87,12 @@ export default defineBackground(() => {
       );
       return true;
     }
-    const dl = msg as { type?: string; folderId?: unknown } | undefined;
-    if (dl?.type === COMPANION_DOWNLOAD_MESSAGE && typeof dl.folderId === 'string') {
-      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: DOWNLOAD_FOLDER, folderId: dl.folderId }).then(
-        () => sendResponse(true),
-        () => sendResponse(false),
+    const bulk = msg as { type?: string; request?: unknown } | undefined;
+    if (bulk?.type === COMPANION_BULK_MESSAGE) {
+      // The panel's request goes to the companion as it is; the companion validates it.
+      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: BULK, ...(bulk.request as object) }).then(
+        sendResponse,
+        () => sendResponse(null),
       );
       return true;
     }

@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/** Panel side: is the Bulk Download companion installed, and ask it to download a folder. */
+/** Panel side of the Bulk Download companion: is it installed, and talking to it. */
 import { browser } from '#imports';
-import { COMPANION_DOWNLOAD_MESSAGE, COMPANION_STATUS_MESSAGE } from './companion-protocol';
+import {
+  type BulkRequest,
+  type BulkStatus,
+  type BulkZip,
+  COMPANION_BULK_MESSAGE,
+  COMPANION_STATUS_MESSAGE,
+} from './companion-protocol';
 
 export async function companionInstalled(): Promise<boolean> {
   try {
@@ -11,10 +17,16 @@ export async function companionInstalled(): Promise<boolean> {
   }
 }
 
-export async function downloadFolder(folderId: string): Promise<boolean> {
+async function ask<T>(request: BulkRequest): Promise<T | null> {
   try {
-    return (await browser.runtime.sendMessage({ type: COMPANION_DOWNLOAD_MESSAGE, folderId })) === true;
+    return ((await browser.runtime.sendMessage({ type: COMPANION_BULK_MESSAGE, request })) as T | null) ?? null;
   } catch {
-    return false;
+    return null;
   }
 }
+
+export const bulkStatus = () => ask<BulkStatus>({ op: 'status' });
+export const bulkAccept = () => ask<BulkStatus>({ op: 'accept' });
+export const bulkStart = (entries: Extract<BulkRequest, { op: 'start' }>['entries']) => ask<BulkStatus>({ op: 'start', entries });
+export const bulkCancel = () => ask<BulkStatus>({ op: 'cancel' });
+export const bulkZip = () => ask<BulkZip>({ op: 'zip' });

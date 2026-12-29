@@ -8,114 +8,6 @@
   "extDescription": {
     "message": "Companion of Entropía: download all the chats of one folder at once, as Markdown files."
   },
-  "noticeTitle": {
-    "message": "Read this before the first use"
-  },
-  "noticeBody": {
-    "message": "This tool reads your chats from claude.ai and chatgpt.com automatically, one after another. The terms of those services restrict automated access, so using it could lead them to limit or suspend your account. It works one folder at a time, only when you click, slowly and with a limit of $MAX$ chats, and it stops at the first error. You use it at your own risk.",
-    "placeholders": {
-      "max": {
-        "content": "$1"
-      }
-    }
-  },
-  "noticeAccept": {
-    "message": "I understand the risk and want to continue"
-  },
-  "noticeContinue": {
-    "message": "Continue"
-  },
-  "noFolders": {
-    "message": "Entropía has no folders with Claude or ChatGPT chats."
-  },
-  "folderLabel": {
-    "message": "Folder to download"
-  },
-  "folderOption": {
-    "message": "$NAME$ ($N$)",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      },
-      "n": {
-        "content": "$2"
-      }
-    }
-  },
-  "summary": {
-    "message": "$N$ chats will be downloaded, one every few seconds. Keep claude.ai or chatgpt.com open in a tab where you are signed in.",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      }
-    }
-  },
-  "summaryCapped": {
-    "message": "This folder has $N$ chats. Only the first $MAX$ will be downloaded; you can run it again later for the rest.",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      },
-      "max": {
-        "content": "$2"
-      }
-    }
-  },
-  "start": {
-    "message": "Start download"
-  },
-  "cancel": {
-    "message": "Cancel"
-  },
-  "saveZip": {
-    "message": "Save the .zip"
-  },
-  "needTab": {
-    "message": "Open $SITE$ in a tab, signed in, and reload it. Then try again.",
-    "placeholders": {
-      "site": {
-        "content": "$1"
-      }
-    }
-  },
-  "progress": {
-    "message": "Downloaded $DONE$ of $TOTAL$…",
-    "placeholders": {
-      "done": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
-  },
-  "finished": {
-    "message": "Done: $N$ chats saved in the .zip.",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      }
-    }
-  },
-  "cancelled": {
-    "message": "Cancelled. $N$ chats were read; you can save them.",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      }
-    }
-  },
-  "stoppedError": {
-    "message": "Stopped because the site answered with an error ($ERROR$). $N$ chats were read; you can save them. Wait a while before trying again.",
-    "placeholders": {
-      "error": {
-        "content": "$1"
-      },
-      "n": {
-        "content": "$2"
-      }
-    }
-  },
   "roleUser": {
     "message": "You"
   },
@@ -144,10 +36,7 @@
       }
     }
   },
-  "loadError": {
-    "message": "Could not reach Entropía. Make sure it is installed and enabled, reload it in chrome://extensions, and press Retry."
-  },
-  "retry": {
-    "message": "Retry"
+  "aboutBody": {
+    "message": "Bulk Download works from Entropía. Open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose “Download folder”. This extension has nothing else to set up."
   }
 }

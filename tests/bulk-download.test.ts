@@ -1,10 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { archivePaths, folderOptions, planFolder } from '../companions/bulk-download/src/lib/plan';
-import { runBatch } from '../companions/bulk-download/src/lib/run';
-import { crc32, makeZip } from '../companions/bulk-download/src/lib/zip';
+import { archivePaths, bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
+import { runBatch } from '../src/lib/bulk-run';
+import type { BulkEntry } from '../src/lib/companion-protocol';
+import type { Conversation } from '../src/lib/conversation';
 import { emptyData } from '../src/lib/model';
 import { addItem, createFolder } from '../src/lib/tree';
+import { Job } from '../companions/bulk-download/src/lib/job';
+import { crc32, makeZip } from '../companions/bulk-download/src/lib/zip';
 
 function sample() {
   let [d, work] = createFolder(emptyData(), 'Work');
@@ -26,6 +29,10 @@ describe('plan', () => {
       [[], 'a'],
       [['Reports'], 'b'],
     ]);
+    expect(bulkEntries(d, work.id).map((e) => [e.platform, e.id, e.dir])).toEqual([
+      ['claude', 'a', []],
+      ['chatgpt', 'b', ['Reports']],
+    ]);
   });
 
   it('counts chats per folder', () => {
@@ -37,11 +44,9 @@ describe('plan', () => {
   });
 
   it('builds unique, valid archive paths', () => {
-    const { d, work } = sample();
-    const plan = planFolder(d, work.id);
-    expect(archivePaths(plan, ['A', 'A'], 'chat')).toEqual(['A.md', 'Reports/A.md']);
-    const twin = [plan[0]!, plan[0]!];
-    expect(archivePaths(twin, ['a/b?', 'A/B?'], 'chat')).toEqual(['a b.md', 'A B (2).md']);
+    const entries = [{ dir: [] }, { dir: ['Reports'] }];
+    expect(archivePaths(entries, ['A', 'A'], 'chat')).toEqual(['A.md', 'Reports/A.md']);
+    expect(archivePaths([{ dir: [] }, { dir: [] }], ['a/b?', 'A/B?'], 'chat')).toEqual(['a b.md', 'A B (2).md']);
   });
 });
 
@@ -50,7 +55,7 @@ describe('runBatch', () => {
 
   it('reads everything, waiting between chats but not before the first', async () => {
     const waits: number[] = [];
-    const r = await runBatch({ ...base, entries: [1, 2, 3], fetchOne: async (n) => n * 2, sleep: async (ms) => void waits.push(ms) });
+    const r = await runBatch({ ...base, entries: [1, 2, 3], fetchOne: async (n: number) => n * 2, sleep: async (ms: number) => void waits.push(ms) });
     expect(r.end.reason).toBe('done');
     expect(r.got.map((g) => g.value)).toEqual([2, 4, 6]);
     expect(waits).toEqual([3000, 3000]);
@@ -60,7 +65,7 @@ describe('runBatch', () => {
     const r = await runBatch({
       ...base,
       entries: [1, 2, 3],
-      fetchOne: async (n) => {
+      fetchOne: async (n: number) => {
         if (n === 2) throw new Error('HTTP 429');
         return n;
       },
@@ -71,9 +76,88 @@ describe('runBatch', () => {
 
   it('stops when cancelled', async () => {
     let n = 0;
-    const r = await runBatch({ ...base, entries: [1, 2, 3], fetchOne: async (x) => (n++, x), isCancelled: () => n >= 2 });
+    const r = await runBatch({ ...base, entries: [1, 2, 3], fetchOne: async (x: number) => (n++, x), isCancelled: () => n >= 2 });
     expect(r.end.reason).toBe('cancelled');
     expect(r.got).toHaveLength(2);
+  });
+});
+
+describe('Job', () => {
+  const conv = (title: string): Conversation => ({
+    title,
+    url: `https://x/${title}`,
+    assistantName: 'Claude',
+    messages: [{ role: 'user', text: `Hello ${title}` }],
+  });
+  const labels = () => ({ roles: { user: 'You', assistant: 'Claude' }, untitled: 'Untitled', source: 'src', branch: () => 'b' });
+  const entry = (platform: BulkEntry['platform'], id: string, dir: string[] = []): BulkEntry => ({ platform, id, title: id, dir });
+  const make = (over: Partial<ConstructorParameters<typeof Job>[0]> = {}) => {
+    const job = new Job({
+      hasTab: async () => true,
+      read: async (e) => conv(e.id),
+      labels,
+      sleep: async () => {},
+      ...over,
+    });
+    job.setAccepted(true);
+    return job;
+  };
+  const names = (job: Job) => {
+    const f = job.file;
+    if (!f) return [];
+    const v = new DataView(f.bytes.buffer, f.bytes.byteOffset, f.bytes.byteLength);
+    return [v.getUint16(f.bytes.length - 12, true)];
+  };
+
+  it('does nothing until the notice is accepted', async () => {
+    const job = make();
+    job.setAccepted(false);
+    await job.start([entry('claude', 'a')]);
+    expect(job.current.state).toBe('idle');
+  });
+
+  it('reads chats of both sites, in subfolders, into one zip', async () => {
+    const job = make();
+    await job.start([entry('claude', 'a'), entry('chatgpt', 'b', ['Sub']), entry('claude', 'c', ['Sub', 'Deep'])]);
+    expect(job.current).toMatchObject({ state: 'done', total: 3, done: 3, skipped: [], hasZip: true });
+    expect(names(job)).toEqual([3]);
+  });
+
+  it('leaves out the chats of a site that is not open, and says which', async () => {
+    const job = make({ hasTab: async (p) => p === 'claude' });
+    await job.start([entry('claude', 'a'), entry('chatgpt', 'b'), entry('claude', 'c')]);
+    expect(job.current).toMatchObject({ state: 'done', total: 2, done: 2, skipped: [{ title: 'b', site: 'chatgpt.com' }] });
+  });
+
+  it('stops on an error and keeps the first chats', async () => {
+    const job = make({
+      read: async (e) => {
+        if (e.id === 'b') throw new Error('HTTP 429');
+        return conv(e.id);
+      },
+    });
+    await job.start([entry('claude', 'a'), entry('claude', 'b'), entry('claude', 'c')]);
+    expect(job.current).toMatchObject({ state: 'stopped', total: 3, done: 1, error: 'HTTP 429', hasZip: true });
+  });
+
+  it('cancels', async () => {
+    let job!: Job;
+    job = make({ read: async (e) => (e.id === 'a' ? (job.cancel(), conv('a')) : conv(e.id)) });
+    await job.start([entry('claude', 'a'), entry('claude', 'b')]);
+    expect(job.current).toMatchObject({ state: 'cancelled', done: 1 });
+  });
+
+  it('keeps to the limit of 50 chats', async () => {
+    const job = make();
+    await job.start(Array.from({ length: 60 }, (_, i) => entry('claude', `c${i}`)));
+    expect(job.current.total).toBe(50);
+  });
+
+  it('reports nothing readable when no site is open', async () => {
+    const job = make({ hasTab: async () => false });
+    await job.start([entry('claude', 'a')]);
+    expect(job.current).toMatchObject({ state: 'done', total: 0, hasZip: false });
+    expect(job.current.skipped).toHaveLength(1);
   });
 });
 
@@ -90,26 +174,5 @@ describe('zip', () => {
     const v = new DataView(z.buffer, z.byteOffset, z.byteLength);
     expect(v.getUint32(z.length - 22, true)).toBe(0x06054b50);
     expect(v.getUint16(z.length - 12, true)).toBe(2);
-  });
-});
-
-describe('companion protocol', () => {
-  it('answers only the allowed extension and only with chats', async () => {
-    const { answerExternal } = await import('../src/lib/companions');
-    const { BULK_DOWNLOAD_ID, GET_FOLDERS } = await import('../src/lib/companion-protocol');
-    const { parseBackup } = await import('../src/lib/backup');
-    let [d, f] = createFolder(emptyData(), 'Work');
-    [d] = addItem(d, { kind: 'chat', platform: 'claude', externalId: 'a', url: 'https://claude.ai/chat/a', title: 'A', folderId: f.id });
-    [d] = addItem(d, { kind: 'note', title: 'secret', body: 'private', folderId: f.id });
-    const data = async () => d;
-    expect(answerExternal('someone-else', { type: GET_FOLDERS }, data)).toBeUndefined();
-    expect(answerExternal(BULK_DOWNLOAD_ID, { type: 'other' }, data)).toBeUndefined();
-    const reply = await answerExternal(BULK_DOWNLOAD_ID, { type: GET_FOLDERS }, data);
-    expect(reply?.ok).toBe(true);
-    if (!reply?.ok) return;
-    expect(reply.backup).not.toContain('private');
-    const back = parseBackup(reply.backup);
-    expect(Object.keys(back.folders)).toEqual([f.id]);
-    expect(Object.values(back.items).map((i) => i.kind)).toEqual(['chat']);
   });
 });
