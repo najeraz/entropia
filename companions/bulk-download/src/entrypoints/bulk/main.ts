@@ -17,6 +17,10 @@ $('notice-body').textContent = t('noticeBody', String(MAX_CHATS));
 $('accept-label').textContent = t('noticeAccept');
 $('continue').textContent = t('noticeContinue');
 $('ready-body').textContent = t('aboutBody');
+const version = document.createElement('p');
+version.className = 'hint';
+version.textContent = `Bulk Download ${browser.runtime.getManifest().version}${__BUILD__ ? ` (${__BUILD__})` : ''}`;
+document.body.append(version);
 
 const showReady = () => {
   $('notice').hidden = true;

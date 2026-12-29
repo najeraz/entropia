@@ -329,3 +329,48 @@ test('if the companion restarts in the middle of a run, the panel says it was in
   await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
   void site;
 });
+
+test('a second run over the same chats ends like the first, even after the first one was closed', async () => {
+  test.setTimeout(90_000);
+  const site = await setup(chats);
+  for (let round = 0; round < 2; round++) {
+    await pressSaveFolder(site);
+    await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
+    await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+    await site.locator('.bulk').getByRole('button', { name: 'Close' }).click();
+  }
+});
+
+test('Claude and ChatGPT keep ending correctly when run again and again while the person switches tabs', async () => {
+  test.setTimeout(170_000);
+  const many: Chat[] = [
+    ...[1, 2, 3, 4].map((n) => ({ uuid: `00000000-0000-4000-8000-0000000000${10 + n}`, title: `C${n}`, platform: 'claude' as const })),
+    ...[1, 2, 3, 4, 5].map((n) => ({ uuid: `00000000-0000-4000-8000-0000000000${30 + n}`, title: `G${n}`, platform: 'chatgpt' as const })),
+  ];
+  const site = await setup(many, { host: 'both' });
+  for (let round = 0; round < 2; round++) {
+    await pressSaveFolder(site);
+    await pressSaveFolder(other);
+    for (let i = 0; i < 6; i++) {
+      await (i % 2 ? site : other).bringToFront();
+      await site.waitForTimeout(1500);
+    }
+    await expect(site.locator('.bulk')).toContainText('Done, 4 chats saved', { timeout: 40_000 });
+    await expect(other.locator('.bulk')).toContainText('Done, 5 chats saved', { timeout: 40_000 });
+    await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+    await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+    await site.locator('.bulk').getByRole('button', { name: 'Close' }).click();
+    await other.locator('.bulk').getByRole('button', { name: 'Close' }).click();
+  }
+});
+
+test('reloading the companion in the middle of a run ends the run with a notice instead of waiting for ever', async () => {
+  test.setTimeout(90_000);
+  const site = await setup(chats);
+  await pressSaveFolder(site);
+  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  const bsw = context.serviceWorkers().find((w) => w.url().includes(BULK_ID))!;
+  await bsw.evaluate(() => chrome.runtime.reload()).catch(() => {});
+  await expect(site.locator('.bulk')).toContainText(/Stopped|did not answer/, { timeout: 40_000 });
+  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+});

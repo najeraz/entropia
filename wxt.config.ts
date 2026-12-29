@@ -53,5 +53,7 @@ export default defineConfig({
   },
   vite: () => ({
     plugins: [preact()],
+    // Set by the test deliveries so the two extensions can tell whether they come from the same build.
+    define: { __BUILD__: JSON.stringify(process.env.BUILD_ID ?? '') },
   }),
 });

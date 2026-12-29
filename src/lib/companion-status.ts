@@ -17,9 +17,14 @@ export async function companionInstalled(): Promise<boolean> {
   }
 }
 
+/** Longest wait for the companion to answer: past it the answer is "none", never a wait without end. */
+export const ASK_TIMEOUT_MS = 6000;
+
 async function ask<T>(request: BulkRequest): Promise<T | null> {
   try {
-    return ((await browser.runtime.sendMessage({ type: COMPANION_BULK_MESSAGE, request })) as T | null) ?? null;
+    const answer = browser.runtime.sendMessage({ type: COMPANION_BULK_MESSAGE, request }) as Promise<T | null>;
+    const none = new Promise<null>((resolve) => setTimeout(() => resolve(null), ASK_TIMEOUT_MS));
+    return (await Promise.race([answer, none])) ?? null;
   } catch {
     return null;
   }

@@ -55,7 +55,16 @@ page, so they are left out.
    there, as with any error); if the tab closes the run ends with the error; if
    the companion's worker is restarted mid-run the run is reported as
    interrupted (its state is kept in `storage.session`); and if the companion
-   stops answering the panel ends the run instead of spinning.
+   stops answering the panel ends the run instead of spinning. The panel does
+   not depend on an end message: it asks for the state every second, a request
+   that is not answered in 6 s counts as no answer (the panel says so and offers
+   **Try again**), a run whose count is complete but does not end is closed by
+   the panel with its notice, and one with no progress for 75 s is stopped. The
+   state a previous run left behind is never shown as this run's. The panel and
+   the companion tell each other their protocol version and, in test
+   deliveries, a build stamp; if they do not match (one was reloaded and the
+   other not) the panel says so and asks to reload both. The versions are in
+   the details window and on the companion's page.
 4. When it ends, is cancelled or stops on an error, a small notice in its own
    row (it pushes the list down, it does not float over it) says how many
    chats were saved and how many were not, with a **Details** button that

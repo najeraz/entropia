@@ -203,6 +203,9 @@
   "bulkErrAuth": {"message": "no tienes la sesión iniciada en el sitio"},
   "bulkErrOther": {"message": "el sitio no respondió"},
   "bulkCancelling": {"message": "Cancelando…"},
+  "bulkRetry": {"message": "Intentar de nuevo"},
+  "bulkVersionMismatch": {"message": "Entropía y Bulk Download no son de la misma versión (Entropía $1, Bulk Download $2). Recarga las dos en chrome://extensions y actualiza la página."},
+  "bulkVersions": {"message": "Entropía $1 · Bulk Download $2"},
   "bulkClose": {"message": "Cerrar"},
   "bulkNoteOther": {"message": "$1 chats son de $2, así que no se leyeron aquí. Abre $2 y actualízalos desde ahí."},
   "getBulk": {"message": "Conseguir Bulk Download"}

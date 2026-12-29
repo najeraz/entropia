@@ -6,6 +6,9 @@ import { defineConfig } from 'wxt';
 export default defineConfig({
   srcDir: 'src',
   outDir: '../../.output/bulk-download',
+  vite: () => ({
+    define: { __BUILD__: JSON.stringify(process.env.BUILD_ID ?? '') },
+  }),
   manifest: {
     name: '__MSG_extName__',
     short_name: '__MSG_extShortName__',

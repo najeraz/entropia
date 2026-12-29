@@ -3,6 +3,9 @@ import {
   BULK,
   type BulkEntry,
   type BulkRequest,
+  type BulkStatus,
+  type CompanionVersion,
+  PROTOCOL_VERSION,
   ENTROPIA_STORE_ID,
   HELLO,
   PING,
@@ -47,6 +50,8 @@ export default defineBackground(() => {
   const ready = browser.storage.session.get(sites.map((p) => `run:${p}`)).then((saved) => {
     for (const p of sites) jobs[p].restore(saved[`run:${p}`] as SavedRun | undefined);
   });
+  const version: CompanionVersion = { protocol: PROTOCOL_VERSION, label: browser.runtime.getManifest().version, build: __BUILD__ };
+  const answer = (job: Job): BulkStatus => ({ ...job.current, version });
   const jobFor = (p: unknown): Job => jobs[p === 'chatgpt' ? 'chatgpt' : 'claude'];
 
   // Right after the install the notice about the sites' terms is shown, so it is
@@ -87,20 +92,20 @@ export default defineBackground(() => {
         case 'accept':
           await browser.storage.local.set({ [ACCEPTED_KEY]: NOTICE_VERSION });
           for (const p of sites) jobs[p].setAccepted(true);
-          return sendResponse(jobFor(req.platform).current);
+          return sendResponse(answer(jobFor(req.platform)));
         case 'start': {
           const wanted = Array.isArray(req.entries) ? req.entries.filter(validEntry) : [];
           // A start is for one site: the one of its first chat.
           const job = jobFor(wanted[0]?.platform);
           const site = wanted[0]?.platform;
           if (site) void job.start(wanted.filter((e) => e.platform === site));
-          return sendResponse(job.current);
+          return sendResponse(answer(job));
         }
         case 'cancel':
           jobFor(req.platform).cancel();
-          return sendResponse(jobFor(req.platform).current);
+          return sendResponse(answer(jobFor(req.platform)));
         default:
-          return sendResponse(jobFor((req as { platform?: unknown }).platform).current);
+          return sendResponse(answer(jobFor((req as { platform?: unknown }).platform)));
       }
     });
     return true;

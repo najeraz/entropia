@@ -203,6 +203,9 @@
   "bulkErrAuth": {"message": "you are not signed in on the site"},
   "bulkErrOther": {"message": "the site did not answer"},
   "bulkCancelling": {"message": "Cancelling…"},
+  "bulkRetry": {"message": "Try again"},
+  "bulkVersionMismatch": {"message": "Entropía and Bulk Download are not the same version (Entropía $1, Bulk Download $2). Reload both in chrome://extensions and refresh the page."},
+  "bulkVersions": {"message": "Entropía $1 · Bulk Download $2"},
   "bulkClose": {"message": "Close"},
   "bulkNoteOther": {"message": "$1 chats are from $2, so they were not read here. Open $2 and update them from there."},
   "getBulk": {"message": "Get Bulk Download"}

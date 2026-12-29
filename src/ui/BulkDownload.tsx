@@ -6,14 +6,28 @@
  */
 import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-protocol';
+import { browser } from '#imports';
+import { type BulkEntry, type BulkStatus, type CompanionVersion, MAX_CHATS, PROTOCOL_VERSION } from '@/lib/companion-protocol';
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
 import { HelpFrame } from './Help';
 import { LogoSpinner } from './LogoSpinner';
 
+const ownVersion = () => {
+  const label = `${browser.runtime.getManifest().version}${__BUILD__ ? ` (${__BUILD__})` : ''}`;
+  return label;
+};
+const labelOf = (v: CompanionVersion) => `${v.label}${v.build ? ` (${v.build})` : ''}`;
+/** Text about the two versions when they do not match (the companion of another delivery), or null when they do. */
+function versionMismatch(v: CompanionVersion | undefined): string | null {
+  if (v && v.protocol === PROTOCOL_VERSION && (!v.build || !__BUILD__ || v.build === __BUILD__)) return null;
+  return t('bulkVersionMismatch', [ownVersion(), v ? labelOf(v) : '?']);
+}
+
 /** One full turn of the mark's animation, about. */
 const MIN_MARK_MS = 5000;
+/** A run whose count has not moved for this long is stopped: one chat may take 30 s and the pause is 3 s. */
+const STALL_MS = 75_000;
 
 const siteName = (p: BulkEntry['platform']) => (p === 'claude' ? 'Claude' : 'ChatGPT');
 const sitesOf = (list: { site: string }[]) => [...new Set(list.map((x) => x.site))].join(', ');
@@ -92,20 +106,33 @@ export function BulkDownload({
   const [holding, setHolding] = useState(false);
   const [cancelling, setCancelling] = useState(false);
 
+  /** Why the two extensions cannot work together (they are not the same version), or null. */
+  const [mismatch, setMismatch] = useState<string | null>(null);
+
   const begin = async (s: BulkStatus) => {
     if (started.current || !entries.length) return;
     started.current = true;
     startedAt.current = Date.now();
-    setStatus((await bulkStart(entries)) ?? s);
+    const r = await bulkStart(entries);
+    if (!r) return setMissing(true);
+    setStatus(r);
   };
 
-  useEffect(() => {
+  const load = () => {
+    setMissing(false);
+    setMismatch(null);
+    setStatus(null);
+    started.current = false;
     void bulkStatus(platform).then((s) => {
       if (!s) return setMissing(true);
-      setStatus(s);
+      const other = versionMismatch(s.version);
+      if (other) return setMismatch(other);
+      // What a run left behind is not this panel's: only a run still going is taken up, any other starts from a clean slate.
+      setStatus(s.state === 'running' ? s : { ...s, state: 'idle', total: 0, done: 0, skipped: [], left: [], error: undefined, current: undefined });
       if (s.accepted) void begin(s);
     });
-  }, []);
+  };
+  useEffect(load, []);
 
   const cur = status?.state === 'running' ? status.current : undefined;
   useEffect(() => {
@@ -123,22 +150,37 @@ export function BulkDownload({
     if (left <= 0) return;
     setHolding(true);
     const id = setTimeout(() => setHolding(false), left);
-    return () => clearTimeout(id);
+    return () => {
+      clearTimeout(id);
+      setHolding(false);
+    };
   }, [finished]);
   const busy = running || holding;
   useEffect(() => {
     if (!running) return;
-    // If the companion stops answering while a run is shown, the run is over: no spinner that never ends.
-    let silent = 0;
+    // Every second the panel asks how it goes; it does not wait for a message that says it ended.
+    let silent = 0; // answers that did not come
+    let full = 0; // times in a row it was told that everything was read but the run did not end
+    let lastDone = -1;
+    let lastChange = Date.now();
+    const end = (why: string, state: BulkStatus['state']) =>
+      setStatus((p) => (p && p.state === 'running' ? { ...p, state, current: undefined, error: state === 'done' ? undefined : why } : p));
     const id = setInterval(
       () =>
         void bulkStatus(platform).then((s) => {
-          if (s) {
-            silent = 0;
-            return setStatus(s);
+          if (!s) {
+            if (++silent >= 3) end('the extension did not answer', 'stopped');
+            return;
           }
-          if (++silent >= 5)
-            setStatus((p) => (p && p.state === 'running' ? { ...p, state: 'stopped', current: undefined, error: 'the extension did not answer' } : p));
+          silent = 0;
+          setStatus(s);
+          if (s.state !== 'running') return;
+          if (s.done !== lastDone) [lastDone, lastChange] = [s.done, Date.now()];
+          full = s.total > 0 && s.done >= s.total ? full + 1 : 0;
+          // Everything was read and kept: the run is over, whatever the end message did.
+          if (full >= 6) end('', 'done');
+          // Nothing moved for longer than any single chat is allowed to take.
+          else if (Date.now() - lastChange > STALL_MS) end('no progress', 'stopped');
         }),
       1000,
     );
@@ -151,7 +193,15 @@ export function BulkDownload({
   };
 
   let body: preact.ComponentChildren = null;
-  if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
+  if (mismatch || missing)
+    body = (
+      <>
+        <p class="error">{mismatch ?? t('bulkNoCompanion')}</p>
+        <button type="button" class="small" onClick={load}>
+          {t('bulkRetry')}
+        </button>
+      </>
+    );
   else if (!entries.length)
     body = (
       <>
@@ -248,6 +298,7 @@ export function BulkDownload({
             <progress max={Math.max(status.total, 1)} value={status.done} />
             <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
             <p class="hint">{t('bulkSlow')}</p>
+            <p class="hint">{t('bulkVersions', [ownVersion(), status.version ? labelOf(status.version) : '?'])}</p>
             <button
               type="button"
               class="small cancel-run"

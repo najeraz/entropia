@@ -30,6 +30,17 @@ export const COMPANION_STATUS_MESSAGE = 'entropia:companion-status';
 /** Panel -> Entropía's background: relays a BulkRequest to the companion. */
 export const COMPANION_BULK_MESSAGE = 'entropia:companion-bulk';
 
+/** Version of this conversation between the two extensions: both must speak the same one. */
+export const PROTOCOL_VERSION = 3;
+
+/** Which version of itself the companion says it is, so Entropía can tell the two do not match. */
+export interface CompanionVersion {
+  protocol: number;
+  /** The extension's version and, in test deliveries, the build stamp. */
+  label: string;
+  build: string;
+}
+
 /** Most chats downloaded in one run. */
 export const MAX_CHATS = 50;
 
@@ -61,6 +72,8 @@ export interface BulkStatus {
   left: { title: string; why: 'closed' | 'error' | 'notTried' | 'cancelled'; detail?: string }[];
   /** The chat being read and saved right now. */
   current?: { platform: BulkEntry['platform']; id: string };
+  /** Set by the companion on every answer. */
+  version?: CompanionVersion;
   /** The site whose chats the current or last run reads. */
   platform?: BulkEntry['platform'];
   /** Set when the run stopped because of an error. */
