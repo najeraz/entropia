@@ -171,7 +171,7 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(bulk).toContainText('Done, 3 chats saved', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   // Each saved chat shows its mark without reloading the page.
-  await expect(site.locator('.copy-mark')).toHaveCount(3, { timeout: 10_000 });
+  await expect(site.locator('.copy-mark:not(.unsaved)')).toHaveCount(3, { timeout: 10_000 });
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
 });
 

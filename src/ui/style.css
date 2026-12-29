@@ -479,6 +479,31 @@ button.drop-hint.drop-target {
   margin: 0 4px;
 }
 
+.copy-mark-button {
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.85;
+}
+.copy-mark-button:hover:not(:disabled) {
+  opacity: 1;
+}
+.copy-mark-button.unsaved {
+  opacity: 0.35;
+}
+.copy-mark-button.unsaved:hover:not(:disabled) {
+  opacity: 0.9;
+}
+.copy-mark-button.failed {
+  color: var(--danger);
+}
+
 .badge {
   flex: none;
   margin: 0 4px;

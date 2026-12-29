@@ -910,10 +910,20 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
                     <span class="copy-mark" role="img" aria-label={t("bulkSlow")} title={t("bulkSlow")}>
                       <LogoSpinner size={14} />
                     </span>
-                  ) : p.copyDates?.[chatKey(c.platform, c.externalId)] != null && (
-                    <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
-                      <MenuGlyph icon="saved" />
-                    </span>
+                  ) : p.copyDates && (
+                    c.platform === p.adapter.id && !(p.adapter.readsOpenChatOnly && p.chatId !== c.externalId) ? (
+                      <CopyMarkButton
+                        adapter={p.adapter}
+                        chat={c}
+                        saved={p.copyDates[chatKey(c.platform, c.externalId)] != null}
+                      />
+                    ) : (
+                      p.copyDates[chatKey(c.platform, c.externalId)] != null && (
+                        <span class="copy-mark" role="img" aria-label={t("copyMark")} title={t("copyMark")}>
+                          <MenuGlyph icon="saved" />
+                        </span>
+                      )
+                    )
                   )}
                   <RowMenu entries={chatEntries(c)} />
                 </li>
@@ -929,6 +939,35 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
         </>
       )}
     </li>
+  );
+}
+
+/** The mark of a chat: lit when it has a copy, faint when it has none; pressing it saves or updates that one chat (a single read). */
+function CopyMarkButton({ adapter, chat, saved }: { adapter: PlatformAdapter; chat: ChatItem; saved: boolean }) {
+  const [state, setState] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  useEffect(() => {
+    if (state !== "done" && state !== "failed") return;
+    const timer = setTimeout(() => setState("idle"), state === "done" ? 2000 : 5000);
+    return () => clearTimeout(timer);
+  }, [state]);
+  const label = state === "failed" ? t("copyFailed") : state === "done" ? t("copyUpdated") : t(saved ? "copyMarkUpdate" : "copySaveChat");
+  return (
+    <button
+      type="button"
+      class={`copy-mark copy-mark-button${state === "failed" ? " failed" : ""}${saved ? "" : " unsaved"}`}
+      aria-label={label}
+      title={label}
+      disabled={state === "busy"}
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (state === "busy") return;
+        setState("busy");
+        void saveCopy(adapter, chat.externalId, chat.title).then((ok) => setState(ok ? "done" : "failed"));
+      }}
+    >
+      {state === "busy" ? <LogoSpinner size={14} /> : state === "done" ? <span aria-hidden="true">✓</span> : state === "failed" ? <span aria-hidden="true">!</span> : <MenuGlyph icon="saved" />}
+    </button>
   );
 }
 

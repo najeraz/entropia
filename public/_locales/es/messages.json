@@ -157,6 +157,7 @@
   "copyUpdateChat": {"message": "Actualizar este chat"},
   "copyFailed": {"message": "No se pudo leer el chat. Intenta de nuevo."},
   "copyUpdated": {"message": "Chat guardado ahora mismo."},
+  "copyMarkUpdate": {"message": "Actualizar este chat"},
   "copyOpenFirst": {"message": "Abre el chat en $SITE$ para guardarlo para buscar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ayuda"},
   "expandPanel": {"message": "Expandir"},
