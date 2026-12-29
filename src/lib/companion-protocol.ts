@@ -72,3 +72,6 @@ export interface SaveChatMessage {
   title: string;
   conversation: import('./conversation').Conversation;
 }
+
+/** Raised when what the person accepted no longer covers what the tool does: they accept again once. */
+export const NOTICE_VERSION = 2;

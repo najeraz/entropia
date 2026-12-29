@@ -5,7 +5,7 @@
  * find the feature.
  */
 import { browser } from '#imports';
-import { MAX_CHATS } from '../../../../../src/lib/companion-protocol';
+import { MAX_CHATS, NOTICE_VERSION } from '../../../../../src/lib/companion-protocol';
 
 const t = (key: string, subs?: string) => browser.i18n.getMessage(key as never, subs as never);
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -24,12 +24,12 @@ const showReady = () => {
 };
 
 void browser.storage.local.get(ACCEPTED_KEY).then((s) => {
-  if (s[ACCEPTED_KEY] === true) showReady();
+  if (s[ACCEPTED_KEY] === NOTICE_VERSION) showReady();
 });
 $<HTMLInputElement>('accept').addEventListener('change', (e) => {
   $<HTMLButtonElement>('continue').disabled = !(e.target as HTMLInputElement).checked;
 });
 $('continue').addEventListener('click', async () => {
-  await browser.storage.local.set({ [ACCEPTED_KEY]: true });
+  await browser.storage.local.set({ [ACCEPTED_KEY]: NOTICE_VERSION });
   showReady();
 });

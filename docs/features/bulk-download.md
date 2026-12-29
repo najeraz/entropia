@@ -26,7 +26,11 @@ page, so they are left out.
 2. Right after the install the companion opens a page with the notice about the
    sites' terms, to be read and accepted before any download (the toolbar icon
    opens it again). Once accepted, the click in Entropía starts the save at
-   once. If it was not accepted, the panel asks for it there instead.
+   once. If it was not accepted, the panel asks for it there instead. The page
+   uses the same fixed dark look as Entropía's own pages. The notice has a
+   version (`NOTICE_VERSION`): when what the tool does changes (it went from one
+   folder to one or all folders), the page opens again after the update, once,
+   and the click in Entropía does not start anything until it is accepted.
 2b. **Update all chats** (panel's top ⋯ menu, only with the companion
    installed) does the same for every chat in every folder. Same notice, pace,
    detail and stop on error, and at most 50 chats per run: when there are more,

@@ -71,7 +71,7 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
   );
   if (withCompanion && accepted) {
     const bulk = context.serviceWorkers().find((s) => s.url().includes(BULK_ID)) ?? (await context.waitForEvent('serviceworker', (s) => s.url().includes(BULK_ID)));
-    await bulk.evaluate(() => chrome.storage.local.set({ noticeAccepted: true }));
+    await bulk.evaluate(() => chrome.storage.local.set({ noticeAccepted: 2 }));
   }
   const titles = new Map(chats.map((c) => [c.uuid, c.title]));
   if (host === 'chatgpt') {
@@ -154,7 +154,7 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(site.locator('.panel .search, .panel input[type="search"]')).toHaveCount(0);
   await site.locator('.help').getByRole('button', { name: /Back to folders/ }).click();
   await expect(site.locator('.help')).toHaveCount(0);
-  await expect(bulk).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
+  await expect(bulk).toContainText('Done, 3 chats saved', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
 });
@@ -162,15 +162,15 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
 test('once the notice is accepted, the click alone starts the save', async () => {
   const site = await setup(chats.slice(0, 1));
   await pressSaveFolder(site);
-  await expect(site.locator('.bulk')).toContainText('Done: 1 of 1', { timeout: 15_000 });
+  await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 15_000 });
 });
 
 test('says which chats were left out when their site is not open', async () => {
   const site = await setup([chats[0]!, { uuid: U(4), title: 'De ChatGPT', platform: 'chatgpt' }, chats[1]!]);
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(bulk).toContainText('Done: 2 of 2', { timeout: 20_000 });
-  await expect(bulk).toContainText('1 chats were left out because chatgpt.com is not open');
+  await expect(bulk).toContainText('Done, 2 chats saved', { timeout: 20_000 });
+  await expect(bulk).toContainText('1 chats are from chatgpt.com');
   await bulk.getByRole('button', { name: 'Details' }).click();
   await expect(site.locator('.bulk-left')).toContainText('De ChatGPT');
   await expect(site.locator('.bulk-left')).toContainText('chatgpt.com is not open in a tab');
@@ -181,11 +181,11 @@ test('stops on an error from the site, says how many were not read, and keeps th
   const site = await setup(chats, { failOn: U(2) });
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(bulk).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
-  await expect(bulk).toContainText('1 of 3 chats were updated and 2 were not');
+  await expect(bulk).toContainText('Stopped: 1 of 3 chats saved', { timeout: 20_000 });
+  await expect(bulk).toContainText('2 chats were not tried');
   await bulk.getByRole('button', { name: 'Details' }).click();
   await expect(site.locator('.bulk-left li')).toHaveCount(2);
-  await expect(site.locator('.bulk-left')).toContainText('The site answered with an error');
+  await expect(site.locator('.bulk-left')).toContainText('Stopped here: the site asked to slow down');
   expect(await stored()).toEqual(['Viaje a Oaxaca']);
 });
 
@@ -193,8 +193,8 @@ test('with the detail open when it ends, the result shows there and no separate 
   const site = await setup(chats, { failOn: U(2) });
   await pressSaveFolder(site);
   await site.locator('.panel-header .bulk-pill').click();
-  await expect(site.locator('.help')).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
-  await expect(site.locator('.help')).toContainText('The site answered with an error (HTTP 429)');
+  await expect(site.locator('.help')).toContainText('Stopped: 1 of 3 chats saved', { timeout: 20_000 });
+  await expect(site.locator('.help')).toContainText('Stopped here: the site asked to slow down');
   await expect(site.locator('.bulk')).toHaveCount(0);
 });
 
@@ -206,7 +206,7 @@ test('works the same inside ChatGPT: a folder, and all folders from the top menu
   ];
   const site = await setup(gpt, { host: 'chatgpt' });
   await pressSaveFolder(site);
-  await expect(site.locator('.bulk')).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
+  await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
   expect(await stored()).toEqual(['Informe', 'Plan de viaje', 'Receta']);
   await site.locator('.bulk').getByRole('button', { name: /Close|×/ }).first().click().catch(() => {});
   await site.getByRole('button', { name: 'More actions' }).click();
@@ -218,7 +218,7 @@ test('says clearly that nothing could be read when the chats belong to a site th
   const site = await setup(chats, { host: 'chatgpt' });
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(bulk).toContainText('Nothing was saved', { timeout: 15_000 });
+  await expect(bulk).toContainText('Nothing to save right now', { timeout: 15_000 });
   await expect(bulk).toContainText('claude.ai');
   // It stays until it is closed, and the details say which chats and why.
   await site.waitForTimeout(3000);
@@ -226,6 +226,20 @@ test('says clearly that nothing could be read when the chats belong to a site th
   await bulk.getByRole('button', { name: 'Details' }).click();
   await expect(site.locator('.help')).toContainText('Viaje a Oaxaca');
   await expect(site.locator('.help')).toContainText('claude.ai is not open in a tab');
+});
+
+test('Cancel answers at once, cuts the wait and keeps what was already saved', async () => {
+  const site = await setup(chats);
+  await pressSaveFolder(site);
+  await site.locator('.panel-header .bulk-pill').click({ timeout: 10_000 });
+  const cancel = site.locator('.help').getByRole('button', { name: 'Cancel' });
+  await expect(cancel).toBeVisible();
+  const started = Date.now();
+  await cancel.click();
+  await expect(site.locator('.help').getByRole('button', { name: 'Cancelling…' })).toBeDisabled();
+  await expect(site.locator('.help')).toContainText('Cancelled:', { timeout: 5000 });
+  expect(Date.now() - started).toBeLessThan(4000);
+  await expect(site.locator('.help')).toContainText('The ones already saved stay saved.');
 });
 
 test('the action is not offered without the companion', async () => {
@@ -240,7 +254,7 @@ test('"Update all chats" in the top menu saves the chats of every folder, and is
   const site = await setup(chats);
   await site.getByRole('button', { name: 'More actions' }).click();
   await site.getByRole('menuitem', { name: 'Update all chats' }).click();
-  await expect(site.locator('.bulk')).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
+  await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await context.close();
   const bare = await setup(chats, { withCompanion: false });

@@ -64,7 +64,7 @@ function draw(canvas: HTMLCanvasElement, sim: LogoEntropy) {
   x.globalAlpha = 1;
 }
 
-export function LogoSpinner({ size = 16 }: { size?: number }) {
+export function LogoSpinner({ size = 16, still = false }: { size?: number; still?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const canvas = ref.current;
@@ -73,7 +73,7 @@ export function LogoSpinner({ size = 16 }: { size?: number }) {
     canvas.width = canvas.height = size * ratio;
     const sim = createLogoEntropy();
     draw(canvas, sim);
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    if (still || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     let frame = 0;
     let last = 0;
     const tick = (ms: number) => {
@@ -99,6 +99,6 @@ export function LogoSpinner({ size = 16 }: { size?: number }) {
       stop();
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [size]);
+  }, [size, still]);
   return <canvas ref={ref} class="logo-spinner" style={{ width: `${size}px`, height: `${size}px` }} aria-hidden="true" />;
 }

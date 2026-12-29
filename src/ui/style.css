@@ -971,9 +971,45 @@ button.drop-hint.drop-target {
 
 .bulk {
   margin: 4px 0 8px;
-  padding: 8px;
+  padding: 10px;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: 8px;
+  background: var(--surface, transparent);
+  font: inherit;
+}
+
+.bulk-result {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.bulk-result .logo-spinner {
+  margin-top: 1px;
+}
+
+.bulk-headline {
+  margin: 0 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.bulk .hint,
+.help .hint {
+  color: var(--muted);
+}
+
+.bulk-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cancel-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .bulk p {

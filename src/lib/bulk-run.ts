@@ -26,7 +26,12 @@ export interface BatchResult<E, R> {
 }
 
 export async function runBatch<E, R>(o: BatchOptions<E, R>): Promise<BatchResult<E, R>> {
-  const sleep = o.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  // The wait is cut short as soon as the person cancels.
+  const sleep =
+    o.sleep ??
+    (async (ms: number) => {
+      for (let waited = 0; waited < ms && !o.isCancelled(); waited += 100) await new Promise<void>((r) => setTimeout(r, 100));
+    });
   const got: { entry: E; value: R }[] = [];
   o.onProgress?.(0, o.entries.length);
   for (let i = 0; i < o.entries.length; i++) {
@@ -37,6 +42,7 @@ export async function runBatch<E, R>(o: BatchOptions<E, R>): Promise<BatchResult
     try {
       got.push({ entry, value: await o.fetchOne(entry) });
     } catch (e) {
+      if (o.isCancelled()) return { got, end: { reason: 'cancelled' } };
       return { got, end: { reason: 'error', error: e instanceof Error ? e.message : String(e) } };
     }
     o.onProgress?.(got.length, o.entries.length);

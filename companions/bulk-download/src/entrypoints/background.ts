@@ -7,6 +7,7 @@ import {
   HELLO,
   PING,
   SAVE_CHAT,
+  NOTICE_VERSION,
   type SaveChatMessage,
 } from '../../../../src/lib/companion-protocol';
 import { ENTROPIA_ID_KEY } from '../lib/entropia';
@@ -38,9 +39,14 @@ export default defineBackground(() => {
   });
 
   // Right after the install the notice about the sites' terms is shown, so it is
-  // read and accepted before any download; the toolbar icon opens the page again.
+  // read and accepted before any download. After an update it is shown again only
+  // when what the person accepted no longer covers what the tool does. The toolbar
+  // icon opens the page whenever they want it.
   browser.runtime.onInstalled.addListener(({ reason }) => {
-    if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/bulk.html') });
+    void (async () => {
+      if (reason === 'update' && (await browser.storage.local.get(ACCEPTED_KEY))[ACCEPTED_KEY] === NOTICE_VERSION) return;
+      if (reason === 'install' || reason === 'update') void browser.tabs.create({ url: browser.runtime.getURL('/bulk.html') });
+    })();
   });
   browser.action.onClicked.addListener(() => {
     void browser.tabs.create({ url: browser.runtime.getURL('/bulk.html') });
@@ -62,11 +68,11 @@ export default defineBackground(() => {
     void browser.storage.local.get([ENTROPIA_ID_KEY, ACCEPTED_KEY]).then(async (s) => {
       // Only Entropía may start or read a download.
       if (sender.id !== s[ENTROPIA_ID_KEY] && sender.id !== ENTROPIA_STORE_ID) return sendResponse({ ok: false });
-      job.setAccepted(s[ACCEPTED_KEY] === true);
+      job.setAccepted(s[ACCEPTED_KEY] === NOTICE_VERSION);
       const req = msg as { type: string } & BulkRequest;
       switch (req.op) {
         case 'accept':
-          await browser.storage.local.set({ [ACCEPTED_KEY]: true });
+          await browser.storage.local.set({ [ACCEPTED_KEY]: NOTICE_VERSION });
           job.setAccepted(true);
           return sendResponse(job.current);
         case 'start':

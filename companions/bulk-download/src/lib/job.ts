@@ -55,7 +55,10 @@ export class Job {
       // Read and keep each chat before the next one: a chat that cannot be kept stops the run.
       fetchOne: async (entry: BulkEntry) => {
         this.status.current = { platform: entry.platform, id: entry.id };
-        await this.deps.save(entry, await this.deps.read(entry));
+        const conv = await this.deps.read(entry);
+        // Cancelled while reading: the chat is dropped, never kept half way.
+        if (this.cancelled) throw new Error('cancelled');
+        await this.deps.save(entry, conv);
       },
       isCancelled: () => this.cancelled,
       onProgress: (done) => {

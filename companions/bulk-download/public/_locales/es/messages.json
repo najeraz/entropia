@@ -6,16 +6,16 @@
     "message": "Bulk Download"
   },
   "extDescription": {
-    "message": "Compañera de Entropía: guarda de una vez todos los chats de una carpeta dentro de Entropía."
+    "message": "Compañera de Entropía: guarda dentro de Entropía los chats de una carpeta, o de todas tus carpetas."
   },
   "aboutBody": {
-    "message": "Aceptado. Bulk Download se usa desde Entropía: abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Actualizar chats»."
+    "message": "Aceptado. Bulk Download funciona desde Entropía: abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Actualizar chats», o el ⋯ de arriba del panel y «Actualizar todos los chats»."
   },
   "noticeTitle": {
     "message": "Lee esto antes del primer uso"
   },
   "noticeBody": {
-    "message": "Esta herramienta lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro, para guardarlos en Entropía. Los términos de esos servicios restringen el acceso automatizado, así que usarla podría llevarlos a limitar o suspender tu cuenta. Trabaja con una carpeta a la vez, solo cuando haces clic, despacio y con un tope de $1 chats, y se detiene al primer error. La usas bajo tu propio riesgo."
+    "message": "Esta herramienta lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro, para guardarlos dentro de Entropía: una carpeta a la vez o todas tus carpetas. Los términos de esos servicios restringen el acceso automatizado, así que usarla podría llevarlos a limitar o suspender tu cuenta. Trabaja solo cuando haces clic, despacio (3 segundos entre chats), con un tope de $1 chats por vez, y se detiene al primer error. La usas bajo tu propio riesgo."
   },
   "noticeAccept": {
     "message": "Entiendo el riesgo y quiero continuar"

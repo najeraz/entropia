@@ -12,26 +12,38 @@ import { t } from '@/lib/i18n';
 import { HelpFrame } from './Help';
 import { LogoSpinner } from './LogoSpinner';
 
-/** One line saying how it ended, and what was left out and why. */
 /** One full turn of the mark's animation, about. */
 const MIN_MARK_MS = 5000;
 
-export function summary(s: BulkStatus, tooMany: number, withLeft = true, all = false): string[] {
-  const lines: string[] = [];
+const sitesOf = (list: { site: string }[]) => [...new Set(list.map((x) => x.site))].join(', ');
+
+/** A plain sentence for the error that stopped a chat, with no codes. */
+export function plainError(error: string | undefined): string {
+  if (error && /429|rate|too many/i.test(error)) return t('bulkErrRate');
+  if (error && /401|403|signed|sign in/i.test(error)) return t('bulkErrAuth');
+  return t('bulkErrOther');
+}
+
+/** How it ended: one human sentence, and grey notes on what was left out and why. */
+export function outcome(s: BulkStatus, tooMany: number, all = false): { head: string; notes: string[] } {
+  const notes: string[] = [];
   const left = s.total - s.done;
-  if (s.state === 'done' && s.total === 0 && s.skipped.length) {
-    const sites = [...new Set(s.skipped.map((x) => x.site))].join(', ');
-    lines.push(t('bulkNothing', [sites]));
+  let head = '';
+  if (s.state === 'done' && s.total === 0) {
+    head = t('bulkHeadNothing');
+    if (s.skipped.length) notes.push(t('bulkNothing', [sitesOf(s.skipped)]));
+  } else if (s.state === 'done') {
+    head = s.done === s.total ? t('bulkHeadDone', [String(s.done)]) : t('bulkHeadPartial', [String(s.done), String(s.total)]);
+  } else if (s.state === 'cancelled') {
+    head = t('bulkHeadCancelled', [String(s.done)]);
+    notes.push(t('bulkNoteCancelled'));
+  } else if (s.state === 'stopped') {
+    head = t('bulkHeadStopped', [String(s.done), String(s.total)]);
+    notes.push(t('bulkNoteStopped', [String(left)]));
   }
-  if (s.state === 'done' && s.total > 0) lines.push(t('bulkDone', [String(s.done), String(s.total)]));
-  if (s.state === 'cancelled') lines.push(t('bulkCancelled', [String(s.done), String(s.total)]));
-  if (s.state === 'stopped') lines.push(t('bulkStopped', [s.error ?? '', String(s.done), String(s.total), String(left)]));
-  if (s.skipped.length && withLeft) {
-    const sites = [...new Set(s.skipped.map((x) => x.site))].join(', ');
-    lines.push(t('bulkSkipped', [String(s.skipped.length), sites]));
-  }
-  if (tooMany > 0) lines.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
-  return lines;
+  if (s.skipped.length && s.total > 0) notes.push(t('bulkNoteSkipped', [String(s.skipped.length), sitesOf(s.skipped)]));
+  if (tooMany > 0) notes.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
+  return { head, notes };
 }
 
 export function BulkDownload({
@@ -70,6 +82,7 @@ export function BulkDownload({
   // The mark stays up for one full turn of its animation, even for a short run, so it can be seen.
   const startedAt = useRef(0);
   const [holding, setHolding] = useState(false);
+  const [cancelling, setCancelling] = useState(false);
 
   const begin = async (s: BulkStatus) => {
     if (started.current || !entries.length) return;
@@ -97,7 +110,7 @@ export function BulkDownload({
   const finished = !!status && status.state !== 'running' && status.state !== 'idle';
   // A run that ended too soon after it began (with something to read) keeps the mark and hides the result until the turn is complete.
   useEffect(() => {
-    if (!finished || !status || status.total === 0 || !startedAt.current) return;
+    if (!finished || !status || status.state !== 'done' || status.total === 0 || !startedAt.current) return;
     const left = MIN_MARK_MS - (Date.now() - startedAt.current);
     if (left <= 0) return;
     setHolding(true);
@@ -152,9 +165,17 @@ export function BulkDownload({
       <>
         {busy ? null : (
           <>
-            {summary(status, entries.length - MAX_CHATS, true, all).map((l) => (
-              <p key={l}>{l}</p>
-            ))}
+            <div class="bulk-result">
+              <LogoSpinner size={20} still />
+              <div>
+                <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all).head}</p>
+                {outcome(status, entries.length - MAX_CHATS, all).notes.map((l) => (
+                  <p key={l} class="hint">
+                    {l}
+                  </p>
+                ))}
+              </div>
+            </div>
           </>
         )}
       </>
@@ -184,8 +205,8 @@ export function BulkDownload({
       ? t('bulkWhyClosed', l.detail ?? '')
       : l.why === 'error'
         ? l.detail
-          ? t('bulkWhyError', l.detail)
-          : t('bulkWhyError', '?')
+          ? t('bulkWhyError', plainError(l.detail))
+          : t('bulkWhyError', plainError(undefined))
         : l.why === 'notTried'
           ? t('bulkWhyNotTried')
           : t('bulkWhyCancelled');
@@ -200,12 +221,33 @@ export function BulkDownload({
             <progress max={Math.max(status.total, 1)} value={status.done} />
             <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
             <p class="hint">{t('bulkSlow')}</p>
-            <button type="button" class="small" onClick={() => void bulkCancel().then((s) => s && setStatus(s))}>
-              {t('cancel')}
+            <button
+              type="button"
+              class="small cancel-run"
+              disabled={cancelling}
+              onClick={() => {
+                setCancelling(true);
+                void bulkCancel().then((s) => s && setStatus(s));
+              }}
+            >
+              {cancelling ? (
+                <>
+                  <LogoSpinner size={14} /> {t('bulkCancelling')}
+                </>
+              ) : (
+                t('cancel')
+              )}
             </button>
           </>
         ) : (
-          summary(status, entries.length - MAX_CHATS, false, all).map((l) => <p key={l}>{l}</p>)
+          <>
+            <p class="bulk-headline">{outcome(status, entries.length - MAX_CHATS, all).head}</p>
+            {outcome(status, entries.length - MAX_CHATS, all).notes.map((l) => (
+              <p key={l} class="hint">
+                {l}
+              </p>
+            ))}
+          </>
         )}
         {status.left.length > 0 && (
           <>
@@ -229,17 +271,26 @@ export function BulkDownload({
       ? null
       : (
         <div class="bulk" role="region" aria-label={t('downloadFolder')}>
-          <div class="bulk-head">
-            <strong>{t('bulkTitle', name)}</strong>
-            <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
-              ×
-            </button>
-          </div>
+          {!finished && (
+            <div class="bulk-head">
+              <strong>{t('bulkTitle', name)}</strong>
+              <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
+                ×
+              </button>
+            </div>
+          )}
           {body}
-          {!busy && status && status.state !== 'running' && status.state !== 'idle' && status.left.length > 0 && (
-            <button type="button" class="small" onClick={() => onDetail(true)}>
-              {t('bulkDetails')}
-            </button>
+          {finished && (
+            <div class="bulk-actions">
+              {status.left.length > 0 && (
+                <button type="button" class="small ghost" onClick={() => onDetail(true)}>
+                  {t('bulkDetails')}
+                </button>
+              )}
+              <button type="button" class="small" onClick={close}>
+                {t('bulkClose')}
+              </button>
+            </div>
           )}
         </div>
       );

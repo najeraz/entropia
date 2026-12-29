@@ -82,6 +82,21 @@ describe('runBatch', () => {
   });
 });
 
+describe('runBatch wait', () => {
+  it('cuts the wait between chats as soon as it is cancelled', async () => {
+    let cancelled = false;
+    const t0 = Date.now();
+    const r = await runBatch({
+      entries: ['a', 'b'],
+      fetchOne: async () => void setTimeout(() => (cancelled = true), 150),
+      isCancelled: () => cancelled,
+      delayMs: 5000,
+    });
+    expect(r.end).toEqual({ reason: 'cancelled' });
+    expect(Date.now() - t0).toBeLessThan(1000);
+  });
+});
+
 describe('Job', () => {
   const conv = (title: string): Conversation => ({
     title,
@@ -152,12 +167,15 @@ describe('Job', () => {
     ]);
   });
 
-  it('cancels', async () => {
+  it('cancels, dropping the chat being read instead of keeping it half way', async () => {
     let job!: Job;
     job = make({ read: async (e) => (e.id === 'a' ? (job.cancel(), conv('a')) : conv(e.id)) });
     await job.start([entry('claude', 'a'), entry('claude', 'b')]);
-    expect(job.current).toMatchObject({ state: 'cancelled', done: 1 });
-    expect(job.current.left).toEqual([{ title: 'b', why: 'cancelled' }]);
+    expect(job.current).toMatchObject({ state: 'cancelled', done: 0 });
+    expect(job.current.left).toEqual([
+      { title: 'a', why: 'cancelled' },
+      { title: 'b', why: 'cancelled' },
+    ]);
   });
 
   it('keeps to the limit of 50 chats', async () => {
