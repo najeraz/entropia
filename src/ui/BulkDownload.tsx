@@ -10,35 +10,7 @@ import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-prot
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
 import { HelpFrame } from './Help';
-
-/** How much pink (percent) each dot has: cyan to pink and back around the ring, with nothing but mixes of the two. */
-const PINK = [0, 30, 65, 100, 100, 65, 30];
-/** Where each dot goes while the ring is scrambled (percent of the dot's own size). */
-const SCATTER: [number, number][] = [[30, -60], [-95, 15], [70, 75], [-20, -125], [110, -20], [-70, 95], [10, 30]];
-
-/**
- * The "updating" mark: seven dots in a ring that turns, scatter and come back
- * together (entropy and order). Plain CSS, 18 px by default; still when the
- * person asked for less motion.
- */
-export function EntropySpinner({ size = 18 }: { size?: number }) {
-  return (
-    <span class="entropy" style={{ '--w': `${size}px` }} aria-hidden="true">
-      {PINK.map((m, n) => {
-        const a = (n / 7) * 2 * Math.PI;
-        const [sx, sy] = SCATTER[n]!;
-        const style = {
-          '--m': `${m}%`,
-          '--a': `${Math.round(Math.cos(a) * 215)}%`,
-          '--b': `${Math.round(Math.sin(a) * 215)}%`,
-          '--c': `${sx * 1.7}%`,
-          '--d': `${sy * 1.7}%`,
-        };
-        return <i key={n} style={style} />;
-      })}
-    </span>
-  );
-}
+import { PixelSpinner } from './PixelSpinner';
 
 /** One line saying how it ended, and what was left out and why. */
 export function summary(s: BulkStatus, tooMany: number, withLeft = true): string[] {
@@ -173,7 +145,7 @@ export function BulkDownload({
         aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
         onClick={() => onDetail(!detail)}
       >
-        <EntropySpinner />
+        <PixelSpinner />
         {status.total > 0 && (
           <span class="pill-count">
             {status.done}/{status.total}
