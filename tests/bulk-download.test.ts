@@ -153,6 +153,18 @@ describe('Job', () => {
     expect(job.current.left).toEqual([{ title: 'b', why: 'closed', detail: 'chatgpt.com' }]);
   });
 
+  it('tells which site a run is reading and ignores a second start while it runs', async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const job = make({ read: async (e) => (await gate, conv(e.id)) });
+    const first = job.start([entry('claude', 'a')]);
+    await job.start([entry('chatgpt', 'b')]);
+    expect(job.current).toMatchObject({ state: 'running', platform: 'claude', total: 1 });
+    release();
+    await first;
+    expect(job.current).toMatchObject({ state: 'done', platform: 'claude', done: 1 });
+  });
+
   it('stops on an error and keeps the first chats', async () => {
     const job = make({
       read: async (e) => {

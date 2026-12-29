@@ -48,6 +48,9 @@ page, so they are left out.
    read, and the notice says how many they are and where to update them
    ("5 chats are from Claude, so they were not read here"). The counter
    counts only this site's chats.
+   Only one run exists at a time: if the panel of the other site starts one
+   while it runs, that panel says another update is running (and on which
+   site) and does not touch it, and closing it does not cancel the first.
 4. When it ends, is cancelled or stops on an error, a small notice in its own
    row (it pushes the list down, it does not float over it) says how many
    chats were saved and how many were not, with a **Details** button that

@@ -88,17 +88,22 @@ export function BulkDownload({
   const startedAt = useRef(0);
   const [holding, setHolding] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  // Another run (from the other site's panel) already owns the companion: this panel waits, it does not share or cancel it.
+  const [elsewhere, setElsewhere] = useState<BulkEntry['platform'] | null>(null);
 
   const begin = async (s: BulkStatus) => {
     if (started.current || !entries.length) return;
     started.current = true;
     startedAt.current = Date.now();
-    setStatus((await bulkStart(entries)) ?? s);
+    const r = await bulkStart(entries);
+    if (r?.state === 'running' && r.platform && r.platform !== entries[0]!.platform) return setElsewhere(r.platform);
+    setStatus(r ?? s);
   };
 
   useEffect(() => {
     void bulkStatus().then((s) => {
       if (!s) return setMissing(true);
+      if (s.state === 'running' && entries.length) return setElsewhere(s.platform ?? entries[0]!.platform);
       setStatus(s);
       if (s.accepted) void begin(s);
     });
@@ -136,6 +141,7 @@ export function BulkDownload({
 
   let body: preact.ComponentChildren = null;
   if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
+  else if (elsewhere) body = <p>{t('bulkElsewhere', [siteName(elsewhere)])}</p>;
   else if (!entries.length)
     body = (
       <>

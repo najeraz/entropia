@@ -42,7 +42,7 @@ export class Job {
     if (this.status.state === 'running' || !this.status.accepted) return;
     const wanted = entries.slice(0, MAX_CHATS);
     this.cancelled = false;
-    this.status = { ...this.status, state: 'running', total: 0, done: 0, skipped: [], left: [], error: undefined, current: undefined };
+    this.status = { ...this.status, state: 'running', platform: wanted[0]?.platform, total: 0, done: 0, skipped: [], left: [], error: undefined, current: undefined };
     // Chats of a site that is not open cannot be read: leave them out and say so.
     const open = new Map<string, boolean>();
     for (const p of new Set(wanted.map((e) => e.platform))) open.set(p, await this.deps.hasTab(p));

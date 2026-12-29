@@ -60,6 +60,8 @@ export interface BulkStatus {
   left: { title: string; why: 'closed' | 'error' | 'notTried' | 'cancelled'; detail?: string }[];
   /** The chat being read and saved right now. */
   current?: { platform: BulkEntry['platform']; id: string };
+  /** The site whose chats the current or last run reads. */
+  platform?: BulkEntry['platform'];
   /** Set when the run stopped because of an error. */
   error?: string;
 }
