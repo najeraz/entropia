@@ -15,7 +15,7 @@ leaves it empty).
 | Homepage URL | <https://entropia.javiernajera.com/bulk-download> (live once the site is published) |
 | Support URL | <https://github.com/najeraz/entropia/issues> |
 | Privacy policy | <https://najeraz.github.io/entropia/privacy> |
-| Screenshots | at least one 1280x800: the progress mark and detail window, the menu items |
+| Screenshots (1280x800) | `assets/bulk-screenshot-{1,2}-{en,es}.png`, made with `node scripts/bulk-assets.mjs` (needs `npm run build` and `npm run bulk:build`) |
 
 ## English
 
