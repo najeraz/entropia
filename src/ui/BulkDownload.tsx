@@ -60,10 +60,13 @@ export function BulkDownload({
   detailSlot,
   detail,
   onDetail,
+  platform,
 }: {
   name: string;
   /** All the folders at once: the messages talk about every folder, not one. */
   all?: boolean;
+  /** The site the panel is on: every site has its own run. */
+  platform: BulkEntry['platform'];
   entries: BulkEntry[];
   /** Chats of the run that belong to another site than the one the panel is on: not read, said apart. */
   others?: BulkEntry[];
@@ -88,22 +91,17 @@ export function BulkDownload({
   const startedAt = useRef(0);
   const [holding, setHolding] = useState(false);
   const [cancelling, setCancelling] = useState(false);
-  // Another run (from the other site's panel) already owns the companion: this panel waits, it does not share or cancel it.
-  const [elsewhere, setElsewhere] = useState<BulkEntry['platform'] | null>(null);
 
   const begin = async (s: BulkStatus) => {
     if (started.current || !entries.length) return;
     started.current = true;
     startedAt.current = Date.now();
-    const r = await bulkStart(entries);
-    if (r?.state === 'running' && r.platform && r.platform !== entries[0]!.platform) return setElsewhere(r.platform);
-    setStatus(r ?? s);
+    setStatus((await bulkStart(entries)) ?? s);
   };
 
   useEffect(() => {
-    void bulkStatus().then((s) => {
+    void bulkStatus(platform).then((s) => {
       if (!s) return setMissing(true);
-      if (s.state === 'running' && entries.length) return setElsewhere(s.platform ?? entries[0]!.platform);
       setStatus(s);
       if (s.accepted) void begin(s);
     });
@@ -130,18 +128,30 @@ export function BulkDownload({
   const busy = running || holding;
   useEffect(() => {
     if (!running) return;
-    const id = setInterval(() => void bulkStatus().then((s) => s && setStatus(s)), 1000);
+    // If the companion stops answering while a run is shown, the run is over: no spinner that never ends.
+    let silent = 0;
+    const id = setInterval(
+      () =>
+        void bulkStatus(platform).then((s) => {
+          if (s) {
+            silent = 0;
+            return setStatus(s);
+          }
+          if (++silent >= 5)
+            setStatus((p) => (p && p.state === 'running' ? { ...p, state: 'stopped', current: undefined, error: 'the extension did not answer' } : p));
+        }),
+      1000,
+    );
     return () => clearInterval(id);
   }, [running]);
 
   const close = () => {
-    if (running) void bulkCancel();
+    if (running) void bulkCancel(platform);
     onClose();
   };
 
   let body: preact.ComponentChildren = null;
   if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
-  else if (elsewhere) body = <p>{t('bulkElsewhere', [siteName(elsewhere)])}</p>;
   else if (!entries.length)
     body = (
       <>
@@ -166,7 +176,7 @@ export function BulkDownload({
           class="small"
           disabled={!agreed}
           onClick={async () => {
-            const s = await bulkAccept();
+            const s = await bulkAccept(platform);
             if (s) {
               setStatus(s);
               void begin(s);
@@ -244,7 +254,7 @@ export function BulkDownload({
               disabled={cancelling}
               onClick={() => {
                 setCancelling(true);
-                void bulkCancel().then((s) => s && setStatus(s));
+                void bulkCancel(platform).then((s) => s && setStatus(s));
               }}
             >
               {cancelling ? (

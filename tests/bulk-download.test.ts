@@ -165,6 +165,44 @@ describe('Job', () => {
     expect(job.current).toMatchObject({ state: 'done', platform: 'claude', done: 1 });
   });
 
+  it('marks a chat that never answers as failed and ends the run', async () => {
+    const job = make({ timeoutMs: 20, read: (e) => (e.id === 'b' ? new Promise(() => {}) : Promise.resolve(conv(e.id))) });
+    await job.start([entry('claude', 'a'), entry('claude', 'b'), entry('claude', 'c')]);
+    expect(job.current).toMatchObject({ state: 'stopped', done: 1 });
+    expect(job.current.left[0]).toMatchObject({ title: 'b', why: 'error' });
+    expect(job.current.left[0]?.detail).toContain('no answer');
+    expect(saved).toEqual(['a']);
+  });
+
+  it('cancels at once even when the chat being read does not answer', async () => {
+    const job = make({ timeoutMs: 60_000, read: () => new Promise(() => {}) });
+    const run = job.start([entry('claude', 'a'), entry('claude', 'b')]);
+    await new Promise((r) => setTimeout(r, 10));
+    job.cancel();
+    await run;
+    expect(job.current.state).toBe('cancelled');
+    expect(saved).toEqual([]);
+  });
+
+  it('keeps each run apart and reports a run a restarted worker was in as interrupted', async () => {
+    const stored = new Map<string, unknown>();
+    const mk = (p: 'claude' | 'chatgpt') =>
+      new Job({ hasTab: async () => true, read: async (e) => conv(e.id), save: async () => {}, sleep: async () => {}, persist: (v) => void stored.set(p, v) }, p);
+    const a = mk('claude');
+    a.setAccepted(true);
+    await a.start([entry('claude', 'a')]);
+    expect(a.current).toMatchObject({ state: 'done', platform: 'claude' });
+    // A run that was going on when the worker was put to sleep.
+    stored.set('chatgpt', {
+      status: { accepted: true, state: 'running', platform: 'chatgpt', total: 3, done: 1, skipped: [], left: [] },
+      pending: ['two', 'three'],
+    });
+    const b = mk('chatgpt');
+    b.restore(stored.get('chatgpt') as never);
+    expect(b.current).toMatchObject({ state: 'stopped', platform: 'chatgpt', done: 1 });
+    expect(b.current.left.map((l) => [l.title, l.why])).toEqual([['two', 'error'], ['three', 'notTried']]);
+  });
+
   it('stops on an error and keeps the first chats', async () => {
     const job = make({
       read: async (e) => {

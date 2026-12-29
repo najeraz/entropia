@@ -41,11 +41,12 @@ export interface BulkEntry {
 }
 
 export type BulkRequest =
-  | { op: 'status' }
+  /** The state of the run of one site (each site has its own run). */
+  | { op: 'status'; platform?: BulkEntry['platform'] }
   /** The person accepted the notice about the sites' terms. */
-  | { op: 'accept' }
+  | { op: 'accept'; platform?: BulkEntry['platform'] }
   | { op: 'start'; entries: BulkEntry[] }
-  | { op: 'cancel' };
+  | { op: 'cancel'; platform?: BulkEntry['platform'] };
 
 export interface BulkStatus {
   accepted: boolean;

@@ -203,7 +203,6 @@
   "bulkErrAuth": {"message": "you are not signed in on the site"},
   "bulkErrOther": {"message": "the site did not answer"},
   "bulkCancelling": {"message": "Cancelling…"},
-  "bulkElsewhere": {"message": "Another update is already running (on $1). Wait for it to finish, then try again."},
   "bulkClose": {"message": "Close"},
   "bulkNoteOther": {"message": "$1 chats are from $2, so they were not read here. Open $2 and update them from there."},
   "getBulk": {"message": "Get Bulk Download"}

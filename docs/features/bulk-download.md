@@ -48,9 +48,14 @@ page, so they are left out.
    read, and the notice says how many they are and where to update them
    ("5 chats are from Claude, so they were not read here"). The counter
    counts only this site's chats.
-   Only one run exists at a time: if the panel of the other site starts one
-   while it runs, that panel says another update is running (and on which
-   site) and does not touch it, and closing it does not cancel the first.
+   Each site has its own run, so Claude and ChatGPT can update at the same time:
+   each has its own progress, **Cancel** and final notice, its own 3 s pace and
+   its own limit of 50, and neither touches the other. No run hangs: a chat that
+   does not answer in 30 s is marked as failed with that reason (the run stops
+   there, as with any error); if the tab closes the run ends with the error; if
+   the companion's worker is restarted mid-run the run is reported as
+   interrupted (its state is kept in `storage.session`); and if the companion
+   stops answering the panel ends the run instead of spinning.
 4. When it ends, is cancelled or stops on an error, a small notice in its own
    row (it pushes the list down, it does not float over it) says how many
    chats were saved and how many were not, with a **Details** button that

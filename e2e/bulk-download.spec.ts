@@ -37,7 +37,8 @@ test.afterEach(async () => {
 
 type Chat = { uuid: string; title: string; platform?: 'claude' | 'chatgpt'; folder?: string };
 
-async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn, host = 'claude' }: { withCompanion?: boolean; accepted?: boolean; failOn?: string; host?: 'claude' | 'chatgpt' } = {}) {
+let other: Page;
+async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn, hang, host = 'claude' }: { withCompanion?: boolean; accepted?: boolean; failOn?: string; hang?: string; host?: 'claude' | 'chatgpt' | 'both' } = {}) {
   const exts = withCompanion ? `${ENTROPIA},${BULK}` : ENTROPIA;
   context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     channel: 'chromium',
@@ -74,14 +75,16 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
     await bulk.evaluate(() => chrome.storage.local.set({ noticeAccepted: 2 }));
   }
   const titles = new Map(chats.map((c) => [c.uuid, c.title]));
-  if (host === 'chatgpt') {
+  const gate = (url: string) => (hang && url.includes(hang) ? new Promise<void>(() => {}) : Promise.resolve());
+  const chatgptSite = async () => {
     await serve(context, 'https://chatgpt.com', 'ChatGPT', '<div>site</div>');
     await context.route('https://chatgpt.com/api/auth/session', (r) =>
       r.fulfill({ contentType: 'application/json', body: JSON.stringify({ accessToken: 't' }) }),
     );
-    await context.route('https://chatgpt.com/backend-api/**', (r) => {
+    await context.route('https://chatgpt.com/backend-api/**', async (r) => {
       const uuid = [...titles.keys()].find((k) => r.request().url().includes(k)) ?? '';
       if (failOn && r.request().url().includes(failOn)) return r.fulfill({ status: 429, body: '{}' });
+      await gate(r.request().url());
       const title = titles.get(uuid) ?? 'x';
       return r.fulfill({
         contentType: 'application/json',
@@ -95,22 +98,31 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
         }),
       });
     });
-    const site = await context.newPage();
-    await site.goto('https://chatgpt.com/');
-    await openPanel(site);
-    return site;
-  }
-  await serve(context, 'https://claude.ai', 'Claude', '<div>site</div>');
-  await context.route('https://claude.ai/api/**', (route) => {
-    const url = route.request().url();
-    if (!url.includes('/chat_conversations/')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ uuid: 'org-1' }]) });
-    if (failOn && url.includes(failOn)) return route.fulfill({ status: 429, body: '{}' });
-    const uuid = [...titles.keys()].find((k) => url.includes(k)) ?? '';
-    return route.fulfill({ contentType: 'application/json', body: JSON.stringify(conversation(titles.get(uuid) ?? 'x')) });
-  });
-  const site = await context.newPage();
-  await site.goto('https://claude.ai/');
-  await openPanel(site);
+    const page = await context.newPage();
+    await page.goto('https://chatgpt.com/');
+    // The panel's open state is shared across sites: if the other page already opened it, it is open here too.
+    if (host === 'both') await expect(page.locator('.panel')).toBeVisible({ timeout: 10_000 });
+    else await openPanel(page);
+    return page;
+  };
+  const claudeSite = async () => {
+    await serve(context, 'https://claude.ai', 'Claude', '<div>site</div>');
+    await context.route('https://claude.ai/api/**', async (route) => {
+      const url = route.request().url();
+      if (!url.includes('/chat_conversations/')) return route.fulfill({ contentType: 'application/json', body: JSON.stringify([{ uuid: 'org-1' }]) });
+      if (failOn && url.includes(failOn)) return route.fulfill({ status: 429, body: '{}' });
+      await gate(url);
+      const uuid = [...titles.keys()].find((k) => url.includes(k)) ?? '';
+      return route.fulfill({ contentType: 'application/json', body: JSON.stringify(conversation(titles.get(uuid) ?? 'x')) });
+    });
+    const page = await context.newPage();
+    await page.goto('https://claude.ai/');
+    await openPanel(page);
+    return page;
+  };
+  if (host === 'chatgpt') return chatgptSite();
+  const site = await claudeSite();
+  if (host === 'both') other = await chatgptSite();
   return site;
 }
 
@@ -274,4 +286,46 @@ test('"Update all chats" in the top menu saves the chats of every folder, and is
   await expect(bare.getByRole('menuitem', { name: 'Update all chats' })).toHaveCount(0);
   // No page of Entropía's site for the companion yet, so no button that leads nowhere.
   await expect(bare.getByRole('menuitem', { name: 'Get Bulk Download' })).toHaveCount(0);
+});
+
+const both: Chat[] = [
+  { uuid: U(1), title: 'Claude uno' },
+  { uuid: U(2), title: 'Claude dos' },
+  { uuid: U(3), title: 'Claude tres', platform: 'claude' },
+  { uuid: U(4), title: 'GPT uno', platform: 'chatgpt' },
+  { uuid: U(5), title: 'GPT dos', platform: 'chatgpt' },
+  { uuid: U(6), title: 'GPT tres', platform: 'chatgpt' },
+];
+
+test('Claude and ChatGPT can update at the same time, each with its own progress and notice', async () => {
+  const site = await setup(both, { host: 'both' });
+  await pressSaveFolder(site);
+  await pressSaveFolder(other);
+  await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
+  await expect(other.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
+  expect(await stored()).toEqual(['Claude dos', 'Claude tres', 'Claude uno', 'GPT dos', 'GPT tres', 'GPT uno']);
+});
+
+test('a chat that never answers is marked as failed and the run ends, the other site keeps going', async () => {
+  test.setTimeout(120_000);
+  const site = await setup(both, { host: 'both', hang: U(5) });
+  await pressSaveFolder(site);
+  await pressSaveFolder(other);
+  await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
+  await expect(other.locator('.bulk')).toContainText('Stopped', { timeout: 60_000 });
+  await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+});
+
+test('if the companion restarts in the middle of a run, the panel says it was interrupted and stops spinning', async () => {
+  const site = await setup(both, { host: 'both' });
+  await pressSaveFolder(other);
+  await expect(other.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${BULK_ID}/bulk.html`);
+  const cdp = await context.newCDPSession(page);
+  await cdp.send('ServiceWorker.enable');
+  await cdp.send('ServiceWorker.stopAllWorkers');
+  await expect(other.locator('.bulk')).toContainText('Stopped', { timeout: 20_000 });
+  await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  void site;
 });

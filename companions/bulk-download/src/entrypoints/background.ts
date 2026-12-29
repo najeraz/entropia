@@ -10,8 +10,9 @@ import {
   NOTICE_VERSION,
   type SaveChatMessage,
 } from '../../../../src/lib/companion-protocol';
+import type { Conversation } from '../../../../src/lib/conversation';
 import { ENTROPIA_ID_KEY } from '../lib/entropia';
-import { Job } from '../lib/job';
+import { Job, type SavedRun } from '../lib/job';
 import { hasTab, readChat } from '../lib/tabs';
 
 const ACCEPTED_KEY = 'noticeAccepted';
@@ -27,16 +28,26 @@ const validEntry = (e: BulkEntry): boolean =>
  * and the progress; this worker reads the chats and hands each one to Entropía.
  */
 export default defineBackground(() => {
-  const job = new Job({
+  const deps = {
     hasTab,
     read: readChat,
-    save: async (entry, conversation) => {
+    save: async (entry: BulkEntry, conversation: Conversation) => {
       const entropiaId = ((await browser.storage.local.get(ENTROPIA_ID_KEY))[ENTROPIA_ID_KEY] as string | undefined) ?? ENTROPIA_STORE_ID;
       const msg: SaveChatMessage = { type: SAVE_CHAT, platform: entry.platform, id: entry.id, title: entry.title, conversation };
       const reply = (await browser.runtime.sendMessage(entropiaId, msg)) as { ok?: boolean; error?: string } | undefined;
       if (!reply?.ok) throw new Error(reply?.error ?? 'Entropía did not keep the chat');
     },
+  };
+  // One run per site, each on its own: the progress, the cancel and the end of one never touch the other.
+  const sites = ['claude', 'chatgpt'] as const;
+  const jobs = Object.fromEntries(
+    sites.map((p) => [p, new Job({ ...deps, persist: (saved) => void browser.storage.session.set({ [`run:${p}`]: saved }) }, p)]),
+  ) as Record<(typeof sites)[number], Job>;
+  // The worker can be put to sleep or restarted in the middle of a run: what it left is read back, and a run it was in is reported as interrupted.
+  const ready = browser.storage.session.get(sites.map((p) => `run:${p}`)).then((saved) => {
+    for (const p of sites) jobs[p].restore(saved[`run:${p}`] as SavedRun | undefined);
   });
+  const jobFor = (p: unknown): Job => jobs[p === 'chatgpt' ? 'chatgpt' : 'claude'];
 
   // Right after the install the notice about the sites' terms is shown, so it is
   // read and accepted before any download. After an update it is shown again only
@@ -68,21 +79,28 @@ export default defineBackground(() => {
     void browser.storage.local.get([ENTROPIA_ID_KEY, ACCEPTED_KEY]).then(async (s) => {
       // Only Entropía may start or read a download.
       if (sender.id !== s[ENTROPIA_ID_KEY] && sender.id !== ENTROPIA_STORE_ID) return sendResponse({ ok: false });
-      job.setAccepted(s[ACCEPTED_KEY] === NOTICE_VERSION);
+      await ready;
+      const accepted = s[ACCEPTED_KEY] === NOTICE_VERSION;
+      for (const p of sites) jobs[p].setAccepted(accepted);
       const req = msg as { type: string } & BulkRequest;
       switch (req.op) {
         case 'accept':
           await browser.storage.local.set({ [ACCEPTED_KEY]: NOTICE_VERSION });
-          job.setAccepted(true);
+          for (const p of sites) jobs[p].setAccepted(true);
+          return sendResponse(jobFor(req.platform).current);
+        case 'start': {
+          const wanted = Array.isArray(req.entries) ? req.entries.filter(validEntry) : [];
+          // A start is for one site: the one of its first chat.
+          const job = jobFor(wanted[0]?.platform);
+          const site = wanted[0]?.platform;
+          if (site) void job.start(wanted.filter((e) => e.platform === site));
           return sendResponse(job.current);
-        case 'start':
-          if (Array.isArray(req.entries)) void job.start(req.entries.filter(validEntry));
-          return sendResponse(job.current);
+        }
         case 'cancel':
-          job.cancel();
-          return sendResponse(job.current);
+          jobFor(req.platform).cancel();
+          return sendResponse(jobFor(req.platform).current);
         default:
-          return sendResponse(job.current);
+          return sendResponse(jobFor((req as { platform?: unknown }).platform).current);
       }
     });
     return true;

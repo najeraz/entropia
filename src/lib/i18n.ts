@@ -39,7 +39,6 @@ export type MessageKey =
   | 'bulkErrAuth'
   | 'bulkErrOther'
   | 'bulkCancelling'
-  | 'bulkElsewhere'
   | 'bulkClose'
   | 'bulkEmptyAll'
   | 'bulkNoticeTitle'

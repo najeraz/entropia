@@ -1963,6 +1963,7 @@ export function App({
             <div class="bulk-notice-slot" ref={setBulkNotice} />
             {bulk && data && (bulk === "all" || data.folders[bulk.id]) && (
               <BulkDownload
+                platform={adapter.id as "claude" | "chatgpt"}
                 headerSlot={bulkHeader}
                 noticeSlot={bulkNotice}
                 detailSlot={bulkDetailSlot}

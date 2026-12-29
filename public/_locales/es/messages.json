@@ -203,7 +203,6 @@
   "bulkErrAuth": {"message": "no tienes la sesión iniciada en el sitio"},
   "bulkErrOther": {"message": "el sitio no respondió"},
   "bulkCancelling": {"message": "Cancelando…"},
-  "bulkElsewhere": {"message": "Ya hay otra actualización en curso (en $1). Espera a que termine y vuelve a intentarlo."},
   "bulkClose": {"message": "Cerrar"},
   "bulkNoteOther": {"message": "$1 chats son de $2, así que no se leyeron aquí. Abre $2 y actualízalos desde ahí."},
   "getBulk": {"message": "Conseguir Bulk Download"}

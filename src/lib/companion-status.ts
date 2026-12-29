@@ -2,6 +2,7 @@
 /** Panel side of the Bulk Download companion: is it installed, and talking to it. */
 import { browser } from '#imports';
 import {
+  type BulkEntry,
   type BulkRequest,
   type BulkStatus,
   COMPANION_BULK_MESSAGE,
@@ -24,7 +25,7 @@ async function ask<T>(request: BulkRequest): Promise<T | null> {
   }
 }
 
-export const bulkStatus = () => ask<BulkStatus>({ op: 'status' });
-export const bulkAccept = () => ask<BulkStatus>({ op: 'accept' });
+export const bulkStatus = (platform: BulkEntry['platform']) => ask<BulkStatus>({ op: 'status', platform });
+export const bulkAccept = (platform: BulkEntry['platform']) => ask<BulkStatus>({ op: 'accept', platform });
 export const bulkStart = (entries: Extract<BulkRequest, { op: 'start' }>['entries']) => ask<BulkStatus>({ op: 'start', entries });
-export const bulkCancel = () => ask<BulkStatus>({ op: 'cancel' });
+export const bulkCancel = (platform: BulkEntry['platform']) => ask<BulkStatus>({ op: 'cancel', platform });
