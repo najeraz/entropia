@@ -125,35 +125,102 @@ export function BulkDownload({
       </>
     );
 
+  const [detail, setDetail] = useState(false);
+  useEffect(() => {
+    if (!detail) return;
+    const key = (e: KeyboardEvent) => e.key === 'Escape' && setDetail(false);
+    document.addEventListener('keydown', key);
+    return () => document.removeEventListener('keydown', key);
+  }, [detail]);
+
+  // The spinner is a button like the panel's "?": it opens or closes the detail.
   const indicator =
     running && status ? (
       <button
         type="button"
         class="bulk-pill"
-        title={t('bulkSlow')}
-        aria-label={`${t('bulkProgress', [String(status.done), String(status.total)])} ${t('cancel')}`}
-        onClick={() => void bulkCancel().then((s) => s && setStatus(s))}
+        aria-expanded={detail}
+        aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
+        onClick={() => setDetail(!detail)}
       >
         <span class="spinner" aria-hidden="true" />
         <span class="pill-count">
           {status.done}/{status.total}
         </span>
-        <span class="pill-cancel">{t('cancel')}</span>
       </button>
     ) : null;
 
-  const notice =
-    running || (!body && !missing) ? null : (
-      <div class="bulk" role="region" aria-label={t('downloadFolder')}>
+  const why = (l: BulkStatus['left'][number]) =>
+    l.why === 'closed'
+      ? t('bulkWhyClosed', l.detail ?? '')
+      : l.why === 'error'
+        ? l.detail
+          ? t('bulkWhyError', l.detail)
+          : t('bulkWhyError', '?')
+        : l.why === 'notTried'
+          ? t('bulkWhyNotTried')
+          : t('bulkWhyCancelled');
+
+  // The window of details: while it runs and, if it is still open, when it ends.
+  const detailCard =
+    status && detail && status.state !== 'idle' ? (
+      <div class="bulk" role="region" aria-label={t('bulkTitle', name)}>
         <div class="bulk-head">
           <strong>{t('bulkTitle', name)}</strong>
-          <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
+          <button type="button" class="icon" aria-label={t('closePanel')} onClick={running ? () => setDetail(false) : close}>
             ×
           </button>
         </div>
-        {body}
+        {running ? (
+          <>
+            <progress max={Math.max(status.total, 1)} value={status.done} />
+            <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
+            <p class="hint">{t('bulkSlow')}</p>
+            <button type="button" class="small" onClick={() => void bulkCancel().then((s) => s && setStatus(s))}>
+              {t('cancel')}
+            </button>
+          </>
+        ) : (
+          summary(status, entries.length - MAX_CHATS).map((l) => <p key={l}>{l}</p>)
+        )}
+        {status.left.length > 0 && (
+          <>
+            <p class="hint">
+              <strong>{t('bulkLeftTitle')}</strong>
+            </p>
+            <ul class="bulk-left">
+              {status.left.map((l, i) => (
+                <li key={i}>
+                  <span class="left-title">{l.title || '—'}</span>
+                  <span class="hint">{why(l)}</span>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
-    );
+    ) : null;
+
+  const notice = detail && status && status.state !== 'idle'
+    ? detailCard
+    : running || (!body && !missing)
+      ? null
+      : (
+        <div class="bulk" role="region" aria-label={t('downloadFolder')}>
+          <div class="bulk-head">
+            <strong>{t('bulkTitle', name)}</strong>
+            <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
+              ×
+            </button>
+          </div>
+          {body}
+          {status && status.state !== 'running' && status.state !== 'idle' && status.left.length > 0 && (
+            <button type="button" class="small" onClick={() => setDetail(true)}>
+              {t('bulkDetails')}
+            </button>
+          )}
+        </div>
+      );
 
   return (
     <>

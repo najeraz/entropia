@@ -1052,3 +1052,25 @@ button.drop-hint.drop-target {
     opacity: 0.6;
   }
 }
+
+
+.bulk-left {
+  max-height: 140px;
+  margin: 4px 0 0;
+  padding: 0 4px 0 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.bulk-left li {
+  display: flex;
+  flex-direction: column;
+  padding: 3px 0;
+  border-top: 1px solid var(--border);
+}
+
+.bulk-left .left-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

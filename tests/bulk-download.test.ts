@@ -128,6 +128,7 @@ describe('Job', () => {
     const job = make({ hasTab: async (p) => p === 'claude' });
     await job.start([entry('claude', 'a'), entry('chatgpt', 'b'), entry('claude', 'c')]);
     expect(job.current).toMatchObject({ state: 'done', total: 2, done: 2, skipped: [{ title: 'b', site: 'chatgpt.com' }] });
+    expect(job.current.left).toEqual([{ title: 'b', why: 'closed', detail: 'chatgpt.com' }]);
   });
 
   it('stops on an error and keeps the first chats', async () => {
@@ -139,6 +140,10 @@ describe('Job', () => {
     });
     await job.start([entry('claude', 'a'), entry('claude', 'b'), entry('claude', 'c')]);
     expect(job.current).toMatchObject({ state: 'stopped', total: 3, done: 1, error: 'HTTP 429' });
+    expect(job.current.left).toEqual([
+      { title: 'b', why: 'error', detail: 'HTTP 429' },
+      { title: 'c', why: 'notTried' },
+    ]);
   });
 
   it('cancels', async () => {
@@ -146,6 +151,7 @@ describe('Job', () => {
     job = make({ read: async (e) => (e.id === 'a' ? (job.cancel(), conv('a')) : conv(e.id)) });
     await job.start([entry('claude', 'a'), entry('claude', 'b')]);
     expect(job.current).toMatchObject({ state: 'cancelled', done: 1 });
+    expect(job.current.left).toEqual([{ title: 'b', why: 'cancelled' }]);
   });
 
   it('keeps to the limit of 50 chats', async () => {

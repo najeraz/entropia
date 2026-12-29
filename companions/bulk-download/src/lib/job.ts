@@ -20,7 +20,7 @@ export interface JobDeps {
 const SITES = { claude: 'claude.ai', chatgpt: 'chatgpt.com' } as const;
 
 export class Job {
-  private status: BulkStatus = { accepted: false, state: 'idle', total: 0, done: 0, skipped: [] };
+  private status: BulkStatus = { accepted: false, state: 'idle', total: 0, done: 0, skipped: [], left: [] };
   private cancelled = false;
 
   constructor(private deps: JobDeps) {}
@@ -30,7 +30,7 @@ export class Job {
   }
 
   get current(): BulkStatus {
-    return { ...this.status, skipped: [...this.status.skipped] };
+    return { ...this.status, skipped: [...this.status.skipped], left: [...this.status.left] };
   }
 
   cancel() {
@@ -42,12 +42,13 @@ export class Job {
     if (this.status.state === 'running' || !this.status.accepted) return;
     const wanted = entries.slice(0, MAX_CHATS);
     this.cancelled = false;
-    this.status = { ...this.status, state: 'running', total: 0, done: 0, skipped: [], error: undefined, current: undefined };
+    this.status = { ...this.status, state: 'running', total: 0, done: 0, skipped: [], left: [], error: undefined, current: undefined };
     // Chats of a site that is not open cannot be read: leave them out and say so.
     const open = new Map<string, boolean>();
     for (const p of new Set(wanted.map((e) => e.platform))) open.set(p, await this.deps.hasTab(p));
     const readable = wanted.filter((e) => open.get(e.platform));
     this.status.skipped = wanted.filter((e) => !open.get(e.platform)).map((e) => ({ title: e.title, site: SITES[e.platform] }));
+    this.status.left = wanted.filter((e) => !open.get(e.platform)).map((e) => ({ title: e.title, why: 'closed' as const, detail: SITES[e.platform] }));
     this.status.total = readable.length;
     const { end } = await runBatch({
       entries: readable,
@@ -64,6 +65,18 @@ export class Job {
       delayMs: this.deps.delayMs,
     });
     this.status.current = undefined;
+    // What was not saved, with the reason: the chat the error hit, the ones after it, or all of them if cancelled.
+    const rest = readable.slice(end.reason === 'done' ? readable.length : this.status.done);
+    this.status.left = [
+      ...this.status.left,
+      ...rest.map((e, i) =>
+        end.reason === 'cancelled'
+          ? { title: e.title, why: 'cancelled' as const }
+          : i === 0
+            ? { title: e.title, why: 'error' as const, detail: end.reason === 'error' ? end.error : undefined }
+            : { title: e.title, why: 'notTried' as const },
+      ),
+    ];
     this.status.state = end.reason === 'done' ? 'done' : end.reason === 'cancelled' ? 'cancelled' : 'stopped';
     if (end.reason === 'error') this.status.error = end.error;
   }

@@ -118,8 +118,13 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(bulk.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await bulk.getByRole('checkbox').check();
   await bulk.getByRole('button', { name: 'Continue' }).click();
-  // While it runs, only a spinner next to the panel's name shows, saying why it is slow.
-  await expect(site.locator('.panel-header .bulk-pill')).toHaveAttribute('title', /Slow on purpose/, { timeout: 10_000 });
+  // While it runs: a spinner next to the panel's name, and a click on it shows how far it is and why it is slow.
+  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/3/);
+  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.bulk')).toContainText('Slow on purpose');
+  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.bulk')).toHaveCount(0);
   await expect(bulk).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
@@ -137,6 +142,9 @@ test('says which chats were left out when their site is not open', async () => {
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Done: 2 of 2', { timeout: 20_000 });
   await expect(bulk).toContainText('1 chats were left out because chatgpt.com is not open');
+  await bulk.getByRole('button', { name: 'Details' }).click();
+  await expect(site.locator('.bulk-left')).toContainText('De ChatGPT');
+  await expect(site.locator('.bulk-left')).toContainText('chatgpt.com is not open in a tab');
   expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
 });
 
@@ -146,6 +154,9 @@ test('stops on an error from the site, says how many were not read, and keeps th
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
   await expect(bulk).toContainText('1 of 3 chats were updated and 2 were not');
+  await bulk.getByRole('button', { name: 'Details' }).click();
+  await expect(site.locator('.bulk-left li')).toHaveCount(2);
+  await expect(site.locator('.bulk-left')).toContainText('The site answered with an error');
   expect(await stored()).toEqual(['Viaje a Oaxaca']);
 });
 

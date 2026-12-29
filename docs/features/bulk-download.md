@@ -27,15 +27,17 @@ page, so they are left out.
    sites' terms, to be read and accepted before any download (the toolbar icon
    opens it again). Once accepted, the click in Entropía starts the save at
    once. If it was not accepted, the panel asks for it there instead.
-3. While it runs, a small spinner with the count (`3/12`) sits next to the
-   panel's name. Hovering it shows **Cancel**, and its tooltip says the pace
-   is slow on purpose, to go easy on the site. The panel stays usable, and
-   nothing is covered. Keep claude.ai and/or chatgpt.com open in signed-in
+3. While it runs, a small spinner sits next to the panel's name (hovering it
+   shows **Cancel**), and a slim row of its own under the header says how far
+   it is ("Updated 3 of 12") and that it is slow on purpose, to go easy on the
+   site. The panel stays usable, and nothing is covered. Keep claude.ai and/or chatgpt.com open in signed-in
    tabs: chats of a site that is not open are left out, and the panel says
    which site.
 4. When it ends, is cancelled or stops on an error, a small notice in its own
    row (it pushes the list down, it does not float over it) says how many
-   chats were saved and how many were not. What was saved before a stop or a
+   chats were saved and how many were not, with a **Details** button that
+   opens that same window (if it is already open when the run ends, it shows
+   the result and no separate notice appears). What was saved before a stop or a
    cancel stays in Entropía. Saving a folder turns saving chats on if it was
    still undecided (the click is the person's own).
 

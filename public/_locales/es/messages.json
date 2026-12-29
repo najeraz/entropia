@@ -179,5 +179,11 @@
   "bulkNoCompanion": {"message": "Entropía Bulk Download no respondió. Revisa que esté instalada y activada, y vuelve a intentar."},
   "bulkEmpty": {"message": "Esta carpeta no tiene chats de Claude o ChatGPT para actualizar."},
   "bulkStarting": {"message": "Empezando…"},
+  "bulkDetails": {"message": "Detalles"},
+  "bulkLeftTitle": {"message": "No guardados"},
+  "bulkWhyClosed": {"message": "$1 no está abierto en una pestaña"},
+  "bulkWhyError": {"message": "El sitio respondió con un error ($1)"},
+  "bulkWhyNotTried": {"message": "No se intentó, ya se había detenido"},
+  "bulkWhyCancelled": {"message": "Cancelado"},
   "bulkSlow": {"message": "Va despacio a propósito, para no saturar el sitio."}
 }
