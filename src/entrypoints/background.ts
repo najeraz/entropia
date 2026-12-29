@@ -25,9 +25,8 @@ import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 export default defineBackground(() => {
   registerStore();
   // Tells the companions which id Entropía has here (it differs for unpacked copies).
-  const sayHello = () => {
-    for (const id of COMPANION_IDS) browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {});
-  };
+  const sayHello = () =>
+    Promise.all(COMPANION_IDS.map((id) => browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {})));
   // Also every time the worker wakes up: reloading an unpacked copy does not always fire onInstalled.
   sayHello();
   // A chat read by the Bulk Download companion: kept in the store like a chat saved by hand.
@@ -100,7 +99,8 @@ export default defineBackground(() => {
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;
     if (m?.type === COMPANION_STATUS_MESSAGE) {
-      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: PING }).then(
+      // Said again before each use: a companion removed and installed again has forgotten this id.
+      sayHello().then(() => browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: PING })).then(
         (r: unknown) => sendResponse((r as { ok?: boolean } | undefined)?.ok === true),
         () => sendResponse(false),
       );
@@ -109,7 +109,7 @@ export default defineBackground(() => {
     const bulk = msg as { type?: string; request?: unknown } | undefined;
     if (bulk?.type === COMPANION_BULK_MESSAGE) {
       // The panel's request goes to the companion as it is; the companion validates it.
-      browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: BULK, ...(bulk.request as object) }).then(
+      sayHello().then(() => browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: BULK, ...(bulk.request as object) })).then(
         sendResponse,
         () => sendResponse(null),
       );
