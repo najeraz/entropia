@@ -43,8 +43,11 @@ page, so they are left out.
    Clicking it opens the detail in the same window as the help ("?"): progress,
    that it is slow on purpose to go easy on the site, **Cancel**, and the chats
    not saved with the reason. The run goes on if it is closed, and nothing is
-   covered. Keep claude.ai and/or chatgpt.com open in signed-in tabs: chats of
-   a site that is not open are left out, and the detail says which.
+   covered. A run reads only the chats of the site the panel is on (open it from
+   claude.ai or from chatgpt.com, signed in); chats of the other site are not
+   read, and the notice says how many they are and where to update them
+   ("5 chats are from Claude, so they were not read here"). The counter
+   counts only this site's chats.
 4. When it ends, is cancelled or stops on an error, a small notice in its own
    row (it pushes the list down, it does not float over it) says how many
    chats were saved and how many were not, with a **Details** button that
@@ -73,8 +76,8 @@ page, so they are left out.
   it only from the companion's id, checks and cleans it (`src/lib/bulk-save.ts`,
   a chat that came back partial or empty is refused) and stores it.
 - **Flow:** `src/ui/BulkDownload.tsx` is the block in the panel;
-  `lib/job.ts` of the companion runs the save in its worker: it checks
-  which sites have a tab, reads each chat through that tab with the existing
+  `lib/job.ts` of the companion runs the save in its worker: it reads each
+  chat through the tab the panel is in, with the existing
   platform adapters (`page.content.ts`, injected on the spot into tabs opened
   before the install), paces the loop (`src/lib/bulk-run.ts`) and hands each
   chat to Entropía before reading the next. If Entropía does not keep a chat,
@@ -101,10 +104,10 @@ page, so they are left out.
 ## Tests
 
 `tests/bulk-download.test.ts` (planning, pacing and stopping, the job with
-both sites, missing tabs, errors, cancelling, a chat Entropía does not keep,
+both sites, errors, cancelling, a chat Entropía does not keep,
 checks on what the companion sends) and
 `e2e/bulk-download.spec.ts` (both extensions loaded on a local claude.ai: the
-notice, a folder with a subfolder kept in the store, a site that is not open, an error from the
+notice, a folder with a subfolder kept in the store, chats of the other site said apart, an error from the
 site, and no menu item without the companion).
 
 ## Known limitations and next steps
