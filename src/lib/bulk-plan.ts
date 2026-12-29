@@ -70,3 +70,22 @@ export function bulkEntries(data: EntropiaData, folderId: string): BulkEntry[] {
     title: e.chat.title,
   }));
 }
+
+/**
+ * Every chat in the folders, in the order the panel shows them. With `saved` (keys
+ * of the chats already stored, see `chatKey`) the ones not stored yet come first, so
+ * when there are more than the cap, running it again continues with the rest.
+ */
+export function bulkAllEntries(data: EntropiaData, saved?: ReadonlySet<string>): BulkEntry[] {
+  const out: BulkEntry[] = [];
+  const walk = (parentId: string | null) => {
+    for (const f of childrenOf(data, parentId)) {
+      for (const chat of chatsIn(data, f.id)) out.push({ platform: chat.platform, id: chat.externalId, title: chat.title });
+      walk(f.id);
+    }
+  };
+  walk(null);
+  if (!saved) return out;
+  const isSaved = (e: BulkEntry) => saved.has(`${e.platform}:${e.id}`);
+  return [...out.filter((e) => !isSaved(e)), ...out.filter(isSaved)];
+}

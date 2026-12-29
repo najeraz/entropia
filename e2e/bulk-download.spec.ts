@@ -178,3 +178,16 @@ test('the action is not offered without the companion', async () => {
   await expect(site.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
   await expect(site.getByRole('menuitem', { name: 'Update chats' })).toHaveCount(0);
 });
+
+test('"Update all chats" in the top menu saves the chats of every folder, and is not offered without the companion', async () => {
+  const site = await setup(chats);
+  await site.getByRole('button', { name: 'More actions' }).click();
+  await site.getByRole('menuitem', { name: 'Update all chats' }).click();
+  await expect(site.locator('.bulk')).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
+  expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
+  await context.close();
+  const bare = await setup(chats, { withCompanion: false });
+  await bare.getByRole('button', { name: 'More actions' }).click();
+  await expect(bare.getByRole('menuitem', { name: 'Export' })).toBeVisible();
+  await expect(bare.getByRole('menuitem', { name: 'Update all chats' })).toHaveCount(0);
+});

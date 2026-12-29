@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
+import { bulkAllEntries, bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
 import { chatFromBulk } from '../src/lib/bulk-save';
 import { runBatch } from '../src/lib/bulk-run';
 import type { BulkEntry } from '../src/lib/companion-protocol';
@@ -33,6 +33,12 @@ describe('plan', () => {
       ['claude', 'a'],
       ['chatgpt', 'b'],
     ]);
+  });
+
+  it('lists every chat of every folder, and puts the ones not saved yet first', () => {
+    const { d } = sample();
+    expect(bulkAllEntries(d).map((e) => e.id)).toEqual(['a', 'b']);
+    expect(bulkAllEntries(d, new Set(['claude:a'])).map((e) => e.id)).toEqual(['b', 'a']);
   });
 
   it('counts chats per folder', () => {

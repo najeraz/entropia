@@ -13,7 +13,7 @@ import { HelpFrame } from './Help';
 import { LogoSpinner } from './LogoSpinner';
 
 /** One line saying how it ended, and what was left out and why. */
-export function summary(s: BulkStatus, tooMany: number, withLeft = true): string[] {
+export function summary(s: BulkStatus, tooMany: number, withLeft = true, all = false): string[] {
   const lines: string[] = [];
   const left = s.total - s.done;
   if (s.state === 'done' && s.total > 0) lines.push(t('bulkDone', [String(s.done), String(s.total)]));
@@ -23,12 +23,13 @@ export function summary(s: BulkStatus, tooMany: number, withLeft = true): string
     const sites = [...new Set(s.skipped.map((x) => x.site))].join(', ');
     lines.push(t('bulkSkipped', [String(s.skipped.length), sites]));
   }
-  if (tooMany > 0) lines.push(t('bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
+  if (tooMany > 0) lines.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
   return lines;
 }
 
 export function BulkDownload({
   name,
+  all = false,
   entries,
   onClose,
   onCurrent,
@@ -39,6 +40,8 @@ export function BulkDownload({
   onDetail,
 }: {
   name: string;
+  /** All the folders at once: the messages talk about every folder, not one. */
+  all?: boolean;
   entries: BulkEntry[];
   onClose: () => void;
   /** Where the spinner goes while it runs: next to the panel's name, so nothing is covered. */
@@ -93,7 +96,7 @@ export function BulkDownload({
 
   let body: preact.ComponentChildren = null;
   if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
-  else if (!entries.length) body = <p>{t('bulkEmpty')}</p>;
+  else if (!entries.length) body = <p>{t(all ? 'bulkEmptyAll' : 'bulkEmpty')}</p>;
   else if (!status) body = <p>{t('bulkStarting')}</p>;
   else if (!status.accepted)
     body = (
@@ -127,7 +130,7 @@ export function BulkDownload({
       <>
         {running ? null : (
           <>
-            {summary(status, entries.length - MAX_CHATS).map((l) => (
+            {summary(status, entries.length - MAX_CHATS, true, all).map((l) => (
               <p key={l}>{l}</p>
             ))}
           </>
@@ -180,7 +183,7 @@ export function BulkDownload({
             </button>
           </>
         ) : (
-          summary(status, entries.length - MAX_CHATS, false).map((l) => <p key={l}>{l}</p>)
+          summary(status, entries.length - MAX_CHATS, false, all).map((l) => <p key={l}>{l}</p>)
         )}
         {status.left.length > 0 && (
           <>

@@ -46,7 +46,7 @@ import {
   fileName,
   toMarkdown,
 } from "@/lib/export";
-import { bulkEntries } from "@/lib/bulk-plan";
+import { bulkAllEntries, bulkEntries } from "@/lib/bulk-plan";
 import { companionInstalled } from "@/lib/companion-status";
 import { BulkDownload } from "./BulkDownload";
 import { exportLabels } from "@/lib/export-labels";
@@ -1453,8 +1453,11 @@ function ExportStatus({
 function BackupControls({
   hasContent,
   copies,
+  onBulkAll,
 }: {
   hasContent: boolean;
+  /** "Update all chats": starts a bulk save of every chat in the folders (null when there are none). */
+  onBulkAll: (() => void) | null;
   /** Show the entries for the copies of chats (search inside chats). */
   copies: boolean;
 }) {
@@ -1518,6 +1521,11 @@ function BackupControls({
     }
   };
   const [menuOpen, setMenuOpen] = useState(false);
+  // The bulk action only exists while the Bulk Download companion is installed.
+  const [hasCompanion, setHasCompanion] = useState(false);
+  useEffect(() => {
+    if (menuOpen && onBulkAll) void companionInstalled().then(setHasCompanion);
+  }, [menuOpen]);
   const root = useRef<HTMLDivElement>(null);
   // Close the menu on Escape or a click anywhere else (inside the shadow DOM).
   useEffect(() => {
@@ -1574,6 +1582,19 @@ function BackupControls({
             >
               {t("backupImport")}
             </button>
+            {onBulkAll && hasCompanion && (
+              <button
+                type="button"
+                role="menuitem"
+                class="menu-item"
+                onClick={() => {
+                  setMenuOpen(false);
+                  onBulkAll();
+                }}
+              >
+                {t("downloadAll")}
+              </button>
+            )}
             {copies && (
               <button
                 type="button"
@@ -1688,7 +1709,7 @@ export function App({
       if (!userChoice.current) setOpenState(v);
     });
   }, []);
-  const [bulk, setBulk] = useState<{ id: Id } | null>(null);
+  const [bulk, setBulk] = useState<{ id: Id } | "all" | null>(null);
   const [bulkHeader, setBulkHeader] = useState<HTMLElement | null>(null);
   const [bulkNotice, setBulkNotice] = useState<HTMLElement | null>(null);
   const [bulkDetailSlot, setBulkDetailSlot] = useState<HTMLElement | null>(null);
@@ -1859,6 +1880,7 @@ export function App({
             {features.backup && (
               <BackupControls
                 copies={features.search}
+                onBulkAll={hasChats ? () => setBulk("all") : null}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
@@ -1920,7 +1942,7 @@ export function App({
             )}
             <div class="bulk-detail-slot" ref={setBulkDetailSlot} />
             <div class="bulk-notice-slot" ref={setBulkNotice} />
-            {bulk && data?.folders[bulk.id] && (
+            {bulk && data && (bulk === "all" || data.folders[bulk.id]) && (
               <BulkDownload
                 headerSlot={bulkHeader}
                 noticeSlot={bulkNotice}
@@ -1930,9 +1952,10 @@ export function App({
                   setBulkDetail(open);
                   if (open) setHelpOpen(false);
                 }}
-                key={bulk.id}
-                name={data.folders[bulk.id]!.name}
-                entries={bulkEntries(data, bulk.id)}
+                key={bulk === "all" ? "all" : bulk.id}
+                all={bulk === "all"}
+                name={bulk === "all" ? t("bulkAllName") : data.folders[bulk.id]!.name}
+                entries={bulk === "all" ? bulkAllEntries(data) : bulkEntries(data, bulk.id)}
                 onClose={() => {
                   setBulk(null);
                   setBulkDetail(false);

@@ -165,5 +165,6 @@
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},
   "shrinkPanel": {"message": "小さくする"},
-  "bulkSlow": {"message": "サイトに負荷をかけないよう、わざとゆっくり進めています。"}
+  "bulkSlow": {"message": "サイトに負荷をかけないよう、わざとゆっくり進めています。"},
+  "downloadAll": {"message": "すべてのチャットを更新"}
 }

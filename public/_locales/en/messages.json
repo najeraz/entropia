@@ -185,5 +185,9 @@
   "bulkWhyError": {"message": "The site answered with an error ($1)"},
   "bulkWhyNotTried": {"message": "Not tried, the run had stopped"},
   "bulkWhyCancelled": {"message": "Cancelled"},
-  "bulkSlow": {"message": "Slow on purpose, to go easy on the site."}
+  "bulkSlow": {"message": "Slow on purpose, to go easy on the site."},
+  "downloadAll": {"message": "Update all chats"},
+  "bulkAllName": {"message": "all folders"},
+  "bulkTooManyAll": {"message": "Your folders have $1 chats. Only the first $2 are updated this time, the ones not saved yet first; press Update all chats again to continue with the rest."},
+  "bulkEmptyAll": {"message": "Your folders have no Claude or ChatGPT chats to update."}
 }

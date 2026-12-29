@@ -165,5 +165,6 @@
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},
   "shrinkPanel": {"message": "Verkleinern"},
-  "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."}
+  "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."},
+  "downloadAll": {"message": "Alle Chats aktualisieren"}
 }

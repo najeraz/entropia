@@ -27,6 +27,11 @@ page, so they are left out.
    sites' terms, to be read and accepted before any download (the toolbar icon
    opens it again). Once accepted, the click in Entropía starts the save at
    once. If it was not accepted, the panel asks for it there instead.
+2b. **Update all chats** (panel's top ⋯ menu, only with the companion
+   installed) does the same for every chat in every folder. Same notice, pace,
+   detail and stop on error, and at most 50 chats per run: when there are more,
+   it says so, and the ones not saved yet go first, so pressing it again
+   continues with the rest.
 3. While it runs, a small mark sits next to the panel's name with the count
    ("3/12"): Entropía's real logo going into an entropic state. The cyan and pink
    bars hit the E, disorder and colour spread through its pieces, and it
