@@ -198,6 +198,7 @@
   "bulkHeadCancelled": {"message": "Cancelled: $1 chats saved"},
   "bulkNoteSkipped": {"message": "$1 chats are from $2. Open it in a tab, signed in, to save them."},
   "bulkNoteStopped": {"message": "It stopped to take care of your account. $1 chats were not tried; wait a while and run it again."},
+  "bulkNoteStoppedOther": {"message": "It stopped at the first problem so it would not keep asking. $1 chats were not tried."},
   "bulkNoteCancelled": {"message": "The ones already saved stay saved."},
   "bulkErrRate": {"message": "the site asked to slow down"},
   "bulkErrAuth": {"message": "you are not signed in on the site"},

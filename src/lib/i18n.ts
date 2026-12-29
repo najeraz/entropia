@@ -40,6 +40,7 @@ export type MessageKey =
   | 'bulkErrOther'
   | 'bulkCancelling'
   | 'bulkRetry'
+  | 'bulkNoteStoppedOther'
   | 'bulkVersionMismatch'
   | 'bulkVersions'
   | 'bulkClose'

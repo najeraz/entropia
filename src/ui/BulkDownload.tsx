@@ -34,8 +34,8 @@ const sitesOf = (list: { site: string }[]) => [...new Set(list.map((x) => x.site
 
 /** A plain sentence for the error that stopped a chat, with no codes. */
 export function plainError(error: string | undefined): string {
-  if (error && /429|rate|too many/i.test(error)) return t('bulkErrRate');
-  if (error && /401|403|signed|sign in/i.test(error)) return t('bulkErrAuth');
+  if (error && /\b429\b|rate.?limit|too many requests/i.test(error)) return t('bulkErrRate');
+  if (error && /\b40[13]\b|signed|sign in/i.test(error)) return t('bulkErrAuth');
   return t('bulkErrOther');
 }
 
@@ -54,7 +54,8 @@ export function outcome(s: BulkStatus, tooMany: number, all = false, others: Bul
     notes.push(t('bulkNoteCancelled'));
   } else if (s.state === 'stopped') {
     head = t('bulkHeadStopped', [String(s.done), String(s.total)]);
-    notes.push(t('bulkNoteStopped', [String(left)]));
+    // Only a request to slow down is said to be about the account; any other stop is said plainly, with its own reason in the details.
+    notes.push(t(plainError(s.error) === t('bulkErrRate') ? 'bulkNoteStopped' : 'bulkNoteStoppedOther', [String(left)]));
   }
   if (s.skipped.length && s.total > 0) notes.push(t('bulkNoteSkipped', [String(s.skipped.length), sitesOf(s.skipped)]));
   if (tooMany > 0) notes.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
@@ -282,7 +283,7 @@ export function BulkDownload({
       ? t('bulkWhyClosed', l.detail ?? '')
       : l.why === 'error'
         ? l.detail
-          ? t('bulkWhyError', plainError(l.detail))
+          ? t('bulkWhyError', `${plainError(l.detail)} (${l.detail.slice(0, 90)})`)
           : t('bulkWhyError', plainError(undefined))
         : l.why === 'notTried'
           ? t('bulkWhyNotTried')

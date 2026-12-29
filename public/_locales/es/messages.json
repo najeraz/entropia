@@ -198,6 +198,7 @@
   "bulkHeadCancelled": {"message": "Cancelado: $1 chats guardados"},
   "bulkNoteSkipped": {"message": "$1 chats son de $2. Ábrelo en una pestaña, con tu sesión iniciada, para guardarlos."},
   "bulkNoteStopped": {"message": "Se detuvo para cuidar tu cuenta. $1 chats no se intentaron; espera un rato y vuelve a correrlo."},
+  "bulkNoteStoppedOther": {"message": "Se detuvo en el primer problema para no seguir pidiendo. $1 chats no se intentaron."},
   "bulkNoteCancelled": {"message": "Los que ya se guardaron se quedan guardados."},
   "bulkErrRate": {"message": "el sitio pidió ir más despacio"},
   "bulkErrAuth": {"message": "no tienes la sesión iniciada en el sitio"},
