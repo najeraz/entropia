@@ -1725,6 +1725,12 @@ export function App({
     });
   }, []);
   const [bulk, setBulk] = useState<{ id: Id } | "all" | null>(null);
+  // Pressing update again, with the last result still open, starts a new run: a new count makes the block start over.
+  const [bulkRun, setBulkRun] = useState(0);
+  const startBulk = (what: { id: Id } | "all") => {
+    setBulkRun((n) => n + 1);
+    setBulk(what);
+  };
   const [bulkHeader, setBulkHeader] = useState<HTMLElement | null>(null);
   const [bulkNotice, setBulkNotice] = useState<HTMLElement | null>(null);
   const [bulkDetailSlot, setBulkDetailSlot] = useState<HTMLElement | null>(null);
@@ -1899,7 +1905,7 @@ export function App({
             {features.backup && (
               <BackupControls
                 copies={features.search}
-                onBulkAll={hasChats ? () => setBulk("all") : null}
+                onBulkAll={hasChats ? () => startBulk("all") : null}
                 hasContent={
                   !!data &&
                   (Object.keys(data.folders).length > 0 ||
@@ -1972,7 +1978,7 @@ export function App({
                   setBulkDetail(open);
                   if (open) setHelpOpen(false);
                 }}
-                key={bulk === "all" ? "all" : bulk.id}
+                key={`${bulkRun}-${bulk === "all" ? "all" : bulk.id}`}
                 all={bulk === "all"}
                 name={bulk === "all" ? t("bulkAllName") : data.folders[bulk.id]!.name}
                 entries={bulkMine}
@@ -2023,7 +2029,7 @@ export function App({
                 exporter={exporter}
                 adapter={adapter}
                 features={features}
-                onBulk={(id) => setBulk({ id })}
+                onBulk={(id) => startBulk({ id })}
               />
             )}
             {!(helpOpen || detailShown) && startHint && hintApplies && !searching && (

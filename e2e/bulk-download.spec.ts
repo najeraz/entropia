@@ -374,3 +374,15 @@ test('reloading the companion in the middle of a run ends the run with a notice 
   await expect(site.locator('.bulk')).toContainText(/Stopped|did not answer/, { timeout: 40_000 });
   await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
 });
+
+test('pressing update again while the last result is still open starts a new run', async () => {
+  test.setTimeout(60_000);
+  const site = await setup(chats.slice(0, 1));
+  await pressSaveFolder(site);
+  await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 20_000 });
+  // The result stays open; press update again.
+  await pressSaveFolder(site);
+  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 20_000 });
+  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+});
