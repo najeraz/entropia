@@ -52,7 +52,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     what: [
       { title: 'A folder in one click', text: 'Open a folder’s ⋯ menu in Entropía and choose Update chats. Its chats, and those in its subfolders, are saved inside Entropía, as if you had saved them one by one.' },
       { title: 'Or all your folders', text: 'Update all chats, in the panel’s top ⋯ menu, does the same for every folder. At most 50 chats per run: press it again for the rest, the ones not saved yet go first.' },
-      { title: 'Search their text', text: 'Saved chats can be searched by their content from Entropía, across Claude and ChatGPT at once. Without this extension, Entropía still saves one chat at a time.' },
+      { title: 'Search their text', text: 'Saved chats can be searched by their content from Entropía, across Claude and ChatGPT at once. Without this extension, Entropía still saves one chat at a time, with the page-shaped mark next to each chat, which is also a button to save or update just that chat.' },
     ],
     stepsTitle: 'How to use it',
     steps: [
@@ -67,7 +67,8 @@ export const bulk: Record<BulkLang, BulkContent> = {
       'asks you to accept a notice before the first use;',
       'starts only when you click, and runs one save at a time;',
       'waits 3 seconds between chats and saves at most 50 per run;',
-      'stops at the first error from the site, such as a rate limit, and lets you cancel at any moment.',
+      'skips a chat that is empty or cannot be read, tells you which one, and goes on;',
+      'stops at an error from the site, such as a rate limit, or after 3 such chats in a row, and lets you cancel at any moment.',
     ],
     privacyTitle: 'Everything stays in your browser',
     privacy: [
@@ -102,7 +103,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     what: [
       { title: 'Una carpeta con un clic', text: 'Abre el menú ⋯ de una carpeta en Entropía y elige Actualizar chats. Sus chats, y los de sus subcarpetas, se guardan dentro de Entropía, igual que si los guardaras uno por uno.' },
       { title: 'O todas tus carpetas', text: 'Actualizar todos los chats, en el menú ⋯ de arriba del panel, hace lo mismo con todas las carpetas. Hasta 50 chats por vez: púlsalo otra vez para el resto, primero van los que aún no están guardados.' },
-      { title: 'Busca en su texto', text: 'Los chats guardados se pueden buscar por su contenido desde Entropía, en Claude y ChatGPT a la vez. Sin esta extensión, Entropía sigue guardando un chat a la vez.' },
+      { title: 'Busca en su texto', text: 'Los chats guardados se pueden buscar por su contenido desde Entropía, en Claude y ChatGPT a la vez. Sin esta extensión, Entropía sigue guardando un chat a la vez, con la hojita junto a cada chat, que también es un botón para guardar o actualizar solo ese chat.' },
     ],
     stepsTitle: 'Cómo se usa',
     steps: [
@@ -117,7 +118,8 @@ export const bulk: Record<BulkLang, BulkContent> = {
       'te pide aceptar un aviso antes del primer uso;',
       'empieza solo cuando tú pulsas y hace un guardado a la vez;',
       'espera 3 segundos entre chats y guarda como máximo 50 por vez;',
-      'se detiene en el primer error del sitio, como un límite de peticiones, y te deja cancelar en cualquier momento.',
+      'se salta un chat vacío o que no se puede leer, te dice cuál y sigue;',
+      'se detiene ante un error del sitio, como un límite de peticiones, o tras 3 chats así seguidos, y te deja cancelar en cualquier momento.',
     ],
     privacyTitle: 'Todo se queda en tu navegador',
     privacy: [
