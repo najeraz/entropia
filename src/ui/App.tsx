@@ -1689,6 +1689,8 @@ export function App({
     });
   }, []);
   const [bulk, setBulk] = useState<{ id: Id } | null>(null);
+  const [bulkHeader, setBulkHeader] = useState<HTMLElement | null>(null);
+  const [bulkNotice, setBulkNotice] = useState<HTMLElement | null>(null);
   const [expanded, setExpandedState] = useState(false);
   useEffect(() => {
     panelExpandedItem.getValue().then(setExpandedState);
@@ -1829,6 +1831,7 @@ export function App({
         >
           <header class="panel-header">
             <h1>{t("extName")}</h1>
+            <span class="bulk-slot" ref={setBulkHeader} />
             <button
               type="button"
               class={[
@@ -1911,8 +1914,11 @@ export function App({
                 data={data}
               />
             )}
+            <div class="bulk-notice-slot" ref={setBulkNotice} />
             {!helpOpen && bulk && data?.folders[bulk.id] && (
               <BulkDownload
+                headerSlot={bulkHeader}
+                noticeSlot={bulkNotice}
                 key={bulk.id}
                 name={data.folders[bulk.id]!.name}
                 entries={bulkEntries(data, bulk.id)}

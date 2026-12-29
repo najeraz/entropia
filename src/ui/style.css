@@ -998,3 +998,57 @@ button.drop-hint.drop-target {
   display: block;
   margin: 6px 0;
 }
+
+/* Bulk save: a spinner next to the panel's name while it runs. */
+.bulk-slot {
+  display: inline-flex;
+  align-items: center;
+}
+
+.bulk-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 6px;
+  padding: 1px 7px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+  color: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.bulk-pill .pill-cancel,
+.bulk-pill:hover .pill-count,
+.bulk-pill:focus-visible .pill-count {
+  display: none;
+}
+
+.bulk-pill:hover .pill-cancel,
+.bulk-pill:focus-visible .pill-cancel {
+  display: inline;
+}
+
+.spinner {
+  width: 10px;
+  height: 10px;
+  border: 2px solid currentColor;
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: bulk-spin 0.9s linear infinite;
+}
+
+@keyframes bulk-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+    border-top-color: currentColor;
+    opacity: 0.6;
+  }
+}

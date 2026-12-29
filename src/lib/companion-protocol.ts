@@ -56,6 +56,8 @@ export interface BulkStatus {
   done: number;
   /** Chats left out because the site is not open in a tab. */
   skipped: { title: string; site: string }[];
+  /** The chat being read and saved right now. */
+  current?: { platform: BulkEntry['platform']; id: string };
   /** Set when the run stopped because of an error. */
   error?: string;
 }

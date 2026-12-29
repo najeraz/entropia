@@ -42,7 +42,7 @@ export class Job {
     if (this.status.state === 'running' || !this.status.accepted) return;
     const wanted = entries.slice(0, MAX_CHATS);
     this.cancelled = false;
-    this.status = { ...this.status, state: 'running', total: 0, done: 0, skipped: [], error: undefined };
+    this.status = { ...this.status, state: 'running', total: 0, done: 0, skipped: [], error: undefined, current: undefined };
     // Chats of a site that is not open cannot be read: leave them out and say so.
     const open = new Map<string, boolean>();
     for (const p of new Set(wanted.map((e) => e.platform))) open.set(p, await this.deps.hasTab(p));
@@ -52,7 +52,10 @@ export class Job {
     const { end } = await runBatch({
       entries: readable,
       // Read and keep each chat before the next one: a chat that cannot be kept stops the run.
-      fetchOne: async (entry: BulkEntry) => this.deps.save(entry, await this.deps.read(entry)),
+      fetchOne: async (entry: BulkEntry) => {
+        this.status.current = { platform: entry.platform, id: entry.id };
+        await this.deps.save(entry, await this.deps.read(entry));
+      },
       isCancelled: () => this.cancelled,
       onProgress: (done) => {
         this.status.done = done;
@@ -60,6 +63,7 @@ export class Job {
       sleep: this.deps.sleep,
       delayMs: this.deps.delayMs,
     });
+    this.status.current = undefined;
     this.status.state = end.reason === 'done' ? 'done' : end.reason === 'cancelled' ? 'cancelled' : 'stopped';
     if (end.reason === 'error') this.status.error = end.error;
   }

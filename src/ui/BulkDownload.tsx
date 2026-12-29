@@ -4,6 +4,7 @@
  * Download companion reads the chats and hands them to Entropía, which keeps
  * them in its store; this block only shows what happens, inside the panel.
  */
+import { createPortal } from 'preact/compat';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-protocol';
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
@@ -24,7 +25,24 @@ export function summary(s: BulkStatus, tooMany: number): string[] {
   return lines;
 }
 
-export function BulkDownload({ name, entries, onClose }: { name: string; entries: BulkEntry[]; onClose: () => void }) {
+export function BulkDownload({
+  name,
+  entries,
+  onClose,
+  onCurrent,
+  headerSlot,
+  noticeSlot,
+}: {
+  name: string;
+  entries: BulkEntry[];
+  onClose: () => void;
+  /** Where the spinner goes while it runs: next to the panel's name, so nothing is covered. */
+  headerSlot: HTMLElement | null;
+  /** Where the notices and the result go: a row of their own that pushes the content down. */
+  noticeSlot: HTMLElement | null;
+  /** Tells which chat is being saved right now (null when none), to show it in the list. */
+  onCurrent?: (chat: { platform: string; id: string } | null) => void;
+}) {
   const [status, setStatus] = useState<BulkStatus | null>(null);
   const [missing, setMissing] = useState(false);
   const [agreed, setAgreed] = useState(false);
@@ -44,6 +62,12 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
     });
   }, []);
 
+  const cur = status?.state === 'running' ? status.current : undefined;
+  useEffect(() => {
+    onCurrent?.(cur ?? null);
+  }, [cur?.platform, cur?.id]);
+  useEffect(() => () => onCurrent?.(null), []);
+
   // While it runs, ask for the progress every second.
   const running = status?.state === 'running';
   useEffect(() => {
@@ -57,7 +81,7 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
     onClose();
   };
 
-  let body;
+  let body: preact.ComponentChildren = null;
   if (missing) body = <p class="error">{t('bulkNoCompanion')}</p>;
   else if (!entries.length) body = <p>{t('bulkEmpty')}</p>;
   else if (!status) body = <p>{t('bulkStarting')}</p>;
@@ -91,16 +115,7 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
   else
     body = (
       <>
-        {running ? (
-          <>
-            <progress max={Math.max(status.total, 1)} value={status.done} />
-            <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
-            <p class="hint">{t('bulkSlow')}</p>
-            <button type="button" class="small" onClick={() => void bulkCancel().then((s) => s && setStatus(s))}>
-              {t('cancel')}
-            </button>
-          </>
-        ) : (
+        {running ? null : (
           <>
             {summary(status, entries.length - MAX_CHATS).map((l) => (
               <p key={l}>{l}</p>
@@ -110,15 +125,40 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
       </>
     );
 
-  return (
-    <div class="bulk" role="region" aria-label={t('downloadFolder')}>
-      <div class="bulk-head">
-        <strong>{t('bulkTitle', name)}</strong>
-        <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
-          ×
-        </button>
+  const indicator =
+    running && status ? (
+      <button
+        type="button"
+        class="bulk-pill"
+        title={t('bulkSlow')}
+        aria-label={`${t('bulkProgress', [String(status.done), String(status.total)])} ${t('cancel')}`}
+        onClick={() => void bulkCancel().then((s) => s && setStatus(s))}
+      >
+        <span class="spinner" aria-hidden="true" />
+        <span class="pill-count">
+          {status.done}/{status.total}
+        </span>
+        <span class="pill-cancel">{t('cancel')}</span>
+      </button>
+    ) : null;
+
+  const notice =
+    running || (!body && !missing) ? null : (
+      <div class="bulk" role="region" aria-label={t('downloadFolder')}>
+        <div class="bulk-head">
+          <strong>{t('bulkTitle', name)}</strong>
+          <button type="button" class="icon" aria-label={t('closePanel')} onClick={close}>
+            ×
+          </button>
+        </div>
+        {body}
       </div>
-      {body}
-    </div>
+    );
+
+  return (
+    <>
+      {headerSlot && indicator && createPortal(indicator, headerSlot)}
+      {noticeSlot && notice && createPortal(notice, noticeSlot)}
+    </>
   );
 }

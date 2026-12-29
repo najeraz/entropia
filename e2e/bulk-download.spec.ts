@@ -118,7 +118,8 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await expect(bulk.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await bulk.getByRole('checkbox').check();
   await bulk.getByRole('button', { name: 'Continue' }).click();
-  await expect(bulk).toContainText('Slow on purpose', { timeout: 10_000 });
+  // While it runs, only a spinner next to the panel's name shows, saying why it is slow.
+  await expect(site.locator('.panel-header .bulk-pill')).toHaveAttribute('title', /Slow on purpose/, { timeout: 10_000 });
   await expect(bulk).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
   expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
   await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
