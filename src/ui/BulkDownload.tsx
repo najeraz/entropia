@@ -10,14 +10,43 @@ import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-prot
 import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
 
+/** How much pink (percent) each dot has: cyan to pink and back around the ring, with nothing but mixes of the two. */
+const PINK = [0, 29, 57, 86, 86, 57, 29];
+/** Where each dot goes while the ring is scrambled (percent of the dot's own size). */
+const SCATTER: [number, number][] = [[30, -60], [-95, 15], [70, 75], [-20, -125], [110, -20], [-70, 95], [10, 30]];
+
+/**
+ * The "updating" mark: seven dots in a ring that turns, scatter and come back
+ * together (entropy and order). Plain CSS, 18 px by default; still when the
+ * person asked for less motion.
+ */
+export function EntropySpinner({ size = 18 }: { size?: number }) {
+  return (
+    <span class="entropy" style={{ '--w': `${size}px` }} aria-hidden="true">
+      {PINK.map((m, n) => {
+        const a = (n / 7) * 2 * Math.PI;
+        const [sx, sy] = SCATTER[n]!;
+        const style = {
+          '--m': `${m}%`,
+          '--a': `${Math.round(Math.cos(a) * 215)}%`,
+          '--b': `${Math.round(Math.sin(a) * 215)}%`,
+          '--c': `${sx * 1.7}%`,
+          '--d': `${sy * 1.7}%`,
+        };
+        return <i key={n} style={style} />;
+      })}
+    </span>
+  );
+}
+
 /** One line saying how it ended, and what was left out and why. */
-export function summary(s: BulkStatus, tooMany: number): string[] {
+export function summary(s: BulkStatus, tooMany: number, withLeft = true): string[] {
   const lines: string[] = [];
   const left = s.total - s.done;
   if (s.state === 'done' && s.total > 0) lines.push(t('bulkDone', [String(s.done), String(s.total)]));
   if (s.state === 'cancelled') lines.push(t('bulkCancelled', [String(s.done), String(s.total)]));
   if (s.state === 'stopped') lines.push(t('bulkStopped', [s.error ?? '', String(s.done), String(s.total), String(left)]));
-  if (s.skipped.length) {
+  if (s.skipped.length && withLeft) {
     const sites = [...new Set(s.skipped.map((x) => x.site))].join(', ');
     lines.push(t('bulkSkipped', [String(s.skipped.length), sites]));
   }
@@ -143,10 +172,12 @@ export function BulkDownload({
         aria-label={t('bulkProgress', [String(status.done), String(status.total)])}
         onClick={() => setDetail(!detail)}
       >
-        <span class="spinner" aria-hidden="true" />
-        <span class="pill-count">
-          {status.done}/{status.total}
-        </span>
+        <EntropySpinner />
+        {status.total > 0 && (
+          <span class="pill-count">
+            {status.done}/{status.total}
+          </span>
+        )}
       </button>
     ) : null;
 
@@ -181,7 +212,7 @@ export function BulkDownload({
             </button>
           </>
         ) : (
-          summary(status, entries.length - MAX_CHATS).map((l) => <p key={l}>{l}</p>)
+          summary(status, entries.length - MAX_CHATS, false).map((l) => <p key={l}>{l}</p>)
         )}
         {status.left.length > 0 && (
           <>
