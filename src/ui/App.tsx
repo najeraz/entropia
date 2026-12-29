@@ -1613,7 +1613,7 @@ function BackupControls({
                       setSaving(true);
                       void openChat
                         .save()
-                        .then((ok) => ok || setMsg({ text: t("copyFailed"), error: true }))
+                        .then((ok) => setMsg({ text: t(ok ? "copyUpdated" : "copyFailed"), error: !ok }))
                         .finally(() => setSaving(false));
                     }}
                   >

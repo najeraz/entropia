@@ -150,6 +150,7 @@ export type MessageKey =
   | 'copySaveChat'
   | 'copyUpdateChat'
   | 'copyFailed'
+  | 'copyUpdated'
   | 'copyOpenFirst'
   | 'copyDelete'
   | 'copyDeleteConfirm'

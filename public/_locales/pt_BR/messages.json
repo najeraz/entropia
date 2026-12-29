@@ -155,6 +155,7 @@
   "copySaveChat": {"message": "Salvar para pesquisar"},
   "copyUpdateChat": {"message": "Atualizar este chat"},
   "copyFailed": {"message": "Não foi possível ler o chat. Tente novamente."},
+  "copyUpdated": {"message": "Chat salvo agora mesmo."},
   "copyOpenFirst": {"message": "Abra o chat no $SITE$ para salvá-lo para pesquisar.", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "Ajuda"},
   "expandPanel": {"message": "Expandir"},

@@ -155,6 +155,7 @@
   "copySaveChat": {"message": "検索用に保存"},
   "copyUpdateChat": {"message": "このチャットを更新"},
   "copyFailed": {"message": "チャットを読み取れませんでした。もう一度お試しください。"},
+  "copyUpdated": {"message": "チャットを保存しました。"},
   "copyOpenFirst": {"message": "検索用に保存するには、$SITE$でチャットを開いてください。", "placeholders": {"site": {"content": "$1"}}},
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},

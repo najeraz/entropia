@@ -160,6 +160,9 @@ test('the ⋯ menu of the panel saves the open chat once it is in a folder, then
   await expect(page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).locator('small')).toHaveText(/\d/);
   await expect(page.locator('.copy-mark')).toHaveCount(1);
   expect((await store(id, { op: 'stats' })).chats).toBe(1);
+  // Updating again shows a message, since the time may read the same.
+  await page.getByRole('menuitem', { name: /Update this chat|Actualizar este chat/ }).click();
+  await expect(page.locator('.toast')).toHaveText(/saved just now|guardado ahora mismo/);
 
   // No chat open: nothing to save.
   await page.goto('https://claude.ai/new');
