@@ -1,29 +1,28 @@
 ---
 import { content, langPath, type Lang } from '../content';
-interface Props { lang: Lang; page?: { title: string; description: string; suffix: string; langs?: Lang[] } }
-const { lang, page } = Astro.props;
+interface Props { lang: Lang }
+const { lang } = Astro.props;
 const t = content[lang];
 const site = Astro.site!.origin;
-const suffix = page?.suffix ?? '';
-const canonical = site + langPath[lang] + suffix;
+const canonical = site + langPath[lang];
 // Only English and Spanish have their own screenshots for now.
 const ogImage = `${site}/img/screenshot-1-${lang === 'es' ? 'es' : 'en'}.png`;
-const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
+const langs = Object.keys(langPath) as Lang[];
 ---
 <!doctype html>
 <html lang={t.htmlLang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{page?.title ?? t.title}</title>
-    <meta name="description" content={page?.description ?? t.description} />
+    <title>{t.title}</title>
+    <meta name="description" content={t.description} />
     <link rel="canonical" href={canonical} />
-    {langs.map((l) => <link rel="alternate" hreflang={content[l].htmlLang} href={site + langPath[l] + suffix} />)}
-    <link rel="alternate" hreflang="x-default" href={site + '/' + suffix} />
+    {langs.map((l) => <link rel="alternate" hreflang={content[l].htmlLang} href={site + langPath[l]} />)}
+    <link rel="alternate" hreflang="x-default" href={site + '/'} />
     <link rel="icon" type="image/png" href="/favicon.png" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content={page?.title ?? t.title} />
-    <meta property="og:description" content={page?.description ?? t.description} />
+    <meta property="og:title" content={t.title} />
+    <meta property="og:description" content={t.description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
     <meta name="twitter:card" content="summary_large_image" />
