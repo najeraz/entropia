@@ -13,9 +13,16 @@ import { HelpFrame } from './Help';
 import { LogoSpinner } from './LogoSpinner';
 
 /** One line saying how it ended, and what was left out and why. */
+/** One full turn of the mark's animation, about. */
+const MIN_MARK_MS = 5000;
+
 export function summary(s: BulkStatus, tooMany: number, withLeft = true, all = false): string[] {
   const lines: string[] = [];
   const left = s.total - s.done;
+  if (s.state === 'done' && s.total === 0 && s.skipped.length) {
+    const sites = [...new Set(s.skipped.map((x) => x.site))].join(', ');
+    lines.push(t('bulkNothing', [sites]));
+  }
   if (s.state === 'done' && s.total > 0) lines.push(t('bulkDone', [String(s.done), String(s.total)]));
   if (s.state === 'cancelled') lines.push(t('bulkCancelled', [String(s.done), String(s.total)]));
   if (s.state === 'stopped') lines.push(t('bulkStopped', [s.error ?? '', String(s.done), String(s.total), String(left)]));
@@ -60,10 +67,14 @@ export function BulkDownload({
   const [missing, setMissing] = useState(false);
   const [agreed, setAgreed] = useState(false);
   const started = useRef(false);
+  // The mark stays up for one full turn of its animation, even for a short run, so it can be seen.
+  const startedAt = useRef(0);
+  const [holding, setHolding] = useState(false);
 
   const begin = async (s: BulkStatus) => {
     if (started.current || !entries.length) return;
     started.current = true;
+    startedAt.current = Date.now();
     setStatus((await bulkStart(entries)) ?? s);
   };
 
@@ -83,6 +94,17 @@ export function BulkDownload({
 
   // While it runs, ask for the progress every second.
   const running = status?.state === 'running';
+  const finished = !!status && status.state !== 'running' && status.state !== 'idle';
+  // A run that ended too soon after it began (with something to read) keeps the mark and hides the result until the turn is complete.
+  useEffect(() => {
+    if (!finished || !status || status.total === 0 || !startedAt.current) return;
+    const left = MIN_MARK_MS - (Date.now() - startedAt.current);
+    if (left <= 0) return;
+    setHolding(true);
+    const id = setTimeout(() => setHolding(false), left);
+    return () => clearTimeout(id);
+  }, [finished]);
+  const busy = running || holding;
   useEffect(() => {
     if (!running) return;
     const id = setInterval(() => void bulkStatus().then((s) => s && setStatus(s)), 1000);
@@ -128,7 +150,7 @@ export function BulkDownload({
   else
     body = (
       <>
-        {running ? null : (
+        {busy ? null : (
           <>
             {summary(status, entries.length - MAX_CHATS, true, all).map((l) => (
               <p key={l}>{l}</p>
@@ -140,7 +162,7 @@ export function BulkDownload({
 
   // The spinner is a button like the panel's "?": it opens or closes the detail.
   const indicator =
-    running && status ? (
+    busy && status ? (
       <button
         type="button"
         class="bulk-pill"
@@ -173,7 +195,7 @@ export function BulkDownload({
     status && detail && status.state !== 'idle' ? (
       <HelpFrame label={t('bulkTitle', name)} onBack={running ? () => onDetail(false) : close}>
         <h2>{t('bulkTitle', name)}</h2>
-        {running ? (
+        {busy ? (
           <>
             <progress max={Math.max(status.total, 1)} value={status.done} />
             <p>{t('bulkProgress', [String(status.done), String(status.total)])}</p>
@@ -201,7 +223,9 @@ export function BulkDownload({
       </HelpFrame>
     ) : null;
 
-  const notice = (detail && status && status.state !== 'idle') || running || (!body && !missing)
+  // Between accepting and the first answer there is nothing to say yet: no box that would appear and vanish.
+  const starting = !!status && status.accepted && status.state === 'idle';
+  const notice = (detail && status && status.state !== 'idle') || busy || starting || (!body && !missing)
       ? null
       : (
         <div class="bulk" role="region" aria-label={t('downloadFolder')}>
@@ -212,7 +236,7 @@ export function BulkDownload({
             </button>
           </div>
           {body}
-          {status && status.state !== 'running' && status.state !== 'idle' && status.left.length > 0 && (
+          {!busy && status && status.state !== 'running' && status.state !== 'idle' && status.left.length > 0 && (
             <button type="button" class="small" onClick={() => onDetail(true)}>
               {t('bulkDetails')}
             </button>

@@ -189,5 +189,6 @@
   "downloadAll": {"message": "Actualizar todos los chats"},
   "bulkAllName": {"message": "todas las carpetas"},
   "bulkTooManyAll": {"message": "Tus carpetas tienen $1 chats. Solo se actualizan los primeros $2 esta vez, primero los que aún no están guardados; vuelve a pulsar Actualizar todos los chats para seguir con el resto."},
-  "bulkEmptyAll": {"message": "Tus carpetas no tienen chats de Claude o ChatGPT para actualizar."}
+  "bulkEmptyAll": {"message": "Tus carpetas no tienen chats de Claude o ChatGPT para actualizar."},
+  "bulkNothing": {"message": "No se guardó nada: ahora no se puede leer ninguno de estos chats. Los chats de $1 necesitan ese sitio abierto en una pestaña, con tu sesión iniciada. Ábrelo y vuelve a actualizar los chats."}
 }

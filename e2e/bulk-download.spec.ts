@@ -37,7 +37,7 @@ test.afterEach(async () => {
 
 type Chat = { uuid: string; title: string; platform?: 'claude' | 'chatgpt'; folder?: string };
 
-async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn }: { withCompanion?: boolean; accepted?: boolean; failOn?: string } = {}) {
+async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn, host = 'claude' }: { withCompanion?: boolean; accepted?: boolean; failOn?: string; host?: 'claude' | 'chatgpt' } = {}) {
   const exts = withCompanion ? `${ENTROPIA},${BULK}` : ENTROPIA;
   context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     channel: 'chromium',
@@ -55,7 +55,8 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
   const now = 1;
   const item = (c: Chat, i: number) => ({
     id: `c${i}`, kind: 'chat', folderId: c.folder ?? 'f1', order: i, title: c.title, createdAt: now, updatedAt: now,
-    platform: c.platform ?? 'claude', externalId: c.uuid, url: `https://claude.ai/chat/${c.uuid}`,
+    platform: c.platform ?? 'claude', externalId: c.uuid,
+    url: (c.platform ?? 'claude') === 'claude' ? `https://claude.ai/chat/${c.uuid}` : `https://chatgpt.com/c/${c.uuid}`,
   });
   await sw.evaluate(
     (d) => chrome.storage.local.set({ entropia: d, 'entropia$': { v: 1 } }),
@@ -73,6 +74,32 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
     await bulk.evaluate(() => chrome.storage.local.set({ noticeAccepted: true }));
   }
   const titles = new Map(chats.map((c) => [c.uuid, c.title]));
+  if (host === 'chatgpt') {
+    await serve(context, 'https://chatgpt.com', 'ChatGPT', '<div>site</div>');
+    await context.route('https://chatgpt.com/api/auth/session', (r) =>
+      r.fulfill({ contentType: 'application/json', body: JSON.stringify({ accessToken: 't' }) }),
+    );
+    await context.route('https://chatgpt.com/backend-api/**', (r) => {
+      const uuid = [...titles.keys()].find((k) => r.request().url().includes(k)) ?? '';
+      if (failOn && r.request().url().includes(failOn)) return r.fulfill({ status: 429, body: '{}' });
+      const title = titles.get(uuid) ?? 'x';
+      return r.fulfill({
+        contentType: 'application/json',
+        body: JSON.stringify({
+          title, current_node: 'n2',
+          mapping: {
+            root: { id: 'root', parent: null, message: null },
+            n1: { id: 'n1', parent: 'root', message: { author: { role: 'user' }, content: { content_type: 'text', parts: [`Question of ${title}`] } } },
+            n2: { id: 'n2', parent: 'n1', message: { author: { role: 'assistant' }, content: { content_type: 'text', parts: [`Answer of ${title}`] } } },
+          },
+        }),
+      });
+    });
+    const site = await context.newPage();
+    await site.goto('https://chatgpt.com/');
+    await openPanel(site);
+    return site;
+  }
   await serve(context, 'https://claude.ai', 'Claude', '<div>site</div>');
   await context.route('https://claude.ai/api/**', (route) => {
     const url = route.request().url();
@@ -169,6 +196,36 @@ test('with the detail open when it ends, the result shows there and no separate 
   await expect(site.locator('.help')).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
   await expect(site.locator('.help')).toContainText('The site answered with an error (HTTP 429)');
   await expect(site.locator('.bulk')).toHaveCount(0);
+});
+
+test('works the same inside ChatGPT: a folder, and all folders from the top menu', async () => {
+  const gpt: Chat[] = [
+    { uuid: U(1), title: 'Plan de viaje', platform: 'chatgpt' },
+    { uuid: U(2), title: 'Receta', platform: 'chatgpt' },
+    { uuid: U(3), title: 'Informe', platform: 'chatgpt', folder: 'f2' },
+  ];
+  const site = await setup(gpt, { host: 'chatgpt' });
+  await pressSaveFolder(site);
+  await expect(site.locator('.bulk')).toContainText('Done: 3 of 3 chats updated in Entropía', { timeout: 30_000 });
+  expect(await stored()).toEqual(['Informe', 'Plan de viaje', 'Receta']);
+  await site.locator('.bulk').getByRole('button', { name: /Close|×/ }).first().click().catch(() => {});
+  await site.getByRole('button', { name: 'More actions' }).click();
+  await expect(site.getByRole('menuitem', { name: 'Update all chats' })).toBeVisible();
+});
+
+test('says clearly that nothing could be read when the chats belong to a site that is not open', async () => {
+  // The panel is on ChatGPT but every chat of the folder is a Claude chat, and no Claude tab is open.
+  const site = await setup(chats, { host: 'chatgpt' });
+  await pressSaveFolder(site);
+  const bulk = site.locator('.bulk');
+  await expect(bulk).toContainText('Nothing was saved', { timeout: 15_000 });
+  await expect(bulk).toContainText('claude.ai');
+  // It stays until it is closed, and the details say which chats and why.
+  await site.waitForTimeout(3000);
+  await expect(bulk).toBeVisible();
+  await bulk.getByRole('button', { name: 'Details' }).click();
+  await expect(site.locator('.help')).toContainText('Viaje a Oaxaca');
+  await expect(site.locator('.help')).toContainText('claude.ai is not open in a tab');
 });
 
 test('the action is not offered without the companion', async () => {

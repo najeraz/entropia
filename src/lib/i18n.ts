@@ -24,6 +24,7 @@ export type MessageKey =
   | 'downloadAll'
   | 'bulkAllName'
   | 'bulkTooManyAll'
+  | 'bulkNothing'
   | 'bulkEmptyAll'
   | 'bulkNoticeTitle'
   | 'bulkNoticeBody'

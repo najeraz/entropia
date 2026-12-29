@@ -189,5 +189,6 @@
   "downloadAll": {"message": "Update all chats"},
   "bulkAllName": {"message": "all folders"},
   "bulkTooManyAll": {"message": "Your folders have $1 chats. Only the first $2 are updated this time, the ones not saved yet first; press Update all chats again to continue with the rest."},
-  "bulkEmptyAll": {"message": "Your folders have no Claude or ChatGPT chats to update."}
+  "bulkEmptyAll": {"message": "Your folders have no Claude or ChatGPT chats to update."},
+  "bulkNothing": {"message": "Nothing was saved: none of these chats can be read right now. Chats of $1 need that site open in a tab, signed in. Open it and update the chats again."}
 }
