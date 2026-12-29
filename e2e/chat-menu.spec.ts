@@ -59,7 +59,9 @@ test("the row has a single ⋯ button: search, export, and Remove from folder se
   const page = await setup();
   const row = page.locator(".panel .chats li").first();
   await row.hover();
-  await expect(row.locator("button")).toHaveCount(1);
+  // The sheet mark (save or update this chat) is its own button; the actions live in one ⋯ menu.
+  await expect(row.locator(".chat-menu-wrap > button")).toHaveCount(1);
+  await expect(row.locator(".copy-mark-button")).toHaveCount(1);
   await menuButton(page, 0).click();
   const menu = page.locator(".chat-menu");
   await expect(menu.getByRole("menuitem")).toHaveText([/Save for searching|Guardar para buscar/, "Markdown", "PDF", /Remove from folder|Quitar de la carpeta/]);
