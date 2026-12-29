@@ -1,0 +1,138 @@
+/**
+ * Entropía Bulk Download: the companion extension's page.
+ *
+ * It is not in the Chrome Web Store yet. Put its store address here, and only here, when it is
+ * published: the button then turns into a link on every language of the page.
+ */
+export const BULK_STORE_URL: string | null = null;
+
+export type BulkLang = 'en' | 'es';
+
+export interface BulkContent {
+  htmlLang: string;
+  title: string;
+  description: string;
+  back: string;
+  switchLabel: string;
+  kicker: string;
+  h1: string;
+  lead: string;
+  cta: string;
+  ctaSoon: string;
+  needs: string;
+  whatTitle: string;
+  what: { title: string; text: string }[];
+  stepsTitle: string;
+  steps: string[];
+  riskTitle: string;
+  riskLead: string;
+  risk: string[];
+  privacyTitle: string;
+  privacy: string[];
+  faqTitle: string;
+  faq: { q: string; a: string }[];
+  footer: string;
+}
+
+export const bulk: Record<BulkLang, BulkContent> = {
+  en: {
+    htmlLang: 'en',
+    title: 'Entropía Bulk Download: save a folder’s chats at once',
+    description:
+      'A companion extension for Entropía. Save or update, in one go, every Claude and ChatGPT chat in a folder inside Entropía, so you can search their text. Slow on purpose, up to 50 chats per run.',
+    back: 'Entropía',
+    switchLabel: 'Español',
+    kicker: 'Companion extension for Entropía',
+    h1: 'Save a whole folder’s chats at once.',
+    lead: 'Entropía Bulk Download saves or updates, in one go, the chats of a folder (or of all your folders) inside Entropía, so you can search their text instead of only their titles.',
+    cta: 'Add to Chrome',
+    ctaSoon: 'Coming soon to the Chrome Web Store',
+    needs: 'It needs Entropía installed and works on Claude and ChatGPT.',
+    whatTitle: 'What it does',
+    what: [
+      { title: 'A folder in one click', text: 'Open a folder’s ⋯ menu in Entropía and choose Update chats. Its chats, and those in its subfolders, are saved inside Entropía, as if you had saved them one by one.' },
+      { title: 'Or all your folders', text: 'Update all chats, in the panel’s top ⋯ menu, does the same for every folder. At most 50 chats per run: press it again for the rest, the ones not saved yet go first.' },
+      { title: 'Search their text', text: 'Saved chats can be searched by their content from Entropía, across Claude and ChatGPT at once. Without this extension, Entropía still saves one chat at a time.' },
+    ],
+    stepsTitle: 'How to use it',
+    steps: [
+      'Install Entropía and Entropía Bulk Download.',
+      'Keep claude.ai and/or chatgpt.com open in a tab where you are signed in. Chats of a site that is not open are left out.',
+      'In Entropía’s panel, open a folder’s ⋯ menu and choose Update chats. The first time, read and accept the notice that opens.',
+      'Watch the progress next to the panel’s name, or cancel whenever you want. What was saved before a cancel stays saved.',
+    ],
+    riskTitle: 'Read this first',
+    riskLead: 'The terms of Claude and ChatGPT restrict automated reading of your chats. Using this extension is your decision, and your account could be affected. To be careful, it:',
+    risk: [
+      'asks you to accept a notice before the first use;',
+      'works on one folder at a time, only when you click;',
+      'waits 3 seconds between chats and saves at most 50 per run;',
+      'stops at the first error from the site, such as a rate limit, and lets you cancel at any moment.',
+    ],
+    privacyTitle: 'Everything stays in your browser',
+    privacy: [
+      'It has no servers, no accounts and no tracking. It reads the chats from your open tabs and hands each one to Entropía.',
+      'Its permissions are storage (to remember the accepted notice), scripting, and access to claude.ai and chatgpt.com.',
+      'Open source (GPL-3.0), in the same repository as Entropía.',
+    ],
+    faqTitle: 'Questions',
+    faq: [
+      { q: 'Does it work without Entropía?', a: 'No. It has no panel of its own: you use it from Entropía, which only shows these actions when the extension is installed.' },
+      { q: 'Does it work on Gemini?', a: 'No. Gemini chats can only be read from the open page, so they are left out.' },
+      { q: 'Does it export files?', a: 'No. The chats are saved inside Entropía to search them. Exporting a single chat to Markdown or PDF works as before.' },
+      { q: 'What if Entropía is removed?', a: 'Entropía does not depend on this extension. Without it, it keeps saving one chat at a time.' },
+      { q: 'Will my chat change on Claude or ChatGPT?', a: 'No. It only reads them and never sends anything to those sites.' },
+    ],
+    footer: 'Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic or OpenAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI.',
+  },
+  es: {
+    htmlLang: 'es',
+    title: 'Entropía Bulk Download: guarda de una vez los chats de una carpeta',
+    description:
+      'Extensión compañera de Entropía. Guarda o actualiza de una vez todos los chats de Claude y ChatGPT de una carpeta dentro de Entropía, para buscar en su texto. Va despacio a propósito, hasta 50 chats por vez.',
+    back: 'Entropía',
+    switchLabel: 'English',
+    kicker: 'Extensión compañera de Entropía',
+    h1: 'Guarda de una vez los chats de una carpeta.',
+    lead: 'Entropía Bulk Download guarda o actualiza de una vez los chats de una carpeta (o de todas tus carpetas) dentro de Entropía, para que puedas buscar en su texto y no solo en sus títulos.',
+    cta: 'Añadir a Chrome',
+    ctaSoon: 'Próximamente en la Chrome Web Store',
+    needs: 'Necesita Entropía instalada y funciona en Claude y ChatGPT.',
+    whatTitle: 'Qué hace',
+    what: [
+      { title: 'Una carpeta con un clic', text: 'Abre el menú ⋯ de una carpeta en Entropía y elige Actualizar chats. Sus chats, y los de sus subcarpetas, se guardan dentro de Entropía, igual que si los guardaras uno por uno.' },
+      { title: 'O todas tus carpetas', text: 'Actualizar todos los chats, en el menú ⋯ de arriba del panel, hace lo mismo con todas las carpetas. Hasta 50 chats por vez: púlsalo otra vez para el resto, primero van los que aún no están guardados.' },
+      { title: 'Busca en su texto', text: 'Los chats guardados se pueden buscar por su contenido desde Entropía, en Claude y ChatGPT a la vez. Sin esta extensión, Entropía sigue guardando un chat a la vez.' },
+    ],
+    stepsTitle: 'Cómo se usa',
+    steps: [
+      'Instala Entropía y Entropía Bulk Download.',
+      'Mantén claude.ai y/o chatgpt.com abiertos en una pestaña con tu sesión iniciada. Los chats de un sitio que no esté abierto se quedan fuera.',
+      'En el panel de Entropía, abre el menú ⋯ de una carpeta y elige Actualizar chats. La primera vez, lee y acepta el aviso que se abre.',
+      'Mira el avance junto al nombre del panel, o cancela cuando quieras. Lo que se guardó antes de cancelar se queda guardado.',
+    ],
+    riskTitle: 'Lee esto primero',
+    riskLead: 'Los términos de Claude y ChatGPT limitan la lectura automática de tus chats. Usar esta extensión es decisión tuya, y tu cuenta podría verse afectada. Para ir con cuidado, la extensión:',
+    risk: [
+      'te pide aceptar un aviso antes del primer uso;',
+      'trabaja con una carpeta a la vez, solo cuando tú pulsas;',
+      'espera 3 segundos entre chats y guarda como máximo 50 por vez;',
+      'se detiene en el primer error del sitio, como un límite de peticiones, y te deja cancelar en cualquier momento.',
+    ],
+    privacyTitle: 'Todo se queda en tu navegador',
+    privacy: [
+      'No tiene servidores, ni cuentas, ni rastreo. Lee los chats de tus pestañas abiertas y entrega cada uno a Entropía.',
+      'Sus permisos son storage (para recordar el aviso aceptado), scripting, y acceso a claude.ai y chatgpt.com.',
+      'Código abierto (GPL-3.0), en el mismo repositorio que Entropía.',
+    ],
+    faqTitle: 'Preguntas',
+    faq: [
+      { q: '¿Funciona sin Entropía?', a: 'No. No tiene panel propio: se usa desde Entropía, que solo muestra estas acciones cuando la extensión está instalada.' },
+      { q: '¿Funciona en Gemini?', a: 'No. Los chats de Gemini solo se pueden leer desde la página abierta, así que se quedan fuera.' },
+      { q: '¿Exporta archivos?', a: 'No. Los chats se guardan dentro de Entropía para buscar en ellos. Exportar un solo chat a Markdown o PDF funciona como antes.' },
+      { q: '¿Y si quito Entropía?', a: 'Entropía no depende de esta extensión. Sin ella, sigue guardando un chat a la vez.' },
+      { q: '¿Cambia mi chat en Claude o ChatGPT?', a: 'No. Solo los lee y nunca envía nada a esos sitios.' },
+    ],
+    footer: 'Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic ni OpenAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI.',
+  },
+};

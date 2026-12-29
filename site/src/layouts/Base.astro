@@ -1,6 +1,6 @@
 ---
 import { content, langPath, type Lang } from '../content';
-interface Props { lang: Lang; page?: { title: string; description: string; suffix: string } }
+interface Props { lang: Lang; page?: { title: string; description: string; suffix: string; langs?: Lang[] } }
 const { lang, page } = Astro.props;
 const t = content[lang];
 const site = Astro.site!.origin;
@@ -8,7 +8,7 @@ const suffix = page?.suffix ?? '';
 const canonical = site + langPath[lang] + suffix;
 // Only English and Spanish have their own screenshots for now.
 const ogImage = `${site}/img/screenshot-1-${lang === 'es' ? 'es' : 'en'}.png`;
-const langs = Object.keys(langPath) as Lang[];
+const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
 ---
 <!doctype html>
 <html lang={t.htmlLang}>
