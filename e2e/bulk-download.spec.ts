@@ -182,7 +182,7 @@ test('reads only the chats of the site the panel is on, and says apart how many 
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/2/, { timeout: 10_000 });
-  await expect(bulk).toContainText('Done, 3 chats saved', { timeout: 20_000 });
+  await expect(bulk).toContainText('Done, 2 chats saved', { timeout: 20_000 });
   await expect(bulk).toContainText('1 chats are from ChatGPT');
   expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
 });
