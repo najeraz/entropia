@@ -1,27 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * "Download folder": the notice, progress, cancel and save of a bulk download.
- * The Bulk Download companion reads the chats and builds the zip; this block
- * only shows what it does, inside the panel.
+ * "Save folder": the notice, progress and cancel of a bulk save. The Bulk
+ * Download companion reads the chats and hands them to Entropía, which keeps
+ * them in its store; this block only shows what happens, inside the panel.
  */
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { type BulkEntry, type BulkStatus, MAX_CHATS } from '@/lib/companion-protocol';
-import { bulkAccept, bulkCancel, bulkStart, bulkStatus, bulkZip } from '@/lib/companion-status';
+import { bulkAccept, bulkCancel, bulkStart, bulkStatus } from '@/lib/companion-status';
 import { t } from '@/lib/i18n';
-
-function saveZip(name: string, base64: string) {
-  const bin = atob(base64);
-  const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
-  const url = URL.createObjectURL(new Blob([bytes], { type: 'application/zip' }));
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.style.display = 'none';
-  document.body.append(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 10_000);
-}
 
 /** One line saying how it ended, and what was left out and why. */
 export function summary(s: BulkStatus, tooMany: number): string[] {
@@ -118,15 +104,6 @@ export function BulkDownload({ name, entries, onClose }: { name: string; entries
             {summary(status, entries.length - MAX_CHATS).map((l) => (
               <p key={l}>{l}</p>
             ))}
-            {status.hasZip && (
-              <button
-                type="button"
-                class="small"
-                onClick={() => void bulkZip().then((z) => z?.ok && saveZip(z.name, z.base64))}
-              >
-                {t('bulkSave')}
-              </button>
-            )}
           </>
         )}
       </>

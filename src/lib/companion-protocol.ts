@@ -2,8 +2,9 @@
 /**
  * Messages between Entropía and its companion extensions. Deliberately tiny
  * and temporary. Entropía shows the interface and hands over the chats to
- * download; the companion obeys only Entropía and never gets chat contents
- * from it, only chat identifiers.
+ * save; the companion obeys only Entropía and gets only chat identifiers. It
+ * reads the chats and sends each one back to Entropía, which keeps it in its
+ * searchable store of saved chats.
  */
 
 /** Extension id of Entropía Bulk Download (fixed by the `key` in its manifest). */
@@ -21,6 +22,9 @@ export const PING = 'entropia:ping';
 /** Entropía -> companion: an operation of the bulk download (see BulkRequest). */
 export const BULK = 'entropia:bulk';
 
+/** Companion -> Entropía: one chat it has read, to be kept in the store (see SaveChatMessage). */
+export const SAVE_CHAT = 'bulk:save-chat';
+
 /** Panel -> Entropía's background: is the companion installed? Answers a boolean. */
 export const COMPANION_STATUS_MESSAGE = 'entropia:companion-status';
 /** Panel -> Entropía's background: relays a BulkRequest to the companion. */
@@ -34,8 +38,6 @@ export interface BulkEntry {
   /** Chat id on the platform. */
   id: string;
   title: string;
-  /** Subfolders below the chosen folder, for the path inside the zip. */
-  dir: string[];
 }
 
 export type BulkRequest =
@@ -43,22 +45,26 @@ export type BulkRequest =
   /** The person accepted the notice about the sites' terms. */
   | { op: 'accept' }
   | { op: 'start'; entries: BulkEntry[] }
-  | { op: 'cancel' }
-  /** Asks for the zip made so far. */
-  | { op: 'zip' };
+  | { op: 'cancel' };
 
 export interface BulkStatus {
   accepted: boolean;
   state: 'idle' | 'running' | 'done' | 'stopped' | 'cancelled';
   /** Chats the run will try to read. */
   total: number;
-  /** Chats read so far. */
+  /** Chats read and saved so far. */
   done: number;
   /** Chats left out because the site is not open in a tab. */
   skipped: { title: string; site: string }[];
   /** Set when the run stopped because of an error. */
   error?: string;
-  hasZip: boolean;
 }
 
-export type BulkZip = { ok: true; name: string; base64: string } | { ok: false };
+/** Companion -> Entropía: a chat read from its site. Entropía checks it before keeping it. */
+export interface SaveChatMessage {
+  type: typeof SAVE_CHAT;
+  platform: BulkEntry['platform'];
+  id: string;
+  title: string;
+  conversation: import('./conversation').Conversation;
+}

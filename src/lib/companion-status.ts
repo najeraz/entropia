@@ -4,7 +4,6 @@ import { browser } from '#imports';
 import {
   type BulkRequest,
   type BulkStatus,
-  type BulkZip,
   COMPANION_BULK_MESSAGE,
   COMPANION_STATUS_MESSAGE,
 } from './companion-protocol';
@@ -29,4 +28,3 @@ export const bulkStatus = () => ask<BulkStatus>({ op: 'status' });
 export const bulkAccept = () => ask<BulkStatus>({ op: 'accept' });
 export const bulkStart = (entries: Extract<BulkRequest, { op: 'start' }>['entries']) => ask<BulkStatus>({ op: 'start', entries });
 export const bulkCancel = () => ask<BulkStatus>({ op: 'cancel' });
-export const bulkZip = () => ask<BulkZip>({ op: 'zip' });

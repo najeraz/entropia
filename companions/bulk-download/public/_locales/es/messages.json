@@ -6,37 +6,21 @@
     "message": "Bulk Download"
   },
   "extDescription": {
-    "message": "Compañera de Entropía: descarga de una vez todos los chats de una carpeta, como archivos Markdown."
-  },
-  "roleUser": {
-    "message": "Tú"
-  },
-  "untitledChat": {
-    "message": "Chat sin título"
-  },
-  "exportSource": {
-    "message": "Exportado de $URL$ el $DATE$ con Entropía Bulk Download.",
-    "placeholders": {
-      "url": {
-        "content": "$1"
-      },
-      "date": {
-        "content": "$2"
-      }
-    }
-  },
-  "exportBranch": {
-    "message": "Rama $N$ de $TOTAL$ (una edición, un reintento o una continuación desde un mensaje anterior)",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
+    "message": "Compañera de Entropía: guarda de una vez todos los chats de una carpeta dentro de Entropía."
   },
   "aboutBody": {
-    "message": "Bulk Download se usa desde Entropía. Abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Descargar carpeta». Esta extensión no tiene nada más que configurar."
+    "message": "Aceptado. Bulk Download se usa desde Entropía: abre claude.ai o chatgpt.com, abre el menú ⋯ de una carpeta en el panel de Entropía y elige «Guardar carpeta»."
+  },
+  "noticeTitle": {
+    "message": "Lee esto antes del primer uso"
+  },
+  "noticeBody": {
+    "message": "Esta herramienta lee tus chats de claude.ai y chatgpt.com de forma automática, uno tras otro, para guardarlos en Entropía. Los términos de esos servicios restringen el acceso automatizado, así que usarla podría llevarlos a limitar o suspender tu cuenta. Trabaja con una carpeta a la vez, solo cuando haces clic, despacio y con un tope de $1 chats, y se detiene al primer error. La usas bajo tu propio riesgo."
+  },
+  "noticeAccept": {
+    "message": "Entiendo el riesgo y quiero continuar"
+  },
+  "noticeContinue": {
+    "message": "Aceptar"
   }
 }

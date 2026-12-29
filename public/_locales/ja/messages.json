@@ -11,7 +11,7 @@
   "newFolder": {"message": "新しいフォルダ"},
   "searchPlaceholder": {"message": "タイトルで検索"},
   "newSubfolder": {"message": "新しいサブフォルダ"},
-  "downloadFolder": {"message": "フォルダをダウンロード"},
+  "downloadFolder": {"message": "フォルダを保存"},
   "rename": {"message": "名前を変更"},
   "delete": {"message": "削除"},
   "save": {"message": "保存"},

@@ -16,8 +16,11 @@ import {
   COMPANION_STATUS_MESSAGE,
   HELLO,
   PING,
+  SAVE_CHAT,
 } from '@/lib/companion-protocol';
-import { registerStore } from '@/lib/search/background';
+import { registerStore, storeCall } from '@/lib/search/background';
+import { chatFromBulk } from '@/lib/bulk-save';
+import { copyModeItem, normalizeCopyMode } from '@/lib/search/copies';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
 export default defineBackground(() => {
@@ -28,6 +31,25 @@ export default defineBackground(() => {
   };
   // Also every time the worker wakes up: reloading an unpacked copy does not always fire onInstalled.
   sayHello();
+  // A chat read by the Bulk Download companion: kept in the store like a chat saved by hand.
+  browser.runtime.onMessageExternal.addListener((msg: unknown, sender, sendResponse) => {
+    if ((msg as { type?: string } | null)?.type !== SAVE_CHAT) return;
+    if (!sender.id || !COMPANION_IDS.includes(sender.id)) return;
+    const chat = chatFromBulk(msg as Parameters<typeof chatFromBulk>[0], Date.now());
+    if (!chat) {
+      sendResponse({ ok: false, error: 'the chat could not be read completely' });
+      return;
+    }
+    (async () => {
+      // Asking for the whole folder is the person's own click, so saved chats are turned on.
+      if (normalizeCopyMode(await copyModeItem.getValue()) === 'ask') await copyModeItem.setValue('on');
+      await storeCall({ op: 'save', chat });
+    })().then(
+      () => sendResponse({ ok: true }),
+      (e: unknown) => sendResponse({ ok: false, error: String(e) }),
+    );
+    return true;
+  });
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);

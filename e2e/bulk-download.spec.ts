@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * "Download folder" with Entropía and the Bulk Download companion loaded
- * together, on a local copy of claude.ai: the notice, the progress, the zip,
- * and what happens when a site is not open or answers with an error.
+ * "Save folder" with Entropía and the Bulk Download companion loaded together,
+ * on a local copy of claude.ai: the notice, the progress, the chats kept in
+ * Entropía's store, and what happens when a site is not open or answers with
+ * an error.
  * Needs both builds (`npm run build` and `npm run bulk:build`).
  */
-import { type BrowserContext, type Download, type Page, chromium, expect, test } from '@playwright/test';
-import { execFileSync } from 'node:child_process';
+import { type BrowserContext, type Page, chromium, expect, test } from '@playwright/test';
 import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -30,6 +30,7 @@ const conversation = (name: string) => ({
 });
 
 let context: BrowserContext;
+let entropiaId = '';
 test.afterEach(async () => {
   await context?.close();
 });
@@ -45,6 +46,7 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
   });
   let sw = context.serviceWorkers().find((s) => !s.url().includes(BULK_ID));
   if (!sw) sw = await context.waitForEvent('serviceworker', (s) => !s.url().includes(BULK_ID));
+  entropiaId = new URL(sw.url()).host;
   // onInstalled writes the starter folders; wait for them, then clear them.
   await expect
     .poll(() => sw.evaluate(async () => Object.keys((await chrome.storage.local.get('entropia')).entropia?.folders ?? {}).length))
@@ -85,16 +87,21 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
   return site;
 }
 
-async function pressDownloadFolder(site: Page, folder = 'Trabajo') {
+async function pressSaveFolder(site: Page, folder = 'Trabajo') {
   await folderRow(site, folder).hover();
   await folderRow(site, folder).locator('button.chat-action').click();
-  await site.getByRole('menuitem', { name: 'Download folder' }).click();
+  await site.getByRole('menuitem', { name: 'Save folder' }).click();
 }
 
-async function zipNames(download: Download) {
-  const file = join(mkdtempSync(join(tmpdir(), 'bulk-')), 'out.zip');
-  await download.saveAs(file);
-  return { file, names: execFileSync('unzip', ['-Z1', file]).toString().trim().split('\n').sort() };
+/** The titles of the chats kept in Entropía's store, sorted. */
+async function stored(): Promise<string[]> {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${entropiaId}/popup.html`);
+  const reply = await page.evaluate(
+    () => chrome.runtime.sendMessage({ type: 'entropia:store', req: { op: 'list', after: 0, count: 100 } }),
+  );
+  await page.close();
+  return (reply as { data: { chats: { title: string; messages: { text: string }[] }[] } }).data.chats.map((c) => c.title).sort();
 }
 
 const chats: Chat[] = [
@@ -103,46 +110,41 @@ const chats: Chat[] = [
   { uuid: U(3), title: 'Reporte', folder: 'f2' },
 ];
 
-test('shows the notice, downloads the folder with its subfolders and saves the zip', async () => {
+test('shows the notice, then keeps the folder and its subfolders in Entropía', async () => {
   const site = await setup(chats, { accepted: false });
-  await pressDownloadFolder(site);
+  await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(bulk).toContainText('Read this before the first download');
+  await expect(bulk).toContainText('Read this before the first save');
   await expect(bulk.getByRole('button', { name: 'Continue' })).toBeDisabled();
   await bulk.getByRole('checkbox').check();
   await bulk.getByRole('button', { name: 'Continue' }).click();
-  await expect(bulk).toContainText('Downloaded', { timeout: 10_000 });
-  await expect(bulk).toContainText('Done: 3 of 3 chats saved', { timeout: 20_000 });
-  const [download] = await Promise.all([site.waitForEvent('download'), bulk.getByRole('button', { name: 'Save the .zip' }).click()]);
-  const { file, names } = await zipNames(download);
-  expect(names).toEqual(['Informes/Reporte.md', 'Otro chat.md', 'Viaje a Oaxaca.md']);
-  expect(execFileSync('unzip', ['-p', file, 'Viaje a Oaxaca.md']).toString()).toContain('Answer of Viaje a Oaxaca');
+  await expect(bulk).toContainText('Done: 3 of 3 chats saved in Entropía', { timeout: 30_000 });
+  expect(await stored()).toEqual(['Otro chat', 'Reporte', 'Viaje a Oaxaca']);
+  await expect(bulk.getByRole('button', { name: /zip/i })).toHaveCount(0);
 });
 
-test('once the notice is accepted, the click alone starts the download', async () => {
+test('once the notice is accepted, the click alone starts the save', async () => {
   const site = await setup(chats.slice(0, 1));
-  await pressDownloadFolder(site);
+  await pressSaveFolder(site);
   await expect(site.locator('.bulk')).toContainText('Done: 1 of 1', { timeout: 15_000 });
 });
 
 test('says which chats were left out when their site is not open', async () => {
   const site = await setup([chats[0]!, { uuid: U(4), title: 'De ChatGPT', platform: 'chatgpt' }, chats[1]!]);
-  await pressDownloadFolder(site);
+  await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Done: 2 of 2', { timeout: 20_000 });
   await expect(bulk).toContainText('1 chats were left out because chatgpt.com is not open');
-  const [download] = await Promise.all([site.waitForEvent('download'), bulk.getByRole('button', { name: 'Save the .zip' }).click()]);
-  expect((await zipNames(download)).names).toEqual(['Otro chat.md', 'Viaje a Oaxaca.md']);
+  expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
 });
 
-test('stops on an error from the site, says how many were not read, and keeps the first ones', async () => {
+test('stops on an error from the site, says how many were not read, and keeps the first ones saved', async () => {
   const site = await setup(chats, { failOn: U(2) });
-  await pressDownloadFolder(site);
+  await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Stopped because the site answered with an error', { timeout: 20_000 });
-  await expect(bulk).toContainText('1 of 3 chats were read and 2 were not');
-  const [download] = await Promise.all([site.waitForEvent('download'), bulk.getByRole('button', { name: 'Save the .zip' }).click()]);
-  expect((await zipNames(download)).names).toEqual(['Viaje a Oaxaca.md']);
+  await expect(bulk).toContainText('1 of 3 chats were saved and 2 were not');
+  expect(await stored()).toEqual(['Viaje a Oaxaca']);
 });
 
 test('the action is not offered without the companion', async () => {
@@ -150,5 +152,5 @@ test('the action is not offered without the companion', async () => {
   await folderRow(site, 'Trabajo').hover();
   await folderRow(site, 'Trabajo').locator('button.chat-action').click();
   await expect(site.getByRole('menuitem', { name: 'Rename' })).toBeVisible();
-  await expect(site.getByRole('menuitem', { name: 'Download folder' })).toHaveCount(0);
+  await expect(site.getByRole('menuitem', { name: 'Save folder' })).toHaveCount(0);
 });

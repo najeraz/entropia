@@ -6,29 +6,35 @@
 
 ## What it does
 
-A second, separate extension that downloads, in one go, all the chats of one
-Entropía folder (and its subfolders) as Markdown files in a `.zip`. It has a
-single purpose: if the Web Store ever removed it, Entropía would be
-unaffected. Everything is used from Entropía's panel, inside Claude or
-ChatGPT; the companion only does the reading and builds the zip.
+A second, separate extension that saves, in one go, all the chats of one
+Entropía folder (and its subfolders) inside Entropía, in the store that makes
+saved chats searchable (see [chat-search.md](chat-search.md)). They end up
+exactly like chats saved one by one, with the same icon. There is no zip and
+no Markdown file; exporting a single chat is unchanged. It has a single
+purpose: if the Web Store ever removed it, Entropía would be unaffected, and
+without it Entropía still saves one chat at a time. Everything is used from
+Entropía's panel, inside Claude or ChatGPT; the companion only reads the chats
+and hands each one to Entropía.
 
 It works on Claude and ChatGPT. Gemini chats can only be read from the open
 page, so they are left out.
 
 ## How to use it
 
-1. In Entropía's panel, open a folder's ⋯ menu and choose **Download
+1. In Entropía's panel, open a folder's ⋯ menu and choose **Save
    folder**. It only appears while this companion is installed.
-2. The first time, a notice about the sites' terms must be read and accepted.
-   Afterwards the click alone starts the download.
+2. Right after the install the companion opens a page with the notice about the
+   sites' terms, to be read and accepted before any download (the toolbar icon
+   opens it again). Once accepted, the click in Entropía starts the save at
+   once. If it was not accepted, the panel asks for it there instead.
 3. The panel shows the progress and a **Cancel** button. Keep claude.ai and/or
    chatgpt.com open in signed-in tabs: chats of a site that is not open are
    left out, and the panel says which site.
 4. When it ends, is cancelled or stops on an error, the panel says how many
-   chats were read and how many were not, and **Save the .zip** gives what was
-   read until then.
+   chats were saved and how many were not. What was saved before a stop or a
+   cancel stays in Entropía. Saving a folder turns saving chats on if it was
+   still undecided (the click is the person's own).
 
-The toolbar icon of the companion only opens a page that explains this.
 
 ## How it works
 
@@ -43,15 +49,18 @@ The toolbar icon of the companion only opens a page that explains this.
   companion learns Entropía's id (an unpacked copy has a different one; the
   store id is the fallback). The panel asks Entropía's background whether the
   companion is there (`entropia:ping`) and relays its requests (`entropia:bulk`:
-  `status`, `accept`, `start` with the list of chats to read, `cancel`, `zip`).
-  The companion obeys only Entropía. It never receives chat contents from
-  Entropía, only chat identifiers, folder paths and titles.
+  `status`, `accept`, `start` with the list of chats to read, `cancel`).
+  The companion obeys only Entropía and receives only chat identifiers and
+  titles. Each chat it reads goes back as `bulk:save-chat`; Entropía accepts
+  it only from the companion's id, checks and cleans it (`src/lib/bulk-save.ts`,
+  a chat that came back partial or empty is refused) and stores it.
 - **Flow:** `src/ui/BulkDownload.tsx` is the block in the panel;
-  `lib/job.ts` of the companion runs the download in its worker: it checks
+  `lib/job.ts` of the companion runs the save in its worker: it checks
   which sites have a tab, reads each chat through that tab with the existing
   platform adapters (`page.content.ts`, injected on the spot into tabs opened
-  before the install), paces the loop (`src/lib/bulk-run.ts`) and builds the
-  zip (`lib/zip.ts`).
+  before the install), paces the loop (`src/lib/bulk-run.ts`) and hands each
+  chat to Entropía before reading the next. If Entropía does not keep a chat,
+  the run stops.
 - **Permissions:** `storage` (remembers the accepted notice), `scripting` (puts
   the reader into a tab that was open before the install) and host access to
   claude.ai and chatgpt.com. No server, no telemetry. Entropía gets no new
@@ -67,20 +76,21 @@ The toolbar icon of the companion only opens a page that explains this.
   chats, at most 50 chats per run, a cancel button, and it stops at the first
   error (a rate limit included). There is no randomised timing or anything
   meant to avoid detection, and there must not be.
-- Duplicate or invalid titles get a unique, valid file name.
-- Only one download runs at a time; the progress lives in the companion's
+- A chat saved again replaces its earlier copy.
+- Only one save runs at a time; the progress lives in the companion's
   worker, so it is lost if Chrome stops the worker.
 
 ## Tests
 
 `tests/bulk-download.test.ts` (planning, pacing and stopping, the job with
-both sites, missing tabs, errors and cancelling, zip format) and
+both sites, missing tabs, errors, cancelling, a chat Entropía does not keep,
+checks on what the companion sends) and
 `e2e/bulk-download.spec.ts` (both extensions loaded on a local claude.ai: the
-notice, a folder with a subfolder, a site that is not open, an error from the
+notice, a folder with a subfolder kept in the store, a site that is not open, an error from the
 site, and no menu item without the companion).
 
 ## Known limitations and next steps
 
-- Markdown only; PDF and other formats are not planned.
+- No file export of a folder (the zip of Markdown files was dropped).
 - Anything bigger than the messages above (Entropía coordinating several
   companions, a shared protocol) is only an idea and is not built or decided.

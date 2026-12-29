@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-/** Which chats a folder holds, and where each one goes inside the archive. */
+/** Which chats a folder holds, for a bulk save. */
 import type { BulkEntry } from './companion-protocol';
 import type { ChatItem, EntropiaData, Folder } from './model';
 
@@ -62,38 +62,11 @@ export function folderOptions(data: EntropiaData): FolderOption[] {
   return out;
 }
 
-const clean = (s: string) =>
-  s
-    .replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim()
-    .replace(/^\.+|\.+$/g, '')
-    .slice(0, 80)
-    .trim();
-
-/** Archive paths for the entries: valid names, no two the same. */
-export function archivePaths(entries: { dir: string[]; title?: string }[], titles: string[], fallback: string): string[] {
-  const used = new Set<string>();
-  return entries.map((e, i) => {
-    const dir = e.dir.map((d) => clean(d) || fallback).join('/');
-    const base = clean(titles[i] ?? '') || clean(e.title ?? '') || fallback;
-    let n = 1;
-    let path: string;
-    do {
-      path = `${dir ? `${dir}/` : ''}${base}${n > 1 ? ` (${n})` : ''}.md`;
-      n++;
-    } while (used.has(path.toLowerCase()));
-    used.add(path.toLowerCase());
-    return path;
-  });
-}
-
 /** What the companion needs to read each chat of the folder (and its subfolders). */
 export function bulkEntries(data: EntropiaData, folderId: string): BulkEntry[] {
   return planFolder(data, folderId).map((e) => ({
     platform: e.chat.platform,
     id: e.chat.externalId,
     title: e.chat.title,
-    dir: e.dir,
   }));
 }

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { archivePaths, bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
+import { bulkEntries, folderOptions, planFolder } from '../src/lib/bulk-plan';
+import { chatFromBulk } from '../src/lib/bulk-save';
 import { runBatch } from '../src/lib/bulk-run';
 import type { BulkEntry } from '../src/lib/companion-protocol';
 import type { Conversation } from '../src/lib/conversation';
 import { emptyData } from '../src/lib/model';
 import { addItem, createFolder } from '../src/lib/tree';
 import { Job } from '../companions/bulk-download/src/lib/job';
-import { crc32, makeZip } from '../companions/bulk-download/src/lib/zip';
 
 function sample() {
   let [d, work] = createFolder(emptyData(), 'Work');
@@ -29,9 +29,9 @@ describe('plan', () => {
       [[], 'a'],
       [['Reports'], 'b'],
     ]);
-    expect(bulkEntries(d, work.id).map((e) => [e.platform, e.id, e.dir])).toEqual([
-      ['claude', 'a', []],
-      ['chatgpt', 'b', ['Reports']],
+    expect(bulkEntries(d, work.id).map((e) => [e.platform, e.id])).toEqual([
+      ['claude', 'a'],
+      ['chatgpt', 'b'],
     ]);
   });
 
@@ -41,12 +41,6 @@ describe('plan', () => {
       ['Work', 2],
       ['Work / Reports', 1],
     ]);
-  });
-
-  it('builds unique, valid archive paths', () => {
-    const entries = [{ dir: [] }, { dir: ['Reports'] }];
-    expect(archivePaths(entries, ['A', 'A'], 'chat')).toEqual(['A.md', 'Reports/A.md']);
-    expect(archivePaths([{ dir: [] }, { dir: [] }], ['a/b?', 'A/B?'], 'chat')).toEqual(['a b.md', 'A B (2).md']);
   });
 });
 
@@ -89,24 +83,19 @@ describe('Job', () => {
     assistantName: 'Claude',
     messages: [{ role: 'user', text: `Hello ${title}` }],
   });
-  const labels = () => ({ roles: { user: 'You', assistant: 'Claude' }, untitled: 'Untitled', source: 'src', branch: () => 'b' });
-  const entry = (platform: BulkEntry['platform'], id: string, dir: string[] = []): BulkEntry => ({ platform, id, title: id, dir });
+  const entry = (platform: BulkEntry['platform'], id: string): BulkEntry => ({ platform, id, title: id });
+  const saved: string[] = [];
   const make = (over: Partial<ConstructorParameters<typeof Job>[0]> = {}) => {
+    saved.length = 0;
     const job = new Job({
       hasTab: async () => true,
       read: async (e) => conv(e.id),
-      labels,
+      save: async (e) => void saved.push(e.id),
       sleep: async () => {},
       ...over,
     });
     job.setAccepted(true);
     return job;
-  };
-  const names = (job: Job) => {
-    const f = job.file;
-    if (!f) return [];
-    const v = new DataView(f.bytes.buffer, f.bytes.byteOffset, f.bytes.byteLength);
-    return [v.getUint16(f.bytes.length - 12, true)];
   };
 
   it('does nothing until the notice is accepted', async () => {
@@ -116,11 +105,23 @@ describe('Job', () => {
     expect(job.current.state).toBe('idle');
   });
 
-  it('reads chats of both sites, in subfolders, into one zip', async () => {
+  it('reads chats of both sites and hands each to Entropía', async () => {
     const job = make();
-    await job.start([entry('claude', 'a'), entry('chatgpt', 'b', ['Sub']), entry('claude', 'c', ['Sub', 'Deep'])]);
-    expect(job.current).toMatchObject({ state: 'done', total: 3, done: 3, skipped: [], hasZip: true });
-    expect(names(job)).toEqual([3]);
+    await job.start([entry('claude', 'a'), entry('chatgpt', 'b'), entry('claude', 'c')]);
+    expect(job.current).toMatchObject({ state: 'done', total: 3, done: 3, skipped: [] });
+    expect(saved).toEqual(['a', 'b', 'c']);
+  });
+
+  it('stops when Entropía does not keep a chat', async () => {
+    const job = make({
+      save: async (e) => {
+        if (e.id === 'b') throw new Error('not kept');
+        saved.push(e.id);
+      },
+    });
+    await job.start([entry('claude', 'a'), entry('claude', 'b'), entry('claude', 'c')]);
+    expect(job.current).toMatchObject({ state: 'stopped', done: 1, error: 'not kept' });
+    expect(saved).toEqual(['a']);
   });
 
   it('leaves out the chats of a site that is not open, and says which', async () => {
@@ -137,7 +138,7 @@ describe('Job', () => {
       },
     });
     await job.start([entry('claude', 'a'), entry('claude', 'b'), entry('claude', 'c')]);
-    expect(job.current).toMatchObject({ state: 'stopped', total: 3, done: 1, error: 'HTTP 429', hasZip: true });
+    expect(job.current).toMatchObject({ state: 'stopped', total: 3, done: 1, error: 'HTTP 429' });
   });
 
   it('cancels', async () => {
@@ -156,23 +157,41 @@ describe('Job', () => {
   it('reports nothing readable when no site is open', async () => {
     const job = make({ hasTab: async () => false });
     await job.start([entry('claude', 'a')]);
-    expect(job.current).toMatchObject({ state: 'done', total: 0, hasZip: false });
+    expect(job.current).toMatchObject({ state: 'done', total: 0 });
     expect(job.current.skipped).toHaveLength(1);
   });
 });
 
-describe('zip', () => {
-  it('computes the standard CRC-32', () => {
-    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+describe('chatFromBulk', () => {
+  const msg = (over: object = {}) => ({
+    type: 'bulk:save-chat' as const,
+    platform: 'claude' as const,
+    id: 'abc',
+    title: 'Fallback',
+    conversation: {
+      title: 'Real title',
+      url: 'https://claude.ai/chat/abc',
+      assistantName: 'Claude',
+      messages: [
+        { role: 'user' as const, text: 'Hi' },
+        { role: 'assistant' as const, text: '  ' },
+        { role: 'assistant' as const, text: 'Hello' },
+      ],
+    },
+    ...over,
   });
 
-  it('writes an archive with the right entry count and end record', () => {
-    const z = makeZip([
-      { path: 'a.md', text: 'hola' },
-      { path: 'Sub/ñ.md', text: 'x' },
-    ]);
-    const v = new DataView(z.buffer, z.byteOffset, z.byteLength);
-    expect(v.getUint32(z.length - 22, true)).toBe(0x06054b50);
-    expect(v.getUint16(z.length - 12, true)).toBe(2);
+  it('turns a read chat into a stored one, without empty messages', () => {
+    expect(chatFromBulk(msg(), 5)).toMatchObject({ platform: 'claude', externalId: 'abc', title: 'Real title', savedAt: 5 });
+    expect(chatFromBulk(msg(), 5)?.messages.map((m) => m.text)).toEqual(['Hi', 'Hello']);
+  });
+
+  it('refuses malformed, partial or empty chats', () => {
+    expect(chatFromBulk(null, 1)).toBeNull();
+    expect(chatFromBulk(msg({ platform: 'gemini' }), 1)).toBeNull();
+    expect(chatFromBulk(msg({ id: '' }), 1)).toBeNull();
+    expect(chatFromBulk(msg({ conversation: { title: 't', url: 'javascript:x', messages: [{ role: 'user', text: 'a' }] } }), 1)).toBeNull();
+    expect(chatFromBulk(msg({ conversation: { ...msg().conversation, partial: true } }), 1)).toBeNull();
+    expect(chatFromBulk(msg({ conversation: { ...msg().conversation, messages: [] } }), 1)).toBeNull();
   });
 });

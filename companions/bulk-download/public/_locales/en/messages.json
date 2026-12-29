@@ -6,37 +6,21 @@
     "message": "Bulk Download"
   },
   "extDescription": {
-    "message": "Companion of Entropía: download all the chats of one folder at once, as Markdown files."
-  },
-  "roleUser": {
-    "message": "You"
-  },
-  "untitledChat": {
-    "message": "Untitled chat"
-  },
-  "exportSource": {
-    "message": "Exported from $URL$ on $DATE$ with Entropía Bulk Download.",
-    "placeholders": {
-      "url": {
-        "content": "$1"
-      },
-      "date": {
-        "content": "$2"
-      }
-    }
-  },
-  "exportBranch": {
-    "message": "Branch $N$ of $TOTAL$ (an edit, a retry or a continuation from an earlier message)",
-    "placeholders": {
-      "n": {
-        "content": "$1"
-      },
-      "total": {
-        "content": "$2"
-      }
-    }
+    "message": "Companion of Entropía: save all the chats of one folder inside Entropía at once."
   },
   "aboutBody": {
-    "message": "Bulk Download works from Entropía. Open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose “Download folder”. This extension has nothing else to set up."
+    "message": "Accepted. Bulk Download works from Entropía: open claude.ai or chatgpt.com, open the ⋯ menu of a folder in Entropía's panel and choose “Save folder”."
+  },
+  "noticeTitle": {
+    "message": "Read this before the first use"
+  },
+  "noticeBody": {
+    "message": "This tool reads your chats from claude.ai and chatgpt.com automatically, one after another, to save them in Entropía. The terms of those services restrict automated access, so using it could lead them to limit or suspend your account. It works on one folder at a time, only when you click, slowly and with a limit of $1 chats, and it stops at the first error. You use it at your own risk."
+  },
+  "noticeAccept": {
+    "message": "I understand the risk and want to continue"
+  },
+  "noticeContinue": {
+    "message": "Accept"
   }
 }

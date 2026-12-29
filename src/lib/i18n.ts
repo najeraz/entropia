@@ -27,7 +27,6 @@ export type MessageKey =
   | 'bulkContinue'
   | 'bulkTitle'
   | 'bulkProgress'
-  | 'bulkSave'
   | 'bulkDone'
   | 'bulkCancelled'
   | 'bulkStopped'

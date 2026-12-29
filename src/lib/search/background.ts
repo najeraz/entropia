@@ -3,7 +3,7 @@
  * Background side of the chat-copy store: creates the offscreen document that
  * hosts the database worker, and relays requests to it.
  */
-import { STORE_MESSAGE, type StoreEnvelope, type StoreReply } from './protocol';
+import { STORE_MESSAGE, type StoreEnvelope, type StoreReply, type StoreRequest } from './protocol';
 
 async function ensureOffscreen() {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -17,6 +17,14 @@ async function ensureOffscreen() {
       justification: 'Hosts the worker that keeps the local copies of saved chats searchable.',
     });
   }
+}
+
+/** Runs a request on the store from the background itself. */
+export async function storeCall(req: StoreRequest): Promise<unknown> {
+  await ensureOffscreen();
+  const reply = (await browser.runtime.sendMessage({ type: STORE_MESSAGE, target: 'offscreen', req })) as StoreReply | undefined;
+  if (!reply?.ok) throw new Error(reply && !reply.ok ? reply.error : 'store unavailable');
+  return reply.data;
 }
 
 export function registerStore() {
