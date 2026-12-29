@@ -42,20 +42,25 @@ export function plainError(error: string | undefined): string {
 /** How it ended: one human sentence, and grey notes on what was left out and why. */
 export function outcome(s: BulkStatus, tooMany: number, all = false, others: BulkEntry[] = []): { head: string; notes: string[] } {
   const notes: string[] = [];
-  const left = s.total - s.done;
+  const saved = s.saved ?? s.done;
+  // Chats left out because of a problem of their own (empty, cut short, gone), not because the run stopped.
+  const failed = s.left.filter((l) => l.why === 'error' && /^(empty|incomplete|invalid)$|\b404\b/.test(l.detail ?? '')).length;
   let head = '';
   if (s.state === 'done' && s.total === 0) {
     head = t('bulkHeadNothing');
     if (s.skipped.length) notes.push(t('bulkNothing', [sitesOf(s.skipped)]));
   } else if (s.state === 'done') {
-    head = s.done === s.total ? t('bulkHeadDone', [String(s.done)]) : t('bulkHeadPartial', [String(s.done), String(s.total)]);
+    head = saved === s.total ? t('bulkHeadDone', [String(saved)]) : t('bulkHeadPartial', [String(saved), String(s.total)]);
+    if (failed) notes.push(t('bulkNoteFailed', [String(failed)]));
   } else if (s.state === 'cancelled') {
-    head = t('bulkHeadCancelled', [String(s.done)]);
+    head = t('bulkHeadCancelled', [String(saved)]);
     notes.push(t('bulkNoteCancelled'));
   } else if (s.state === 'stopped') {
-    head = t('bulkHeadStopped', [String(s.done), String(s.total)]);
+    head = t('bulkHeadStopped', [String(saved), String(s.total)]);
     // Only a request to slow down is said to be about the account; any other stop is said plainly, with its own reason in the details.
-    notes.push(t(plainError(s.error) === t('bulkErrRate') ? 'bulkNoteStopped' : 'bulkNoteStoppedOther', [String(left)]));
+    // The chat the run stopped at was tried (and failed): only the ones after it were not tried.
+    const notTried = s.left.filter((l) => l.why === 'notTried').length;
+    notes.push(t(plainError(s.error) === t('bulkErrRate') ? 'bulkNoteStopped' : 'bulkNoteStoppedOther', [String(notTried)]));
   }
   if (s.skipped.length && s.total > 0) notes.push(t('bulkNoteSkipped', [String(s.skipped.length), sitesOf(s.skipped)]));
   if (tooMany > 0) notes.push(t(all ? 'bulkTooManyAll' : 'bulkTooMany', [String(tooMany + MAX_CHATS), String(MAX_CHATS)]));
@@ -282,9 +287,15 @@ export function BulkDownload({
     l.why === 'closed'
       ? t('bulkWhyClosed', l.detail ?? '')
       : l.why === 'error'
-        ? l.detail
-          ? t('bulkWhyError', `${plainError(l.detail)} (${l.detail.slice(0, 90)})`)
-          : t('bulkWhyError', plainError(undefined))
+        ? l.detail === 'empty'
+          ? t('bulkWhyEmpty')
+          : l.detail === 'incomplete' || l.detail === 'invalid'
+            ? t('bulkWhyIncomplete')
+            : l.detail && /\b404\b/.test(l.detail)
+              ? t('bulkWhyGone')
+              : l.detail
+                ? t('bulkWhyError', `${plainError(l.detail)} (${l.detail.slice(0, 90)})`)
+                : t('bulkWhyError', plainError(undefined))
         : l.why === 'notTried'
           ? t('bulkWhyNotTried')
           : t('bulkWhyCancelled');

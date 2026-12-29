@@ -38,7 +38,7 @@ test.afterEach(async () => {
 type Chat = { uuid: string; title: string; platform?: 'claude' | 'chatgpt'; folder?: string };
 
 let other: Page;
-async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn, hang, host = 'claude' }: { withCompanion?: boolean; accepted?: boolean; failOn?: string; hang?: string; host?: 'claude' | 'chatgpt' | 'both' } = {}) {
+async function setup(chats: Chat[], { withCompanion = true, accepted = true, failOn, hang, emptyOn, host = 'claude' }: { withCompanion?: boolean; accepted?: boolean; failOn?: string; hang?: string; emptyOn?: string; host?: 'claude' | 'chatgpt' | 'both' } = {}) {
   const exts = withCompanion ? `${ENTROPIA},${BULK}` : ENTROPIA;
   context = await chromium.launchPersistentContext(mkdtempSync(join(tmpdir(), 'entropia-e2e-')), {
     channel: 'chromium',
@@ -86,6 +86,7 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
       if (failOn && r.request().url().includes(failOn)) return r.fulfill({ status: 429, body: '{}' });
       await gate(r.request().url());
       const title = titles.get(uuid) ?? 'x';
+      if (emptyOn && uuid === emptyOn) return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ title, current_node: 'root', mapping: { root: { id: 'root', parent: null, message: null } } }) });
       return r.fulfill({
         contentType: 'application/json',
         body: JSON.stringify({
@@ -113,6 +114,7 @@ async function setup(chats: Chat[], { withCompanion = true, accepted = true, fai
       if (failOn && url.includes(failOn)) return route.fulfill({ status: 429, body: '{}' });
       await gate(url);
       const uuid = [...titles.keys()].find((k) => url.includes(k)) ?? '';
+      if (emptyOn && uuid === emptyOn) return route.fulfill({ contentType: 'application/json', body: JSON.stringify({ ...conversation(titles.get(uuid) ?? 'x'), chat_messages: [] }) });
       return route.fulfill({ contentType: 'application/json', body: JSON.stringify(conversation(titles.get(uuid) ?? 'x')) });
     });
     const page = await context.newPage();
@@ -192,7 +194,7 @@ test('stops on an error from the site, says how many were not read, and keeps th
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
   await expect(bulk).toContainText('Stopped: 1 of 3 chats saved', { timeout: 20_000 });
-  await expect(bulk).toContainText('2 chats were not tried');
+  await expect(bulk).toContainText('1 chats were not tried');
   await bulk.getByRole('button', { name: 'Details' }).click();
   await expect(site.locator('.bulk-left li')).toHaveCount(2);
   await expect(site.locator('.bulk-left')).toContainText('Stopped here: the site asked to slow down');
@@ -399,4 +401,19 @@ test('pressing update again from the details window starts a new run there', asy
   await site.getByRole('menuitem', { name: 'Update all chats' }).click();
   await expect(site.locator('.help progress')).toBeVisible({ timeout: 10_000 });
   await expect(site.locator('.help')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
+});
+
+test('an empty chat is left out with its reason and the run goes on with the rest, on both sites', async () => {
+  test.setTimeout(80_000);
+  for (const host of ['claude', 'chatgpt'] as const) {
+    const list: Chat[] = chats.map((c) => ({ ...c, platform: host }));
+    const site = await setup(list, { host, emptyOn: U(1) });
+    await pressSaveFolder(site);
+    const bulk = site.locator('.bulk');
+    await expect(bulk).toContainText('2 of 3 chats saved', { timeout: 40_000 });
+    await expect(bulk).toContainText('1 chats were left out');
+    await bulk.getByRole('button', { name: 'Details' }).click();
+    await expect(site.locator('.bulk-left')).toContainText('the chat is empty');
+    await context.close();
+  }
 });

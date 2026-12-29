@@ -19,7 +19,7 @@ import {
   SAVE_CHAT,
 } from '@/lib/companion-protocol';
 import { registerStore, storeCall } from '@/lib/search/background';
-import { chatFromBulk } from '@/lib/bulk-save';
+import { bulkVerdict } from '@/lib/bulk-save';
 import { copyModeItem, normalizeCopyMode } from '@/lib/search/copies';
 import { PRINT_MESSAGE, type PrintRequest, openPrintTab } from '@/lib/print';
 
@@ -35,11 +35,13 @@ export default defineBackground(() => {
   browser.runtime.onMessageExternal.addListener((msg: unknown, sender, sendResponse) => {
     if ((msg as { type?: string } | null)?.type !== SAVE_CHAT) return;
     if (!sender.id || !COMPANION_IDS.includes(sender.id)) return;
-    const chat = chatFromBulk(msg as Parameters<typeof chatFromBulk>[0], Date.now());
-    if (!chat) {
-      sendResponse({ ok: false, error: 'the chat could not be read completely' });
+    const verdict = bulkVerdict(msg as Parameters<typeof bulkVerdict>[0], Date.now());
+    if ('reject' in verdict) {
+      // The reason is one word the companion understands: this chat is left out and the run goes on.
+      sendResponse({ ok: false, error: verdict.reject });
       return;
     }
+    const chat = verdict.chat;
     (async () => {
       // Asking for the whole folder is the person's own click, so saved chats are turned on.
       if (normalizeCopyMode(await copyModeItem.getValue()) === 'ask') await copyModeItem.setValue('on');

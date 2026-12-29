@@ -64,8 +64,10 @@ export interface BulkStatus {
   state: 'idle' | 'running' | 'done' | 'stopped' | 'cancelled';
   /** Chats the run will try to read. */
   total: number;
-  /** Chats read and saved so far. */
+  /** Chats gone through so far (saved, or left out because that chat could not be kept). */
   done: number;
+  /** Chats actually saved; when missing it is the same as `done`. */
+  saved?: number;
   /** Chats left out because the site is not open in a tab. */
   skipped: { title: string; site: string }[];
   /** Chats that were not saved, each with the short reason. */

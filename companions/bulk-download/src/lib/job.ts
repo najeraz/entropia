@@ -28,6 +28,15 @@ export interface SavedRun {
   pending: string[];
 }
 
+/**
+ * A problem with one chat, not with the site: it is empty, came back cut short, is not a chat Entropía
+ * keeps, or no longer exists. That chat is left out with its reason and the run goes on.
+ */
+export const isChatProblem = (message: string) => /^(empty|incomplete|invalid)$/.test(message) || /\b404\b/.test(message);
+
+/** This many chats in a row with a problem of their own stop the run: something else is wrong. */
+export const CHAT_PROBLEM_STREAK = 3;
+
 /** A chat that has not answered after this long is marked as failed. */
 export const READ_TIMEOUT_MS = 30_000;
 
@@ -47,6 +56,8 @@ export class Job {
   private status: BulkStatus = { accepted: false, state: 'idle', total: 0, done: 0, skipped: [], left: [] };
   private cancelled = false;
   private pending: string[] = [];
+  private saved = 0;
+  private streak = 0;
   /** Lets a cancel cut short a chat that is taking long to answer. */
   private abort?: () => void;
 
@@ -97,6 +108,9 @@ export class Job {
     this.status.skipped = wanted.filter((e) => !open.get(e.platform)).map((e) => ({ title: e.title, site: SITES[e.platform] }));
     this.status.left = wanted.filter((e) => !open.get(e.platform)).map((e) => ({ title: e.title, why: 'closed' as const, detail: SITES[e.platform] }));
     this.status.total = readable.length;
+    this.saved = 0;
+    this.streak = 0;
+    this.status.saved = 0;
     this.pending = readable.map((e) => e.title);
     this.save();
     const { end } = await runBatch({
@@ -105,11 +119,21 @@ export class Job {
       fetchOne: async (entry: BulkEntry) => {
         this.status.current = { platform: entry.platform, id: entry.id };
         const limit = this.deps.timeoutMs ?? READ_TIMEOUT_MS;
-        const cut = new Promise<never>((_, reject) => (this.abort = () => reject(new Error('cancelled'))));
-        const conv = await Promise.race([withTimeout(this.deps.read(entry), limit), cut]);
-        // Cancelled while reading: the chat is dropped, never kept half way.
-        if (this.cancelled) throw new Error('cancelled');
-        await Promise.race([withTimeout(this.deps.save(entry, conv), limit), cut]);
+        try {
+          const cut = new Promise<never>((_, reject) => (this.abort = () => reject(new Error('cancelled'))));
+          const conv = await Promise.race([withTimeout(this.deps.read(entry), limit), cut]);
+          // Cancelled while reading: the chat is dropped, never kept half way.
+          if (this.cancelled) throw new Error('cancelled');
+          await Promise.race([withTimeout(this.deps.save(entry, conv), limit), cut]);
+          this.saved++;
+          this.streak = 0;
+          this.status.saved = this.saved;
+        } catch (e) {
+          const message = e instanceof Error ? e.message : String(e);
+          // A chat with a problem of its own is left out and the run goes on; any other problem (or a streak of them) stops it.
+          if (this.cancelled || !isChatProblem(message) || ++this.streak >= CHAT_PROBLEM_STREAK) throw e;
+          this.status.left.push({ title: entry.title, why: 'error', detail: message });
+        }
       },
       isCancelled: () => this.cancelled,
       onProgress: (done) => {
