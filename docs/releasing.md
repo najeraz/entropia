@@ -190,6 +190,7 @@ Helpers (manual, from Actions):
   from `main` (use it when the code of a draft changed). It refuses a published
   release, one marked as sent, an existing tag, or a version the store already
   serves.
+- **Release record send** writes "Sent to the Chrome Web Store on …" on a release that was uploaded by hand, so it can no longer be rebuilt.
 - **Release notes** rewrites a release's notes to list only the pull requests
   merged after a given commit or tag.
 
