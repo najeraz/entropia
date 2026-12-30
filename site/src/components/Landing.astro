@@ -17,7 +17,7 @@ const lead = live11 ? t.news.lead : t.hero.lead;
 const note = live11 ? t.news.note : t.hero.note;
 const demoSrc = live11 ? t.news.demoSrc : t.demoSrc;
 const demoPoster = live11 ? t.news.demoPoster : t.demoPoster;
-const shotHeight = (src: string) => (src.includes('/news-') ? 723 : 800);
+const shotHeight = (src: string) => (src.includes('/news-') && !src.includes('/news-save') ? 723 : 800);
 const privacyPoints = live11 ? t.privacyPoints.map((p, i) => (i === 1 ? t.news.privacyReads : p)) : t.privacyPoints;
 const faq = live11
   ? t.faq.map((f, i) => (i === 2 ? { ...f, a: f.a + t.news.faqBackupExtra } : i === 4 ? { ...f, a: t.news.faqReads } : f))
@@ -78,7 +78,7 @@ const langs = Object.keys(langPath) as Lang[];
           <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
         ))}
       </div>
-      <div class="shots">
+      <div class={gallery.length === 4 ? 'shots four' : 'shots'}>
         {gallery.map((shot) => (
           <figure>
             <picture>
