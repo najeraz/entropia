@@ -2,7 +2,7 @@
 
 - **Jira:** KAN-39 (chat migration milestone)
 - **Version:** next release after 0.7.4
-- **Status:** In progress
+- **Status:** Done
 
 ## What it does
 

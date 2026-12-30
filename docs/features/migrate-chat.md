@@ -2,7 +2,7 @@
 
 - **Jira:** KAN-39 (milestone); the summary option is KAN-35
 - **Version:** 0.8.8
-- **Status:** In progress (Claude and ChatGPT; Gemini, Copilot and Grok are listed as "soon")
+- **Status:** Done (Claude and ChatGPT; the other destinations are in [migrate-gemini-copilot-grok.md](migrate-gemini-copilot-grok.md))
 
 ## What it does
 
@@ -17,7 +17,7 @@ A split button in the panel footer does it. The main part uses the default (the
 site you are on, the full text of the branch you are on). The arrow opens a menu
 to change the destination and what is carried:
 
-- **Destination:** Claude, ChatGPT; Gemini, Copilot and Grok appear as "soon".
+- **Destination:** Claude, ChatGPT; Gemini, Copilot and Grok are covered in [migrate-gemini-copilot-grok.md](migrate-gemini-copilot-grok.md).
 - **Full text:** the whole current branch, with a short introduction that tells
   the new chat to read it and continue. Disabled when it would not fit the
   destination (it shows the size).
