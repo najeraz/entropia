@@ -1,0 +1,43 @@
+name: Release record send
+
+# Manual: writes on a release that its zip was sent to the Chrome Web Store by
+# hand (Store upload does this by itself). A release marked as sent can no longer
+# be rebuilt.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. entropia-v1.1.0
+        type: string
+        required: true
+      sent_at:
+        description: Send date and time in UTC, e.g. 2026-12-30 03:45
+        type: string
+        required: true
+      note:
+        description: Optional extra line (for example the SHA-256 of the file that was uploaded, if it differs from the release zip)
+        type: string
+        required: false
+
+permissions:
+  contents: write
+
+jobs:
+  record:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      SENT_AT: ${{ inputs.sent_at }}
+      NOTE: ${{ inputs.note }}
+    steps:
+      - name: Add the line to the release notes
+        run: |
+          body="$(gh release view "$TAG" --json body --jq .body)"
+          if printf '%s' "$body" | grep -q 'Sent to the Chrome Web Store'; then
+            echo "::error::$TAG already records a send"; exit 1
+          fi
+          commit="$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)"
+          line="$(printf 'Sent to the Chrome Web Store on %s (UTC) by hand, from commit `%s`.' "$SENT_AT" "$commit")"
+          [ -n "$NOTE" ] && line="$line $NOTE"
+          gh release edit "$TAG" --notes "$body"$'\n\n---\n'"$line"
