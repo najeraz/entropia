@@ -19,8 +19,13 @@ export const PRIVACY_URL = 'https://najeraz.github.io/entropia/privacy';
 /** Text that only shows once Entropía 1.1.0 is live in the store (see release.ts). */
 export interface News {
   features: Feature[];
-  /** Two extra screenshots for the gallery: search inside chats, and the sheet mark. */
+  /** Photos from the 1.1.0 store listing: [0] replaces the hero image, [1..4] replace the gallery. */
   shots: { src: string; panel: string; alt: string; caption: string }[];
+  /** Hero text, the line under the button, and the demo video, for 1.1.0. */
+  lead: string;
+  note: string;
+  demoSrc: string;
+  demoPoster: string;
   /** Replaces privacyPoints[1] (what it reads and when). */
   privacyReads: string;
   /** Replaces faq[4].a (does it read or send my chats). */
@@ -71,9 +76,16 @@ const base: Record<'en' | 'es', Content> = {
         { title: 'Expand the panel', text: 'The ⇤ button in the panel’s header turns it into a full-height column on the right, with more room for search results. The page narrows beside it when there is space, and ⇥ makes it small again.' },
       ],
       shots: [
+        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'Entropía panel with folders next to an open ChatGPT chat; the sheet icon marks saved chats', caption: 'Folders and subfolders; the sheet icon marks the chats saved for searching.' },
+        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'Toolbar menu searching every saved chat by title', caption: 'Find any saved chat from the toolbar icon, on any tab.' },
+        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'The same folders on Gemini, with chats from the other sites labeled', caption: 'The same folders on Gemini, with chats from the other sites labeled.' },
+        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: 'Choosing where to continue a chat and what to take along', caption: 'Prepare a new chat on another AI: you choose where and what to take, and you press Send.' },
         { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: 'Searching “revenue” inside saved chats, with the matching words marked', caption: 'Search inside every saved chat: the words are marked and the folder is shown.' },
-        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'The folder list, with the sheet icon next to chats that are saved for searching', caption: 'The sheet icon marks the chats saved for searching, and saves one with a click.' },
       ],
+      lead: 'Organize your Claude, ChatGPT and Gemini conversations from one panel. Save chats in folders, search inside them and export them when you need to.',
+      note: 'Free and open source · No account · In English, Spanish, Portuguese, Japanese and German',
+      demoSrc: '/entropia-demo-110.mp4',
+      demoPoster: '/img/demo-poster-110-en.jpg',
       privacyReads: 'It reads a chat only when you ask: to export it, measure it, continue it elsewhere or save it so you can search inside it. It never presses Send.',
       faqReads: 'Only when you ask: to export a chat, to measure it, to continue it in another AI or to save it so you can search inside it. Saved copies stay in your browser. Nothing goes to any server of ours.',
       faqBackupExtra: ' The backup file also includes the chats you saved for searching.',
@@ -161,9 +173,16 @@ const base: Record<'en' | 'es', Content> = {
         { title: 'Panel expandido', text: 'El botón ⇤ de la cabecera del panel lo convierte en una columna a la derecha, de arriba abajo, con más espacio para los resultados. La página se angosta a su lado cuando hay espacio, y ⇥ lo vuelve pequeño.' },
       ],
       shots: [
+        { src: '/img/news-save-es.png', panel: '/img/news-save-panel-es.png', alt: 'Panel de Entropía con carpetas junto a un chat abierto de ChatGPT; la hojita marca los chats guardados', caption: 'Carpetas y subcarpetas; la hojita marca los chats guardados para buscar.' },
+        { src: '/img/news-toolbar-es.png', panel: '/img/news-toolbar-panel-es.png', alt: 'Menú de la barra buscando entre todos los chats guardados por título', caption: 'Encuentra cualquier chat guardado desde el icono de la barra, en cualquier pestaña.' },
+        { src: '/img/news-gemini-es.png', panel: '/img/news-gemini-panel-es.png', alt: 'Las mismas carpetas en Gemini, con los chats de los otros sitios marcados', caption: 'Las mismas carpetas en Gemini, con los chats de los otros sitios marcados.' },
+        { src: '/img/news-prepare-es.png', panel: '/img/news-prepare-panel-es.png', alt: 'Elegir dónde continuar un chat y qué llevarse', caption: 'Prepara un chat nuevo en otra IA: eliges dónde y qué llevarte, y tú pulsas Enviar.' },
         { src: '/img/news-search-es.png', panel: '/img/news-search-panel-es.png', alt: 'Búsqueda de «revenue» dentro de los chats guardados, con las palabras marcadas', caption: 'Busca dentro de cada chat guardado: las palabras salen marcadas y se ve la carpeta.' },
-        { src: '/img/news-save-es.png', panel: '/img/news-save-panel-es.png', alt: 'La lista de carpetas, con la hojita junto a los chats guardados para buscar', caption: 'La hojita marca los chats guardados para buscar, y guarda uno con un clic.' },
       ],
+      lead: 'Organiza tus conversaciones de Claude, ChatGPT y Gemini desde un mismo panel. Guarda chats en carpetas, busca dentro de ellos y expórtalos cuando los necesites.',
+      note: 'Gratis y de código abierto · Sin cuenta · En español, inglés, portugués, japonés y alemán',
+      demoSrc: '/entropia-demo-110-es.mp4',
+      demoPoster: '/img/demo-poster-110-es.jpg',
       privacyReads: 'Solo lee un chat cuando se lo pides: para exportarlo, medirlo, continuarlo en otra IA o guardarlo para buscar dentro de él. Nunca pulsa Enviar.',
       faqReads: 'Solo cuando se lo pides: para exportar un chat, medirlo, continuarlo en otra IA o guardarlo para buscar dentro de él. Las copias guardadas se quedan en tu navegador. No se envía nada a ningún servidor nuestro.',
       faqBackupExtra: ' El archivo de respaldo también incluye los chats que guardaste para buscar.',
