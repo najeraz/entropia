@@ -30,7 +30,7 @@ Screenshots, in order. Each carries one short caption in a strip at the top:
 2. Find any saved chat: the toolbar icon menu searching every saved chat by title.
 3. The same folders on Gemini, with chats from the other sites labeled.
 4. Prepare a new chat on another AI: where to (Claude, ChatGPT, Gemini, Copilot, Grok) and what to take along.
-5. Spot long chats: the yellow notice and the button, close up on the bottom of the panel.
+5. Search inside every saved chat: titles first, then the matches inside the chats, with the words marked.
 
 Store name (from the manifest, key `extStoreName`; the panel keeps saying "Entropía"): EN "Entropía: folders for AI chats", ES "Entropía: carpetas para chats de IA".
 
@@ -54,6 +54,8 @@ ORGANIZE YOUR CHATS
 
 FIND AND EXPORT
 • Search your saved conversations by title, from the panel or from the Entropía icon on any tab.
+• Press the sheet icon of a chat to save it, and then search the text inside every chat you saved, on all three sites. Copies stay on your device and a chat is only read when you press the icon.
+• Expand the panel into a full-height column on the right, and open the Help page from the toolbar icon.
 • Export any chat to Markdown or PDF.
 • Export and import your folders as a JSON file, as a backup.
 
@@ -70,7 +72,7 @@ PREPARE A NEW CHAT ON ANOTHER AI
 YOUR FOLDERS ARE SAVED IN YOUR BROWSER
 • How your chats are organized is saved locally in the browser. Entropía needs no account and uses no servers of its own, no analytics and no trackers.
 • When you prepare a new chat, the chosen text goes only to the message box of the destination site; Entropía does not send it.
-• Free and open source (GPL-3.0). Available in English and Spanish.
+• Free and open source (GPL-3.0). Available in English, Spanish, Portuguese (Brazil), Japanese and German.
 
 Entropía is an independent project and is not affiliated with, endorsed by or sponsored by Anthropic, OpenAI, Google, Microsoft or xAI. Claude is a trademark of Anthropic; ChatGPT is a trademark of OpenAI; Gemini is a trademark of Google; Copilot is a trademark of Microsoft; Grok is a trademark of xAI.
 
@@ -98,6 +100,8 @@ ORGANIZA TUS CHATS
 
 ENCUENTRA Y EXPORTA
 • Busca por título entre tus conversaciones guardadas, desde el panel o desde el icono de Entropía en cualquier pestaña.
+• Pulsa la hojita de un chat para guardarlo y busca después el texto dentro de todos los chats guardados, en los tres sitios. Las copias se quedan en tu equipo y un chat solo se lee cuando pulsas el icono.
+• Expande el panel en una columna de alto completo a la derecha y abre la página de Ayuda desde el icono de la barra.
 • Exporta cualquier chat a Markdown o PDF.
 • Exporta e importa tus carpetas en un archivo JSON como copia de seguridad.
 
@@ -114,7 +118,7 @@ PREPARA UN CHAT NUEVO EN OTRA IA
 TUS CARPETAS SE GUARDAN EN TU NAVEGADOR
 • La organización de tus chats se guarda localmente en el navegador. Entropía no requiere cuenta y no usa servidores propios, analíticas ni rastreadores.
 • Al preparar un chat nuevo, el texto elegido va solo a la caja de mensaje del sitio de destino; Entropía no lo envía.
-• Gratuita y de código abierto (GPL-3.0). Disponible en español e inglés.
+• Gratuita y de código abierto (GPL-3.0). Disponible en español, inglés, portugués (Brasil), japonés y alemán.
 
 Entropía es un proyecto independiente y no está afiliado, respaldado ni patrocinado por Anthropic, OpenAI, Google, Microsoft ni xAI. Claude es una marca de Anthropic; ChatGPT es una marca de OpenAI; Gemini es una marca de Google; Copilot es una marca de Microsoft; Grok es una marca de xAI.
 
