@@ -6,7 +6,7 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 29, 2026
+Last updated: December 30, 2026
 
 ## English
 
@@ -80,6 +80,22 @@ Entropía runs on `https://claude.ai/*` and `https://chatgpt.com/*`, and on
 Entropía does not send this content anywhere else, does not keep a copy of your
 messages unless you save a chat for searching (above) and does not read any
 other site.
+
+### Bulk Download (optional companion extension)
+
+Entropía Bulk Download is a separate, optional extension. It only works with
+Entropía, on claude.ai and chatgpt.com, and only when you press "Update chats"
+in Entropía's panel. It reads the chats of your folders one by one through the
+tab you are on, with the session you already have open, and hands each one to
+Entropía, which keeps it in the same local copies described above, as if you had
+saved it yourself. Entropía accepts chats only from this companion. The
+companion keeps no text of your chats: it stores only that you accepted its
+notice, Entropía's extension id, and, until you close the browser, the progress
+of the current run (the titles of the chats still pending). It has no servers, no accounts, no analytics and sends
+nothing anywhere. Its permissions are `storage` (to remember those items), `scripting` (to read the chat in a tab that was already open when it
+was installed) and access to `https://claude.ai/*` and `https://chatgpt.com/*`.
+The terms of those sites restrict automated reading, which the companion tells
+you before first use.
 
 ### What Entropía does not do
 
@@ -206,6 +222,23 @@ Entropía funciona en `https://claude.ai/*` y `https://chatgpt.com/*`, y en
 Entropía no envía este contenido a ningún otro sitio, no guarda copia de tus
 mensajes salvo que guardes un chat para buscar (arriba) y no lee ningún otro
 sitio web.
+
+### Bulk Download (extensión compañera opcional)
+
+Entropía Bulk Download es una extensión aparte y opcional. Solo funciona con
+Entropía, en claude.ai y chatgpt.com, y solo cuando pulsas «Actualizar chats»
+en el panel de Entropía. Lee los chats de tus carpetas uno por uno a través de
+la pestaña donde estás, con la sesión que ya tienes abierta, y entrega cada uno
+a Entropía, que lo guarda en las mismas copias locales descritas arriba, como si
+lo hubieras guardado tú. Entropía acepta chats solo de esta compañera. La
+compañera no guarda el texto de tus chats: solo almacena que aceptaste su aviso,
+el id de la extensión Entropía y, hasta que cierres el navegador, el avance de la
+corrida actual (los títulos de los chats pendientes). No tiene servidores, ni cuentas, ni analíticas y no envía nada a ningún
+lado. Sus permisos son `storage` (para recordar esos datos), `scripting`
+(para leer el chat en una pestaña que ya estaba abierta al instalarla) y acceso a
+`https://claude.ai/*` y `https://chatgpt.com/*`. Los términos de esos sitios
+restringen la lectura automática, y la compañera te lo dice antes del primer
+uso.
 
 ### Qué no hace Entropía
 
