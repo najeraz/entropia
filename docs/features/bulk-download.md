@@ -82,8 +82,11 @@ page, so they are left out.
   (chat readers, Markdown export, planning, pacing), so a fix there reaches
   both extensions.
 - **Messages** (`src/lib/companion-protocol.ts`, deliberately small and
-  expected to change): the companion has a fixed extension id (the `key` in its
-  manifest). Entropía sends `entropia:hello` whenever its worker starts so the
+  expected to change): the companion has two known extension ids: the one the Chrome
+  Web Store assigned (`jhpbikgenbambpfmckabamnadojoiamo`, built with
+  `npm run bulk:zip:store`, no `key`) and the one of test builds (the `key` in its
+  manifest, `hfogjhdlffkbngachekhdilkjmjkobif`). Entropía talks to, and accepts
+  chats from, only those two. It sends `entropia:hello` whenever its worker starts so the
   companion learns Entropía's id (an unpacked copy has a different one; the
   store id is the fallback). The panel asks Entropía's background whether the
   companion is there (`entropia:ping`) and relays its requests (`entropia:bulk`:

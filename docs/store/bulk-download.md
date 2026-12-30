@@ -1,8 +1,8 @@
 # Chrome Web Store listing: Entropía Bulk Download
 
 Texts for the dashboard of the companion extension (a separate store item, id
-`hfogjhdlffkbngachekhdilkjmjkobif`). Entropía itself is listed in
-[listing.md](listing.md). Build the zip with `npm run bulk:build && npm run bulk:zip`
+`jhpbikgenbambpfmckabamnadojoiamo`; test builds use another one). Entropía itself is listed in
+[listing.md](listing.md). Build the zip with `npm run bulk:zip:store`
 (set the same `BUILD_ID` for both extensions only in test builds; a store build
 leaves it empty).
 
