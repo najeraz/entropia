@@ -33,7 +33,9 @@ export default defineConfig({
     // Local storage only: no server, no accounts, no telemetry.
     // `scripting` has no install warning; it types the migration text into the
     // destination's prompt box once the person has allowed that site.
-    permissions: ['storage', 'scripting', 'activeTab'],
+    permissions: ['storage', 'scripting', 'activeTab', 'offscreen', 'unlimitedStorage'],
+    // WebAssembly (SQLite for chat search) needs 'wasm-unsafe-eval'; scripts stay limited to the extension's own files.
+    content_security_policy: { extension_pages: "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'" },
     // Supported platforms only. Each new platform is added here and in its
     // content script.
     host_permissions: ['https://claude.ai/*', 'https://chatgpt.com/*'],
@@ -51,5 +53,7 @@ export default defineConfig({
   },
   vite: () => ({
     plugins: [preact()],
+    // Set by the test deliveries so the two extensions can tell whether they come from the same build.
+    define: { __BUILD__: JSON.stringify(process.env.BUILD_ID ?? '') },
   }),
 });

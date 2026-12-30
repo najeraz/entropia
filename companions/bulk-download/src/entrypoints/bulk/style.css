@@ -1,0 +1,22 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* Same fixed dark look as Entropía's own pages (the panel, the Gemini permission page). */
+html { background: #1f1f1f; color-scheme: dark; }
+body { font: 16px/1.5 system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: #1f1f1f; color: #fafafa; }
+main { max-width: 32rem; padding: 2rem; }
+.brand { display: flex; align-items: center; gap: .75rem; margin-bottom: 1rem; }
+.brand img { width: 40px; height: 40px; border-radius: 10px; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: 1rem; margin: 0 0 .5rem; }
+section { background: #262626; border: 1px solid #3a3a3a; border-radius: .75rem; padding: 1rem 1.25rem; margin-bottom: 1rem; }
+p { margin: .5rem 0; }
+label { display: flex; gap: .5rem; align-items: flex-start; margin: .75rem 0; color: #fafafa; }
+button { font: inherit; padding: .5rem 1rem; border-radius: .5rem; border: 1px solid #3a3a3a; background: #2c2c2c; color: #fafafa; cursor: pointer; margin-top: .25rem; }
+button:hover:not(:disabled) { background: #363636; }
+button#continue:not(:disabled) { background: #d97757; color: #1f1f1f; border-color: #d97757; font-weight: 600; }
+button#continue:not(:disabled):hover { background: #e38a6c; }
+button:disabled { opacity: .5; cursor: default; }
+[hidden] { display: none !important; }
+a { color: #d97757; text-decoration: none; font-weight: 600; }
+a:hover { text-decoration: underline; }
+#ready p { color: #d4d4d4; }
+.callout { background: #3a2a22; border: 1px solid #d97757; border-radius: .5rem; padding: .6rem .8rem; font-weight: 600; color: #fafafa !important; }

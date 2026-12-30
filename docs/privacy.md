@@ -6,7 +6,7 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 27, 2026
+Last updated: December 29, 2026
 
 ## English
 
@@ -27,7 +27,18 @@ To show your folders, Entropía saves in your browser's local extension storage
 
 - The folders you create (their names and order).
 - For each chat you put in a folder: its title, its address (URL), the site it
-  belongs to (Claude or ChatGPT) and when it was added.
+  belongs to (Claude, ChatGPT or Gemini) and when it was added.
+- **Copies for searching inside chats (only the chats you save).** When you
+  press "Save this chat" or "Save for searching", Entropía keeps a copy of that
+  chat in this browser so you can search inside it: its messages (text, who
+  wrote it and when), in a local database in the browser's private file system.
+  Opening a chat or putting it in a folder never takes a copy. If a chat is
+  already saved, its copy is updated when you press "Update this chat" or click
+  to read the whole chat for something else (measure its size, export it,
+  continue it in a new chat). You can delete every copy from the help window at
+  any time. A copy is also deleted when its chat leaves your folders. If you
+  export your folders, the file includes these copies, so keep it as private as
+  the chats themselves.
 
 - **Migrating a chat.** When you carry a chat to a new one, the text is kept
   in the same storage for at most five minutes, until the new tab picks it
@@ -36,11 +47,12 @@ To show your folders, Entropía saves in your browser's local extension storage
 
 This data never leaves your device. It is not synced to your Google account and
 is not sent to the developer or to anyone else. You can delete it at any time
-by removing the extension.
+by removing the extension (this deletes the copies too: export a backup first).
 
 ### What Entropía reads from the sites it supports
 
-Entropía only runs on `https://claude.ai/*` and `https://chatgpt.com/*`.
+Entropía runs on `https://claude.ai/*` and `https://chatgpt.com/*`, and on
+`https://gemini.google.com/*` only if you allow that site.
 
 - **The open chat.** It reads the page address and title to know which chat is
   open and to name it in your folders.
@@ -54,6 +66,9 @@ Entropía only runs on `https://claude.ai/*` and `https://chatgpt.com/*`.
   you already have open there, as the site's own page does. On chatgpt.com this
   includes requesting the short-lived access token that the site uses for its
   own requests; the token is used only for that request and is never saved.
+  On gemini.google.com (if you allowed it) there is no such request: Entropía
+  reads the chat from the page itself, scrolling it up so older messages load,
+  and then puts the view back.
   The messages are turned into a file on your device (a Markdown download or a
   print page for "Save as PDF", or the text to continue in a new chat). For
   the PDF, the chat is kept in the browser's
@@ -63,7 +78,8 @@ Entropía only runs on `https://claude.ai/*` and `https://chatgpt.com/*`.
   presses send, and it does not read anything from the destination site.
 
 Entropía does not send this content anywhere else, does not keep a copy of your
-messages and does not read any other site.
+messages unless you save a chat for searching (above) and does not read any
+other site.
 
 ### What Entropía does not do
 
@@ -84,6 +100,9 @@ them across sites. Links from the website to the Chrome Web Store carry
 ### Permissions
 
 - `storage`: to save your folders in the browser.
+- `offscreen` and `unlimitedStorage`: to keep the local database of chat copies
+  (for searching inside chats) in the browser and to let it grow beyond the
+  default storage limit. It never leaves your device.
 - Access to `https://claude.ai/*` and `https://chatgpt.com/*`: to show the
   Entropía panel on those sites, detect the open chat and export it when you
   ask.
@@ -133,21 +152,34 @@ extensiones de tu navegador (`chrome.storage.local`):
 
 - Las carpetas que creas (sus nombres y su orden).
 - Por cada chat que pones en una carpeta: su título, su dirección (URL), el
-  sitio al que pertenece (Claude o ChatGPT) y cuándo se añadió.
+  sitio al que pertenece (Claude, ChatGPT o Gemini) y cuándo se añadió.
 
 - **Migrar un chat.** Cuando llevas un chat a uno nuevo, el texto se guarda en
   el mismo almacenamiento como máximo cinco minutos, hasta que la pestaña nueva
   lo recoge, y entonces se borra. Para Gemini, Copilot y Grok se guarda en su
   lugar en la memoria de sesión del navegador. Entropía nunca lo envía a ningún
   lado.
+- **Copias para buscar dentro de los chats (solo los que guardas).** Cuando
+  pulsas "Guardar este chat" o "Guardar para buscar", Entropía guarda una copia
+  de ese chat en este navegador para poder buscar dentro de él: sus mensajes
+  (texto, quién lo escribió y cuándo), en una base de datos local en el sistema
+  de archivos privado del navegador. Abrir un chat o ponerlo en una carpeta
+  nunca toma una copia. Si el chat ya está guardado, su copia se actualiza
+  cuando pulsas "Actualizar este chat" o haces clic para leerlo completo con
+  otro fin (medir su tamaño, exportarlo, seguirlo en un chat nuevo). Puedes
+  borrar todas las copias desde la ventana de ayuda cuando quieras. La copia
+  también se borra cuando su chat sale de tus carpetas. Si exportas tus
+  carpetas, el archivo incluye estas copias: cuídalo igual que tus chats.
 
 Estos datos nunca salen de tu dispositivo. No se sincronizan con tu cuenta de
 Google ni se envían al desarrollador ni a nadie más. Puedes borrarlos cuando
-quieras quitando la extensión.
+quieras quitando la extensión (esto borra también las copias: exporta antes una
+copia de seguridad).
 
 ### Qué lee Entropía de los sitios que admite
 
-Entropía solo funciona en `https://claude.ai/*` y `https://chatgpt.com/*`.
+Entropía funciona en `https://claude.ai/*` y `https://chatgpt.com/*`, y en
+`https://gemini.google.com/*` solo si permites ese sitio.
 
 - **El chat abierto.** Lee la dirección y el título de la página para saber qué
   chat está abierto y nombrarlo en tus carpetas.
@@ -160,7 +192,9 @@ Entropía solo funciona en `https://claude.ai/*` y `https://chatgpt.com/*`.
   ya tienes abierta allí, igual que hace la propia página del sitio. En
   chatgpt.com esto incluye pedir el token de acceso temporal que el sitio usa
   para sus propias peticiones; el token solo se usa para esa petición y nunca
-  se guarda. Los mensajes se convierten en un archivo en tu dispositivo (una
+  se guarda. En gemini.google.com (si lo permitiste) no hay esa petición:
+  Entropía lee el chat de la propia página, desplazándola hacia arriba para que
+  carguen los mensajes anteriores, y después deja la vista como estaba. Los mensajes se convierten en un archivo en tu dispositivo (una
   descarga Markdown, una página de impresión para "Guardar como PDF" o el
   texto para continuar en un chat nuevo). Para
   el PDF, el chat se guarda en la memoria de sesión del navegador solo hasta
@@ -170,7 +204,8 @@ Entropía solo funciona en `https://claude.ai/*` y `https://chatgpt.com/*`.
   lee nada del sitio de destino.
 
 Entropía no envía este contenido a ningún otro sitio, no guarda copia de tus
-mensajes y no lee ningún otro sitio web.
+mensajes salvo que guardes un chat para buscar (arriba) y no lee ningún otro
+sitio web.
 
 ### Qué no hace Entropía
 
@@ -191,6 +226,9 @@ para que la tienda muestre cuántas visitas vienen del sitio.
 ### Permisos
 
 - `storage`: para guardar tus carpetas en el navegador.
+- `offscreen` y `unlimitedStorage`: para mantener en el navegador la base de
+  datos local de copias de chats (para buscar dentro de ellos) y dejar que crezca
+  más allá del límite de almacenamiento por defecto. Nunca sale de tu dispositivo.
 - Acceso a `https://claude.ai/*` y `https://chatgpt.com/*`: para mostrar el
   panel de Entropía en esos sitios, detectar el chat abierto y exportarlo
   cuando lo pides.

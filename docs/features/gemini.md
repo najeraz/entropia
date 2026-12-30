@@ -9,7 +9,7 @@
 Entropía now also works on [gemini.google.com](https://gemini.google.com), with
 the same panel as on Claude and ChatGPT: folders and subfolders, putting the
 open chat in a folder, drag and drop (also from Gemini's own chat list),
-search by title, JSON backup, export to Markdown or PDF, and "Migrate chat"
+search by title, JSON backup, export to Markdown or PDF, and "Continue in a new chat"
 from Gemini to any destination. The folders are the same on all three sites.
 
 The long-chat light stays Claude-only: its thresholds come from Anthropic's
@@ -17,11 +17,11 @@ documentation and mean nothing for Gemini's context size.
 
 ## How to use it
 
-Pick **Use Entropía on Gemini** in the ⋯ menu of the panel on Claude or
+Pick **Enable Gemini** in the ⋯ menu of the panel on Claude or
 ChatGPT (or click the toolbar icon on a Gemini tab) and allow the site once.
 Then click the **E** button in the bottom-right corner.
-Everything works as on the other sites. On a saved Gemini chat, the **Export** item
-of the ⋯ menu is enabled only while that chat is the open one.
+Everything works as on the other sites. On a saved Gemini chat that is not the open one, exporting
+from the ⋯ menu opens it first, and saving its copy is disabled until it is open.
 
 ## How it works
 
@@ -46,7 +46,7 @@ of the ⋯ menu is enabled only while that chat is the open one.
   (`registration: 'runtime'` in WXT) is registered with
   `chrome.scripting.registerContentScripts` (`persistAcrossSessions`) by
   `src/lib/gemini-site.ts`, once the site is allowed: from the ⋯ menu on
-  Claude/ChatGPT ("Use Entropía on Gemini") or the toolbar icon on a Gemini
+  Claude/ChatGPT ("Enable Gemini") or the toolbar icon on a Gemini
   tab, both opening `gemini-enable.html`, where one click asks for the
   permission. People who already allowed Gemini to migrate a chat get the panel
   on the next browser start or update, with no new prompt. A WXT hook removes

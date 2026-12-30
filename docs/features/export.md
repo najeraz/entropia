@@ -20,8 +20,8 @@ with the session that is already open, and the file is created locally.
 1. Open the panel with **E**.
 2. Open chat: in the footer, next to **Export:**, click **Markdown** or
    **PDF**.
-3. Saved chat: hover it in the tree, click **⋯**, choose **Export** and then **Markdown** or
-   **PDF**.
+3. Saved chat: hover it in the tree, click **⋯** and choose **Markdown** or **PDF**
+   under **Export**.
 4. Markdown downloads straight away as `<chat title>.md`.
 5. PDF opens a new tab with the formatted chat and Chrome's print dialog.
    Choose **Save as PDF** as the destination. The tab has a button to open
@@ -56,14 +56,14 @@ with the session that is already open, and the file is created locally.
     print dialog.
   - `src/ui/App.tsx`: `useExporter`,
     `ExportButtons`, `ExportStatus`, the footer row and the **⋯** menu on
-    saved chats (`ChatMenu`; its Export item opens the `export` kind in `Editing`).
+    saved chats (`RowMenu`; its Markdown and PDF items call `useExporter` directly).
 - **Data:** nothing new in `EntropiaData`. Chat content is never stored;
   the print job lives in `storage.session` (memory only) and is deleted as
   soon as the print page reads it.
 - **Flow:** click → `adapter.fetchConversation` → `parseClaudeConversation`
   → Markdown: `toMarkdown` + `download`; PDF: `requestPrint` → service
   worker → `print.html` → `renderMarkdown` → `window.print()`.
-- **Strings:** `exportLabel`, `exportChat`, `exportMarkdown`, `exportPdf`,
+- **Strings:** `exportChat`, `exportMarkdown`, `exportPdf`,
   `exporting`, `exportError`, `roleUser`, `roleAssistant`, `exportSource`,
   `printHint`, `printAgain`, `printMissing`.
 

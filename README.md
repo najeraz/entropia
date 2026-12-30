@@ -28,6 +28,7 @@ untouched.
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
 | Gemini support, with the same folders and export | [gemini.md](docs/features/gemini.md) |
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
+| Save a whole folder at once (companion extension) | [bulk-download.md](docs/features/bulk-download.md) |
 | Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
 | Migrate chat to a new chat, in the same AI or another one | [migrate-chat.md](docs/features/migrate-chat.md) |
 | Help window with switches to turn features on or off | [help-and-features.md](docs/features/help-and-features.md) |
@@ -84,7 +85,7 @@ npm run store-assets  # store screenshots and promo tile (after build)
 Permissions: `storage`, `scripting` and access to `https://claude.ai/*` and
 `https://chatgpt.com/*`. Gemini, Copilot and Grok are optional: Chrome asks the
 first time you pick one as the place to continue a chat, and for Gemini when you
-choose "Use Entropía on Gemini". Exporting or migrating
+choose "Enable Gemini". Exporting or migrating
 a chat reads it from its own site with your open session; nothing is sent
 anywhere else.
 

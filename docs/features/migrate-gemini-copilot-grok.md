@@ -6,7 +6,7 @@
 
 ## What it does
 
-Adds Gemini, Copilot and Grok as destinations of "Migrate chat" (see the base
+Adds Gemini, Copilot and Grok as destinations of "Continue in a new chat" (see the base
 feature). They are destinations only: Entropía opens a new chat there with the
 text already in the message box. The person reviews it and presses Send;
 Entropía never sends it. Folders and export also run on Gemini (see gemini.md), not on Copilot or
@@ -14,7 +14,7 @@ Grok. The long-chat light only runs on Claude.
 
 ## How to use it
 
-1. In the panel, open the arrow next to "Migrate chat" and pick Gemini,
+1. In the panel, open the arrow next to "Continue in a new chat" and pick Gemini,
    Copilot or Grok.
 2. Click the main button. The first time, an Entropía page asks for permission
    to use that one site; click "Allow and open".

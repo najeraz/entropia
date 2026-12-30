@@ -15,10 +15,10 @@ and expand or collapse them.
 1. Open the panel with **E**.
 2. **New folder** (header): type a name and press Enter or **Save**. Escape or
    **Cancel** discards it.
-3. On a folder row:
-   - **+** creates a subfolder inside it.
-   - **✎** renames it.
-   - **🗑** asks for confirmation, then deletes it.
+3. On a folder row, the **⋯** menu has:
+   - **New subfolder**, which creates one inside it.
+   - **Rename**.
+   - **Delete folder**, set apart in red. It asks for confirmation first.
 4. The arrow (▸/▾) on the left expands or collapses a folder that has content.
    A dot (•) means the folder is empty.
 
@@ -37,7 +37,7 @@ and expand or collapse them.
   storage watcher re-renders the panel, so other claude.ai tabs update too.
   Only one row can be edited at a time (`Editing` state: create, rename or
   delete).
-- **Strings:** `newFolder`, `newSubfolder`, `rename`, `delete`, `save`,
+- **Strings:** `newFolder`, `newSubfolder`, `rename`, `delete`, `deleteFolder`, `save`,
   `cancel`, `folderNamePlaceholder`, `deleteConfirm`, `deleteHint`,
   `emptyFolders`, `expand`, `collapse`.
 

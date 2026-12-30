@@ -12,10 +12,10 @@ browser: the file is created and read locally, nothing is uploaded.
 
 ## How to use it
 
-1. Open the panel and scroll to the footer.
-2. **Export folders (JSON)** downloads `entropia-backup-YYYY-MM-DD.json`. It is hidden only while
+1. Open the panel and its ⋯ menu; both entries are under **Folders**.
+2. **Export JSON** downloads `entropia-backup-YYYY-MM-DD.json`. It is hidden only while
    there are no folders and no chats; folders without chats can be exported.
-3. **Import folders (JSON)** asks for such a file and adds its contents. The result shows as a toast over the bottom of the panel:
+3. **Import JSON** asks for such a file and adds its contents. The result shows as a toast over the bottom of the panel:
    it closes by itself after 4 s (10 s for errors) or on click.
 
 ## How it works
@@ -23,7 +23,7 @@ browser: the file is created and read locally, nothing is uploaded.
 - **Key files:** `src/lib/backup.ts` (build, validate and merge, pure
   functions), `src/ui/App.tsx` (`BackupControls` in the panel footer).
 - **Data:** reads the whole `EntropiaData`; import writes it through `update`.
-  The file is `{ format: "entropia-backup", exportedAt, data }`.
+  The file is `{ format: "entropia-backup", exportedAt, data, copies? }`; `copies` holds the chat copies used by search inside chats ([chat-search.md](chat-search.md)) when there are any.
 - **Flow:** import parses the file, drops invalid entries, merges, saves, and
   the panel refreshes through the storage watcher.
 - **Strings:** `backupExport`, `backupImport`, `importDone`, `importInvalid`,

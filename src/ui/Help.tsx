@@ -3,6 +3,7 @@
  * Help window: a short guide and one switch per optional feature. It replaces
  * the folder list inside the panel while it is open.
  */
+import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
 import {
   FEATURE_IDS,
@@ -14,6 +15,9 @@ import {
   setFeature,
 } from "@/lib/features";
 import { type MessageKey, t } from "@/lib/i18n";
+import type { EntropiaData } from "@/lib/model";
+import type { PlatformAdapter } from "@/lib/platforms/types";
+import { CopySettings } from "./Copies";
 
 const LABELS: Record<FeatureId, [MessageKey, MessageKey]> = {
   search: ["featureSearch", "featureSearchDesc"],
@@ -22,8 +26,6 @@ const LABELS: Record<FeatureId, [MessageKey, MessageKey]> = {
   migrate: ["featureMigrate", "featureMigrateDesc"],
   backup: ["featureBackup", "featureBackupDesc"],
 };
-
-const ISSUES_URL = "https://github.com/najeraz/entropia/issues";
 
 /** Current feature switches, kept in sync with storage. */
 export function useFeatures(): [
@@ -43,20 +45,37 @@ export function useFeatures(): [
   return [features, toggle];
 }
 
+/**
+ * The frame of a window that takes the panel's place: a back button and the
+ * content. The help and the bulk save's detail both use it, so they look and
+ * open and close the same way.
+ */
+export function HelpFrame({ label, onBack, children }: { label: string; onBack: () => void; children: ComponentChildren }) {
+  return (
+    <div class="help" role="region" aria-label={label}>
+      <button type="button" class="small ghost" onClick={onBack}>
+        ← {t("helpBack")}
+      </button>
+      {children}
+    </div>
+  );
+}
+
 export function HelpWindow({
   features,
   onToggle,
   onBack,
+  adapter,
+  data,
 }: {
   features: Features;
   onToggle: (id: FeatureId, on: boolean) => void;
   onBack: () => void;
+  adapter: PlatformAdapter;
+  data: EntropiaData | null;
 }) {
   return (
-    <div class="help" role="region" aria-label={t("helpTitle")}>
-      <button type="button" class="small ghost" onClick={onBack}>
-        ← {t("helpBack")}
-      </button>
+    <HelpFrame label={t("helpTitle")} onBack={onBack}>
       <h2>{t("helpHowTitle")}</h2>
       <ul class="help-steps">
         <li>{t("helpHow1")}</li>
@@ -83,14 +102,15 @@ export function HelpWindow({
           </li>
         ))}
       </ul>
+      {features.search && <CopySettings />}
       <a
         class="help-link"
-        href={ISSUES_URL}
+        href={t("helpPageUrl")}
         target="_blank"
         rel="noopener noreferrer"
       >
         {t("helpMore")}
       </a>
-    </div>
+    </HelpFrame>
   );
 }

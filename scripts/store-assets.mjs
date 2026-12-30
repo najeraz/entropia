@@ -48,6 +48,8 @@ export const TEXT = {
     openChatgpt: 'Client onboarding email',
     openGemini: 'Trip ideas for Oaxaca',
     query: 'report',
+    insideQuery: 'revenue',
+    insideTexts: ['The quarterly report needs revenue by region, revenue against plan and the margin bridge.', 'Pricing page copy: keep the revenue promise short, one line under the plan name.', 'Survey results report: link the answers to revenue per customer segment.'],
     conv: {
       claude: [
         ['user', 'Can you help me outline the quarterly report for the board? We need revenue, hiring and the product roadmap.'],
@@ -65,7 +67,7 @@ export const TEXT = {
     },
     input: 'Write a message…',
     tile: ['Folders for your AI chats', 'Claude, ChatGPT and Gemini'],
-    captions: ['Organize your chats in folders', 'Find any saved chat', 'The same folders on Gemini', 'Prepare a new chat on another AI', 'Spot long chats'],
+    captions: ['Organize your chats in folders', 'Find any saved chat', 'The same folders on Gemini', 'Prepare a new chat on another AI', 'Search inside every saved chat'],
   },
   es: {
     folders: { work: 'Trabajo', clients: 'Clientes', research: 'Investigación', personal: 'Personal', recipes: 'Recetas', learning: 'Aprendizaje' },
@@ -78,6 +80,8 @@ export const TEXT = {
     openChatgpt: 'Correo de bienvenida a clientes',
     openGemini: 'Ideas de viaje a Oaxaca',
     query: 'informe',
+    insideQuery: 'ingresos',
+    insideTexts: ['El informe trimestral necesita ingresos por región, ingresos contra el plan y el puente de margen.', 'Texto de la página de precios: la promesa de ingresos en una línea bajo el nombre del plan.', 'Informe de resultados: relaciona las respuestas con los ingresos por segmento de cliente.'],
     conv: {
       claude: [
         ['user', '¿Me ayudas a armar el esquema del informe trimestral para el consejo? Necesitamos ingresos, contrataciones y la hoja de ruta del producto.'],
@@ -95,7 +99,7 @@ export const TEXT = {
     },
     input: 'Escribe un mensaje…',
     tile: ['Carpetas para tus chats de IA', 'Claude, ChatGPT y Gemini'],
-    captions: ['Organiza tus chats en carpetas', 'Encuentra cualquier chat guardado', 'Las mismas carpetas en Gemini', 'Prepara un chat nuevo en otra IA', 'Detecta los chats largos'],
+    captions: ['Organiza tus chats en carpetas', 'Encuentra cualquier chat guardado', 'Las mismas carpetas en Gemini', 'Prepara un chat nuevo en otra IA', 'Busca dentro de todos los chats guardados'],
   },
 };
 
@@ -352,6 +356,13 @@ async function shoot(lang) {
     await page.waitForTimeout(600);
     await shot(1, 0.87);
     await page.evaluate(() => { document.documentElement.style.zoom = '1'; });
+    // Copies of three chats (as if saved with the sheet icon) so the panel can search inside them.
+    const menu2 = await ctx.newPage();
+    await menu2.goto(`chrome-extension://${sw.url().split('/')[2]}/popup.html`);
+    const seeded = [['claude', ID.claude[0], tx.chats.claude[0], 'https://claude.ai/chat/'], ['claude', ID.claude[1], tx.chats.claude[1], 'https://claude.ai/chat/'], ['chatgpt', ID.chatgpt[2], tx.chats.chatgpt[2], 'https://chatgpt.com/c/']];
+    for (const [i, [platform, id, title, base]] of seeded.entries()) {
+      await menu2.evaluate((r) => chrome.runtime.sendMessage({ type: 'entropia:store', req: r }), { op: 'save', chat: { platform, externalId: id, title, url: base + id, savedAt: Date.now(), messages: [{ role: 'assistant', text: tx.insideTexts[i] }] } });
+    }
     // 2. The toolbar icon menu, searching all saved chats from any tab. The menu is shot on its own
     //    page at the same zoom as the rest and placed under a mock toolbar.
     const menu = await ctx.newPage();
@@ -375,17 +386,13 @@ async function shoot(lang) {
     await page.waitForTimeout(500);
     await shot(4);
     await page.locator('.migrate .split-arrow').click();
-    // 5. Long chat measured: the yellow notice and the button, close up on the bottom of the panel.
-    await page.locator('.long-chat').click();
-    await page.locator('.long-chat[data-detail*="~"]').waitFor();
-    await page.waitForTimeout(500);
-    await page.evaluate(() => {
-      document.documentElement.style.zoom = '2';
-      // Text cut at the edge of a close-up looks like a mistake: keep the page behind it empty.
-      document.querySelectorAll('.conv .msg').forEach((m) => { m.style.visibility = 'hidden'; });
-    });
+    // 5. Search inside the saved chats: titles first, then the matches inside, with the words marked.
+    await menu2.close();
+    await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
+    await page.locator('.panel .search-input').fill(tx.insideQuery);
+    await page.locator('.panel .result-heading').first().waitFor();
     await page.waitForTimeout(600);
-    await shot(5, 0.5);
+    await shot(5);
   } finally {
     await ctx.close();
     await rm(profile, { recursive: true, force: true });
