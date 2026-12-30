@@ -7,9 +7,24 @@
  * searchable store of saved chats.
  */
 
-/** Extension id of Entropía Bulk Download (fixed by the `key` in its manifest). */
-export const BULK_DOWNLOAD_ID = 'hfogjhdlffkbngachekhdilkjmjkobif';
-export const COMPANION_IDS: readonly string[] = [BULK_DOWNLOAD_ID];
+/** Extension id of Entropía Bulk Download on the Chrome Web Store (assigned by the store). */
+export const BULK_DOWNLOAD_STORE_ID = 'jhpbikgenbambpfmckabamnadojoiamo';
+/** Extension id of the Bulk Download test builds (fixed by the `key` in their manifest). */
+export const BULK_DOWNLOAD_TEST_ID = 'hfogjhdlffkbngachekhdilkjmjkobif';
+/** The only extensions Entropía talks to or accepts chats from. */
+export const COMPANION_IDS: readonly string[] = [BULK_DOWNLOAD_STORE_ID, BULK_DOWNLOAD_TEST_ID];
+
+/** The first of `ids` whose extension answers the ping with `{ ok: true }`, or undefined if none is installed. */
+export async function findCompanion(
+  ids: readonly string[],
+  ping: (id: string) => Promise<unknown>,
+): Promise<string | undefined> {
+  for (const id of ids) {
+    const r = await ping(id).catch(() => undefined);
+    if ((r as { ok?: boolean } | undefined)?.ok === true) return id;
+  }
+  return undefined;
+}
 
 /** Id of Entropía on the Chrome Web Store. */
 export const ENTROPIA_STORE_ID = 'apkaiofappminddejeamejmdfemdcaco';

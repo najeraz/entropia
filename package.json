@@ -13,6 +13,7 @@
     "bulk:prepare": "cd companions/bulk-download && wxt prepare",
     "bulk:build": "cd companions/bulk-download && wxt build",
     "bulk:zip": "cd companions/bulk-download && wxt zip",
+    "bulk:zip:store": "cd companions/bulk-download && BULK_STORE_BUILD=1 wxt zip",
     "test": "vitest run",
     "store-assets": "node scripts/store-assets.mjs",
     "postinstall": "wxt prepare && npm run bulk:prepare",

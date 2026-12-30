@@ -11,7 +11,7 @@
     "tagPrefix": "bulk-download-v",
     "title": "Bulk Download",
     "packageJson": "companions/bulk-download/package.json",
-    "zipCommand": "npm run bulk:zip",
+    "zipCommand": "npm run bulk:zip:store",
     "zipGlob": ".output/bulk-download/*-chrome.zip",
     "storeId": null
   }

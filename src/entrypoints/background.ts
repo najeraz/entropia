@@ -10,7 +10,7 @@ import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
 import {
   BULK,
-  BULK_DOWNLOAD_ID,
+  findCompanion,
   COMPANION_BULK_MESSAGE,
   COMPANION_IDS,
   COMPANION_STATUS_MESSAGE,
@@ -27,6 +27,8 @@ export default defineBackground(() => {
   // Tells the companions which id Entropía has here (it differs for unpacked copies).
   const sayHello = () =>
     Promise.all(COMPANION_IDS.map((id) => browser.runtime.sendMessage(id, { type: HELLO }).catch(() => {})));
+  // The companion installed here: the store build or a test build, whichever answers.
+  const findInstalledCompanion = () => findCompanion(COMPANION_IDS, (id) => browser.runtime.sendMessage(id, { type: PING }));
   // Also every time the worker wakes up: reloading an unpacked copy does not always fire onInstalled.
   sayHello();
   // A chat read by the Bulk Download companion: kept in the store like a chat saved by hand.
@@ -100,8 +102,8 @@ export default defineBackground(() => {
     const m = msg as { type?: string } | undefined;
     if (m?.type === COMPANION_STATUS_MESSAGE) {
       // Said again before each use: a companion removed and installed again has forgotten this id.
-      sayHello().then(() => browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: PING })).then(
-        (r: unknown) => sendResponse((r as { ok?: boolean } | undefined)?.ok === true),
+      sayHello().then(() => findInstalledCompanion()).then(
+        (id) => sendResponse(id !== undefined),
         () => sendResponse(false),
       );
       return true;
@@ -109,7 +111,10 @@ export default defineBackground(() => {
     const bulk = msg as { type?: string; request?: unknown } | undefined;
     if (bulk?.type === COMPANION_BULK_MESSAGE) {
       // The panel's request goes to the companion as it is; the companion validates it.
-      sayHello().then(() => browser.runtime.sendMessage(BULK_DOWNLOAD_ID, { type: BULK, ...(bulk.request as object) })).then(
+      sayHello().then(async () => {
+        const id = await findInstalledCompanion();
+        return id === undefined ? null : browser.runtime.sendMessage(id, { type: BULK, ...(bulk.request as object) });
+      }).then(
         sendResponse,
         () => sendResponse(null),
       );

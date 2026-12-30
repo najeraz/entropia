@@ -25,6 +25,8 @@ CHATS ORDNEN
 
 FINDEN UND EXPORTIEREN
 • Durchsuche deine gespeicherten Unterhaltungen nach Titel, über das Panel oder das Entropía-Symbol in jedem Tab.
+• Drücke das Blatt-Symbol eines Chats, um ihn zu speichern, und durchsuche dann den Text in allen gespeicherten Chats („In den Chats“), auf allen drei Seiten. Die Kopien bleiben auf deinem Gerät, und ein Chat wird nur gelesen, wenn du auf das Symbol drückst.
+• Vergrößere das Panel zu einer Spalte in voller Höhe rechts („Vergrößern“) und öffne die Hilfeseite über das Symbol in der Symbolleiste.
 • Exportiere jeden Chat als Markdown oder PDF.
 • Exportiere und importiere deine Ordner als JSON-Datei zur Sicherung.
 
@@ -41,7 +43,7 @@ NEUEN CHAT BEI EINER ANDEREN KI VORBEREITEN
 DEINE ORDNER BLEIBEN IN DEINEM BROWSER
 • Die Organisation deiner Chats wird lokal im Browser gespeichert. Entropía braucht kein Konto und nutzt keine eigenen Server, keine Analyse- und keine Tracking-Tools.
 • Beim Vorbereiten eines neuen Chats geht der gewählte Text nur in das Nachrichtenfeld der Zielseite; Entropía sendet ihn nicht ab.
-• Kostenlos und Open Source (GPL-3.0). Verfügbar auf Deutsch, Spanisch und Englisch.
+• Kostenlos und Open Source (GPL-3.0). Verfügbar auf Englisch, Spanisch, Portugiesisch (Brasilien), Japanisch und Deutsch.
 
 Entropía ist ein unabhängiges Projekt und steht in keiner Verbindung zu Anthropic, OpenAI, Google, Microsoft oder xAI und wird von diesen weder unterstützt noch gesponsert. Claude ist eine Marke von Anthropic; ChatGPT ist eine Marke von OpenAI; Gemini ist eine Marke von Google; Copilot ist eine Marke von Microsoft; Grok ist eine Marke von xAI.
 
