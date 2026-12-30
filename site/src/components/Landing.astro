@@ -1,12 +1,21 @@
 ---
 import Base from '../layouts/Base.astro';
 import { help } from '../help-content';
+import { isLive } from '../release';
 import { content, langPath, langName, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = content[lang];
 const home = langPath[lang];
+// What is new in 1.1.0 shows only once that version is live in the store (see release.ts).
+const live11 = isLive('1.1.0');
+const features = live11 ? [...t.features, ...t.news.features] : t.features;
+const gallery = live11 ? [t.shots[1], t.shots[2], t.shots[3], ...t.news.shots] : [t.shots[1], t.shots[2], t.shots[3]];
+const privacyPoints = live11 ? t.privacyPoints.map((p, i) => (i === 1 ? t.news.privacyReads : p)) : t.privacyPoints;
+const faq = live11
+  ? t.faq.map((f, i) => (i === 2 ? { ...f, a: f.a + t.news.faqBackupExtra } : i === 4 ? { ...f, a: t.news.faqReads } : f))
+  : t.faq;
 const langs = Object.keys(langPath) as Lang[];
 ---
 <Base lang={lang}>
@@ -59,18 +68,18 @@ const langs = Object.keys(langPath) as Lang[];
     <section id="features">
       <h2>{t.featuresTitle}</h2>
       <div class="grid">
-        {t.features.map((f) => (
+        {features.map((f) => (
           <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
         ))}
       </div>
       <div class="shots">
-        {[1, 2, 3].map((i) => (
+        {gallery.map((shot) => (
           <figure>
             <picture>
-              <source media="(max-width: 640px)" srcset={t.shots[i].panel} />
-              <img src={t.shots[i].src} alt={t.shots[i].alt} width="1280" height="800" loading="lazy" />
+              <source media="(max-width: 640px)" srcset={shot.panel} />
+              <img src={shot.src} alt={shot.alt} width="1280" height={shot.src.includes('/news-') ? 723 : 800} loading="lazy" />
             </picture>
-            <figcaption>{t.shots[i].caption}</figcaption>
+            <figcaption>{shot.caption}</figcaption>
           </figure>
         ))}
       </div>
@@ -87,13 +96,13 @@ const langs = Object.keys(langPath) as Lang[];
     <section id="privacy" class="privacy">
       <h2>{t.privacyTitle}</h2>
       <p class="lead">{t.privacyLead}</p>
-      <ul>{t.privacyPoints.map((p) => <li>{p}</li>)}</ul>
+      <ul>{privacyPoints.map((p) => <li>{p}</li>)}</ul>
       <p><a href={PRIVACY_URL}>{t.footer.privacy} →</a></p>
     </section>
 
     <section id="faq">
       <h2>{t.faqTitle}</h2>
-      {t.faq.map((f) => (
+      {faq.map((f) => (
         <details><summary>{f.q}</summary><p>{f.a}</p></details>
       ))}
     </section>
