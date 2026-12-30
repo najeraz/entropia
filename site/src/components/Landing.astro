@@ -1,12 +1,32 @@
 ---
 import Base from '../layouts/Base.astro';
 import { help } from '../help-content';
+import { isLive, BULK_LIVE } from '../release';
 import { content, langPath, langName, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = content[lang];
 const home = langPath[lang];
+// What is new in 1.1.0 shows only once that version is live in the store (see release.ts).
+const live11 = isLive('1.1.0');
+// Bulk Download needs 1.1.0, so its teaser needs both releases to be live.
+const showBulk = live11 && BULK_LIVE;
+const bulkHref = lang === 'es' ? '/es/bulk-download/' : '/bulk-download/';
+// One link per card in t.news.addons.cards; add the next module's page here and its card in content.
+const addonLinks = [bulkHref];
+const features = live11 ? [...t.features, ...t.news.features] : t.features;
+const heroShot = live11 ? t.news.shots[0] : t.shots[0];
+const gallery = live11 ? t.news.shots.slice(1) : [t.shots[1], t.shots[2], t.shots[3]];
+const lead = live11 ? t.news.lead : t.hero.lead;
+const note = live11 ? t.news.note : t.hero.note;
+const demoSrc = live11 ? t.news.demoSrc : t.demoSrc;
+const demoPoster = live11 ? t.news.demoPoster : t.demoPoster;
+const shotHeight = (src: string) => (src.includes('/news-') && !src.includes('/news-save') ? 723 : 800);
+const privacyPoints = live11 ? t.privacyPoints.map((p, i) => (i === 1 ? t.news.privacyReads : p)) : t.privacyPoints;
+const faq = live11
+  ? t.faq.map((f, i) => (i === 2 ? { ...f, a: f.a + t.news.faqBackupExtra } : i === 4 ? { ...f, a: t.news.faqReads } : f))
+  : t.faq;
 const langs = Object.keys(langPath) as Lang[];
 ---
 <Base lang={lang}>
@@ -17,6 +37,7 @@ const langs = Object.keys(langPath) as Lang[];
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
       <a class="hide-sm" href="#faq">{t.nav.faq}</a>
       <a class="hide-sm" href={`${home}help/`}>{help[lang].h1}</a>
+      {showBulk && <a class="hide-sm" href="#addons">{t.news.addons.name}</a>}
       <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
       <details class="langmenu">
         <summary>{langName[lang]}</summary>
@@ -33,23 +54,23 @@ const langs = Object.keys(langPath) as Lang[];
     <section class="hero">
       <p class="kicker">{t.hero.kicker}</p>
       <h1>{t.hero.h1}</h1>
-      <p class="lead">{t.hero.lead}</p>
+      <p class="lead">{lead}</p>
       <div class="actions">
         <a class="btn primary" href={storeUrl('hero', lang)}>
           <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
         </a>
       </div>
       <p class="note only-sm">{t.hero.desktop}</p>
-      <p class="note">{t.hero.note} · <a href={REPO_URL}>{t.hero.code}</a></p>
+      <p class="note">{note} · <a href={REPO_URL}>{t.hero.code}</a></p>
       <picture>
-        <source media="(max-width: 640px)" srcset={t.shots[0].panel} />
-        <img class="hero-shot" src={t.shots[0].src} alt={t.shots[0].alt} width="1280" height="800" />
+        <source media="(max-width: 640px)" srcset={heroShot.panel} />
+        <img class="hero-shot" src={heroShot.src} alt={heroShot.alt} width="1280" height={shotHeight(heroShot.src)} />
       </picture>
     </section>
 
     <section id="demo">
       <h2>{t.demoTitle}</h2>
-      <video src={t.demoSrc} poster={t.demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
+      <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
       <p class="caption">{t.demoCaption}</p>
       <p class="center"><a class="btn primary" href={storeUrl('demo', lang)}>
         <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
@@ -59,21 +80,36 @@ const langs = Object.keys(langPath) as Lang[];
     <section id="features">
       <h2>{t.featuresTitle}</h2>
       <div class="grid">
-        {t.features.map((f) => (
+        {features.map((f) => (
           <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
         ))}
       </div>
-      <div class="shots">
-        {[1, 2, 3].map((i) => (
+      <div class={gallery.length === 4 ? 'shots four' : 'shots'}>
+        {gallery.map((shot) => (
           <figure>
             <picture>
-              <source media="(max-width: 640px)" srcset={t.shots[i].panel} />
-              <img src={t.shots[i].src} alt={t.shots[i].alt} width="1280" height="800" loading="lazy" />
+              <source media="(max-width: 640px)" srcset={shot.panel} />
+              <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
             </picture>
-            <figcaption>{t.shots[i].caption}</figcaption>
+            <figcaption>{shot.caption}</figcaption>
           </figure>
         ))}
       </div>
+      {showBulk && (
+        <div id="addons" class="addons">
+          <h3>{t.news.addons.name}</h3>
+          <p class="addons-intro">{t.news.addons.intro}</p>
+          <div class="addon-grid">
+            {t.news.addons.cards.map((c, i) => (
+              <article class="card addon">
+                <h4>{c.title}</h4>
+                <p>{c.text}</p>
+                <a class="btn" href={addonLinks[i]}>{c.cta}</a>
+              </article>
+            ))}
+          </div>
+        </div>
+      )}
       <h3 class="compat-title">{t.compat.title}</h3>
       <div class="table-wrap">
         <table>
@@ -87,13 +123,13 @@ const langs = Object.keys(langPath) as Lang[];
     <section id="privacy" class="privacy">
       <h2>{t.privacyTitle}</h2>
       <p class="lead">{t.privacyLead}</p>
-      <ul>{t.privacyPoints.map((p) => <li>{p}</li>)}</ul>
+      <ul>{privacyPoints.map((p) => <li>{p}</li>)}</ul>
       <p><a href={PRIVACY_URL}>{t.footer.privacy} →</a></p>
     </section>
 
     <section id="faq">
       <h2>{t.faqTitle}</h2>
-      {t.faq.map((f) => (
+      {faq.map((f) => (
         <details><summary>{f.q}</summary><p>{f.a}</p></details>
       ))}
     </section>
@@ -110,6 +146,7 @@ const langs = Object.keys(langPath) as Lang[];
     <p>{t.footer.disclaimer}</p>
     <p>
       <a href={`${home}help/`}>{help[lang].h1}</a> ·
+      {showBulk && <><a href="#addons">{t.news.addons.name}</a> · </>}
       <a href={PRIVACY_URL}>{t.footer.privacy}</a> ·
       <a href={REPO_URL}>{t.footer.source}</a> ·
       <a href={`${REPO_URL}/issues`}>{t.footer.issues}</a> ·

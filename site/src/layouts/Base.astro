@@ -77,6 +77,7 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; }
   .card p { margin: 0; color: var(--muted); font-size: .97rem; }
   .shots { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 2.5rem; }
+  @media (min-width: 641px) { .shots.four { grid-template-columns: repeat(2, 1fr); } }
   figure { margin: 0; }
   .tap-zoom { cursor: zoom-in; }
   #hover-zoom { position: fixed; inset: 0; margin: auto; max-width: 92vw; max-height: 92vh; width: auto; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.8); pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 50; }
@@ -100,6 +101,15 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .center { text-align: center; }
   .caption { color: var(--muted); font-size: .9rem; text-align: center; margin: .8rem 0; }
   .only-sm { display: none; }
+  .addons { margin-top: 3rem; scroll-margin-top: 1rem; }
+  .addons h3 { margin: 0 0 .3rem; font-size: 1.2rem; }
+  .addons-intro { margin: 0 0 1rem; color: var(--muted); }
+  .addon-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .addon-grid .addon { display: flex; flex-direction: column; align-items: flex-start; }
+  .addon-grid:has(> :only-child) .addon { max-width: 560px; }
+  .addon h4 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .addon p { margin: 0 0 1rem; color: var(--muted); }
+  .addon .btn { margin-top: auto; }
   .compat-title { margin: 3rem 0 .8rem; font-size: 1.2rem; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .95rem; }
