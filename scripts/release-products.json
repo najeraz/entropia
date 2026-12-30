@@ -13,6 +13,6 @@
     "packageJson": "companions/bulk-download/package.json",
     "zipCommand": "npm run bulk:zip:store",
     "zipGlob": ".output/bulk-download/*-chrome.zip",
-    "storeId": null
+    "storeId": "jhpbikgenbambpfmckabamnadojoiamo"
   }
 }
