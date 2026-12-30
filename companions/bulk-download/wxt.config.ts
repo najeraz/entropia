@@ -14,8 +14,10 @@ export default defineConfig({
     short_name: '__MSG_extShortName__',
     description: '__MSG_extDescription__',
     default_locale: 'en',
-    // Fixes the extension id (hfogjhdlffkbngachekhdilkjmjkobif), which Entropía checks.
-    key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtegpOH/Ywys0d2jHKtYbkszD/4gBPrLe5rVfI+t5EADn0H68rUlOEd/7V6vRy6MBy+ykUp5AyQyqXaWpF9dZyKFmCHQyegviVnvKHxMHlze15E+PzuXEWKKDmkerQ0iiie/2d3V6YJjdSgqvouMzsKZIRxCmmskMMFWoVwOkvZg0XKH70pAXd4bGjCzEh1LPXclMamJpuArBI7oZgmKg5z4LM+tBnc0XGcr2zFXjIxDIf5wqVKlh/aNE/Y3EF/xDst6UE8IKu4V+KPZF4tF73A0RTyDb9sozNyDFDnl2MxCHU6cjgM9u2pD3isPyrMHIgcHyum0HCAB78vnJv+qCzQIDAQAB',
+    // Fixes the extension id (hfogjhdlffkbngachekhdilkjmjkobif) of test builds. The
+    // Chrome Web Store rejects a `key` on the first upload and assigns its own id, so
+    // the store build (BULK_STORE_BUILD=1) leaves it out.
+    ...(process.env.BULK_STORE_BUILD ? {} : { key: 'MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAtegpOH/Ywys0d2jHKtYbkszD/4gBPrLe5rVfI+t5EADn0H68rUlOEd/7V6vRy6MBy+ykUp5AyQyqXaWpF9dZyKFmCHQyegviVnvKHxMHlze15E+PzuXEWKKDmkerQ0iiie/2d3V6YJjdSgqvouMzsKZIRxCmmskMMFWoVwOkvZg0XKH70pAXd4bGjCzEh1LPXclMamJpuArBI7oZgmKg5z4LM+tBnc0XGcr2zFXjIxDIf5wqVKlh/aNE/Y3EF/xDst6UE8IKu4V+KPZF4tF73A0RTyDb9sozNyDFDnl2MxCHU6cjgM9u2pD3isPyrMHIgcHyum0HCAB78vnJv+qCzQIDAQAB' }),
     action: {
       default_title: '__MSG_extShortName__',
       default_icon: { 16: 'icon/16.png', 32: 'icon/32.png', 48: 'icon/48.png', 128: 'icon/128.png' },
