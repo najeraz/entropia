@@ -72,4 +72,9 @@ jobs:
           args=(--draft --target "$GITHUB_SHA" --title "$TITLE $VERSION" --generate-notes)
           [ -n "$prev" ] && args+=(--notes-start-tag "$prev")
           # shellcheck disable=SC2086
-          gh release create "$TAG" $ZIP_GLOB "${args[@]}"
+          zip="$(ls $ZIP_GLOB)"
+          sha="$(sha256sum "$zip" | cut -d' ' -f1)"
+          echo "$sha  $(basename "$zip")" > "$zip.sha256"
+          notes="$(printf 'Built from commit `%s`.\n\nSHA-256 of the zip: `%s`\n' "$GITHUB_SHA" "$sha")"
+          args+=(--notes "$notes")
+          gh release create "$TAG" "$zip" "$zip.sha256" "${args[@]}"
