@@ -5,17 +5,34 @@ Read this before shipping anything. The branch rules in detail are in
 [branching.md](branching.md); the store steps are in
 [store/publishing.md](store/publishing.md).
 
-## Overview
+## The path of a version
 
+```mermaid
+flowchart TD
+  A[Feature branch] -->|PR, CI green| B[develop]
+  B -->|you test the CI zip in a real Chrome| C[PR develop to main]
+  C -->|merge| D[main]
+  D -->|GitHub, automatic| E[Draft release: zip + SHA-256 + commit]
+  E -->|you: upload in the dashboard, or run Store upload| F[Chrome Web Store review]
+  F -->|store serves the version| G[GitHub, every 6 h: publishes the release, opens a release-live issue]
+  G -->|you| H[Update the website]
 ```
-feature branch --PR--> develop --PR--> main --> Web Store upload (by hand)
-                         |               |
-                    zip to test     site deploy (if site/ changed)
-```
+
+| Who | What |
+| --- | --- |
+| You | test the zip, approve the merge to `main`, send the version to the store (by hand or with **Store upload**), write the listing texts and photos, update the website at the end |
+| GitHub alone | CI, the draft release with the zip, its SHA-256 and commit, publishing the release when the store serves the version |
+| Kept on the release | zip, SHA-256, build commit, send date ("Sent to the Chrome Web Store on …"), the date it went live |
+
+A version already sent is never replaced: bump the version instead.
+Extensions are approved separately, so Entropía and Bulk Download each have
+their own tag and release.
+
+## Overview
 
 | Thing | Where it lives | How it ships |
 | --- | --- | --- |
-| Extension | repo root (`src/`, `public/`) | zip built from `main`, uploaded by hand to the Chrome Web Store |
+| Extension | repo root (`src/`, `public/`) | zip built from `main` into a draft GitHub release, sent to the Chrome Web Store (by hand or with Store upload) |
 | Landing page | `site/` (Astro) | GitHub Action `site-deploy.yml` on every push to `main` that touches `site/` |
 | Privacy policy | `docs/privacy.md` | GitHub Pages (branch `main`, folder `/docs`), no action needed |
 | Formula watch | `.github/workflows/formula-watch.yml` | runs every Monday by itself; opens an issue if the official pages change |
@@ -79,12 +96,14 @@ Only after stage 2 passed:
 
 ## Chrome Web Store upload
 
-Manual, from `main`:
+Either run **Store upload** (Actions; needs the one-time credentials in
+[store/api-setup.md](store/api-setup.md)) or do it by hand from `main`:
 
 1. Check `version` in `package.json` is higher than the one in the store.
-2. `npm ci && npm run build && npm run zip`, or take the zip CI built from the
-   merge commit.
-3. Dashboard › Entropía › **Package › Upload new package**.
+2. Take the zip attached to the draft release (same SHA-256 as recorded); do
+   not build another one.
+3. Dashboard › Entropía › **Package › Upload new package**. By hand, add the
+   line "Sent to the Chrome Web Store on <date>" to the release notes.
 4. If a permission or data flow changed, update the listing text and privacy
    answers first: paste the justifications from
    [store/privacy-practices.md](store/privacy-practices.md) and the texts from
@@ -164,12 +183,22 @@ own tag and release: `entropia-v<version>` and `bulk-download-v<version>`
    release. Setup and limits (first item, listing texts, photos and permissions
    stay manual): [store/api-setup.md](store/api-setup.md).
 
-To activate: merge this into `main` (scheduled workflows run only from the
-default branch), then run **Release draft** once by hand to cover versions
-already on `main` (Entropía 1.1.0, Bulk Download 0.1.0). Once Bulk Download is
-in the store, set the repository variable `BULK_STORE_ID` (or the `storeId` in
-the JSON) to its store id. Store review decides when drafts go public; nothing
-publishes before the store serves the version.
+Helpers (manual, from Actions):
+
+- **Release draft** can be run by hand to cover versions already on `main`.
+- **Release rebuild** deletes a draft that was never sent and builds it again
+  from `main` (use it when the code of a draft changed). It refuses a published
+  release, one marked as sent, an existing tag, or a version the store already
+  serves.
+- **Release notes** rewrites a release's notes to list only the pull requests
+  merged after a given commit or tag.
+
+Scheduled workflows run only from the default branch, so all of these live on
+`main`. Set the repository variable `BULK_STORE_ID` (or the `storeId` in
+`scripts/release-products.json`) to Bulk Download's store id. Bulk Download is
+built without a manifest `key` for the store (`npm run bulk:zip:store`), because
+the store rejects a key on the first upload. Nothing publishes before the store
+serves the version.
 
 Website (KAN-42): a workflow cannot safely rewrite page texts by itself, so
 the `release-live` issue is the hook. A later step can dispatch `Deploy site`
@@ -189,7 +218,7 @@ by reviewing the formula in [features/long-chat-light.md](features/long-chat-lig
 - [ ] PR `develop` → `main` merged, CI green
 - [ ] Store listing and privacy answers still true (permissions, data)
 - [ ] Store screenshots and videos regenerated (EN and ES) and showing the new features
-- [ ] Zip uploaded and submitted for review
+- [ ] Zip from the draft release uploaded and submitted for review (Store upload or by hand, noted on the release)
 - [ ] Draft GitHub release exists (made when the version reached `main`); it publishes itself once the store serves the version
 - [ ] Once the version is live in the store: landing page updated (texts in English and Spanish, and images if the interface changed)
 - [ ] Jira tickets moved to Done
