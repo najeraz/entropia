@@ -8,7 +8,9 @@ by all of them.
 
 **[Install Entropía from the Chrome Web Store](https://chromewebstore.google.com/detail/entrop%C3%ADa/apkaiofappminddejeamejmdfemdcaco)**
 
-Website: <https://entropia.javiernajera.com> (English and Spanish).
+Website: <https://entropia.javiernajera.com> (English, Spanish, Brazilian
+Portuguese, Japanese and German). The extension itself is translated into the
+same five languages.
 
 ## Features
 
@@ -24,17 +26,23 @@ untouched.
 | Drag chats between folders and folders into folders | [drag-and-drop.md](docs/features/drag-and-drop.md) |
 | Drag chats from the site's own chat list into a folder | [drag-from-site.md](docs/features/drag-from-site.md) |
 | Search saved chats by title | [search.md](docs/features/search.md) |
+| Search inside the text of chats you saved (SQLite, on your device) | [chat-search.md](docs/features/chat-search.md) |
 | Export a chat to Markdown or PDF | [export.md](docs/features/export.md) |
 | ChatGPT support, with the same folders as on Claude | [chatgpt.md](docs/features/chatgpt.md) |
 | Gemini support, with the same folders and export | [gemini.md](docs/features/gemini.md) |
 | Back up and restore your folders as a JSON file | [backup.md](docs/features/backup.md) |
-| Save a whole folder at once (companion extension) | [bulk-download.md](docs/features/bulk-download.md) |
+| Save a whole folder at once (Entropía Bulk Download, companion extension) | [bulk-download.md](docs/features/bulk-download.md) |
 | Long-chat light: estimated size of the open chat (Claude) | [long-chat-light.md](docs/features/long-chat-light.md) |
-| Migrate chat to a new chat, in the same AI or another one | [migrate-chat.md](docs/features/migrate-chat.md) |
+| Continue in a new chat, in the same AI or another one (migrate chat) | [migrate-chat.md](docs/features/migrate-chat.md) |
 | Help window with switches to turn features on or off | [help-and-features.md](docs/features/help-and-features.md) |
-| Landing page (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
+| Landing page and help pages (Astro, Cloudflare Workers) | [landing-page.md](docs/features/landing-page.md) |
 
-The final layout is being designed separately.
+The toolbar icon opens a small menu with search and "Open panel".
+
+**Entropía Bulk Download** is a separate companion extension (version 0.1.0,
+source in `companions/bulk-download/`) that saves every chat of a folder in one
+go, on Claude and ChatGPT. It is in review on the Chrome Web Store and has no
+install link yet. Entropía works the same without it.
 
 ## Documentation
 
@@ -82,8 +90,10 @@ npm run compile  # type check
 npm run store-assets  # store screenshots and promo tile (after build)
 ```
 
-Permissions: `storage`, `scripting` and access to `https://claude.ai/*` and
-`https://chatgpt.com/*`. Gemini, Copilot and Grok are optional: Chrome asks the
+Permissions: `storage`, `scripting`, `activeTab`, `offscreen` (hosts the
+search database worker), `unlimitedStorage` (saved chat text for search) and
+access to `https://claude.ai/*` and `https://chatgpt.com/*`. Gemini, Copilot and
+Grok are optional: Chrome asks the
 first time you pick one as the place to continue a chat, and for Gemini when you
 choose "Enable Gemini". Exporting or migrating
 a chat reads it from its own site with your open session; nothing is sent
@@ -95,7 +105,12 @@ anywhere else.
 src/
   entrypoints/claude.content/  claude.ai content script (mounts the shared panel)
   entrypoints/chatgpt.content/ chatgpt.com content script (mounts the shared panel)
-  entrypoints/background.ts    service worker: setup and opening the print page
+  entrypoints/gemini.content/  gemini.google.com content script (registered once allowed)
+  entrypoints/background.ts    service worker: setup, search messages, print page
+  entrypoints/popup/           toolbar icon menu (search, open panel, help)
+  entrypoints/offscreen/       offscreen page that runs the search database
+  entrypoints/migrate/         page that hands a chat to a new chat
+  entrypoints/gemini-enable/   page that asks for Gemini access
   entrypoints/print/           print page used to save a chat as PDF
   ui/                          the panel: Preact in a Shadow DOM, shared by all platforms
   lib/chat-tracker.ts          tracks the open chat from the URL (SPA)
@@ -106,19 +121,26 @@ src/
   lib/chatgpt-conversation.ts  the same, parsed from chatgpt.com
   lib/export.ts                Markdown export and file names
   lib/platforms/               one adapter per platform (claude, chatgpt, gemini)
+  lib/search/                  search inside saved chats (SQLite FTS5 in a worker)
+  lib/migrate/                 continue a chat in a new one (destinations, handoff)
+  lib/bulk-*.ts, companion-*.ts  talk to the Bulk Download companion
   lib/gemini-conversation.ts   the same, read from the Gemini page (no API)
   lib/i18n.ts                  access to translated strings
-public/_locales/{es,en}/       UI strings
+public/_locales/{en,es,pt_BR,ja,de}/  UI strings
 public/icon/                   extension icons, rendered from design/logo/icon/2d/icon.svg
-scripts/store-assets.mjs       generates the Chrome Web Store images
-tests/                         unit tests
+scripts/                       store images, build and release helpers
+companions/bulk-download/      the Bulk Download companion extension
+site/                          website and help pages (Astro)
+design/                        logo sources
+tests/, e2e/                   unit tests (Vitest) and browser tests (Playwright)
 docs/                          feature docs and architecture
 ```
 
 **Data.** Everything is stored in `chrome.storage.local` under the `entropia`
 key. Deleting a folder never deletes chats: its content moves up to the parent
 folder. The model already supports links to documents and notes, although
-their UI arrives in Core 1.1. See [architecture.md](docs/architecture.md).
+the UI only shows chats for now. Text of chats you chose to save for search
+lives in a local SQLite database, also on your device. See [architecture.md](docs/architecture.md).
 
 **New platform.** Implement `PlatformAdapter` in `src/lib/platforms/` and
 create its content script in `src/entrypoints/`. Steps in

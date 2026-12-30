@@ -13,13 +13,16 @@ each feature does and how it works inside.
 | Assign chats to folders | KAN-7 | Done (v0.3.0) | [assign-chats.md](features/assign-chats.md) |
 | Drag and drop chats and folders | KAN-13 | Done (v0.4.0) | [drag-and-drop.md](features/drag-and-drop.md) |
 | Search saved chats by title | KAN-14 | Done (v0.4.0) | [search.md](features/search.md) |
-| Search inside saved chats | KAN-36 | Done (in develop) | [chat-search.md](features/chat-search.md) |
+| Search inside saved chats | KAN-36 | Done (v1.1.0) | [chat-search.md](features/chat-search.md) |
+| Drag chats from the site's own list into a folder | KAN-32 | Done | [drag-from-site.md](features/drag-from-site.md) |
+| Back up and restore folders as JSON | KAN-9 | Done | [backup.md](features/backup.md) |
+| Help window and feature switches | KAN-40 | Done (v0.9.0) | [help-and-features.md](features/help-and-features.md) |
 | Export a chat to Markdown or PDF | KAN-15 | Done (v0.5.0) | [export.md](features/export.md) |
-| Save all the chats of a folder (companion extension) | none | In progress | [bulk-download.md](features/bulk-download.md) |
+| Save all the chats of a folder (Entropía Bulk Download, companion extension) | none | Done (v0.1.0, in Web Store review) | [bulk-download.md](features/bulk-download.md) |
 | ChatGPT support, with folders shared across platforms | KAN-19 | Done (v0.6.0) | [chatgpt.md](features/chatgpt.md) |
 | Gemini support, with folders shared across platforms | n/a | In progress (v0.10.0) | [gemini.md](features/gemini.md) |
-| Migrate chat: carry a chat into a new one (Claude, ChatGPT, Gemini, Copilot, Grok) | KAN-39 | Done (v0.8.8, in testing for the store) | [migrate-chat.md](features/migrate-chat.md) |
-| Landing page (static site in `site/`) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
+| Continue in a new chat (migrate chat): carry a chat into a new one (Claude, ChatGPT, Gemini, Copilot, Grok) | KAN-39 | Done | [migrate-chat.md](features/migrate-chat.md) |
+| Landing page and help pages (static site in `site/`, five languages) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
 | Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.4) | [long-chat-light.md](features/long-chat-light.md) |
 | Long-chat formula watch (weekly check of official pages) | n/a | Done (tooling, no release) | [long-chat-formula-watch.md](features/long-chat-formula-watch.md) |
 
@@ -29,8 +32,6 @@ each feature does and how it works inside.
   Store upload, website deploy and the release checklist.
 - [Branches and testing in two stages](branching.md): the `develop` / `main`
   rules.
-- [Branches and testing in two stages](branching.md): `develop`, CI, and when
-  something may reach `main`.
 - [Architecture and data model](architecture.md): how the pieces fit, the
   stored document and the rules every feature follows.
 - [Privacy policy](privacy.md): published with GitHub Pages for the Chrome Web
