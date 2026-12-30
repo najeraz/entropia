@@ -1,0 +1,37 @@
+---
+import Base from '../layouts/Base.astro';
+import { content, langPath, REPO_URL, type Lang } from '../content';
+import { help } from '../help-content';
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const h = help[lang];
+const home = langPath[lang];
+---
+<Base lang={lang} page={{ title: h.title, description: h.description, suffix: 'help/' }}>
+  <header class="top">
+    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
+    <nav><a href={home}>{h.back}</a></nav>
+  </header>
+  <main class="help-page">
+    <h1>{h.h1}</h1>
+    <p class="lead">{h.lead}</p>
+    {h.items.map((f) => (
+      <details><summary>{f.q}</summary><p>{f.a}</p></details>
+    ))}
+    <section class="report">
+      <h2>{h.reportTitle}</h2>
+      <p>{h.reportText}</p>
+      <a class="btn primary" href={`${REPO_URL}/issues`}>{h.reportLink}</a>
+    </section>
+  </main>
+  <footer>
+    <p><a href={home}>{content[lang].title}</a></p>
+  </footer>
+</Base>
+
+<style>
+  .help-page { max-width: 760px; }
+  .help-page h1 { font-size: clamp(1.8rem, 4vw, 2.6rem); }
+  .help-page .lead { color: var(--muted); }
+  .report { padding-block: 2.5rem 1rem; }
+</style>
