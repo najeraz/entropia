@@ -1,0 +1,50 @@
+name: Release notes
+
+# Manual: rewrites a GitHub release's notes so they list only the pull requests
+# merged after a given commit or tag (for example the previous published version).
+# Keeps the header with the build commit and the zip's SHA-256, and any "Sent" line.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag, e.g. entropia-v1.1.0
+        type: string
+        required: true
+      since:
+        description: Commit or tag of the previous published version
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  notes:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ inputs.tag }}
+      SINCE: ${{ inputs.since }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rewrite the notes
+        run: |
+          body="$(gh release view "$TAG" --json body --jq .body)"
+          head="$(printf '%s\n' "$body" | awk '/^## What/{exit} {print}')"
+          tail="$(printf '%s\n' "$body" | awk '/^---$/{f=1} f{print}')"
+          target="$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)"
+          list="$(git log --merges --format='%H' "$SINCE..$target" | while read -r h; do
+            num="$(git log -1 --format=%s "$h" | sed -n 's/^Merge pull request #\([0-9]*\).*/\1/p')"
+            [ -n "$num" ] || continue
+            title="$(git log -1 --format=%B "$h" | sed -n '3,$p' | sed -n '/./{p;q}')"
+            [ -n "$title" ] || title="$(git log -1 --format=%s "$h" | sed -n 's/^Merge pull request #[0-9]*: //p')"
+            echo "* ${title:-Pull request} (#$num)"
+          done)"
+          {
+            printf '%s\n\n## What changed since %s\n%s\n' "$head" "$SINCE" "$list"
+            [ -n "$tail" ] && printf '\n%s\n' "$tail"
+          } > notes.md
+          gh release edit "$TAG" --notes-file notes.md
+          cat notes.md
