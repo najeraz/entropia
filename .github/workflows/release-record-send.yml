@@ -31,6 +31,7 @@ jobs:
       SENT_AT: ${{ inputs.sent_at }}
       NOTE: ${{ inputs.note }}
     steps:
+      - uses: actions/checkout@v4
       - name: Add the line to the release notes
         run: |
           body="$(gh release view "$TAG" --json body --jq .body)"
