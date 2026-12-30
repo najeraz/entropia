@@ -158,9 +158,11 @@ own tag and release: `entropia-v<version>` and `bulk-download-v<version>`
    update endpoint (`scripts/store-version.mjs`) which version the store
    serves. When it matches a draft, the draft is published and an issue labelled
    `release-live` reminds you to update the website (KAN-42).
-3. The upload to the store stays manual. Automating it with the Chrome Web Store
-   API would need an OAuth client and refresh token from the account owner,
-   stored as repository secrets; not built.
+3. **Store upload** (`store-upload.yml`) is started by hand from Actions,
+   choosing the extension and version. It takes the release's own zip, verifies
+   its SHA-256, uploads it, submits it for review and records the send on the
+   release. Setup and limits (first item, listing texts, photos and permissions
+   stay manual): [store/api-setup.md](store/api-setup.md).
 
 To activate: merge this into `main` (scheduled workflows run only from the
 default branch), then run **Release draft** once by hand to cover versions
