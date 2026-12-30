@@ -91,7 +91,7 @@ const base: Record<'en' | 'es', Content> = {
       privacyReads: 'It reads a chat only when you ask: to export it, measure it, continue it elsewhere or save it so you can search inside it. It never presses Send.',
       faqReads: 'Only when you ask: to export a chat, to measure it, to continue it in another AI or to save it so you can search inside it. Saved copies stay in your browser. Nothing goes to any server of ours.',
       faqBackupExtra: ' The backup file also includes the chats you saved for searching.',
-      addons: { name: 'Add-ons', intro: 'Extra modules for Entropía, installed separately.', cards: [{ title: 'A separate extension: Entropía Bulk Download', text: 'Save or update in one go the chats of a folder, or of all your folders, so you can search their text. It is a separate extension, it works only on Claude and ChatGPT, and you use it from Entropía.', cta: 'Learn about Bulk Download' }] },
+      addons: { name: 'Add-ons', intro: 'Extra modules for Entropía, installed separately.', cards: [{ title: 'Bulk Download', text: 'Save or update in one go the chats of a folder, or of all your folders, so you can search their text. It works only on Claude and ChatGPT, and you use it from Entropía.', cta: 'Learn about Bulk Download' }] },
     },
     title: 'Entropía: folders for your Claude, ChatGPT and Gemini chats',
     description:
@@ -189,7 +189,7 @@ const base: Record<'en' | 'es', Content> = {
       privacyReads: 'Solo lee un chat cuando se lo pides: para exportarlo, medirlo, continuarlo en otra IA o guardarlo para buscar dentro de él. Nunca pulsa Enviar.',
       faqReads: 'Solo cuando se lo pides: para exportar un chat, medirlo, continuarlo en otra IA o guardarlo para buscar dentro de él. Las copias guardadas se quedan en tu navegador. No se envía nada a ningún servidor nuestro.',
       faqBackupExtra: ' El archivo de respaldo también incluye los chats que guardaste para buscar.',
-      addons: { name: 'Complementos', intro: 'Módulos extra de Entropía, que se instalan aparte.', cards: [{ title: 'Una extensión aparte: Entropía Bulk Download', text: 'Guarda o actualiza de una vez los chats de una carpeta, o de todas tus carpetas, para poder buscar en su texto. Es una extensión aparte, funciona solo en Claude y ChatGPT, y se usa desde Entropía.', cta: 'Conoce Bulk Download' }] },
+      addons: { name: 'Complementos', intro: 'Módulos extra de Entropía, que se instalan aparte.', cards: [{ title: 'Bulk Download', text: 'Guarda o actualiza de una vez los chats de una carpeta, o de todas tus carpetas, para poder buscar en su texto. Funciona solo en Claude y ChatGPT, y se usa desde Entropía.', cta: 'Conoce Bulk Download' }] },
     },
     title: 'Entropía: carpetas para tus chats de Claude, ChatGPT y Gemini',
     description:
