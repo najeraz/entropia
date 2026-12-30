@@ -20,8 +20,8 @@ feature branch --PR--> develop --PR--> main --> Web Store upload (by hand)
 | Privacy policy | `docs/privacy.md` | GitHub Pages (branch `main`, folder `/docs`), no action needed |
 | Formula watch | `.github/workflows/formula-watch.yml` | runs every Monday by itself; opens an issue if the official pages change |
 
-There are no automatic GitHub releases or tags yet. They are deliberately left
-for later.
+GitHub releases are semi-automatic, one per extension (see
+[GitHub releases](#github-releases)).
 
 ## Branches
 
@@ -143,6 +143,38 @@ served at <https://entropia.javiernajera.com> (English at `/`, Spanish at
 - Texts are in `site/src/content.ts`; keep them in step with the published
   extension version, not with `develop`.
 
+## GitHub releases
+
+Entropía and Bulk Download are approved by the store separately, so each has its
+own tag and release: `entropia-v<version>` and `bulk-download-v<version>`
+(products and their zips are listed in `scripts/release-products.json`).
+
+1. **Draft** (`release-draft.yml`): when a push to `main` changes either
+   `package.json` or `companions/bulk-download/package.json`, it builds that
+   zip and creates a **draft** release with the zip and generated notes. It
+   skips a version that already has a release, so reruns are safe. The tag is
+   created on publish, pointing at the merged commit.
+2. **Publish** (`release-publish.yml`): every 6 hours it asks Chrome's public
+   update endpoint (`scripts/store-version.mjs`) which version the store
+   serves. When it matches a draft, the draft is published and an issue labelled
+   `release-live` reminds you to update the website (KAN-42).
+3. **Store upload** (`store-upload.yml`) is started by hand from Actions,
+   choosing the extension and version. It takes the release's own zip, verifies
+   its SHA-256, uploads it, submits it for review and records the send on the
+   release. Setup and limits (first item, listing texts, photos and permissions
+   stay manual): [store/api-setup.md](store/api-setup.md).
+
+To activate: merge this into `main` (scheduled workflows run only from the
+default branch), then run **Release draft** once by hand to cover versions
+already on `main` (Entropía 1.1.0, Bulk Download 0.1.0). Once Bulk Download is
+in the store, set the repository variable `BULK_STORE_ID` (or the `storeId` in
+the JSON) to its store id. Store review decides when drafts go public; nothing
+publishes before the store serves the version.
+
+Website (KAN-42): a workflow cannot safely rewrite page texts by itself, so
+the `release-live` issue is the hook. A later step can dispatch `Deploy site`
+once the page content is prepared in a PR.
+
 ## Formula watch
 
 The long-chat light relies on official Claude pages listed in
@@ -158,5 +190,6 @@ by reviewing the formula in [features/long-chat-light.md](features/long-chat-lig
 - [ ] Store listing and privacy answers still true (permissions, data)
 - [ ] Store screenshots and videos regenerated (EN and ES) and showing the new features
 - [ ] Zip uploaded and submitted for review
+- [ ] Draft GitHub release exists (made when the version reached `main`); it publishes itself once the store serves the version
 - [ ] Once the version is live in the store: landing page updated (texts in English and Spanish, and images if the interface changed)
 - [ ] Jira tickets moved to Done

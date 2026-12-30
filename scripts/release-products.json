@@ -1,0 +1,18 @@
+{
+  "entropia": {
+    "tagPrefix": "entropia-v",
+    "title": "Entropía",
+    "packageJson": "package.json",
+    "zipCommand": "npm run zip",
+    "zipGlob": ".output/entropia-*-chrome.zip",
+    "storeId": "apkaiofappminddejeamejmdfemdcaco"
+  },
+  "bulk-download": {
+    "tagPrefix": "bulk-download-v",
+    "title": "Bulk Download",
+    "packageJson": "companions/bulk-download/package.json",
+    "zipCommand": "npm run bulk:zip",
+    "zipGlob": ".output/bulk-download/*-chrome.zip",
+    "storeId": null
+  }
+}

@@ -1,0 +1,79 @@
+name: Store upload
+
+# Manual only: nothing reaches the Chrome Web Store unless someone presses Run.
+# Takes the zip already attached to the GitHub release (never rebuilds), checks
+# its SHA-256, uploads it, submits it for review and records that on the release.
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Extension
+        type: choice
+        options: [entropia, bulk-download]
+        required: true
+      version:
+        description: Version to send (the release entropia-v<version> / bulk-download-v<version> must exist)
+        type: string
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: store-upload
+  cancel-in-progress: false
+
+jobs:
+  upload:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCT: ${{ inputs.product }}
+      VERSION: ${{ inputs.version }}
+      CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+      CWS_PUBLISHER_ID: ${{ vars.CWS_PUBLISHER_ID }}
+      BULK_STORE_ID: ${{ vars.BULK_STORE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check inputs and credentials
+        run: |
+          [ -n "$CWS_SERVICE_ACCOUNT_JSON" ] || { echo "::error::Secret CWS_SERVICE_ACCOUNT_JSON is not set (see docs/store/api-setup.md)"; exit 1; }
+          [ -n "$CWS_PUBLISHER_ID" ] || { echo "::error::Variable CWS_PUBLISHER_ID is not set"; exit 1; }
+          cfg() { node -p "require('./scripts/release-products.json')['$PRODUCT']['$1'] ?? ''"; }
+          id="$(cfg storeId)"
+          [ -z "$id" ] && [ "$PRODUCT" = "bulk-download" ] && id="$BULK_STORE_ID"
+          [ -n "$id" ] || { echo "::error::$PRODUCT has no store id yet: its first version must be uploaded by hand in the dashboard"; exit 1; }
+          echo "STORE_ID=$id" >> "$GITHUB_ENV"
+          echo "TAG=$(cfg tagPrefix)$VERSION" >> "$GITHUB_ENV"
+      - name: Download the release zip and verify it
+        run: |
+          mkdir -p dist
+          gh release download "$TAG" --dir dist --pattern '*-chrome.zip' --pattern '*.sha256'
+          cd dist
+          sha256sum -c ./*.sha256
+          zip="$(ls ./*-chrome.zip)"
+          manifest="$(unzip -p "$zip" manifest.json | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).version")"
+          [ "$manifest" = "$VERSION" ] || { echo "::error::The zip holds version $manifest, not $VERSION"; exit 1; }
+          echo "ZIP=$PWD/${zip#./}" >> "$GITHUB_ENV"
+          echo "SHA=$(cut -d' ' -f1 ./*.sha256)" >> "$GITHUB_ENV"
+      - name: Refuse a version that was already sent or is not newer
+        run: |
+          if gh release view "$TAG" --json body --jq .body | grep -q 'Sent to the Chrome Web Store'; then
+            echo "::error::$TAG was already sent to the store. A sent version is never replaced: bump the version."; exit 1
+          fi
+          store="$(node scripts/store-version.mjs "$STORE_ID" || true)"
+          echo "Store serves: ${store:-nothing}"
+          newest="$(printf '%s\n%s\n' "${store:-0}" "$VERSION" | sort -V | tail -n1)"
+          if [ "$store" = "$VERSION" ] || [ "$newest" != "$VERSION" ]; then
+            echo "::error::Version $VERSION is not newer than the store's $store"; exit 1
+          fi
+      - name: Upload and submit for review
+        run: node scripts/store-upload.mjs "$ZIP" "$STORE_ID"
+      - name: Record it on the release
+        run: |
+          body="$(gh release view "$TAG" --json body --jq .body)"
+          note="$(printf '\n\n---\nSent to the Chrome Web Store on %s (UTC), from commit `%s`, SHA-256 `%s`, workflow run %s/%s/actions/runs/%s.' "$(date -u +%F\ %H:%M)" "$(gh release view "$TAG" --json targetCommitish --jq .targetCommitish)" "$SHA" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID")"
+          gh release edit "$TAG" --notes "$body$note"
