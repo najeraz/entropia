@@ -1,8 +1,8 @@
 # Entropía Bulk Download (companion extension)
 
 - **Jira:** none yet
-- **Version:** 0.1.0 (companion, versioned on its own; not published)
-- **Status:** In progress
+- **Version:** 0.1.0 (companion, versioned on its own; in review on the Chrome Web Store)
+- **Status:** Done (waiting for store approval)
 
 ## What it does
 
