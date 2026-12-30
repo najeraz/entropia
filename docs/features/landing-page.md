@@ -49,3 +49,5 @@ npm run build   # output in site/dist
 With the 1.1.0 gate on, the hero image, the demo video (and its poster), the four gallery photos, the hero text and the line under the button also come from the 1.1.0 store listing (`news.shots`, `news.lead`, `news.note`, `news.demoSrc`, `news.demoPoster`). The hero uses photo 1 and the gallery photos 2 to 5, so no photo repeats. The line under the button also mentions that the extension is available in Portuguese, Japanese and German.
 
 The "separate extension" teaser for Entropía Bulk Download (`news.bulk`, five languages) sits under the gallery and links to `/bulk-download/` (`/es/bulk-download/` in Spanish; the other languages link to the English page and say so). It shows only when both `isLive('1.1.0')` and `BULK_LIVE` are true, because Bulk needs Entropía 1.1.0.
+
+When the Bulk teaser shows, "Bulk Download" is also added to the top menu (hidden on phones, like the other menu links) and to the footer, with the same gate.

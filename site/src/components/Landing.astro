@@ -35,6 +35,7 @@ const langs = Object.keys(langPath) as Lang[];
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
       <a class="hide-sm" href="#faq">{t.nav.faq}</a>
       <a class="hide-sm" href={`${home}help/`}>{help[lang].h1}</a>
+      {showBulk && <a class="hide-sm" href={bulkHref}>Bulk Download</a>}
       <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
       <details class="langmenu">
         <summary>{langName[lang]}</summary>
@@ -135,6 +136,7 @@ const langs = Object.keys(langPath) as Lang[];
     <p>{t.footer.disclaimer}</p>
     <p>
       <a href={`${home}help/`}>{help[lang].h1}</a> ·
+      {showBulk && <><a href={bulkHref}>Bulk Download</a> · </>}
       <a href={PRIVACY_URL}>{t.footer.privacy}</a> ·
       <a href={REPO_URL}>{t.footer.source}</a> ·
       <a href={`${REPO_URL}/issues`}>{t.footer.issues}</a> ·
