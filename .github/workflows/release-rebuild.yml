@@ -1,0 +1,56 @@
+name: Release rebuild
+
+# Manual: throws away a DRAFT release that was never sent to the Chrome Web Store
+# and builds it again from the current main. Refuses if the release is published,
+# was sent to the store, or the store already serves that version or a newer one.
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: Extension
+        type: choice
+        options: [entropia, bulk-download]
+        required: true
+      version:
+        description: Version of the draft to rebuild
+        type: string
+        required: true
+
+permissions:
+  contents: write
+  actions: write
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCT: ${{ inputs.product }}
+      VERSION: ${{ inputs.version }}
+      BULK_STORE_ID: ${{ vars.BULK_STORE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check that the draft can be replaced
+        run: |
+          cfg() { node -p "require('./scripts/release-products.json')['$PRODUCT']['$1'] ?? ''"; }
+          tag="$(cfg tagPrefix)$VERSION"
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          info="$(gh release view "$tag" --json isDraft,body 2>/dev/null)" || { echo "::error::No release $tag"; exit 1; }
+          [ "$(echo "$info" | node -p "JSON.parse(require('fs').readFileSync(0,'utf8')).isDraft")" = "true" ] || { echo "::error::$tag is published; a published release is never rebuilt"; exit 1; }
+          echo "$info" | grep -q 'Sent to the Chrome Web Store' && { echo "::error::$tag was already sent to the store; bump the version instead"; exit 1; }
+          git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null 2>&1 && { echo "::error::Tag $tag exists"; exit 1; }
+          id="$(cfg storeId)"; [ -z "$id" ] && [ "$PRODUCT" = "bulk-download" ] && id="$BULK_STORE_ID"
+          if [ -n "$id" ]; then
+            store="$(node scripts/store-version.mjs "$id" || true)"
+            if [ -n "$store" ] && [ "$(printf '%s\n%s\n' "$store" "$VERSION" | sort -V | tail -n1)" = "$store" ]; then
+              echo "::error::The store already serves $store; $VERSION cannot be rebuilt"; exit 1
+            fi
+          fi
+      - name: Delete the draft and build it again
+        run: |
+          gh release delete "$TAG" --yes
+          gh workflow run release-draft.yml --ref main
+          echo "Draft $TAG deleted; Release draft was started and builds it from main."
