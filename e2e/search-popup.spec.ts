@@ -129,7 +129,8 @@ test('the open-panel message opens a closed panel and leaves an open one open', 
       const [tab] = await chrome.tabs.query({ url: 'https://claude.ai/*' });
       await chrome.tabs.sendMessage(tab.id, { type: 'entropia:open-panel' });
     });
-  await open();
+  // The listener is registered a moment after the root element is attached: ask again until it answers.
+  await expect(open).toPass();
   await expect(page.locator('.panel')).toBeVisible();
   await open();
   await expect(page.locator('.panel')).toBeVisible();

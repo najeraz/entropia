@@ -181,6 +181,16 @@ test('once the notice is accepted, the click alone starts the save', async () =>
   await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 15_000 });
 });
 
+test('after Bulk Download is removed and installed again, it works with the same open Entropía', async () => {
+  const site = await setup(chats.slice(0, 1));
+  // A fresh install keeps nothing: not the id of this Entropía (an unpacked copy has its own), and the notice is new.
+  const bulkWorker = context.serviceWorkers().find((s) => s.url().includes(BULK_ID))!;
+  await bulkWorker.evaluate(() => chrome.storage.local.remove('entropiaId'));
+  await pressSaveFolder(site);
+  await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 15_000 });
+  expect(await stored()).toEqual(['Viaje a Oaxaca']);
+});
+
 test('reads only the chats of the site the panel is on, and says apart how many are from the other', async () => {
   const site = await setup([chats[0]!, { uuid: U(4), title: 'De ChatGPT', platform: 'chatgpt' }, chats[1]!]);
   await pressSaveFolder(site);

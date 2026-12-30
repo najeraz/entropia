@@ -76,9 +76,10 @@ export default defineBackground(() => {
       return;
     }
     // Entropía says hello with its own id, which an unpacked copy does not keep.
+    // The answer comes after the id is stored, so a request sent right after it finds it.
     if (m?.type === HELLO) {
-      void browser.storage.local.set({ [ENTROPIA_ID_KEY]: sender.id });
-      return;
+      void browser.storage.local.set({ [ENTROPIA_ID_KEY]: sender.id }).then(() => sendResponse({ ok: true }));
+      return true;
     }
     if (m?.type !== BULK) return;
     void browser.storage.local.get([ENTROPIA_ID_KEY, ACCEPTED_KEY]).then(async (s) => {
