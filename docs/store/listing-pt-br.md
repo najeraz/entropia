@@ -26,6 +26,8 @@ ORGANIZE SEUS CHATS
 
 ENCONTRE E EXPORTE
 • Busque por título entre suas conversas salvas, pelo painel ou pelo ícone do Entropía em qualquer aba.
+• Clique no ícone de folha de um chat para salvá-lo e depois busque o texto dentro de todos os chats salvos (“Dentro dos chats”), nos três sites. As cópias ficam no seu computador e um chat só é lido quando você clica no ícone.
+• Amplie o painel em uma coluna de altura total à direita (“Expandir”) e abra a página de Ajuda pelo ícone da barra de ferramentas.
 • Exporte qualquer chat para Markdown ou PDF.
 • Exporte e importe suas pastas em um arquivo JSON como backup.
 
@@ -42,7 +44,7 @@ PREPARE UM NOVO CHAT EM OUTRA IA
 SUAS PASTAS FICAM NO SEU NAVEGADOR
 • A organização dos seus chats é guardada localmente no navegador. O Entropía não exige conta e não usa servidores próprios, análises nem rastreadores.
 • Ao preparar um novo chat, o texto escolhido vai apenas para a caixa de mensagem do site de destino; o Entropía não o envia.
-• Gratuita e de código aberto (GPL-3.0). Disponível em português, espanhol e inglês.
+• Gratuita e de código aberto (GPL-3.0). Disponível em português (Brasil), inglês, espanhol, japonês e alemão.
 
 O Entropía é um projeto independente e não é afiliado, endossado nem patrocinado pela Anthropic, OpenAI, Google, Microsoft ou xAI. Claude é marca da Anthropic; ChatGPT é marca da OpenAI; Gemini é marca do Google; Copilot é marca da Microsoft; Grok é marca da xAI.
 

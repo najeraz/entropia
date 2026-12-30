@@ -8,7 +8,7 @@ when a permission or a data flow changes.
 ## Single purpose description
 
 ```text
-Entropía organizes the user's AI chats on claude.ai, chatgpt.com and gemini.google.com: it adds a floating panel (and a toolbar menu) where the user files chats into folders and subfolders, moves them with drag and drop, searches them by title, exports a chat to Markdown or PDF, shows how long the open chat is, and carries a chat's text to a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. All data is stored locally in the browser.
+Entropía organizes the user's AI chats on claude.ai, chatgpt.com and gemini.google.com. The user files chats into folders, finds them by title or by the text of the chats they chose to save, exports them, and continues them in a new chat. All data is stored locally in the browser.
 ```
 
 ## Permission justifications
@@ -21,19 +21,14 @@ Manifest: `permissions: ["storage", "scripting", "offscreen", "unlimitedStorage"
 **storage**
 
 ```text
-Saves the user's folders and the list of chats filed in them (title, URL, platform, timestamps) in chrome.storage.local, so they persist between sessions. When the user migrates a chat, the text they chose is kept for at most five minutes (in local storage for Claude and ChatGPT, in session storage for the other sites) until the new chat picks it up, then it is deleted. Session storage also briefly holds a chat being exported to PDF until the print page opens, then it is deleted. Nothing is synced or sent anywhere.
+Saves the user's folders and the list of chats filed in them (title, URL, platform, timestamps), plus small interface settings (whether the panel is open or expanded, which features are on, and the last measured length level of recent chats: numbers only, no chat text) in chrome.storage.local, so they persist between sessions. When the user continues a chat, the text they chose is kept for at most five minutes (in local storage for Claude and ChatGPT, in session storage for the other sites) until the new chat picks it up, then it is deleted. Session storage also briefly holds a chat being exported to PDF until the print page opens, then it is deleted. Nothing is synced or sent anywhere.
 ```
 
-**Host permission: https://claude.ai/\***
+**Host permissions: https://claude.ai/\* and https://chatgpt.com/\***
 
 ```text
-The content script shows the Entropía panel on claude.ai, reads the page URL and title to know which chat is open and, to estimate how long the chat is, the text already on the page. Only when the user clicks Export, Migrate or the length indicator, it requests that chat's messages from claude.ai's own API with the user's existing session, to build a Markdown file, a PDF print page or the text to carry to a new chat, all on the device. When the user migrates to Claude, it also puts that text in the message box of a new chat; it never sends the message. The messages are not sent anywhere else.
-```
-
-**Host permission: https://chatgpt.com/\***
-
-```text
-The content script shows the Entropía panel on chatgpt.com, reads the page URL and title to know which chat is open. Only when the user clicks Export or Migrate, it requests that chat's messages from chatgpt.com's own API with the user's existing session, to build a Markdown file, a PDF print page or the text to carry to a new chat, all on the device. When the user migrates to ChatGPT, it also puts that text in the message box of a new chat; it never sends the message. The messages are not sent anywhere else.
+claude.ai and chatgpt.com: the content script shows the Entropía panel and reads the page URL and title to know which chat is open (on claude.ai, also the text already on the page, to estimate the chat's length). Only when the user clicks to export, save or continue a chat or, on claude.ai, to measure it, it requests that chat's messages from the site's own API with the user's existing session (on chatgpt.com this includes the site's own short-lived access token, used for that request only and never stored). They are used on the device to build the exported file, the local copy used for search, or the text for a new chat. When continuing a chat, it puts that text in the new chat's message box; it never sends the message. Messages are not sent anywhere else.
+Optional hosts (gemini.google.com, copilot.microsoft.com, copilot.com, grok.com): requested only when the user chooses that site, to place the text in a new chat and, on Gemini, to show the panel.
 ```
 
 **offscreen**
@@ -57,11 +52,10 @@ as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
 `https://grok.com/*`), so current users are not disabled on update.
 
 ```text
-scripting: used only after the user picks Gemini, Copilot or Grok as the place to continue a chat, to put the text they chose (a copy of their previous chat) in the message box of the new chat on that site. It never sends the message and reads nothing from the site.
+scripting: used in two cases. First, when the user allows Entropía on gemini.google.com, it registers the content script that shows the Entropía panel there. Second, when the user picks Gemini, Copilot or Grok as the place to continue a chat, it puts the text they chose in the message box of the new chat on that site. It never sends the message.
 
-activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini. Entropía reads nothing else from it.
-
-Since 0.10.0, optional host access to gemini.google.com also lets Entropía show its panel there, once the user chooses "Enable Gemini"; the panel reads the open chat only when the user exports or moves it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com: asked by Chrome only the first time the user chooses that site as the destination. Without it the user can copy the text instead.
+activeTab: used only when the user clicks the toolbar icon on a gemini.google.com tab, to recognise the tab and offer to allow Gemini.
+Optional host access to gemini.google.com lets Entropía show its panel there once the user allows it; the panel reads the open chat only when the user clicks to export, save or continue it. Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com is requested by Chrome the first time the user chooses that site as the destination. Without it the user can copy the text instead.
 ```
 
 ## What changed since 0.8.8
@@ -91,14 +85,15 @@ only JSON data from claude.ai and chatgpt.com.
 The store asks for disclosure even when data stays on the device. Check:
 
 - **Website content**: chat titles and URLs saved in folders; chat messages
-  read from the site when the user exports or migrates a chat, and the text
-  already on the page, to estimate the chat's length.
+  read from the site when the user exports, saves or continues a chat, and the
+  text already on the page, to estimate the chat's length.
 - **Personal communications**: the messages of a chat are the user's
   conversation with an AI assistant; they are read to build the exported
   file or the migration text on the device (the migration text is put in the
-  message box of a new chat the user opens), and, if the user agrees, kept in a
-  local database on the device so they can search inside their saved chats.
-  They are never sent anywhere.
+  message box of a new chat the user opens), and, for the chats the user chose to
+  save (one by one, or with the optional Bulk Download companion, see
+  [bulk-download.md](bulk-download.md)), kept in a local database on the device
+  so they can search inside them. They are never sent anywhere.
 - **Authentication information**: on chatgpt.com, exporting or migrating requests the
   site's own short-lived access token to call its API. It is held in memory for
   that request only and never stored or sent elsewhere.

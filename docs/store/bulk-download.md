@@ -68,7 +68,7 @@ Save or update, from Entropía's panel, the chats of the user's Entropía folder
 **storage**
 
 ```text
-Remembers that the user accepted the notice about the sites' terms (and its version), and the state of the current run, in chrome.storage.local. Nothing is synced or sent anywhere.
+Remembers that the user accepted the notice about the sites' terms (and its version), Entropía's extension id, and, in session storage until the browser closes, the progress of the current run (titles of the chats still pending). Nothing is synced or sent anywhere.
 ```
 
 **scripting**
