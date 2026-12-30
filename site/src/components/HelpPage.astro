@@ -2,15 +2,18 @@
 import Base from '../layouts/Base.astro';
 import { content, langPath, REPO_URL, type Lang } from '../content';
 import { help } from '../help-content';
+import { isLive, BULK_LIVE } from '../release';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const h = help[lang];
 const home = langPath[lang];
+const showAddons = isLive('1.1.0') && BULK_LIVE;
+const addons = content[lang].news.addons.name;
 ---
 <Base lang={lang} page={{ title: h.title, description: h.description, suffix: 'help/' }}>
   <header class="top">
     <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
-    <nav><a href={home}>{h.back}</a></nav>
+    <nav><a href={home}>{h.back}</a>{showAddons && <a href={`${home}#addons`}>{addons}</a>}</nav>
   </header>
   <main class="help-page">
     <h1>{h.h1}</h1>
@@ -25,7 +28,7 @@ const home = langPath[lang];
     </section>
   </main>
   <footer>
-    <p><a href={home}>{content[lang].title}</a></p>
+    <p><a href={home}>{content[lang].title}</a>{showAddons && <> · <a href={`${home}#addons`}>{addons}</a></>}</p>
   </footer>
 </Base>
 

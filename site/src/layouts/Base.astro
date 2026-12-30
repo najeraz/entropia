@@ -101,9 +101,15 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .center { text-align: center; }
   .caption { color: var(--muted); font-size: .9rem; text-align: center; margin: .8rem 0; }
   .only-sm { display: none; }
-  .bulk-teaser { margin-top: 2.5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-  .bulk-teaser h3 { margin: 0 0 .5rem; font-size: 1.15rem; }
-  .bulk-teaser p { margin: 0 0 1rem; color: var(--muted); }
+  .addons { margin-top: 3rem; scroll-margin-top: 1rem; }
+  .addons h3 { margin: 0 0 .3rem; font-size: 1.2rem; }
+  .addons-intro { margin: 0 0 1rem; color: var(--muted); }
+  .addon-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .addon-grid .addon { display: flex; flex-direction: column; align-items: flex-start; }
+  .addon-grid:has(> :only-child) .addon { max-width: 560px; }
+  .addon h4 { margin: 0 0 .5rem; font-size: 1.05rem; }
+  .addon p { margin: 0 0 1rem; color: var(--muted); }
+  .addon .btn { margin-top: auto; }
   .compat-title { margin: 3rem 0 .8rem; font-size: 1.2rem; }
   .table-wrap { overflow-x: auto; }
   table { width: 100%; border-collapse: collapse; font-size: .95rem; }

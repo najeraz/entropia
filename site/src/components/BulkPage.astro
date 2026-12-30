@@ -1,11 +1,15 @@
 ---
 import Base from '../layouts/Base.astro';
 import { REPO_URL, PRIVACY_URL, type Lang } from '../content';
+import { isLive, BULK_LIVE } from '../release';
+import { content } from '../content';
 import { bulk, BULK_STORE_URL, type BulkLang } from '../bulk-content';
 interface Props { lang: BulkLang }
 const { lang } = Astro.props;
 const t = bulk[lang];
 const home = lang === 'es' ? '/es/' : '/';
+const showAddons = isLive('1.1.0') && BULK_LIVE;
+const addons = content[lang].news.addons.name;
 const other = lang === 'es' ? '/bulk-download/' : '/es/bulk-download/';
 ---
 <Base lang={lang as Lang} page={{ title: t.title, description: t.description, suffix: 'bulk-download/', langs: ['en', 'es'] }}>
@@ -13,6 +17,7 @@ const other = lang === 'es' ? '/bulk-download/' : '/es/bulk-download/';
     <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
     <nav>
       <a href={home}>{t.back}</a>
+      {showAddons && <a href={`${home}#addons`}>{addons}</a>}
       <a class="lang" href={other} hreflang={lang === 'es' ? 'en' : 'es'}>{t.switchLabel}</a>
     </nav>
   </header>
@@ -63,6 +68,7 @@ const other = lang === 'es' ? '/bulk-download/' : '/es/bulk-download/';
     <p>{t.footer}</p>
     <p>
       <a href={home}>Entropía</a> ·
+      {showAddons && <><a href={`${home}#addons`}>{addons}</a> · </>}
       <a href={REPO_URL}>{lang === 'es' ? 'Código fuente' : 'Source code'}</a> ·
       GPL-3.0
     </p>

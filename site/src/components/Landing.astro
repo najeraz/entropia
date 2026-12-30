@@ -13,6 +13,8 @@ const live11 = isLive('1.1.0');
 // Bulk Download needs 1.1.0, so its teaser needs both releases to be live.
 const showBulk = live11 && BULK_LIVE;
 const bulkHref = lang === 'es' ? '/es/bulk-download/' : '/bulk-download/';
+// One link per card in t.news.addons.cards; add the next module's page here and its card in content.
+const addonLinks = [bulkHref];
 const features = live11 ? [...t.features, ...t.news.features] : t.features;
 const heroShot = live11 ? t.news.shots[0] : t.shots[0];
 const gallery = live11 ? t.news.shots.slice(1) : [t.shots[1], t.shots[2], t.shots[3]];
@@ -35,7 +37,7 @@ const langs = Object.keys(langPath) as Lang[];
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
       <a class="hide-sm" href="#faq">{t.nav.faq}</a>
       <a class="hide-sm" href={`${home}help/`}>{help[lang].h1}</a>
-      {showBulk && <a class="hide-sm" href={bulkHref}>Bulk Download</a>}
+      {showBulk && <a class="hide-sm" href="#addons">{t.news.addons.name}</a>}
       <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
       <details class="langmenu">
         <summary>{langName[lang]}</summary>
@@ -94,11 +96,19 @@ const langs = Object.keys(langPath) as Lang[];
         ))}
       </div>
       {showBulk && (
-        <aside class="bulk-teaser">
-          <h3>{t.news.bulk.title}</h3>
-          <p>{t.news.bulk.text}</p>
-          <a class="btn" href={bulkHref}>{t.news.bulk.cta}</a>
-        </aside>
+        <div id="addons" class="addons">
+          <h3>{t.news.addons.name}</h3>
+          <p class="addons-intro">{t.news.addons.intro}</p>
+          <div class="addon-grid">
+            {t.news.addons.cards.map((c, i) => (
+              <article class="card addon">
+                <h4>{c.title}</h4>
+                <p>{c.text}</p>
+                <a class="btn" href={addonLinks[i]}>{c.cta}</a>
+              </article>
+            ))}
+          </div>
+        </div>
       )}
       <h3 class="compat-title">{t.compat.title}</h3>
       <div class="table-wrap">
@@ -136,7 +146,7 @@ const langs = Object.keys(langPath) as Lang[];
     <p>{t.footer.disclaimer}</p>
     <p>
       <a href={`${home}help/`}>{help[lang].h1}</a> ·
-      {showBulk && <><a href={bulkHref}>Bulk Download</a> · </>}
+      {showBulk && <><a href="#addons">{t.news.addons.name}</a> · </>}
       <a href={PRIVACY_URL}>{t.footer.privacy}</a> ·
       <a href={REPO_URL}>{t.footer.source}</a> ·
       <a href={`${REPO_URL}/issues`}>{t.footer.issues}</a> ·
