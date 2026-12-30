@@ -80,11 +80,14 @@ Puts the reader into a claude.ai or chatgpt.com tab that was already open when t
 **Host permissions: https://claude.ai/\* and https://chatgpt.com/\***
 
 ```text
-Only when the user starts "Update chats" in Entropía's panel, it reads the chats being saved from the site's own API with the user's existing session, one at a time, and hands each one to the Entropía extension on the device. Chat text is not sent to any server.
+Only when the user starts "Update chats" in Entropía's panel, it reads the chats being saved from the site's own API with the user's existing session, one at a time, and hands each one to the Entropía extension on the device. On chatgpt.com it first requests the site's own short-lived access token to call that API; the token is held in memory for that request only and is never stored or sent elsewhere. Chat text is not sent to any server.
 ```
 
 ## Privacy practices
 
-Same answers as Entropía ([privacy-practices.md](privacy-practices.md)): handles
-website content (chat text) only on the device, no collection, no sale, no
-remote code. Neither extension transmits user data.
+Same answers as Entropía ([privacy-practices.md](privacy-practices.md)). Check
+these data types: **Website content** (chat titles and text read from the
+site), **Personal communications** (the messages of the chats, kept only on the
+device inside Entropía) and **Authentication information** (the ChatGPT access
+token, in memory for the request only). Tick the three certifications. No
+collection, no sale, no remote code: neither extension transmits user data.
