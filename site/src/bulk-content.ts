@@ -1,10 +1,14 @@
 /**
  * Entropía Bulk Download: the companion extension's page.
  *
- * It is not in the Chrome Web Store yet. Put its store address here, and only here, when it is
- * published: the button then turns into a link on every language of the page.
+ * Its store link shows only once the Bulk Download release is published (see release.ts); until
+ * then the button says "Coming soon". The address lives here, and only here.
  */
-export const BULK_STORE_URL: string | null = null;
+import { BULK_LIVE } from './release';
+
+export const BULK_STORE_URL: string | null = BULK_LIVE
+  ? 'https://chromewebstore.google.com/detail/jhpbikgenbambpfmckabamnadojoiamo'
+  : null;
 
 export type BulkLang = 'en' | 'es';
 

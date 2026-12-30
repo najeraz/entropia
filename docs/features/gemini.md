@@ -2,7 +2,7 @@
 
 - **Jira:** n/a
 - **Version:** 0.10.0
-- **Status:** In progress (checked on a local copy of Gemini's markup, not yet on the real site)
+- **Status:** Done (released in 1.0.0)
 
 ## What it does
 
