@@ -30,6 +30,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'Ele só lê um chat quando você pede: para exportá-lo, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. Nunca clica em Enviar.',
       faqReads: 'Só quando você pede: para exportar um chat, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. As cópias salvas ficam no seu navegador. Nada vai para servidores nossos.',
       faqBackupExtra: ' O arquivo de backup também inclui os chats que você salvou para busca.',
+      bulk: { title: 'Uma extensão à parte: Entropía Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. É uma extensão à parte, funciona só no Claude e no ChatGPT, e você a usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' },
     },
     title: 'Entropía: pastas para seus chats do Claude, ChatGPT e Gemini',
     description:
@@ -127,6 +128,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'チャットを読むのは、あなたが操作したときだけです（エクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。「送信」を押すことはありません。',
       faqReads: 'あなたが操作したときだけです（チャットのエクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。保存したコピーはブラウザ内に残ります。私たちのサーバーには何も送られません。',
       faqBackupExtra: 'バックアップのファイルには、検索用に保存したチャットも含まれます。',
+      bulk: { title: '別の拡張機能：Entropía Bulk Download', text: 'フォルダ内（またはすべてのフォルダ）のチャットをまとめて保存・更新し、本文を検索できるようにします。別の拡張機能で、ClaudeとChatGPTでのみ動作し、Entropíaから使います。', cta: 'Bulk Downloadについて（英語のページ）' },
     },
     title: 'Entropía: Claude・ChatGPT・Geminiのチャット用フォルダ',
     description:
@@ -224,6 +226,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'Es liest einen Chat nur, wenn du es willst: zum Exportieren, Messen, Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Es klickt nie auf Senden.',
       faqReads: 'Nur wenn du es willst: zum Exportieren eines Chats, zum Messen, zum Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Gespeicherte Kopien bleiben in deinem Browser. Es geht nichts an einen unserer Server.',
       faqBackupExtra: ' Die Sicherungsdatei enthält auch die Chats, die du für die Suche gespeichert hast.',
+      bulk: { title: 'Eine eigene Erweiterung: Entropía Bulk Download', text: 'Speichert oder aktualisiert die Chats eines Ordners oder aller Ordner auf einmal, damit du ihren Text durchsuchen kannst. Es ist eine eigene Erweiterung, funktioniert nur mit Claude und ChatGPT, und du nutzt sie über Entropía.', cta: 'Mehr zu Bulk Download (Seite auf Englisch)' },
     },
     title: 'Entropía: Ordner für deine Claude-, ChatGPT- und Gemini-Chats',
     description:

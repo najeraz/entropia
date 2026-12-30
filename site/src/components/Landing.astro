@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { help } from '../help-content';
-import { isLive } from '../release';
+import { isLive, BULK_LIVE } from '../release';
 import { content, langPath, langName, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
 
 interface Props { lang: Lang }
@@ -10,6 +10,9 @@ const t = content[lang];
 const home = langPath[lang];
 // What is new in 1.1.0 shows only once that version is live in the store (see release.ts).
 const live11 = isLive('1.1.0');
+// Bulk Download needs 1.1.0, so its teaser needs both releases to be live.
+const showBulk = live11 && BULK_LIVE;
+const bulkHref = lang === 'es' ? '/es/bulk-download/' : '/bulk-download/';
 const features = live11 ? [...t.features, ...t.news.features] : t.features;
 const heroShot = live11 ? t.news.shots[0] : t.shots[0];
 const gallery = live11 ? t.news.shots.slice(1) : [t.shots[1], t.shots[2], t.shots[3]];
@@ -89,6 +92,13 @@ const langs = Object.keys(langPath) as Lang[];
           </figure>
         ))}
       </div>
+      {showBulk && (
+        <aside class="bulk-teaser">
+          <h3>{t.news.bulk.title}</h3>
+          <p>{t.news.bulk.text}</p>
+          <a class="btn" href={bulkHref}>{t.news.bulk.cta}</a>
+        </aside>
+      )}
       <h3 class="compat-title">{t.compat.title}</h3>
       <div class="table-wrap">
         <table>
