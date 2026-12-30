@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import { help } from '../help-content';
 import { content, langPath, langName, storeUrl, REPO_URL, PRIVACY_URL, type Lang } from '../content';
 
 interface Props { lang: Lang }
@@ -16,7 +15,6 @@ const langs = Object.keys(langPath) as Lang[];
       <a class="hide-sm" href="#features">{t.nav.features}</a>
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
       <a class="hide-sm" href="#faq">{t.nav.faq}</a>
-      <a class="hide-sm" href={`${home}help/`}>{help[lang].h1}</a>
       <a class="hide-sm" href={REPO_URL}>{t.nav.github}</a>
       <details class="langmenu">
         <summary>{langName[lang]}</summary>
@@ -109,7 +107,6 @@ const langs = Object.keys(langPath) as Lang[];
   <footer>
     <p>{t.footer.disclaimer}</p>
     <p>
-      <a href={`${home}help/`}>{help[lang].h1}</a> ·
       <a href={PRIVACY_URL}>{t.footer.privacy}</a> ·
       <a href={REPO_URL}>{t.footer.source}</a> ·
       <a href={`${REPO_URL}/issues`}>{t.footer.issues}</a> ·
