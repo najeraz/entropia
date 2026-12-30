@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: site-deploy
@@ -30,6 +31,16 @@ jobs:
           cache: npm
           cache-dependency-path: site/package-lock.json
       - run: npm ci
+      - name: Decide what the store has already approved
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # A release is published only after the store serves its version (release-publish.yml).
+          live="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[]|select(.draft==false and (.tag_name|startswith("entropia-v")))|.tag_name|ltrimstr("entropia-v")]|sort_by(split(".")|map(tonumber))|last // "1.0.0"')"
+          bulk="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[]|select(.draft==false and (.tag_name|startswith("bulk-download-v")))]|length>0')"
+          echo "PUBLIC_ENTROPIA_LIVE_VERSION=$live" >> "$GITHUB_ENV"
+          echo "PUBLIC_BULK_LIVE=$bulk" >> "$GITHUB_ENV"
+          echo "Live in the store: Entropía $live; Bulk Download published: $bulk"
       - run: npm run build
       - name: Deploy to Cloudflare Workers
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''

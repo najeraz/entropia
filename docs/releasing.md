@@ -134,10 +134,12 @@ result and keep a copy in the project files.
 
 ### Website (every release)
 
-Another fixed step of every release: update the landing page (`site/`,
-<https://entropia.javiernajera.com>) for the new version, **after** the version
-is published in the store, so the page never announces something that cannot
-be installed yet:
+Another fixed step of every release: prepare the landing page (`site/`,
+<https://entropia.javiernajera.com>) for the new version together with the
+release, and mark version-specific text with `isLive('<version>')`. The page
+goes public by itself once the store serves the version (see
+[Website](#website) below), so it never announces something that cannot be
+installed yet:
 
 - the texts in English and Spanish (`site/src/content.ts`), and
 - if the interface changed, the page's images (the regenerated screenshots).
@@ -155,8 +157,16 @@ the store data usage and the privacy policy.
 served at <https://entropia.javiernajera.com> (English at `/`, Spanish at
 `/es/`). Details: [features/landing-page.md](features/landing-page.md).
 
-- Deploys on push to `main` touching `site/`, or by hand: Actions › Deploy
-  site › Run workflow.
+- Deploys on push to `main` touching `site/`, when a release is published
+  (started by Release publish), or by hand: Actions › Deploy site › Run workflow.
+- **Nothing pending goes public early.** Before building, the deploy asks the
+  GitHub releases what the store has approved (a release is published only
+  after the store serves it) and sets `PUBLIC_ENTROPIA_LIVE_VERSION` and
+  `PUBLIC_BULK_LIVE`. Text that belongs to a version uses `isLive('1.1.0')`
+  and Bulk Download's store link uses `BULK_LIVE` (`site/src/release.ts`). So
+  the page for the next version can be merged into `main` ahead of time: the
+  deploy shows it only after that version's release is published, and an urgent
+  fix to the current page still deploys with the next push to `main`.
 - Needs the repository secrets `CLOUDFLARE_API_TOKEN` and
   `CLOUDFLARE_ACCOUNT_ID`. Without them the action only builds.
 - Texts are in `site/src/content.ts`; keep them in step with the published
@@ -201,9 +211,8 @@ built without a manifest `key` for the store (`npm run bulk:zip:store`), because
 the store rejects a key on the first upload. Nothing publishes before the store
 serves the version.
 
-Website (KAN-42): a workflow cannot safely rewrite page texts by itself, so
-the `release-live` issue is the hook. A later step can dispatch `Deploy site`
-once the page content is prepared in a PR.
+Website (KAN-42): see [Website](#website). When the publish job publishes a
+release, it also starts **Deploy site**, so the page follows by itself.
 
 ## Formula watch
 
@@ -221,5 +230,5 @@ by reviewing the formula in [features/long-chat-light.md](features/long-chat-lig
 - [ ] Store screenshots and videos regenerated (EN and ES) and showing the new features
 - [ ] Zip from the draft release uploaded and submitted for review (Store upload or by hand, noted on the release)
 - [ ] Draft GitHub release exists (made when the version reached `main`); it publishes itself once the store serves the version
-- [ ] Once the version is live in the store: landing page updated (texts in English and Spanish, and images if the interface changed)
+- [ ] Landing page for the version prepared (texts in English and Spanish, images if the interface changed); it goes public by itself when the release is published
 - [ ] Jira tickets moved to Done

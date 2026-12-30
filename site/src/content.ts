@@ -1,3 +1,4 @@
+import { isLive } from './release';
 import { more } from './content-more';
 
 export type Lang = 'en' | 'es' | 'pt-br' | 'ja' | 'de';
@@ -108,7 +109,7 @@ const base: Record<'en' | 'es', Content> = {
       { q: 'What if Claude, ChatGPT or Gemini change their design?', a: 'Your chats stay on the site, and your folders are not lost. Entropía depends on how each page is built, so a feature such as dragging or exporting may stop working until it is updated.' },
       { q: 'Does it read or send my chats?', a: 'Only when you ask: to export a chat, to measure it or to continue it in another AI. Nothing goes to any server of ours.' },
       { q: 'What happens when I continue a chat in another AI?', a: 'Entropía opens a new chat on the site you pick and puts the text of the conversation in the message box: the whole branch, or the latest messages if it is too long. You review it and press Send; Entropía never sends it. The old chat stays as it is, and the new one starts from that text, not from the original chat’s internal state.' },
-      { q: 'How do I use it on Gemini?', a: 'Pick “Enable Gemini” in the panel’s ⋯ menu on Claude or ChatGPT, or click the toolbar icon on a Gemini tab, and allow the site once.' },
+      { q: 'How do I use it on Gemini?', a: `Pick “${isLive('1.1.0') ? 'Enable Gemini' : 'Use Entropía on Gemini'}” in the panel’s ⋯ menu on Claude or ChatGPT, or click the toolbar icon on a Gemini tab, and allow the site once.` },
       { q: 'What is the long-chat indicator?', a: 'On Claude, a light next to the export buttons. Click it to measure how long the open chat has grown, so you can start a new one in time. It reads the chat only when you click.' },
       { q: 'Does it work in other browsers?', a: 'It is built for Chrome. Other Chromium-based browsers that install from the Chrome Web Store should work too, but they are not tested.' },
     ],
@@ -183,7 +184,7 @@ const base: Record<'en' | 'es', Content> = {
       { q: '¿Y si Claude, ChatGPT o Gemini cambian su diseño?', a: 'Tus chats siguen en el sitio y tus carpetas no se pierden. Entropía depende de cómo está hecha cada página, así que una función como arrastrar o exportar puede dejar de funcionar hasta que se actualice.' },
       { q: '¿Lee o envía mis chats?', a: 'Solo cuando se lo pides: para exportar un chat, medirlo o continuarlo en otra IA. No se envía nada a ningún servidor nuestro.' },
       { q: '¿Qué pasa cuando continúo un chat en otra IA?', a: 'Entropía abre un chat nuevo en el sitio que elijas y pone el texto de la conversación en la caja de mensaje: la rama completa, o los últimos mensajes si es demasiado larga. Tú lo revisas y pulsas Enviar; Entropía nunca lo envía. El chat anterior se queda como está, y el nuevo empieza desde ese texto, no desde el estado interno del chat original.' },
-      { q: '¿Cómo la uso en Gemini?', a: 'Elige «Activar Gemini» en el menú ⋯ del panel en Claude o ChatGPT, o pulsa el icono de la barra en una pestaña de Gemini, y permite el sitio una vez.' },
+      { q: '¿Cómo la uso en Gemini?', a: `Elige «${isLive('1.1.0') ? 'Activar Gemini' : 'Usar Entropía en Gemini'}» en el menú ⋯ del panel en Claude o ChatGPT, o pulsa el icono de la barra en una pestaña de Gemini, y permite el sitio una vez.` },
       { q: '¿Qué es el indicador de chat largo?', a: 'En Claude, una luz junto a los botones de exportar. Púlsala para medir qué tan largo se ha hecho el chat abierto y empezar uno nuevo a tiempo. Solo lee el chat cuando haces clic.' },
       { q: '¿Funciona en otros navegadores?', a: 'Está hecha para Chrome. Otros navegadores basados en Chromium que instalen desde la Chrome Web Store deberían funcionar, pero no están probados.' },
     ],
