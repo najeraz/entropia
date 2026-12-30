@@ -62,8 +62,8 @@ type Item = ChatItem | LinkItem | NoteItem;   // discriminated by `kind`
 Folders are shared by all platforms: one tree, and each `ChatItem` records
 its `platform`. A chat is identified by `(platform, externalId)`.
 
-`LinkItem` and `NoteItem` exist in the model so Core 1.1 needs no migration;
-the UI only shows chats today.
+`LinkItem` and `NoteItem` exist in the model so adding them needs no
+migration; the UI only shows chats today.
 
 ### Updating data
 

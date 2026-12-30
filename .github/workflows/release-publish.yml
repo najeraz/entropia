@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 jobs:
   publish:
@@ -44,6 +45,8 @@ jobs:
           body="$(gh release view "$tag" --json body --jq .body)"
           gh release edit "$tag" --draft=false --latest=false \
             --notes "$body$(printf '\n\nLive in the Chrome Web Store (first seen %s UTC).' "$(date -u '+%F %H:%M')")"
+          # Deploy the website again: it now shows what this release made public.
+          gh workflow run site-deploy.yml --ref main || echo "::warning::Could not start Site deploy"
           gh label create release-live --color 0E8A16 2>/dev/null || true
           gh issue create --label release-live \
             --title "$PRODUCT $store is live in the Chrome Web Store" \

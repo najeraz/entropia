@@ -2,7 +2,7 @@
 
 - **Jira:** KAN-33 (usage lights epic)
 - **Version:** 0.8.7
-- **Status:** In progress (Claude only; needs a check on a real claude.ai chat)
+- **Status:** Done (released in 1.0.0)
 
 ## What it does
 
