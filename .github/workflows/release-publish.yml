@@ -1,0 +1,48 @@
+name: Release publish
+
+# Publishes the draft GitHub release of each extension once the Chrome Web Store
+# serves that version. Scheduled workflows only run from the default branch.
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [entropia, bulk-download]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCT: ${{ matrix.product }}
+      # The Bulk Download store id is set here once the store assigns it.
+      BULK_STORE_ID: ${{ vars.BULK_STORE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Publish the draft when the store has the version
+        run: |
+          cfg() { node -p "require('./scripts/release-products.json')['$PRODUCT']['$1'] ?? ''"; }
+          id="$(cfg storeId)"
+          [ "$PRODUCT" = "bulk-download" ] && [ -z "$id" ] && id="$BULK_STORE_ID"
+          if [ -z "$id" ]; then echo "No store id for $PRODUCT yet; skipping."; exit 0; fi
+          prefix="$(cfg tagPrefix)"
+          store="$(node scripts/store-version.mjs "$id")"
+          echo "Store version of $PRODUCT: ${store:-unknown}"
+          [ -z "$store" ] && exit 0
+          tag="$prefix$store"
+          is_draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || true)"
+          if [ "$is_draft" != "true" ]; then echo "No draft release $tag; nothing to publish."; exit 0; fi
+          gh release edit "$tag" --draft=false --latest=false
+          gh label create release-live --color 0E8A16 2>/dev/null || true
+          gh issue create --label release-live \
+            --title "$PRODUCT $store is live in the Chrome Web Store" \
+            --body "Release $tag was published. Update the website for this version (see docs/releasing.md, Website)."

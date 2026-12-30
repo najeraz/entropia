@@ -1,0 +1,75 @@
+name: Release draft
+
+# When main gets a new version of Entropía or of Bulk Download, build its zip and
+# open a DRAFT GitHub release (tag created on publish). The draft is published by
+# release-publish.yml once the Chrome Web Store shows that version.
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+      - companions/bulk-download/package.json
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-draft
+  cancel-in-progress: false
+
+jobs:
+  draft:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        product: [entropia, bulk-download]
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PRODUCT: ${{ matrix.product }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Read the version and look for an existing release
+        id: meta
+        run: |
+          cfg() { node -p "require('./scripts/release-products.json')['$PRODUCT']['$1']"; }
+          pkg="$(cfg packageJson)"
+          version="$(node -p "require('./$pkg').version")"
+          tag="$(cfg tagPrefix)$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "title=$(cfg title)" >> "$GITHUB_OUTPUT"
+          echo "zip_command=$(cfg zipCommand)" >> "$GITHUB_OUTPUT"
+          echo "zip_glob=$(cfg zipGlob)" >> "$GITHUB_OUTPUT"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+            echo "Release $tag already exists; nothing to do."
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.meta.outputs.exists == 'false'
+        with:
+          node-version: 22
+          cache: npm
+      - name: Build the zip
+        if: steps.meta.outputs.exists == 'false'
+        run: |
+          npm ci
+          ${{ steps.meta.outputs.zip_command }}
+      - name: Create the draft release
+        if: steps.meta.outputs.exists == 'false'
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          VERSION: ${{ steps.meta.outputs.version }}
+          TITLE: ${{ steps.meta.outputs.title }}
+          ZIP_GLOB: ${{ steps.meta.outputs.zip_glob }}
+        run: |
+          prev="$(git tag --list "$(node -p "require('./scripts/release-products.json')['$PRODUCT'].tagPrefix")*" --sort=-v:refname | head -n1)"
+          args=(--draft --target "$GITHUB_SHA" --title "$TITLE $VERSION" --generate-notes)
+          [ -n "$prev" ] && args+=(--notes-start-tag "$prev")
+          # shellcheck disable=SC2086
+          gh release create "$TAG" $ZIP_GLOB "${args[@]}"
