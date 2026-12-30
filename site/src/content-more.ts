@@ -30,7 +30,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'Ele só lê um chat quando você pede: para exportá-lo, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. Nunca clica em Enviar.',
       faqReads: 'Só quando você pede: para exportar um chat, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. As cópias salvas ficam no seu navegador. Nada vai para servidores nossos.',
       faqBackupExtra: ' O arquivo de backup também inclui os chats que você salvou para busca.',
-      addons: { name: 'Complementos', intro: 'Módulos extras do Entropía, instalados à parte.', cards: [{ title: 'Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. Funciona só no Claude e no ChatGPT, e você a usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' }] },
+      addons: { name: 'Complementos', intro: 'Módulos extras do Entropía, instalados à parte.', cards: [{ title: 'Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. Funciona só no Claude e no ChatGPT, e você o usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' }] },
     },
     title: 'Entropía: pastas para seus chats do Claude, ChatGPT e Gemini',
     description:
