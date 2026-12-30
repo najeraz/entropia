@@ -1,5 +1,7 @@
 # Search by title
 
+> The box now also searches inside saved chats; see [chat-search.md](chat-search.md). Its text is "Search your chats" (`searchPlaceholder`); this page covers the title part (KAN-14).
+
 - **Jira:** KAN-14
 - **Version:** 0.4.0
 - **Status:** Done

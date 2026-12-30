@@ -4,7 +4,8 @@
  * saved chats in each folder (open, remove) and a picker to put the open chat
  * in a folder or take it out. Chats and folders move by drag and drop (native
  * HTML5). Simple, provisional layout: the final design is done separately. A
- * search box at the top filters saved chats by title. The open chat or any
+ * search box at the top finds saved chats by title and by their text (when
+ * copies are saved). The open chat or any
  * saved chat can be exported to Markdown (download) or PDF (the extension's
  * print page).
  *
