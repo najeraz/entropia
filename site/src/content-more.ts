@@ -9,6 +9,29 @@ import type { Content } from './content';
 export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
   'pt-br': {
     htmlLang: 'pt-BR',
+    news: {
+      features: [
+        { title: 'Busque dentro dos seus chats salvos', text: 'Digite uma palavra e o Entropía também procura dentro dos chats que você salvou, no Claude, ChatGPT e Gemini ao mesmo tempo. Cada resultado mostra as palavras destacadas e a pasta em que está, e você pode filtrar por site ou por pasta.' },
+        { title: 'Salve um chat com um clique', text: 'Clique no ícone de folha ao lado de um chat, ou em “Salvar este chat” no menu, para poder buscar no texto dele. O Entropía só lê um chat quando você clica, e apenas os que estão em uma pasta. As cópias ficam no seu navegador.' },
+        { title: 'Menus mais claros', text: 'Os menus do painel e da barra de ferramentas agora têm seções com título, e o da barra sempre traz a caixa de busca. O menu de cada pasta e de cada chat está mais organizado, com Excluir pasta separado, em vermelho.' },
+        { title: 'Painel expandido', text: 'O botão ⇤ no cabeçalho do painel o transforma em uma coluna à direita, de cima a baixo, com mais espaço para os resultados. A página se estreita ao lado dele quando há espaço, e o ⇥ o deixa pequeno de novo.' },
+      ],
+      shots: [
+        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'Painel do Entropía com pastas ao lado de um chat aberto do ChatGPT; o ícone de folha marca os chats salvos (captura em inglês)', caption: 'Pastas e subpastas; o ícone de folha marca os chats salvos para busca.' },
+        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'Menu da barra de ferramentas buscando em todos os chats salvos pelo título (captura em inglês)', caption: 'Encontre qualquer chat salvo pelo ícone da barra de ferramentas, em qualquer aba.' },
+        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'As mesmas pastas no Gemini, com os chats dos outros sites identificados (captura em inglês)', caption: 'As mesmas pastas no Gemini, com os chats dos outros sites identificados.' },
+        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: 'Escolhendo onde continuar um chat e o que levar (captura em inglês)', caption: 'Prepare um novo chat em outra IA: você escolhe para onde e o que levar, e clica em Enviar.' },
+        { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: 'Busca por “revenue” dentro dos chats salvos, com as palavras destacadas (captura em inglês)', caption: 'Busque dentro de cada chat salvo: as palavras aparecem destacadas e a pasta é mostrada.' },
+      ],
+      lead: 'Organize suas conversas do Claude, ChatGPT e Gemini em um só painel. Guarde chats em pastas, busque dentro deles e exporte-os quando precisar.',
+      note: 'Gratuita e de código aberto · Sem conta · Em português, espanhol, inglês, japonês e alemão',
+      demoSrc: '/entropia-demo-110.mp4',
+      demoPoster: '/img/demo-poster-110-en.jpg',
+      privacyReads: 'Ele só lê um chat quando você pede: para exportá-lo, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. Nunca clica em Enviar.',
+      faqReads: 'Só quando você pede: para exportar um chat, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. As cópias salvas ficam no seu navegador. Nada vai para servidores nossos.',
+      faqBackupExtra: ' O arquivo de backup também inclui os chats que você salvou para busca.',
+      addons: { name: 'Complementos', intro: 'Módulos extras do Entropía, instalados à parte.', cards: [{ title: 'Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. Funciona só no Claude e no ChatGPT, e você o usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' }] },
+    },
     title: 'Entropía: pastas para seus chats do Claude, ChatGPT e Gemini',
     description:
       'Extensão do Chrome que adiciona pastas ao Claude, ChatGPT e Gemini. Guarde, encontre, exporte e continue seus chats em outra IA. Gratuita, de código aberto, e tudo fica no seu navegador.',
@@ -84,6 +107,29 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
   },
   ja: {
     htmlLang: 'ja',
+    news: {
+      features: [
+        { title: '保存したチャットの中を検索', text: '単語を入力すると、タイトルだけでなく、保存したチャットの本文もClaude、ChatGPT、Geminiをまたいで検索します。結果には該当する語がハイライトされ、フォルダも表示されます。サイトやフォルダで絞り込めます。' },
+        { title: 'ワンクリックでチャットを保存', text: 'チャットの横にあるシートのアイコン、またはメニューの「このチャットを保存」を押すと、本文を検索できるようになります。Entropíaがチャットを読むのはクリックしたときだけで、フォルダに入っているチャットに限ります。コピーはブラウザ内に残ります。' },
+        { title: 'わかりやすくなったメニュー', text: 'パネルとツールバーのメニューにタイトル付きのセクションができ、ツールバーのメニューには検索ボックスがいつも表示されます。フォルダとチャットのメニューも整理され、「フォルダを削除」は赤で分けて表示されます。' },
+        { title: 'パネルを広げる', text: 'パネルのヘッダーにある⇤ボタンで、パネルが右側に縦いっぱいの列として広がり、検索結果を見やすくなります。余裕があるときはページがその横に収まり、⇥で小さく戻せます。' },
+      ],
+      shots: [
+        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'ChatGPTのチャットの横にフォルダが並ぶEntropíaのパネル。シートのアイコンが保存済みチャットの目印（英語の画面）', caption: 'フォルダとサブフォルダ。シートのアイコンが検索用に保存したチャットの目印です。' },
+        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'ツールバーのメニューで保存したすべてのチャットをタイトルで検索（英語の画面）', caption: 'ツールバーのアイコンから、どのタブでも保存したチャットを探せます。' },
+        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'Geminiでも同じフォルダ。他のサイトのチャットにはサイト名が付く（英語の画面）', caption: 'Geminiでも同じフォルダ。他のサイトのチャットにはサイト名が付きます。' },
+        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: '続きを始める場所と持っていく内容を選ぶ画面（英語の画面）', caption: '別のAIで新しいチャットを準備。続ける場所と持っていく内容を選び、送信はあなたが押します。' },
+        { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: '保存したチャットの中を「revenue」で検索し、該当する語がハイライトされている画面（英語の画面）', caption: '保存したすべてのチャットの中を検索。語がハイライトされ、フォルダも表示されます。' },
+      ],
+      lead: 'Claude、ChatGPT、Geminiの会話を1つのパネルで整理。チャットをフォルダに保存し、本文の中まで検索し、必要なときにエクスポートできます。',
+      note: '無料・オープンソース · アカウント不要 · 日本語、英語、スペイン語、ポルトガル語、ドイツ語に対応',
+      demoSrc: '/entropia-demo-110.mp4',
+      demoPoster: '/img/demo-poster-110-en.jpg',
+      privacyReads: 'チャットを読むのは、あなたが操作したときだけです（エクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。「送信」を押すことはありません。',
+      faqReads: 'あなたが操作したときだけです（チャットのエクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。保存したコピーはブラウザ内に残ります。私たちのサーバーには何も送られません。',
+      faqBackupExtra: 'バックアップのファイルには、検索用に保存したチャットも含まれます。',
+      addons: { name: 'アドオン', intro: 'Entropíaに追加できる別のモジュールです。別途インストールします。', cards: [{ title: 'Bulk Download', text: 'フォルダ内（またはすべてのフォルダ）のチャットをまとめて保存・更新し、本文を検索できるようにします。ClaudeとChatGPTでのみ動作し、Entropíaから使います。', cta: 'Bulk Downloadについて（英語のページ）' }] },
+    },
     title: 'Entropía: Claude・ChatGPT・Geminiのチャット用フォルダ',
     description:
       'Claude、ChatGPT、Geminiにフォルダを追加するChrome拡張機能。チャットを保存・検索・エクスポートし、別のAIで続きを始められます。無料のオープンソースで、データはすべてブラウザ内に保存されます。',
@@ -159,6 +205,29 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
   },
   de: {
     htmlLang: 'de',
+    news: {
+      features: [
+        { title: 'In gespeicherten Chats suchen', text: 'Gib ein Wort ein, und Entropía sucht auch im Text der Chats, die du gespeichert hast, bei Claude, ChatGPT und Gemini gleichzeitig. Jeder Treffer zeigt die markierten Wörter und den Ordner, und du kannst nach Seite oder Ordner eingrenzen.' },
+        { title: 'Einen Chat mit einem Klick speichern', text: 'Klicke auf das Blatt-Symbol neben einem Chat oder im Menü auf „Diesen Chat speichern“, damit sich sein Text durchsuchen lässt. Entropía liest einen Chat nur, wenn du klickst, und nur Chats, die in einem Ordner liegen. Die Kopien bleiben in deinem Browser.' },
+        { title: 'Übersichtlichere Menüs', text: 'Die Menüs des Panels und der Symbolleiste haben jetzt Abschnitte mit Titeln, und das Menü der Symbolleiste hat immer sein Suchfeld. Das Menü jedes Ordners und jedes Chats ist aufgeräumter, mit „Ordner löschen“ abgesetzt in Rot.' },
+        { title: 'Panel vergrößern', text: 'Die Schaltfläche ⇤ in der Kopfzeile des Panels macht es zu einer Spalte rechts über die volle Höhe, mit mehr Platz für Suchergebnisse. Die Seite rückt daneben zusammen, wenn genug Platz ist, und mit ⇥ wird das Panel wieder klein.' },
+      ],
+      shots: [
+        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'Entropía-Panel mit Ordnern neben einem geöffneten ChatGPT-Chat; das Blatt-Symbol markiert gespeicherte Chats (englischer Screenshot)', caption: 'Ordner und Unterordner; das Blatt-Symbol markiert die für die Suche gespeicherten Chats.' },
+        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'Menü der Symbolleiste, das alle gespeicherten Chats nach Titel durchsucht (englischer Screenshot)', caption: 'Finde jeden gespeicherten Chat über das Symbol in der Symbolleiste, auf jedem Tab.' },
+        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'Dieselben Ordner bei Gemini, Chats anderer Seiten sind gekennzeichnet (englischer Screenshot)', caption: 'Dieselben Ordner bei Gemini, Chats anderer Seiten sind gekennzeichnet.' },
+        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: 'Auswählen, wo ein Chat weitergeführt wird und was mitgenommen wird (englischer Screenshot)', caption: 'Neuen Chat bei einer anderen KI vorbereiten: Du wählst das Ziel und den Inhalt, und du klickst auf Senden.' },
+        { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: 'Suche nach „revenue“ in gespeicherten Chats, die passenden Wörter sind markiert (englischer Screenshot)', caption: 'In jedem gespeicherten Chat suchen: Die Wörter sind markiert, der Ordner wird angezeigt.' },
+      ],
+      lead: 'Ordne deine Unterhaltungen mit Claude, ChatGPT und Gemini in einem Panel. Speichere Chats in Ordnern, durchsuche sie bis in den Text und exportiere sie, wenn du es brauchst.',
+      note: 'Kostenlos und Open Source · Ohne Konto · Auf Deutsch, Englisch, Spanisch, Portugiesisch und Japanisch',
+      demoSrc: '/entropia-demo-110.mp4',
+      demoPoster: '/img/demo-poster-110-en.jpg',
+      privacyReads: 'Es liest einen Chat nur, wenn du es willst: zum Exportieren, Messen, Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Es klickt nie auf Senden.',
+      faqReads: 'Nur wenn du es willst: zum Exportieren eines Chats, zum Messen, zum Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Gespeicherte Kopien bleiben in deinem Browser. Es geht nichts an einen unserer Server.',
+      faqBackupExtra: ' Die Sicherungsdatei enthält auch die Chats, die du für die Suche gespeichert hast.',
+      addons: { name: 'Add-ons', intro: 'Zusätzliche Module für Entropía, die du separat installierst.', cards: [{ title: 'Bulk Download', text: 'Speichert oder aktualisiert die Chats eines Ordners oder aller Ordner auf einmal, damit du ihren Text durchsuchen kannst. Es funktioniert nur mit Claude und ChatGPT, und du nutzt es über Entropía.', cta: 'Mehr zu Bulk Download (Seite auf Englisch)' }] },
+    },
     title: 'Entropía: Ordner für deine Claude-, ChatGPT- und Gemini-Chats',
     description:
       'Chrome-Erweiterung, die Claude, ChatGPT und Gemini Ordner hinzufügt. Chats speichern, finden, exportieren und bei einer anderen KI weiterführen. Kostenlos, Open Source, und alles bleibt in deinem Browser.',

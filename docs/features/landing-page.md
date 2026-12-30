@@ -39,3 +39,13 @@ npm run build   # output in site/dist
 - The companion is not in the Chrome Web Store yet, so the button reads "Coming soon". When it is published, set `BULK_STORE_URL` in `site/src/bulk-content.ts`: it is the only place the address lives, and the button becomes a link on both pages.
 - The page says plainly that the sites' terms restrict automated reading, and lists the limits the extension keeps (notice before first use, starts only on a click, one save at a time, 3 s between chats, 50 chats per run, a chat that is empty or unreadable is skipped and listed, stop at a site error or after 3 such chats in a row). Keep it in line with `docs/features/bulk-download.md`.
 - The landing page does not link to it yet.
+
+## What is new in 1.1.0 on the page
+
+- Four extra feature cards (search inside saved chats, save a chat with one click, clearer menus, expanded panel), two extra gallery screenshots, and the matching changes to one privacy point and two FAQ answers (what it reads; backups also carry saved copies) in all five languages. They live in `news` of each language in `content.ts` and `content-more.ts`, and show only when `isLive('1.1.0')` is true (see `release.ts`), so they appear once the store serves 1.1.0.
+- Images: `news-search-*` and `news-save-*` (and their `-panel-` crops for phones) come from the 1.1.0 store photos 5 and 1, with the title strip cropped off. Portuguese, Japanese and German reuse the English ones.
+- To preview locally: `PUBLIC_ENTROPIA_LIVE_VERSION=1.1.0 npm run build`.
+
+With the 1.1.0 gate on, the hero image, the demo video (and its poster), the four gallery photos, the hero text and the line under the button also come from the 1.1.0 store listing (`news.shots`, `news.lead`, `news.note`, `news.demoSrc`, `news.demoPoster`). The hero uses photo 1 and the gallery photos 2 to 5, so no photo repeats. The line under the button also mentions that the extension is available in Portuguese, Japanese and German.
+
+The "Add-ons" section (`news.addons`, five languages: Complementos / Add-ons / アドオン) lists Entropía's separate extensions as cards. Today there is one, Entropía Bulk Download, linking to `/bulk-download/` (`/es/bulk-download/` in Spanish; the other languages link to the English page). To add a module, add its card in `content.ts` / `content-more.ts` and its page in `addonLinks` in `Landing.astro`. The section, the "Add-ons" link in the top menu and footer, and the same link on the Help and Bulk pages (which go to `#addons`) show only when both `isLive('1.1.0')` and `BULK_LIVE` are true, because Bulk needs Entropía 1.1.0.
