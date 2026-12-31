@@ -60,5 +60,12 @@ The header's "Entropía" (`site/src/components/BrandLogo.astro`, used by the lan
 
 - **Box.** The link is a fixed 180 x 44 px box, as the old wordmark was, so the header never changes height. The animation's scene is a larger box around it (clipped sideways by the header, never taller than the page needs); the gas is drawn on black, blended with `screen` and faded toward its edges, so no frame shows against the page.
 - **Loading.** Nothing is fetched while the page loads. Once it is idle (or when the pointer, a touch or the keyboard comes near the word) the textures are fetched and decoded in memory; a click before they are ready waits for them.
-- **Stays still** (the word alone, the link goes home as usual, no texture is fetched) when the system asks for reduced motion, WebGL2 is missing, the connection saves data (idle prefetch only), or JavaScript is off. A click with a modifier key opens the link normally.
+- **Runs by itself.** Once the page is idle it runs (about 4 s), rests `REST_MS` (8 s, a constant in `BrandLogo.astro`) and runs again. A click always goes to the home page in the page's language, as before.
+- **Stops** (a run in progress ends at once and the word stays still) while the tab is hidden or the header is out of view, with reduced motion, and for good if the machine cannot keep the pace. Without WebGL2, with a connection that saves data or without JavaScript it never starts and no texture is fetched.
 - The WebGL context exists only while the animation runs. When it ends it is given back and the still word returns.
+
+## Page layout (landing)
+
+- **One image carousel** at the top of the page (no separate hero image): the store photo first, then the demo video and the other captures, each with its caption. Every slide takes the height of the tallest one, so nothing below jumps while it is passed.
+- **Feature cards** are a grid with all cards in view and all the same size (the tallest row sets it): 3 per row on desktop, 2 on tablets, 1 low column on phones.
+- **Slim bar.** Once the header has scrolled away a slim fixed bar appears with the small logo and the section links; the link of the section you are in has `aria-current="location"` (IntersectionObserver, no libraries). On phones the bar shows the section's name instead of the links. In-page links land below it (`scroll-padding-top`).

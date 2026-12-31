@@ -51,6 +51,19 @@ const langs = Object.keys(langPath) as Lang[];
     </nav>
   </header>
 
+  <div class="bar" inert>
+    <div class="bar-in">
+      <a class="bar-logo" href={home} aria-label="Entropía"><img src="/brand/word.png" alt="" width="1700" height="460" /></a>
+      <nav aria-label="Entropía">
+        <a href="#features">{t.nav.features}</a>
+        {showBulk && <a href="#addons">{t.news.addons.name}</a>}
+        <a href="#privacy">{t.nav.privacy}</a>
+        <a href="#faq">{t.nav.faq}</a>
+      </nav>
+      <span class="bar-now" aria-hidden="true"></span>
+    </div>
+  </div>
+
   <main>
     <section class="hero">
       <p class="kicker">{t.hero.kicker}</p>
@@ -63,22 +76,22 @@ const langs = Object.keys(langPath) as Lang[];
       </div>
       <p class="note only-sm">{t.hero.desktop}</p>
       <p class="note">{note} · <a href={REPO_URL}>{t.hero.code}</a></p>
-      <picture>
-        <source media="(max-width: 640px)" srcset={heroShot.panel} />
-        <img class="hero-shot" src={heroShot.src} alt={heroShot.alt} width="1280" height={shotHeight(heroShot.src)} />
-      </picture>
-    </section>
-
-    <section id="demo">
-      <h2>{t.demoTitle}</h2>
-      <div class="carousel shotcar" role="region" aria-roledescription="carousel" aria-label={t.carousel.label} data-fit data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
+      <div id="demo">
+      <div class="carousel shotcar" role="region" aria-roledescription="carousel" aria-label={t.carousel.label}  data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
         <div class="track shots" tabindex="0" aria-label={t.carousel.label}>
-          <figure id="slide-video" role="group" aria-roledescription="slide" aria-label={`1 / ${gallery.length + 1}`}>
+          <figure id="slide-hero" role="group" aria-roledescription="slide" aria-label={`1 / ${gallery.length + 2}`}>
+            <picture>
+              <source media="(max-width: 640px)" srcset={heroShot.panel} />
+              <img src={heroShot.src} alt={heroShot.alt} width="1280" height={shotHeight(heroShot.src)} fetchpriority="high" />
+            </picture>
+            <figcaption>{heroShot.caption}</figcaption>
+          </figure>
+          <figure id="slide-video" role="group" aria-roledescription="slide" aria-label={`2 / ${gallery.length + 2}`}>
             <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
             <figcaption>{t.demoCaption}</figcaption>
           </figure>
           {gallery.map((shot, i) => (
-            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 2} / ${gallery.length + 1}`}>
+            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 3} / ${gallery.length + 2}`}>
               <picture>
                 <source media="(max-width: 640px)" srcset={shot.panel} />
                 <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
@@ -89,17 +102,15 @@ const langs = Object.keys(langPath) as Lang[];
         </div>
         <div class="car-dots"></div>
       </div>
+      </div>
     </section>
 
     <section id="features">
       <h2>{t.featuresTitle}</h2>
-      <div class="carousel cards" role="region" aria-roledescription="carousel" aria-label={t.featuresTitle} data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
-        <div class="track" tabindex="0" aria-label={t.featuresTitle}>
-          {features.map((f) => (
-            <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
-          ))}
-        </div>
-        <div class="car-dots"></div>
+      <div class="feature-grid">
+        {features.map((f) => (
+          <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
+        ))}
       </div>
       {showBulk && (
         <div id="addons" class="addons">
@@ -166,11 +177,41 @@ const langs = Object.keys(langPath) as Lang[];
     const dlg = document.getElementById('zoom') as HTMLDialogElement;
     const big = dlg.querySelector('img') as HTMLImageElement;
     // Screenshots open large on click or tap.
-    document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
+    document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
       img.classList.add('tap-zoom');
       img.addEventListener('click', () => { big.src = img.currentSrc || img.src; big.alt = img.alt; dlg.showModal(); });
     });
     dlg.addEventListener('click', () => dlg.close());
+
+    // Slim bar that appears once the header is gone: it names the section you are in (the link is
+    // marked with aria-current; on a phone the name replaces the links).
+    const bar = document.querySelector<HTMLElement>('.bar')!;
+    const links = Array.from(bar.querySelectorAll<HTMLAnchorElement>('nav a'));
+    const now = bar.querySelector<HTMLElement>('.bar-now')!;
+    const areas = links.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href')!)!).filter(Boolean);
+    const inside = new Set<Element>();
+    const mark = () => {
+      // The last section (in page order) that crosses the reading line wins: "addons" over "features".
+      const here = areas.filter((el) => inside.has(el)).pop();
+      links.forEach((a) => {
+        const on = !!here && a.getAttribute('href') === `#${here.id}`;
+        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
+        if (on) now.textContent = a.textContent;
+      });
+      if (!here) now.textContent = '';
+    };
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => (e.isIntersecting ? inside.add(e.target) : inside.delete(e.target)));
+      mark();
+    }, { rootMargin: '-20% 0px -75% 0px' });
+    areas.forEach((el) => io.observe(el));
+    const showBar = () => {
+      const on = scrollY > 160;
+      bar.classList.toggle('on', on);
+      bar.toggleAttribute('inert', !on);
+    };
+    addEventListener('scroll', showBar, { passive: true });
+    showBar();
 
     // Carousels: native scroll-snap (swipe, trackpad, keys) plus arrows and dots, built here. No autoplay.
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -178,9 +219,6 @@ const langs = Object.keys(langPath) as Lang[];
       const track = car.querySelector<HTMLElement>('.track')!;
       const bar = car.querySelector<HTMLElement>('.car-dots')!;
       const slides = Array.from(track.children) as HTMLElement[];
-      const fit = car.hasAttribute('data-fit');
-      const cardsCar = car.classList.contains('cards');
-      let pageH: number[] = [];
       let per = 1;
       let pages = 1;
       const step = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
@@ -195,16 +233,17 @@ const langs = Object.keys(langPath) as Lang[];
         return b;
       };
       let prev: HTMLButtonElement; let next: HTMLButtonElement; let dots: HTMLButtonElement[] = [];
+      // Every slide gets the height of the tallest one, so nothing below jumps while it is passed.
+      const measure = () => {
+        slides.forEach((c) => { c.style.alignSelf = 'flex-start'; });
+        const h = Math.max(...slides.map((c) => c.offsetHeight));
+        slides.forEach((c) => { c.style.alignSelf = ''; });
+        track.style.height = `${h}px`;
+      };
       const build = () => {
         per = parseInt(getComputedStyle(track).getPropertyValue('--per')) || 1;
         pages = Math.max(1, Math.ceil(slides.length / per));
-        if (cardsCar) {
-          // Natural height of each page of cards, so a short page leaves no empty space.
-          slides.forEach((c) => { c.style.alignSelf = 'flex-start'; });
-          const nat = slides.map((c) => c.offsetHeight);
-          slides.forEach((c) => { c.style.alignSelf = ''; });
-          pageH = Array.from({ length: pages }, (_, k) => Math.max(...nat.slice(k * per, k * per + per)));
-        }
+        measure();
         bar.replaceChildren();
         prev = btn('car-btn prev', car.dataset.prev ?? '', '‹');
         next = btn('car-btn next', car.dataset.next ?? '', '›');
@@ -221,9 +260,6 @@ const langs = Object.keys(langPath) as Lang[];
         dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
         prev.disabled = i <= 0;
         next.disabled = i >= pages - 1;
-        // A screenshot track is as tall as the current slide, so short slides leave no empty space.
-        if (cardsCar && pageH.length) track.style.height = `${pageH[i]}px`;
-        if (fit) track.style.height = `${slides[Math.min(i * per, slides.length - 1)]?.offsetHeight ?? 0}px`;
       };
       track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
       track.addEventListener('keydown', (e) => {
@@ -233,8 +269,9 @@ const langs = Object.keys(langPath) as Lang[];
         else if (e.key === 'End') { e.preventDefault(); go(pages - 1); }
       });
       addEventListener('resize', () => { build(); go(current()); });
-      track.querySelectorAll('img').forEach((im) => im.addEventListener('load', sync));
-      track.querySelectorAll('video').forEach((v) => v.addEventListener('loadedmetadata', sync));
+      track.querySelectorAll('img').forEach((im) => im.addEventListener('load', measure));
+      track.querySelectorAll('video').forEach((v) => v.addEventListener('loadedmetadata', measure));
+      document.fonts?.ready.then(measure);
       build();
     });
   </script>

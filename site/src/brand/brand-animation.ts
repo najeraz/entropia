@@ -80,6 +80,8 @@ export interface Brand {
   /** Stops a run right away. */
   stop(): void;
   isPlaying(): boolean;
+  /** True once the machine could not keep the pace even at the lowest sharpness. */
+  struggled(): boolean;
   destroy(): void;
 }
 
@@ -94,6 +96,7 @@ export function createBrand(word: HTMLCanvasElement, host: HTMLElement, assets: 
   let lastKey = '';
   let rafId = 0;
   let playing = false;
+  let struggled = false;
   let finish: (() => void) | null = null;
   let gl: WebGL2RenderingContext | null = null;
   let gas: HTMLCanvasElement | null = null;
@@ -143,6 +146,7 @@ export function createBrand(word: HTMLCanvasElement, host: HTMLElement, assets: 
 
   return {
     isPlaying: () => playing,
+    struggled: () => struggled,
     stop() {
       if (!playing) return;
       playing = false;
@@ -234,6 +238,8 @@ export function createBrand(word: HTMLCanvasElement, host: HTMLElement, assets: 
             } else if (slow === 6 && sharp > 0.45) {
               sharp = 0.45;
               slow = 0;
+            } else if (slow === 6 && sharp <= 0.45) {
+              struggled = true;
             }
           }
           paint(T);
