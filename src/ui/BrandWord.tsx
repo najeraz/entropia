@@ -40,6 +40,16 @@ export function BrandWord({ dark }: { dark: boolean }) {
     assets.current.catch(() => (assets.current = null));
     return assets.current;
   };
+  // Fetch and decode the textures while the page is idle, so the first click does not wait for them.
+  useEffect(() => {
+    const idle = window.requestIdleCallback ?? ((f: () => void) => window.setTimeout(f, 1500));
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout;
+    const id = idle(async () => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (await animationsItem.getValue()) void prepare();
+    });
+    return () => cancel(id);
+  }, []);
   const run = async () => {
     const b = brand.current;
     if (!b || b.isPlaying()) return;
