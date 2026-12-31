@@ -73,6 +73,19 @@ test('Settings lists every AI with its state in words and switches them', async 
   await expect(site.locator('button.toggle')).toBeVisible();
 });
 
+test('turning on an AI that needs a permission opens its own page instead of the browser prompt alone', async () => {
+  const { menu } = await setup();
+  const page = await menu();
+  await page.getByRole('button', { name: /^Settings$|^Ajustes$/ }).click();
+  const opened = context.waitForEvent('page', (p) => /gemini-enable\.html/.test(p.url()) || p.url() === 'about:blank');
+  await page.locator('#cfglist li', { hasText: 'Gemini' }).getByRole('switch').click();
+  const tab = await opened;
+  await expect.poll(() => tab.url()).toMatch(/gemini-enable\.html/);
+  await expect(tab.locator('#allow')).toBeVisible();
+  // Nothing is on until the person allows it there.
+  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.stt')).toHaveText(/Off|Desactivado/);
+});
+
 test('the animations switch is remembered and its note says why the nebula is still', async () => {
   const { menu, sw } = await setup();
   const page = await menu();

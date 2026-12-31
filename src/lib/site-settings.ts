@@ -7,10 +7,17 @@
  * back, and activating asks for it again.
  */
 import { browser, storage } from '#imports';
-import { COPILOT_ORIGINS, dropCopilotScript, ensureCopilotScript } from './copilot-site';
-import { GEMINI_ORIGINS, dropGeminiScript, ensureGeminiScript } from './gemini-site';
-import { GROK_ORIGINS, dropGrokScript, ensureGrokScript } from './grok-site';
+import { COPILOT_ORIGINS, COPILOT_OPEN_MESSAGE, dropCopilotScript, ensureCopilotScript } from './copilot-site';
+import { GEMINI_ORIGINS, GEMINI_OPEN_MESSAGE, dropGeminiScript, ensureGeminiScript } from './gemini-site';
+import { GROK_ORIGINS, GROK_OPEN_MESSAGE, dropGrokScript, ensureGrokScript } from './grok-site';
 import type { Site } from './toolbar';
+
+/** The page that explains and asks for each site's permission (the browser's own prompt comes from its button). */
+const OPEN_MESSAGE: Partial<Record<Site, string>> = {
+  gemini: GEMINI_OPEN_MESSAGE,
+  copilot: COPILOT_OPEN_MESSAGE,
+  grok: GROK_OPEN_MESSAGE,
+};
 
 export const SITES: Site[] = ['claude', 'chatgpt', 'gemini', 'copilot', 'grok'];
 
@@ -60,20 +67,19 @@ const SCRIPTS: Partial<Record<Site, { ensure: () => Promise<boolean>; drop: () =
 };
 
 /**
- * Turns the given sites on or off. Must run from a click: turning on a site
- * that needs a permission asks for it, and the browser only asks from a click.
+ * Turns the given sites on or off. Turning on a site that needs a permission it
+ * does not have yet opens that site's page, where the person is asked (the
+ * browser only asks from a click there); it is not on until they allow it.
  * Returns the sites that are on afterwards among those asked for.
  */
 export async function setSitesActive(sites: Site[], on: boolean): Promise<Site[]> {
   let paused = await pausedSitesItem.getValue();
   if (on) {
-    const wanted = sites.filter(needsPermission);
-    const origins = wanted.flatMap((s) => OPTIONAL[s] ?? []);
-    const granted = origins.length ? await browser.permissions.request({ origins }).catch(() => false) : true;
-    if (!granted) {
-      // One prompt covers all of them; a refusal leaves the optional ones off.
-      sites = sites.filter((s) => !needsPermission(s));
-    }
+    // A site that still needs its permission opens its own page, which explains it, asks, and then opens the site.
+    const allowed = await readAllowed();
+    const missing = sites.filter((s) => needsPermission(s) && !allowed[s]);
+    for (const s of missing) await browser.runtime.sendMessage({ type: OPEN_MESSAGE[s] }).catch(() => {});
+    sites = sites.filter((s) => !missing.includes(s));
     for (const s of sites) {
       paused = withPaused(paused, s, false);
       await SCRIPTS[s]?.ensure().catch(() => false);
