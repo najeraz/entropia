@@ -77,3 +77,7 @@ real sites (their security policies).
 - "Complaints and suggestions" is not here (KAN-52).
 - The store text, the privacy policy and the permission texts still lack Grok and
   Copilot.
+
+## Telling test copies apart
+
+A build made with `BUILD_ID` set (for example `BUILD_ID=$(date +%Y-%m-%d-%H%M)`) shows that value after the version at the foot of the toolbar menu. Store builds leave it unset, so nothing extra appears there.
