@@ -7,6 +7,8 @@ import { dataItem } from '@/lib/storage';
 import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE, dropCopilotScript, ensureCopilotScript, hasCopilot } from '@/lib/copilot-site';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE, dropGrokScript, ensureGrokScript, hasGrok } from '@/lib/grok-site';
+import { BRAND_ASSETS_MESSAGE, readBrandAssets } from '@/lib/brand-assets';
+import { pausedSitesItem, sitesOfOrigins, withPaused } from '@/lib/site-settings';
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
@@ -71,6 +73,13 @@ export default defineBackground(() => {
     if (!(await hasGemini())) await dropGeminiScript().catch(() => {});
   });
 
+  // A permission given by any route (the toolbar menu, a migration) means the person wants Entropía there: no longer paused.
+  browser.permissions.onAdded.addListener(async ({ origins }) => {
+    const back = sitesOfOrigins(origins);
+    if (!back.length) return;
+    await pausedSitesItem.setValue(back.reduce((list, s) => withPaused(list, s, false), await pausedSitesItem.getValue()));
+  });
+
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     void syncGemini();
     void syncCopilot();
@@ -113,6 +122,13 @@ export default defineBackground(() => {
       }
     }
   };
+
+  // The logo animation asks for its textures the first time it is about to run.
+  browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
+    if ((msg as { type?: string } | undefined)?.type !== BRAND_ASSETS_MESSAGE) return;
+    readBrandAssets().then(sendResponse, () => sendResponse(undefined));
+    return true;
+  });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;

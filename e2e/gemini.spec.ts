@@ -9,7 +9,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { type BrowserContext, expect, test } from '@playwright/test';
-import { createFolder, folderRow, launch, openPanel, savedChats, serve } from './helpers';
+import { createFolder, exportAs, folderRow, launch, openPanel, savedChats, serve } from './helpers';
 
 const ID = 'c1d2e3f4a5b6c7d8';
 
@@ -80,7 +80,7 @@ test('works on Gemini: folders, title from the side list, drag from it and a com
 
   // Export reads the page after scrolling to the top, so the older turn is in.
   const download = page.waitForEvent('download');
-  await page.locator('.panel .export button', { hasText: /markdown|\.md/i }).first().click();
+  await exportAs(page, 'Markdown');
   const file = await (await download).path();
   const md = (await import('node:fs')).readFileSync(file!, 'utf8');
   expect(md.indexOf('Plan a trip to Oaxaca')).toBeGreaterThan(-1);

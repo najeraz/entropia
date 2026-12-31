@@ -9,8 +9,29 @@
   --hover: #2c2c2c;
   --accent: #d97757;
   --danger: #ef6b6b;
+  --card: #262626;
+  --menu-bg: #262626;
+  --menu-line: #444;
+  --menu-hover: #353535;
+  --shadow: rgb(0 0 0 / 0.6);
   /* Dark scrollbars and form controls inside the dark panel. */
   color-scheme: dark;
+}
+
+/* The panel matches the page it sits on: light on a light page, dark on a dark one. */
+.panel.theme-light {
+  --bg: #fff;
+  --fg: #1f1f1f;
+  --muted: #696762;
+  --border: #d6d3cc;
+  --hover: #ecebe6;
+  --card: #f5f4f1;
+  --menu-bg: #fff;
+  --menu-line: #d6d3cc;
+  --menu-hover: #ecebe6;
+  --shadow: rgb(0 0 0 / 0.2);
+  --danger: #c92a2a;
+  color-scheme: light;
 }
 
 button {
@@ -59,23 +80,91 @@ button {
   box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
 }
 
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 10px 12px;
+/* Title, "+ New folder" and the panel's buttons on top, then the search, which stays in view. */
+.panel-top {
+  flex: none;
   border-bottom: 1px solid var(--border);
 }
 
 .panel-header {
+  display: flex;
+  box-sizing: border-box;
+  height: 54px;
+  align-items: center;
   gap: 8px;
+  padding: 0 12px;
 }
 
+.panel-header > :not(h1) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The notice is anchored to the panel, not to the menu button it comes from. */
+.panel-header > .backup {
+  position: static;
+  display: contents;
+}
+
+/* The word is 82 px wide at x = 12: "+ New folder" starts right after it. */
 .panel-header h1 {
-  flex: 1;
+  flex: none;
+  width: 82px;
   margin: 0;
   font-size: 15px;
   font-weight: 600;
+}
+
+.panel-header .header-spacer {
+  flex: 1;
+}
+
+/* The word is drawn on a canvas (src/ui/BrandWord.tsx); the button on top is what answers the click. */
+.brand-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 300px;
+  height: 55px;
+  pointer-events: none;
+}
+
+.brand-art canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 55px;
+}
+
+.panel-header .brand {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 94px;
+  height: 36px;
+  margin: 0 0 0 -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: transparent;
+  font-size: 0;
+  cursor: pointer;
+}
+
+.panel-header .brand:focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: -1px;
+}
+
+.panel-search {
+  padding: 0 12px 10px;
+}
+
+.panel-search .search {
+  margin: 0;
 }
 
 .close {
@@ -290,40 +379,105 @@ button {
   color: var(--accent);
 }
 
+/* Footer: the open chat on three lines inside a quiet card. */
 .panel-footer {
-  padding: 8px 12px;
-  border-top: 1px solid var(--border);
+  flex: none;
+  margin: 0 12px 10px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  background: var(--card);
   color: var(--muted);
   font-size: 12px;
 }
 
-.current-title {
-  margin-bottom: 6px;
-  overflow: hidden;
-  white-space: nowrap;
-  text-overflow: ellipsis;
-}
-
-.current-title strong {
-  color: var(--fg);
-  font-weight: 600;
-}
-
-.assign {
+.foot-row {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 6px;
+  min-width: 0;
 }
 
-.assign select {
+.foot-chat {
   flex: 1;
   min-width: 0;
-  padding: 3px 4px;
+  overflow: hidden;
+  color: var(--fg);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The folder of the open chat, drawn as a chip. */
+.folder-chip {
+  flex: none;
+  max-width: 45%;
+}
+
+.folder-chip select {
+  max-width: 100%;
+  padding: 3px 6px;
   border: 1px solid var(--border);
-  border-radius: 6px;
-  background: var(--bg);
+  border-radius: 11px;
+  background: var(--card);
+  color: var(--muted);
+  font: inherit;
+  font-size: 11px;
+}
+
+.foot-actions {
+  display: flex;
+  gap: 6px;
+  margin: 10px 0;
+}
+
+.foot-actions > * {
+  flex: 1;
+  min-width: 0;
+}
+
+.foot-menu-wrap {
+  position: relative;
+}
+
+.foot-button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: none;
   color: var(--fg);
   font: inherit;
+  cursor: pointer;
+}
+
+.foot-button svg {
+  width: 13px;
+  height: 13px;
+  color: var(--muted);
+}
+
+.foot-button:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+
+.foot-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.foot-menu {
+  top: auto;
+  right: 0;
+  bottom: 100%;
+  left: 0;
+  width: auto;
+  margin: 0 0 4px;
+  padding: 6px;
 }
 
 /* Drag and drop */
@@ -387,11 +541,11 @@ button.drop-hint.drop-target {
 .search-input {
   flex: 1;
   min-width: 0;
-  padding: 4px 8px;
-  border: 1px solid var(--border);
-  border-radius: 6px;
+  padding: 7px 11px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   outline: none;
-  background: var(--bg);
+  background: var(--card);
   color: var(--fg);
   font: inherit;
 }
@@ -440,31 +594,6 @@ button.drop-hint.drop-target {
 }
 
 /* Export */
-.export {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  margin-top: 6px;
-}
-
-.export .long-chat {
-  flex: 1;
-  width: auto;
-  margin-bottom: 0;
-  align-items: center;
-  white-space: nowrap;
-}
-
-.export .light {
-  margin-top: 0;
-}
-
-.small:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
 .export-status {
   margin: 6px 0 0;
 }
@@ -565,10 +694,10 @@ button.drop-hint.drop-target {
 .more-menu,
 .chat-menu {
   box-sizing: border-box;
-  border: 1px solid #444;
+  border: 1px solid var(--menu-line);
   border-radius: 8px;
-  background: #262626;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.6);
+  background: var(--menu-bg);
+  box-shadow: 0 10px 28px var(--shadow);
 }
 
 .more-menu {
@@ -607,7 +736,7 @@ button.drop-hint.drop-target {
 
 .more-menu .menu-item:hover:not(:disabled),
 .chat-menu .menu-item:hover:not(:disabled) {
-  background: #353535;
+  background: var(--menu-hover);
 }
 
 .more-menu .menu-item:focus-visible,
@@ -659,13 +788,15 @@ button.drop-hint.drop-target {
 
 .long-chat {
   display: flex;
-  align-items: flex-start;
+  flex: none;
+  align-items: center;
   gap: 6px;
-  width: 100%;
-  margin-bottom: 6px;
-  padding: 0;
-  border: 0;
+  margin: 0;
+  padding: 3px 6px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
   background: none;
+  white-space: nowrap;
   color: inherit;
   font: inherit;
   text-align: left;
@@ -710,42 +841,50 @@ button.drop-hint.drop-target {
 /* Migrate chat: split button and menu */
 .migrate {
   position: relative;
-  margin-top: 8px;
+  min-width: 0;
 }
 
 .split {
   display: flex;
+  align-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
 }
 
 .split-main,
 .split-arrow {
-  padding: 6px 10px;
-  border: 1px solid var(--border);
-  background: var(--hover);
+  padding: 4px 3px;
+  border: 0;
+  background: none;
+  color: var(--fg);
   font-size: 12px;
   cursor: pointer;
 }
 
 .split-main {
-  flex: 1;
-  border-radius: 8px 0 0 8px;
-  text-align: center;
+  min-width: 0;
+  overflow: hidden;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .split-arrow {
-  width: 34px;
-  border-left: 0;
-  border-radius: 0 8px 8px 0;
+  flex: none;
+  color: var(--muted);
+}
+
+.split-main:hover:not(:disabled),
+.split-arrow:hover {
+  text-decoration: underline;
 }
 
 /* Same button for every chat; a long chat only tints its border. */
-.split-main.level-yellow,
-.split-arrow.level-yellow {
+.split:has(.level-yellow) {
   border-color: #f0b429;
 }
 
-.split-main.level-red,
-.split-arrow.level-red {
+.split:has(.level-red) {
   border-color: #e03131;
 }
 
@@ -758,13 +897,14 @@ button.drop-hint.drop-target {
   position: absolute;
   right: 0;
   bottom: calc(100% + 4px);
-  left: 0;
+  left: auto;
+  width: 230px;
   z-index: 2;
   padding: 4px;
   border: 1px solid var(--border);
   border-radius: 8px;
-  background: var(--bg);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
+  background: var(--menu-bg);
+  box-shadow: 0 6px 18px var(--shadow);
 }
 
 .menu-head {
@@ -924,7 +1064,7 @@ button.drop-hint.drop-target {
 
 .menu-line {
   margin: 6px 4px;
-  border-top: 1px solid #444;
+  border-top: 1px solid var(--menu-line);
 }
 
 /* One-time question about keeping copies of saved chats, and the copy settings in help. */
@@ -1117,18 +1257,27 @@ button.drop-hint.drop-target {
 }
 
 .bulk-pill {
-  display: inline-flex;
+  display: flex;
+  width: 100%;
   align-items: center;
-  gap: 3px;
+  gap: 8px;
   margin: 0;
-  padding: 2px 3px;
+  padding: 4px 6px;
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: inherit;
-  font-size: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  text-align: left;
   white-space: nowrap;
   cursor: pointer;
+}
+
+.bulk-pill .pill-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .bulk-pill:hover,
@@ -1137,7 +1286,8 @@ button.drop-hint.drop-target {
 }
 
 .bulk-slot {
-  flex: none;
+  display: block;
+  padding: 0 6px 6px;
 }
 
 .logo-spinner {
@@ -1167,11 +1317,6 @@ button.drop-hint.drop-target {
   white-space: nowrap;
 }
 
-/* While chats are being saved, the header needs the room: "+ New folder" keeps just its "+". */
-.panel-header:has(.bulk-pill) .new-label {
-  display: none;
-}
-
 .bulk-slot:empty {
   display: none;
 }
@@ -1187,4 +1332,26 @@ button.drop-hint.drop-target {
   color: var(--muted);
   font-size: 11px;
   line-height: 1.35;
+}
+
+.panel.theme-light .menu-note.warn,
+.panel.theme-light .arrival.warn {
+  color: #9a6700;
+}
+
+.panel.theme-light .menu-note.ok,
+.panel.theme-light .arrival.ok {
+  color: #2b8a3e;
+}
+
+.foot-last {
+  gap: 2px;
+}
+
+.foot-last .migrate {
+  flex: 1;
+}
+
+.foot-last .split {
+  justify-content: flex-end;
 }
