@@ -57,8 +57,7 @@ async function main() {
   for (const id of ['version', 'version2']) {
     const a = document.getElementById(id) as HTMLAnchorElement;
     a.href = SITE_HOME;
-    // Test copies carry their build time (BUILD_ID) so it is clear which one is loaded; store builds have none.
-    a.textContent = t('popupVersion', manifestVersion) + (__BUILD__ ? ` · ${__BUILD__}` : '');
+    a.textContent = t('popupVersion', manifestVersion);
   }
 
   // The nebula behind the menu. It looks after itself; the person only chooses whether it may move.
