@@ -2,7 +2,7 @@
 
 - **Jira:** n/a
 - **Version:** next release after 1.1.0
-- **Status:** In review. Not verified on a signed-in Copilot session.
+- **Status:** In review. Checked on one real chat.
 
 ## What it does
 
@@ -35,10 +35,9 @@ button in the bottom-right corner.
 ## Rules and edge cases
 
 - **Chat address (verified on a real address):** `copilot.com/chat/conversation/<uuid>`; `copilot.microsoft.com` redirects there.
-- **Unverified guesses** (the page needs a Microsoft sign-in and could not be
-  inspected from the cloud): message elements
-  `[data-content="user-message"]` and `[data-content="ai-message"]`, chat title
-  from the tab title (first question when the tab has none). If Copilot's markup
-  differs, the panel and folders may not see the open chat or export reads
-  nothing. The first test in a real signed-in Chrome decides.
+- **Messages (verified on a real signed-in chat):** a question is
+  `[data-testid="chatQuestion"]` and a reply `[data-testid="markdown-reply"]`; the
+  list rows are plain links to `/chat/conversation/<uuid>`. The chat title is the
+  tab title. Not verified: very long chats that load older turns on scrolling up,
+  and the reply's less common blocks (tables, code).
 - Only English and Spanish strings were added; other languages fall back to English.
