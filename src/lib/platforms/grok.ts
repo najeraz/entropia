@@ -3,14 +3,14 @@ import { GROK_MESSAGE_SELECTOR, parseGrokPage } from '../grok-conversation';
 import type { PlatformAdapter } from './types';
 
 const ORIGIN = 'https://grok.com';
-/** Chats are /c/<uuid>. */
-const CHAT_PATH = /^\/c\/([0-9a-f-]{8,})\/?$/i;
+/** Chats are /c/<uuid>; /chat/<uuid> is the older form of the same address. */
+const CHAT_PATH = /^\/(?:c|chat)\/([0-9a-f-]{8,})\/?$/i;
 /** Title the tab carries when it has no chat title of its own. */
 const GENERIC = /^grok$/i;
 
 /** Title of a chat in Grok's side list, found by the chat's own id. */
 function rowTitle(doc: Document, id: string): string | null {
-  for (const a of doc.querySelectorAll<HTMLElement>(`a[href="/c/${id}"], a[href^="/c/${id}?"]`)) {
+  for (const a of doc.querySelectorAll<HTMLElement>(`a[href*="/${id}"]`)) {
     const text = (a.getAttribute('aria-label') || a.textContent)?.replace(/\s+/g, ' ').trim();
     if (text) return text;
   }

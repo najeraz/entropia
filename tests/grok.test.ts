@@ -13,6 +13,7 @@ describe('Grok adapter', () => {
     const id = (u: string) => grok.chatIdFromUrl(new URL(u));
     expect(id(`https://grok.com/c/${ID}`)).toBe(ID);
     expect(id(`https://grok.com/c/${ID}?rid=abc`)).toBe(ID);
+    expect(id(`https://grok.com/chat/${ID}`)).toBe(ID);
     expect(id('https://grok.com/')).toBeNull();
     expect(id(`https://example.com/c/${ID}`)).toBeNull();
   });
