@@ -38,25 +38,30 @@ async function setup(): Promise<Page> {
 }
 
 async function expectSpaced(page: Page) {
-  await page.locator('.panel .export').screenshot({ path: '/tmp/export-buttons.png' });
-  const buttons = page.locator('.panel .export button.small');
+  await page.locator('.panel .panel-footer').screenshot({ path: '/tmp/export-buttons.png' });
+  const buttons = page.locator('.panel .foot-actions .foot-button');
   await expect(buttons).toHaveCount(2);
-  const [md, pdf] = await Promise.all([buttons.nth(0).boundingBox(), buttons.nth(1).boundingBox()]);
-  expect(md && pdf).toBeTruthy();
+  const [save, exp] = await Promise.all([buttons.nth(0).boundingBox(), buttons.nth(1).boundingBox()]);
+  expect(save && exp).toBeTruthy();
   // Side by side on one row, with room between them.
-  expect(Math.abs(md!.y - pdf!.y)).toBeLessThan(4);
-  expect(pdf!.x - (md!.x + md!.width)).toBeGreaterThanOrEqual(4);
+  expect(Math.abs(save!.y - exp!.y)).toBeLessThan(4);
+  expect(exp!.x - (save!.x + save!.width)).toBeGreaterThanOrEqual(4);
+  // Export opens a small menu with the two formats, each its own row.
+  await buttons.nth(1).click();
+  const items = page.getByRole('menuitem');
+  await expect(items).toHaveText(['Markdown', 'PDF']);
+  const [md, pdf] = await Promise.all([items.nth(0).boundingBox(), items.nth(1).boundingBox()]);
+  expect(pdf!.y).toBeGreaterThanOrEqual(md!.y + md!.height);
   // The light (when it shows) is a separate item with room around it.
-  const light = page.locator('.panel .export .long-chat .long-chat-text');
-  if (await light.count()) {
-    const l = (await light.boundingBox())!;
-    const touchesRow = Math.abs(l.y + l.height / 2 - (md!.y + md!.height / 2)) < 8;
-    if (touchesRow) expect(md!.x - (l.x + l.width)).toBeGreaterThanOrEqual(4);
-    else expect(md!.y - (l.y + l.height)).toBeGreaterThanOrEqual(4);
+  const light = page.locator('.panel .foot-last .long-chat');
+  const migrate = page.locator('.panel .foot-last .migrate');
+  if ((await light.count()) && (await migrate.count())) {
+    const [l, m] = await Promise.all([light.boundingBox(), migrate.boundingBox()]);
+    expect(m!.x).toBeGreaterThanOrEqual(l!.x + l!.width);
   }
 }
 
-test('Markdown and PDF keep a gap between them at the foot of the panel', async () => {
+test('Save and Export keep a gap between them at the foot of the panel', async () => {
   const page = await setup();
   await expectSpaced(page);
 });

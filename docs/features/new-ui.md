@@ -1,0 +1,79 @@
+# New interface: toolbar menu with nebula, calmer panel, logo animation
+
+- **Jira:** none yet
+- **Version:** next release after 1.1.0
+- **Status:** In progress (waiting for the owner's test)
+
+## What it does
+
+Redesigns the two places a person sees most.
+
+**Toolbar menu.** It sits on a slow nebula (WebGL2), follows the system theme
+(dark or light) and marks rows with a thin border instead of a fill, so the
+nebula shows through. On a supported site it says whether Entropía is active
+there and offers **Pause here** / **Activate here**. **Settings** lists the
+five AIs with their state in words (On / Off) and a switch each, **Activate
+all** / **Deactivate all**, and **Show animations**. The version and a link to
+the open-source repository are at the bottom.
+
+**Panel.** It matches the theme of the page it sits on. The title, **+ New
+folder** and the panel's buttons are on one row; the search is always in view
+under it; Help moved into the **⋯** menu; the open chat's footer is a card of
+three lines (title and folder; **Save** and **Export**; size light and
+**Continue in a new chat**). The word **Entropía** is the logo: clicking it runs
+a 4.1 s animation of gas flowing through the letters.
+
+## How to use it
+
+1. Click the toolbar icon. On a site, **Pause here** hides the panel there at
+   once; **Activate here** brings it back. Nothing saved is touched.
+2. **Settings** turns any AI on or off. On Gemini, Copilot and Grok, turning off
+   also takes the site permission back and turning on asks for it again.
+3. **Show animations** off keeps the nebula and the logo still.
+4. In the panel, click **Entropía** to see the logo animation.
+
+## How it works
+
+- **Theme.** The menu uses `prefers-color-scheme`. The panel reads the page's
+  actual background (`src/lib/site-theme.ts`: body, then root, then the declared
+  or system colour scheme) and adds `theme-light` to `.panel`; all colours are
+  variables in `src/ui/style.css`.
+- **Pause.** `src/lib/site-settings.ts` keeps the paused AIs in their own
+  storage key (`local:pausedSites`), so the saved data format does not change.
+  `src/ui/mount.tsx` mounts or removes the panel when that list changes. A
+  permission added by any route clears the pause (`background.ts`).
+- **Nebula.** `src/lib/nebula.ts` (shaders in `nebula-shaders.ts`). Capped at 30
+  frames per second; lowers quality when frames are slow; stands still when
+  animations are off, the system asks for reduced motion, the battery is low,
+  there is no graphics acceleration, or even the lowest quality is too slow. The
+  note under the switch says which.
+- **Logo animation.** `src/ui/brand-animation.ts` (shader in `brand-shader.ts`),
+  component `src/ui/BrandWord.tsx`. The textures (`public/brand/`) are fetched by
+  the service worker the first time the pointer or the keyboard comes near the
+  word and decoded in memory, so the page's security policy cannot refuse them.
+  The WebGL context exists only while it runs.
+- **Data:** no change to `EntropiaData`. New keys: `local:pausedSites`,
+  `local:animations`.
+- **Strings:** `popup*`, `footerSave`, `footerUpdate`, `exportShort`,
+  `migrateShort`, `brandPlay`, in the five languages.
+
+## Rules and edge cases
+
+- The footer's **Save** needs the chat to be in a folder (same rule as saving a
+  copy elsewhere); it says **Update** once a copy exists.
+- An AI that is off is dimmed in the menu and leads to Settings.
+- On a page where the panel is paused the menu does not ask the page anything.
+
+## Tests
+
+`tests/site-settings.test.ts`, `tests/site-theme.test.ts`,
+`tests/brand-animation.test.ts`; `e2e/menu-settings.spec.ts`,
+`e2e/panel-theme.spec.ts`, `e2e/brand-animation.spec.ts`. By hand: the nebula
+and the animation on a real machine with a GPU, and the logo animation on the
+real sites (their security policies).
+
+## Known limitations and next steps
+
+- "Complaints and suggestions" is not here (KAN-52).
+- The store text, the privacy policy and the permission texts still lack Grok and
+  Copilot.

@@ -8,7 +8,7 @@ import { cpSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { type BrowserContext, expect, test } from '@playwright/test';
-import { createFolder, folderRow, launch, openPanel, savedChats, serve } from './helpers';
+import { createFolder, exportAs, folderRow, launch, openPanel, savedChats, serve } from './helpers';
 
 const ID = '3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b';
 
@@ -67,7 +67,7 @@ test('works on Grok: folders, title from the tab, drag from it and an export', a
   await expect(savedChats(page).first()).toHaveText('Trip ideas');
 
   const download = page.waitForEvent('download');
-  await page.locator('.panel .export button', { hasText: /markdown|\.md/i }).first().click();
+  await exportAs(page, 'Markdown');
   const md = readFileSync((await (await download).path())!, 'utf8');
   expect(md).toContain('Plan a trip to Oaxaca');
   expect(md).toContain('**3-day**');
