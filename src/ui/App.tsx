@@ -86,6 +86,7 @@ import {
   dropEffectFor,
   firstUri,
   hasLink,
+  titleFromLinkText,
 } from "@/lib/native-drag";
 import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
@@ -456,6 +457,9 @@ function useDnd(
   };
 }
 
+/** Drag data Grok's list rows carry (the row is a button, not a link). */
+const GROK_DRAG_TYPE = "application/x-grok-conversation-id";
+
 /** Minimum movement (px) before pressing a link counts as a drag. */
 const DRAG_THRESHOLD = 6;
 
@@ -633,6 +637,29 @@ function useSiteChatDrag(
         latest.current.setExternal({ kind: "chat", chat });
       }, 0);
     };
+    // Grok's list rows are draggable <button>s with no link: the row puts the
+    // chat's id in the drag data instead. Read it in the bubble phase, after
+    // the site's own handler has filled the data.
+    const onGrokDragStart = (e: DragEvent) => {
+      const id = e.dataTransfer?.getData(GROK_DRAG_TYPE) ?? "";
+      if (!/^[0-9a-f-]{8,}$/i.test(id)) return;
+      const path = e.composedPath();
+      if (path.some(isOwnUi)) return;
+      const row = path.find((n): n is HTMLElement => n instanceof HTMLButtonElement);
+      const chat: ChatRef = {
+        platform: "grok",
+        externalId: id,
+        url: platforms.grok.chatUrl(id),
+        title: titleFromLinkText(row?.innerText ?? ""),
+      };
+      if (row) source.current = row;
+      setTimeout(() => {
+        if (e.defaultPrevented) return;
+        native = true;
+        resetPointer();
+        latest.current.setExternal({ kind: "chat", chat });
+      }, 0);
+    };
     const onDragEnd = () => {
       if (!native) return;
       native = false;
@@ -651,9 +678,11 @@ function useSiteChatDrag(
     ];
     for (const [type, fn] of listeners)
       window.addEventListener(type, fn as EventListener, true);
+    window.addEventListener("dragstart", onGrokDragStart as EventListener);
     return () => {
       for (const [type, fn] of listeners)
         window.removeEventListener(type, fn as EventListener, true);
+      window.removeEventListener("dragstart", onGrokDragStart as EventListener);
     };
   }, []);
 }

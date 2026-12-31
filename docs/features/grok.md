@@ -2,7 +2,7 @@
 
 - **Jira:** n/a
 - **Version:** next release after 1.1.0
-- **Status:** In review (selectors not yet checked on a signed-in Grok)
+- **Status:** In review (selectors read from a signed-in Grok page, 2026-12-31)
 
 ## What it does
 
@@ -26,21 +26,26 @@ first, as on Gemini.
   `gemini-conversation.ts`), `src/lib/grok-site.ts` (optional permission and
   runtime content script), `src/entrypoints/grok.content`,
   `src/entrypoints/grok-enable`, `e2e/grok.spec.ts`, `tests/grok.test.ts`.
-- **Chat id:** `/c/<uuid>`. **Title:** the chat's row in the side list, else
-  the tab title without "Grok".
-- **Export reads the page** (no API a content script can rely on). Turns are
-  the elements with id `response-*`; right-aligned ones (`items-end`) are the
-  person's, replies are read from `.response-content-markdown`.
+- **Chat id:** `/c/<uuid>` (`/chat/<uuid>` also accepted). **Title:** the tab
+  title without "- Grok".
+- **Drag from the list:** Grok's list rows are draggable `<button>`s with no
+  link, so the usual link-based drag finds nothing. The row puts the chat's id in
+  the drag data (`application/x-grok-conversation-id`); `useSiteChatDrag` reads
+  it in the bubble phase of `dragstart`.
+- **Export reads the page** (no API a content script can rely on). Class names
+  are hashed, so turns are found by `data-testid="user-message"` and
+  `"assistant-message"`. The person's text is in `[data-bubble-text]`; Grok's
+  reply is the message's child `div` that is not the thinking trace
+  (`data-trace-slot`).
 - **Permission stays optional** (`optional_host_permissions`) for the same
   reason as Gemini: a fixed host would disable the extension for current
   users. A WXT hook removes the host WXT adds on its own.
 
 ## Rules and edge cases
 
-- The markup above is a best guess: the build environment could not open
-  grok.com and nobody has checked it on a signed-in session. If Grok differs,
-  export fails with a message or reads less; the panel, folders and drag keep
-  working. Verify on a real Grok chat before releasing.
+- Markup was read from a real signed-in page without sending anything. Code
+  blocks, tables and other rich replies were not seen there; if Grok differs,
+  export reads less, while the panel, folders and drag keep working.
 - Unlike Gemini, the chat is not scrolled to the top first, so a very long chat
   may export only the turns Grok has rendered.
 - The store listing, privacy policy and permission justification still need to
