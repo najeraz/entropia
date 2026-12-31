@@ -46,7 +46,17 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .top, main, footer { max-width: 1080px; margin: 0 auto; padding-inline: 1.25rem; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
-  .brand img { height: 44px; width: auto; border-radius: 4px; }
+  /* The animated logo (BrandLogo.astro): a 180 x 44 box like the old wordmark; the art box is the animation's scene (300 x 55 units) scaled so the word is 180 px wide. */
+  .top { overflow-x: clip; }
+  .brand { position: relative; width: 180px; height: 44px; flex: none; }
+  .brand-art { position: absolute; left: -26.3px; top: -32px; width: 648px; height: 119px; pointer-events: none; }
+  .brand-art img, .brand-art canvas { position: absolute; max-width: none; }
+  .brand-art canvas { left: 0; top: 0; width: 100%; height: 100%; }
+  /* The gas fades out toward the edges of its box, so no frame is ever visible. */
+  .brand-art canvas.brand-gas { mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); mask-composite: intersect; }
+  .brand-still { left: 2.4417%; top: 24.964%; width: 30.45%; height: auto; }
+  .brand-art[data-playing] .brand-still { visibility: hidden; }
+  .brand:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 6px; }
   .top nav { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap; }
   .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
   .top nav a:hover { color: var(--text); }
@@ -57,6 +67,20 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .langmenu li a { display: block; padding: .4rem .7rem; border-radius: 8px; }
   .langmenu li a:hover, .langmenu li a[aria-current] { background: rgba(255,255,255,.07); color: var(--text); }
   .top nav .lang { border: 1px solid var(--line); border-radius: 999px; padding: .15rem .75rem; color: var(--text); }
+  /* Slim bar that slides in once the header has scrolled away (Landing.astro); in-page links land below it. */
+  html { scroll-padding-top: 4rem; }
+  .bar { position: fixed; inset: 0 0 auto 0; z-index: 40; background: rgba(11,13,17,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); transform: translateY(-100%); visibility: hidden; transition: transform .2s, visibility .2s; }
+  .bar.on { transform: none; visibility: visible; }
+  @media (prefers-reduced-motion: reduce) { .bar { transition: none; } }
+  .bar-in { max-width: 1080px; margin: 0 auto; padding: .35rem 1.25rem; height: 2.9rem; display: flex; align-items: center; gap: 1.4rem; }
+  .bar-logo { display: block; width: 100px; height: 30px; overflow: hidden; position: relative; flex: none; }
+  .bar-logo img { position: absolute; left: -5.8px; top: 0; width: 109.7px; max-width: none; height: auto; }
+  .bar nav { display: flex; gap: 1.1rem; margin-left: auto; }
+  .bar nav a { color: var(--muted); text-decoration: none; font-size: .92rem; padding: .2rem 0; border-bottom: 2px solid transparent; }
+  .bar nav a:hover { color: var(--text); }
+  .bar nav a[aria-current] { color: var(--text); border-bottom-color: var(--cyan); }
+  .bar-now { display: none; margin-left: auto; color: var(--text); font-size: .95rem; font-weight: 600; }
+  @media (max-width: 640px) { .bar nav { display: none; } .bar-now { display: block; } }
   section { padding-block: 2rem; }
   h1 { font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1.12; margin: .3rem 0 1rem; letter-spacing: -.02em; }
   :lang(ja) h1 { font-size: clamp(1.6rem, 4vw, 2.6rem); line-height: 1.3; }
@@ -71,31 +95,32 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .btn.primary { background: linear-gradient(90deg, var(--cyan), var(--pink)); color: #0b0d11; border: 0; }
   .btn.primary:hover { filter: brightness(1.08); }
   .note { color: var(--muted); font-size: .9rem; margin: 0 0 2.5rem; }
-  .hero-shot, .shots img, video { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
-  .hero-shot { margin-inline: auto; max-width: min(100%, 760px); }
+  .shots img, video { border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 20px 60px rgba(0,0,0,.5); }
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; }
   .card p { margin: 0; color: var(--muted); font-size: .97rem; }
   .carousel { position: relative; margin-top: 1.5rem; max-width: 1040px; margin-inline: auto; }
-  .carousel.cards { max-width: none; margin-top: 0; }
   .carousel .track { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; align-items: stretch; border-radius: 12px; --per: 1; gap: 1rem; }
   .carousel .track::-webkit-scrollbar { display: none; }
   .carousel .track:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
-  .carousel.cards .track { transition: height .25s; }
-  .carousel.cards .card { flex: 0 0 calc((100% - (var(--per) - 1) * 1rem) / var(--per)); scroll-snap-align: start; box-sizing: border-box; }
-  @media (min-width: 641px) { .carousel.cards .track { --per: 2; } }
-  @media (min-width: 900px) { .carousel.cards .track { --per: 3; } }
-  .shots { align-items: flex-start !important; gap: 0 !important; transition: height .25s; }
-  @media (prefers-reduced-motion: reduce) { .shots { transition: none; } }
-  .shots figure { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 0 2px; box-sizing: border-box; }
+  /* Feature cards: all in view, all the same size (the tallest row sets it). */
+  .feature-grid { display: grid; grid-template-columns: 1fr; grid-auto-rows: 1fr; gap: .8rem; }
+  .feature-grid .card { padding: .8rem 1rem; }
+  .feature-grid .card h3 { margin: 0 0 .25rem; font-size: 1.02rem; }
+  .feature-grid .card p { margin: 0; font-size: .95rem; line-height: 1.5; }
+  @media (min-width: 641px) { .feature-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; } .feature-grid .card { padding: 1.1rem 1.2rem; } .feature-grid .card p { font-size: 1rem; } }
+  @media (min-width: 900px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
+  .shots { align-items: flex-start !important; gap: 0 !important; }
+  .shots figure { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 0 2px; box-sizing: border-box; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
   .car-btn { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--line); background: rgba(11,13,17,.82); color: var(--text); font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 .2rem; }
   .car-btn:hover:not(:disabled) { border-color: var(--muted); }
   .car-btn:disabled { opacity: .3; cursor: default; }
   .car-btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   @media (min-width: 900px) {
-    .shots figure { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.5rem; align-items: center; padding: 0 3.4rem; }
-    .shots figcaption { margin: 0; color: var(--text); font-size: 1.1rem; line-height: 1.5; }
-    .shotcar .car-btn { position: absolute; top: 45%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; }
+    .shots figure { padding: 0 3.4rem; }
+    .shots figure picture, .shots figure img, .shots figure video { display: block; width: 100%; max-width: 880px; margin-inline: auto; }
+    .shots figcaption { margin: .9rem auto 0; max-width: 880px; text-align: center; color: var(--text); font-size: 1.08rem; line-height: 1.5; }
+    .shotcar .car-btn { position: absolute; top: 40%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; }
     .shotcar .car-btn.prev { left: .6rem; } .shotcar .car-btn.next { right: .6rem; }
   }
   .car-dots { display: flex; justify-content: center; align-items: center; gap: .55rem; margin-top: .8rem; }
@@ -145,7 +170,7 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
     .only-sm { display: inline; }
     p.only-sm { display: block; }
     .hide-sm { display: none; }
-    .hero-shot, .shots img { max-width: 330px; margin-inline: auto; }
+    .shots img { max-width: 330px; margin-inline: auto; }
     .btn { padding: .75rem 1.1rem; }
     .privacy { padding: 1.5rem; }
   }
