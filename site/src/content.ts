@@ -57,8 +57,6 @@ export interface Content {
   demoPoster: string;
   featuresTitle: string;
   features: Feature[];
-  /** Labels of the screenshot carousel (screen readers and buttons). */
-  carousel: { label: string; prev: string; next: string; goTo: string };
   compat: { title: string; cols: [string, string, string, string]; rows: [string, string, string, string][]; note: string };
   privacyTitle: string;
   privacyLead: string;
@@ -80,11 +78,11 @@ const base: Record<'en' | 'es', Content> = {
         { title: 'Expand the panel', text: 'The ⇤ button in the panel’s header turns it into a full-height column on the right, with more room for search results. The page narrows beside it when there is space, and ⇥ makes it small again.' },
       ],
       shots: [
-        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'Entropía panel with folders next to an open ChatGPT chat; the sheet icon marks saved chats', caption: 'Folders and subfolders; the sheet icon marks saved chats.' },
-        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'Toolbar menu searching every saved chat by title', caption: 'Find any saved chat from the toolbar icon.' },
-        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'The same folders on Gemini, with chats from the other sites labeled', caption: 'The same folders on Gemini, each chat labeled by site.' },
-        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: 'Choosing where to continue a chat and what to take along', caption: 'Continue on another AI: you choose where and what to take.' },
-        { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: 'Searching “revenue” inside saved chats, with the matching words marked', caption: 'Search inside saved chats: words marked, folder shown.' },
+        { src: '/img/news-save-en.png', panel: '/img/news-save-panel-en.png', alt: 'Entropía panel with folders next to an open ChatGPT chat; the sheet icon marks saved chats', caption: 'Folders and subfolders; the sheet icon marks the chats saved for searching.' },
+        { src: '/img/news-toolbar-en.png', panel: '/img/news-toolbar-panel-en.png', alt: 'Toolbar menu searching every saved chat by title', caption: 'Find any saved chat from the toolbar icon, on any tab.' },
+        { src: '/img/news-gemini-en.png', panel: '/img/news-gemini-panel-en.png', alt: 'The same folders on Gemini, with chats from the other sites labeled', caption: 'The same folders on Gemini, with chats from the other sites labeled.' },
+        { src: '/img/news-prepare-en.png', panel: '/img/news-prepare-panel-en.png', alt: 'Choosing where to continue a chat and what to take along', caption: 'Prepare a new chat on another AI: you choose where and what to take, and you press Send.' },
+        { src: '/img/news-search-en.png', panel: '/img/news-search-panel-en.png', alt: 'Searching “revenue” inside saved chats, with the matching words marked', caption: 'Search inside every saved chat: the words are marked and the folder is shown.' },
       ],
       lead: 'Organize your Claude, ChatGPT and Gemini conversations from one panel. Save chats in folders, search inside them and export them when you need to.',
       note: 'Free and open source · No account · In English, Spanish, Portuguese, Japanese and German',
@@ -127,7 +125,6 @@ const base: Record<'en' | 'es', Content> = {
       { title: 'Export to Markdown and PDF', text: 'Save the text and code of a conversation to keep, share or print. Attachments and images are not included.' },
       { title: 'Continue in a new chat', text: 'Prepare a conversation’s text in a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. Entropía fills in the message box and you decide when to send it. It does not transfer the chat: the new one starts from that text.' },
     ],
-    carousel: { label: 'Screenshots', prev: 'Previous screenshot', next: 'Next screenshot', goTo: 'Go to screenshot' },
     compat: {
       title: 'What works where',
       cols: ['Site', 'Folders and search', 'Continue a chat from here', 'Continue a chat into here'],
@@ -179,11 +176,11 @@ const base: Record<'en' | 'es', Content> = {
         { title: 'Panel expandido', text: 'El botón ⇤ de la cabecera del panel lo convierte en una columna a la derecha, de arriba abajo, con más espacio para los resultados. La página se angosta a su lado cuando hay espacio, y ⇥ lo vuelve pequeño.' },
       ],
       shots: [
-        { src: '/img/news-save-es.png', panel: '/img/news-save-panel-es.png', alt: 'Panel de Entropía con carpetas junto a un chat abierto de ChatGPT; la hojita marca los chats guardados', caption: 'Carpetas y subcarpetas; la hojita marca los chats guardados.' },
-        { src: '/img/news-toolbar-es.png', panel: '/img/news-toolbar-panel-es.png', alt: 'Menú de la barra buscando entre todos los chats guardados por título', caption: 'Encuentra cualquier chat guardado desde el icono de la barra.' },
-        { src: '/img/news-gemini-es.png', panel: '/img/news-gemini-panel-es.png', alt: 'Las mismas carpetas en Gemini, con los chats de los otros sitios marcados', caption: 'Las mismas carpetas en Gemini, cada chat marcado por sitio.' },
-        { src: '/img/news-prepare-es.png', panel: '/img/news-prepare-panel-es.png', alt: 'Elegir dónde continuar un chat y qué llevarse', caption: 'Continúa en otra IA: eliges dónde y qué llevarte.' },
-        { src: '/img/news-search-es.png', panel: '/img/news-search-panel-es.png', alt: 'Búsqueda de «revenue» dentro de los chats guardados, con las palabras marcadas', caption: 'Busca dentro de tus chats guardados: palabras marcadas y carpeta.' },
+        { src: '/img/news-save-es.png', panel: '/img/news-save-panel-es.png', alt: 'Panel de Entropía con carpetas junto a un chat abierto de ChatGPT; la hojita marca los chats guardados', caption: 'Carpetas y subcarpetas; la hojita marca los chats guardados para buscar.' },
+        { src: '/img/news-toolbar-es.png', panel: '/img/news-toolbar-panel-es.png', alt: 'Menú de la barra buscando entre todos los chats guardados por título', caption: 'Encuentra cualquier chat guardado desde el icono de la barra, en cualquier pestaña.' },
+        { src: '/img/news-gemini-es.png', panel: '/img/news-gemini-panel-es.png', alt: 'Las mismas carpetas en Gemini, con los chats de los otros sitios marcados', caption: 'Las mismas carpetas en Gemini, con los chats de los otros sitios marcados.' },
+        { src: '/img/news-prepare-es.png', panel: '/img/news-prepare-panel-es.png', alt: 'Elegir dónde continuar un chat y qué llevarse', caption: 'Prepara un chat nuevo en otra IA: eliges dónde y qué llevarte, y tú pulsas Enviar.' },
+        { src: '/img/news-search-es.png', panel: '/img/news-search-panel-es.png', alt: 'Búsqueda de «revenue» dentro de los chats guardados, con las palabras marcadas', caption: 'Busca dentro de cada chat guardado: las palabras salen marcadas y se ve la carpeta.' },
       ],
       lead: 'Organiza tus conversaciones de Claude, ChatGPT y Gemini desde un mismo panel. Guarda chats en carpetas, busca dentro de ellos y expórtalos cuando los necesites.',
       note: 'Gratis y de código abierto · Sin cuenta · En español, inglés, portugués, japonés y alemán',
@@ -226,7 +223,6 @@ const base: Record<'en' | 'es', Content> = {
       { title: 'Exporta a Markdown y PDF', text: 'Guarda el texto y el código de una conversación para conservarla, compartirla o imprimirla. Los archivos adjuntos y las imágenes no se incluyen.' },
       { title: 'Continúa en un chat nuevo', text: 'Prepara el texto de una conversación en un chat nuevo de Claude, ChatGPT, Gemini, Copilot o Grok. Entropía rellena la caja de mensaje y tú decides cuándo enviarlo. No transfiere el chat: el nuevo empieza desde ese texto.' },
     ],
-    carousel: { label: 'Capturas de pantalla', prev: 'Captura anterior', next: 'Captura siguiente', goTo: 'Ir a la captura' },
     compat: {
       title: 'Qué funciona dónde',
       cols: ['Sitio', 'Carpetas y búsqueda', 'Continuar un chat desde aquí', 'Continuar un chat hacia aquí'],

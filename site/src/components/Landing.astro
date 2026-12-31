@@ -1,5 +1,4 @@
 ---
-import BrandLogo from './BrandLogo.astro';
 import Base from '../layouts/Base.astro';
 import { help } from '../help-content';
 import { isLive, BULK_LIVE } from '../release';
@@ -32,7 +31,7 @@ const langs = Object.keys(langPath) as Lang[];
 ---
 <Base lang={lang}>
   <header class="top">
-    <BrandLogo href={home} />
+    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
     <nav>
       <a class="hide-sm" href="#features">{t.nav.features}</a>
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
@@ -51,19 +50,6 @@ const langs = Object.keys(langPath) as Lang[];
     </nav>
   </header>
 
-  <div class="bar" inert>
-    <div class="bar-in">
-      <a class="bar-logo" href={home} aria-label="Entropía"><img src="/brand/word.png" alt="" width="1700" height="460" /></a>
-      <nav aria-label="Entropía">
-        <a href="#features">{t.nav.features}</a>
-        {showBulk && <a href="#addons">{t.news.addons.name}</a>}
-        <a href="#privacy">{t.nav.privacy}</a>
-        <a href="#faq">{t.nav.faq}</a>
-      </nav>
-      <span class="bar-now" aria-hidden="true"></span>
-    </div>
-  </div>
-
   <main>
     <section class="hero">
       <p class="kicker">{t.hero.kicker}</p>
@@ -76,40 +62,37 @@ const langs = Object.keys(langPath) as Lang[];
       </div>
       <p class="note only-sm">{t.hero.desktop}</p>
       <p class="note">{note} · <a href={REPO_URL}>{t.hero.code}</a></p>
-      <div id="demo">
-      <div class="carousel shotcar" role="region" aria-roledescription="carousel" aria-label={t.carousel.label}  data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
-        <div class="track shots" tabindex="0" aria-label={t.carousel.label}>
-          <figure id="slide-hero" role="group" aria-roledescription="slide" aria-label={`1 / ${gallery.length + 2}`}>
-            <picture>
-              <source media="(max-width: 640px)" srcset={heroShot.panel} />
-              <img src={heroShot.src} alt={heroShot.alt} width="1280" height={shotHeight(heroShot.src)} fetchpriority="high" />
-            </picture>
-            <figcaption>{heroShot.caption}</figcaption>
-          </figure>
-          <figure id="slide-video" role="group" aria-roledescription="slide" aria-label={`2 / ${gallery.length + 2}`}>
-            <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
-            <figcaption>{t.demoCaption}</figcaption>
-          </figure>
-          {gallery.map((shot, i) => (
-            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 3} / ${gallery.length + 2}`}>
-              <picture>
-                <source media="(max-width: 640px)" srcset={shot.panel} />
-                <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
-              </picture>
-              <figcaption>{shot.caption}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <div class="car-dots"></div>
-      </div>
-      </div>
+      <picture>
+        <source media="(max-width: 640px)" srcset={heroShot.panel} />
+        <img class="hero-shot" src={heroShot.src} alt={heroShot.alt} width="1280" height={shotHeight(heroShot.src)} />
+      </picture>
+    </section>
+
+    <section id="demo">
+      <h2>{t.demoTitle}</h2>
+      <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
+      <p class="caption">{t.demoCaption}</p>
+      <p class="center"><a class="btn primary" href={storeUrl('demo', lang)}>
+        <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
+      </a></p>
     </section>
 
     <section id="features">
       <h2>{t.featuresTitle}</h2>
-      <div class="feature-grid">
+      <div class="grid">
         {features.map((f) => (
           <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
+        ))}
+      </div>
+      <div class={gallery.length === 4 ? 'shots four' : 'shots'}>
+        {gallery.map((shot) => (
+          <figure>
+            <picture>
+              <source media="(max-width: 640px)" srcset={shot.panel} />
+              <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
+            </picture>
+            <figcaption>{shot.caption}</figcaption>
+          </figure>
         ))}
       </div>
       {showBulk && (
@@ -146,11 +129,9 @@ const langs = Object.keys(langPath) as Lang[];
 
     <section id="faq">
       <h2>{t.faqTitle}</h2>
-      <div class="faq-list">
-        {faq.map((f) => (
-          <details><summary>{f.q}</summary><p>{f.a}</p></details>
-        ))}
-      </div>
+      {faq.map((f) => (
+        <details><summary>{f.q}</summary><p>{f.a}</p></details>
+      ))}
     </section>
 
     <section class="final">
@@ -176,103 +157,29 @@ const langs = Object.keys(langPath) as Lang[];
   <script>
     const dlg = document.getElementById('zoom') as HTMLDialogElement;
     const big = dlg.querySelector('img') as HTMLImageElement;
-    // Screenshots open large on click or tap.
-    document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
+    const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+    // The hero screenshot always opens on click. Gallery screenshots open on tap without a mouse;
+    // with a mouse they show large on hover instead (never both).
+    const clickable = hasMouse ? '.hero-shot' : '.hero-shot, .shots img';
+    document.querySelectorAll<HTMLImageElement>(clickable).forEach((img) => {
       img.classList.add('tap-zoom');
-      img.addEventListener('click', () => { big.src = img.currentSrc || img.src; big.alt = img.alt; dlg.showModal(); });
+      img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
     });
     dlg.addEventListener('click', () => dlg.close());
 
-    // Slim bar that appears once the header is gone: it names the section you are in (the link is
-    // marked with aria-current; on a phone the name replaces the links).
-    const bar = document.querySelector<HTMLElement>('.bar')!;
-    const links = Array.from(bar.querySelectorAll<HTMLAnchorElement>('nav a'));
-    const now = bar.querySelector<HTMLElement>('.bar-now')!;
-    const areas = links.map((a) => document.querySelector<HTMLElement>(a.getAttribute('href')!)!).filter(Boolean);
-    const inside = new Set<Element>();
-    const mark = () => {
-      // The last section (in page order) that crosses the reading line wins: "addons" over "features".
-      const here = areas.filter((el) => inside.has(el)).pop();
-      links.forEach((a) => {
-        const on = !!here && a.getAttribute('href') === `#${here.id}`;
-        if (on) a.setAttribute('aria-current', 'location'); else a.removeAttribute('aria-current');
-        if (on) now.textContent = a.textContent;
+    // Desktop: hovering a gallery screenshot shows it large; it never captures the mouse.
+    const pv = document.createElement('img');
+    pv.id = 'hover-zoom';
+    pv.alt = '';
+    document.body.appendChild(pv);
+    let timer: number | undefined;
+    if (hasMouse) {
+      document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
+        img.addEventListener('mouseenter', () => {
+          timer = window.setTimeout(() => { pv.src = img.src; pv.classList.add('on'); }, 120);
+        });
+        img.addEventListener('mouseleave', () => { clearTimeout(timer); pv.classList.remove('on'); });
       });
-      if (!here) now.textContent = '';
-    };
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => (e.isIntersecting ? inside.add(e.target) : inside.delete(e.target)));
-      mark();
-    }, { rootMargin: '-20% 0px -75% 0px' });
-    areas.forEach((el) => io.observe(el));
-    const showBar = () => {
-      const on = scrollY > 160;
-      bar.classList.toggle('on', on);
-      bar.toggleAttribute('inert', !on);
-    };
-    addEventListener('scroll', showBar, { passive: true });
-    showBar();
-
-    // Carousels: native scroll-snap (swipe, trackpad, keys) plus arrows and dots, built here. No autoplay.
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    document.querySelectorAll<HTMLElement>('.carousel').forEach((car) => {
-      const track = car.querySelector<HTMLElement>('.track')!;
-      const bar = car.querySelector<HTMLElement>('.car-dots')!;
-      const slides = Array.from(track.children) as HTMLElement[];
-      let per = 1;
-      let pages = 1;
-      const step = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
-      const current = () => Math.max(0, Math.min(pages - 1, Math.round(track.scrollLeft / step())));
-      const go = (i: number) => {
-        const n = Math.max(0, Math.min(pages - 1, i));
-        track.scrollTo({ left: n * step(), behavior: reduce ? 'auto' : 'smooth' });
-      };
-      const btn = (cls: string, label: string, text: string) => {
-        const b = document.createElement('button');
-        b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.textContent = text;
-        return b;
-      };
-      let prev: HTMLButtonElement; let next: HTMLButtonElement; let dots: HTMLButtonElement[] = [];
-      // Every slide gets the height of the tallest one, so nothing below jumps while it is passed.
-      const measure = () => {
-        slides.forEach((c) => { c.style.alignSelf = 'flex-start'; });
-        const h = Math.max(...slides.map((c) => c.offsetHeight));
-        slides.forEach((c) => { c.style.alignSelf = ''; });
-        track.style.height = `${h}px`;
-      };
-      const build = () => {
-        per = parseInt(getComputedStyle(track).getPropertyValue('--per')) || 1;
-        pages = Math.max(1, Math.ceil(slides.length / per));
-        measure();
-        bar.replaceChildren();
-        prev = btn('car-btn prev', car.dataset.prev ?? '', '‹');
-        next = btn('car-btn next', car.dataset.next ?? '', '›');
-        dots = Array.from({ length: pages }, (_, k) => btn('dot', `${car.dataset.goto} ${k + 1}`, ''));
-        prev.addEventListener('click', () => go(current() - 1));
-        next.addEventListener('click', () => go(current() + 1));
-        dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
-        bar.append(prev, ...dots, next);
-        bar.hidden = pages < 2;
-        sync();
-      };
-      const sync = () => {
-        const i = current();
-        dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
-        prev.disabled = i <= 0;
-        next.disabled = i >= pages - 1;
-      };
-      track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
-      track.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
-        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
-        else if (e.key === 'Home') { e.preventDefault(); go(0); }
-        else if (e.key === 'End') { e.preventDefault(); go(pages - 1); }
-      });
-      addEventListener('resize', () => { build(); go(current()); });
-      track.querySelectorAll('img').forEach((im) => im.addEventListener('load', measure));
-      track.querySelectorAll('video').forEach((v) => v.addEventListener('loadedmetadata', measure));
-      document.fonts?.ready.then(measure);
-      build();
-    });
+    }
   </script>
 </Base>
