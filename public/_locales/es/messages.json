@@ -255,7 +255,7 @@
   "popupAnimation": {"message": "Animación"},
   "popupShowAnimations": {"message": "Mostrar animaciones"},
   "popupAnimAuto": {"message": "La nebulosa se mueve sola. Se queda fija si el equipo va lento o pide menos movimiento."},
-  "popupAnimUser": {"message": "Apagado: no se muestra la nebulosa."},
+  "popupAnimUser": {"message": "Apagado: la nebulosa queda fija."},
   "popupAnimReduced": {"message": "Fija: tu sistema pide reducir el movimiento."},
   "popupAnimSlow": {"message": "Fija: este equipo no alcanza el ritmo mínimo."},
   "popupAnimBattery": {"message": "Fija: batería baja."},

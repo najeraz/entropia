@@ -204,7 +204,7 @@
   "popupAnimation": {"message": "Animação"},
   "popupShowAnimations": {"message": "Mostrar animações"},
   "popupAnimAuto": {"message": "A nebulosa se move sozinha. Fica parada se o computador estiver lento ou pedir menos movimento."},
-  "popupAnimUser": {"message": "Desligado: a nebulosa não é mostrada."},
+  "popupAnimUser": {"message": "Desligado: a nebulosa fica parada."},
   "popupAnimReduced": {"message": "Parada: seu sistema pede menos movimento."},
   "popupAnimSlow": {"message": "Parada: este computador não acompanha o ritmo mínimo."},
   "popupAnimBattery": {"message": "Parada: bateria baixa."},

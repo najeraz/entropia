@@ -85,11 +85,6 @@ async function main() {
     if (nebula) canvas.classList.add('on');
     else canvas.remove();
   };
-  // With "Show animations" off nothing is drawn behind the menu, not even a still frame.
-  const showBackdrop = (on: boolean) => {
-    for (const el of document.querySelectorAll<HTMLElement>('#nebula, .dim')) el.style.display = on ? '' : 'none';
-  };
-  showBackdrop(animated);
   new ResizeObserver(() => nebula?.resize()).observe(document.body);
 
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -271,7 +266,6 @@ async function main() {
         animated = !animated;
         await animationsItem.setValue(animated);
         nebula?.setAnimated(animated);
-        showBackdrop(animated);
         still = nebula ? nebula.why() : null;
         drawCfg();
       }),

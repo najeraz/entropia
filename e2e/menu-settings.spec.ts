@@ -120,6 +120,6 @@ test('the animations switch is remembered and its note says why the nebula is st
   await expect(anim).toHaveAttribute('aria-checked', 'true');
   await anim.click();
   await expect(anim).toHaveAttribute('aria-checked', 'false');
-  await expect(page.locator('#cfglist')).toContainText(/Off: the nebula is not shown|Apagado: no se muestra la nebulosa/);
+  await expect(page.locator('#cfglist')).toContainText(/Off: the nebula stays still|Apagado: la nebulosa queda fija/);
   expect(await sw.evaluate(async () => (await chrome.storage.local.get('animations')).animations)).toBe(false);
 });
