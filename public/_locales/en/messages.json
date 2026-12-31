@@ -224,5 +224,8 @@
   "bulkClose": {"message": "Close"},
   "copiesOther": {"message": "$1 more are from other sites (open them there)"},
   "bulkNoteOther": {"message": "$1 chats are from $2, so they were not read here. Open $2 and update them from there."},
-  "getBulk": {"message": "Get Bulk Download"}
+  "getBulk": {"message": "Get Bulk Download"},
+  "onlyThisSite": {"message": "Only $1 chats"},
+  "hiddenChats": {"message": "$1 chats from other sites are hidden."},
+  "showAllChats": {"message": "Show all"}
 }

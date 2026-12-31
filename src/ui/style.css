@@ -1163,3 +1163,11 @@ button.drop-hint.drop-target {
 .bulk-pill .logo-spinner {
   margin: 2px;
 }
+
+/* Under the folders when "only this site's chats" is on: says chats are hidden, not deleted. */
+.hidden-note {
+  margin: 6px 2px 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.35;
+}

@@ -6,3 +6,6 @@ export const panelOpenItem = storage.defineItem<boolean>('local:panelOpen', { fa
 
 /** Whether the panel fills the right side of the page (it remembers how it was left). */
 export const panelExpandedItem = storage.defineItem<boolean>('local:panelExpanded', { fallback: false });
+
+/** Whether the folder tree lists only the chats of the site the panel is on (folders always show). */
+export const onlyThisSiteItem = storage.defineItem<boolean>('local:onlyThisSite', { fallback: false });

@@ -178,5 +178,8 @@
   "bulkSlow": {"message": "サイトに負荷をかけないよう、わざとゆっくり進めています。"},
   "downloadAll": {"message": "すべてのチャットを更新"},
   "copiesOther": {"message": "ほかのサイトのチャットが$1件あります（そのサイトで開いてください）"},
-  "getBulk": {"message": "Bulk Downloadを入手"}
+  "getBulk": {"message": "Bulk Downloadを入手"},
+  "onlyThisSite": {"message": "$1のチャットのみ"},
+  "hiddenChats": {"message": "ほかのサイトのチャット$1件を非表示にしています。"},
+  "showAllChats": {"message": "すべて表示"}
 }
