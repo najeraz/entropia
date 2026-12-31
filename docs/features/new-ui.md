@@ -75,5 +75,6 @@ real sites (their security policies).
 ## Known limitations and next steps
 
 - "Complaints and suggestions" is not here (KAN-52).
-- The store text, the privacy policy and the permission texts still lack Grok and
-  Copilot.
+- The store text, the privacy policy and the permission texts now cover Grok and
+  Copilot (draft, in `docs/store/` and `docs/privacy.md`). Missing before
+  publishing: new store photos and the privacy policy's publication date.

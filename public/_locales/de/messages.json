@@ -1,7 +1,7 @@
 {
   "extName": {"message": "Entropía"},
   "extStoreName": {"message": "Entropía: Ordner für KI-Chats"},
-  "extDescription": {"message": "Ordne deine Chats von ChatGPT, Claude und Gemini in Ordnern. Suchen und exportieren. Ohne Konto und ohne eigene Server."},
+  "extDescription": {"message": "Ordne deine Chats von Claude, ChatGPT, Gemini, Copilot und Grok in Ordnern. Suchen, exportieren. Ohne Konto, ohne Server."},
   "togglePanel": {"message": "Entropía öffnen oder schließen"},
   "closePanel": {"message": "Schließen"},
   "emptyFolders": {"message": "Noch keine Ordner"},

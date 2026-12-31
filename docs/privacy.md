@@ -6,12 +6,12 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 30, 2026
+Last updated: [PUBLICATION DATE: set it on the day this version goes live]
 
 ## English
 
 Entropía is a browser extension that adds folders, search, export and chat
-migration to your chats on claude.ai, chatgpt.com and (if you allow it) gemini.google.com. It is free, open source (GPL-3.0) and runs
+migration to your chats on claude.ai, chatgpt.com and (if you allow them) gemini.google.com, copilot.microsoft.com (also copilot.com) and grok.com. It is free, open source (GPL-3.0) and runs
 entirely in your browser.
 
 ### Short version
@@ -27,7 +27,8 @@ To show your folders, Entropía saves in your browser's local extension storage
 
 - The folders you create (their names and order).
 - For each chat you put in a folder: its title, its address (URL), the site it
-  belongs to (Claude, ChatGPT or Gemini) and when it was added.
+  belongs to (Claude, ChatGPT, Gemini, Copilot or Grok) and when it was added.
+- Small settings: which sites you paused and whether animations are on.
 - **Copies for searching inside chats (only the chats you save).** When you
   press "Save this chat" or "Save for searching", Entropía keeps a copy of that
   chat in this browser so you can search inside it: its messages (text, who
@@ -52,7 +53,8 @@ by removing the extension (this deletes the copies too: export a backup first).
 ### What Entropía reads from the sites it supports
 
 Entropía runs on `https://claude.ai/*` and `https://chatgpt.com/*`, and on
-`https://gemini.google.com/*` only if you allow that site.
+`https://gemini.google.com/*`, `https://copilot.microsoft.com/*`,
+`https://copilot.com/*` and `https://grok.com/*` only if you allow that site.
 
 - **The open chat.** It reads the page address and title to know which chat is
   open and to name it in your folders.
@@ -66,8 +68,8 @@ Entropía runs on `https://claude.ai/*` and `https://chatgpt.com/*`, and on
   you already have open there, as the site's own page does. On chatgpt.com this
   includes requesting the short-lived access token that the site uses for its
   own requests; the token is used only for that request and is never saved.
-  On gemini.google.com (if you allowed it) there is no such request: Entropía
-  reads the chat from the page itself, scrolling it up so older messages load,
+  On Gemini, Copilot and Grok (if you allowed them) there is no such request:
+  Entropía reads the chat from the page itself, scrolling it up so older messages load,
   and then puts the view back.
   The messages are turned into a file on your device (a Markdown download or a
   print page for "Save as PDF", or the text to continue in a new chat). For
@@ -125,13 +127,15 @@ them across sites. Links from the website to the Chrome Web Store carry
 - Optional access to `https://gemini.google.com/*`,
   `https://copilot.microsoft.com/*`, `https://copilot.com/*` and
   `https://grok.com/*`: asked only when you choose that site as the place to
-  continue a chat or use Entropía on Gemini, and used only to put the text you
-  chose in a message box or, for Gemini, to show the Entropía panel and read the
-  chat you export. Entropía never presses send. Declining it does not affect anything else.
+  continue a chat or turn Entropía on there, and used only to show the Entropía
+  panel, to read the chat you export, save or continue, and to put the text you
+  chose in a message box. Entropía never presses send. Declining it does not
+  affect anything else, and turning a site off in the toolbar menu gives the
+  permission back to the browser.
 - `scripting`: to put that text in the message box of Gemini, Copilot or Grok,
-  and to show the panel on Gemini once you allow it.
-- `activeTab`: so that clicking the toolbar icon on a Gemini tab can offer to
-  allow Gemini. It reads nothing else.
+  and to show the panel on those sites once you allow them.
+- `activeTab`: so that clicking the toolbar icon on a Gemini, Copilot or Grok
+  tab can offer to allow that site. It reads nothing else.
 
 ### Children
 
@@ -152,7 +156,7 @@ the extension's Chrome Web Store page.
 ## Español
 
 Entropía es una extensión del navegador que añade carpetas, búsqueda,
-exportación y migración de chats a tus chats de claude.ai, chatgpt.com y (si lo permites) gemini.google.com. Es gratuita, de código
+exportación y migración de chats a tus chats de claude.ai, chatgpt.com y (si los permites) gemini.google.com, copilot.microsoft.com (también copilot.com) y grok.com. Es gratuita, de código
 abierto (GPL-3.0) y funciona por completo en tu navegador.
 
 ### En resumen
@@ -168,7 +172,8 @@ extensiones de tu navegador (`chrome.storage.local`):
 
 - Las carpetas que creas (sus nombres y su orden).
 - Por cada chat que pones en una carpeta: su título, su dirección (URL), el
-  sitio al que pertenece (Claude, ChatGPT o Gemini) y cuándo se añadió.
+  sitio al que pertenece (Claude, ChatGPT, Gemini, Copilot o Grok) y cuándo se añadió.
+- Ajustes pequeños: qué sitios pausaste y si las animaciones están activas.
 
 - **Migrar un chat.** Cuando llevas un chat a uno nuevo, el texto se guarda en
   el mismo almacenamiento como máximo cinco minutos, hasta que la pestaña nueva
@@ -195,7 +200,8 @@ copia de seguridad).
 ### Qué lee Entropía de los sitios que admite
 
 Entropía funciona en `https://claude.ai/*` y `https://chatgpt.com/*`, y en
-`https://gemini.google.com/*` solo si permites ese sitio.
+`https://gemini.google.com/*`, `https://copilot.microsoft.com/*`,
+`https://copilot.com/*` y `https://grok.com/*` solo si permites ese sitio.
 
 - **El chat abierto.** Lee la dirección y el título de la página para saber qué
   chat está abierto y nombrarlo en tus carpetas.
@@ -208,7 +214,7 @@ Entropía funciona en `https://claude.ai/*` y `https://chatgpt.com/*`, y en
   ya tienes abierta allí, igual que hace la propia página del sitio. En
   chatgpt.com esto incluye pedir el token de acceso temporal que el sitio usa
   para sus propias peticiones; el token solo se usa para esa petición y nunca
-  se guarda. En gemini.google.com (si lo permitiste) no hay esa petición:
+  se guarda. En Gemini, Copilot y Grok (si los permitiste) no hay esa petición:
   Entropía lee el chat de la propia página, desplazándola hacia arriba para que
   carguen los mensajes anteriores, y después deja la vista como estaba. Los mensajes se convierten en un archivo en tu dispositivo (una
   descarga Markdown, una página de impresión para "Guardar como PDF" o el
@@ -268,13 +274,15 @@ para que la tienda muestre cuántas visitas vienen del sitio.
 - Acceso opcional a `https://gemini.google.com/*`,
   `https://copilot.microsoft.com/*`, `https://copilot.com/*` y
   `https://grok.com/*`: se pide solo cuando eliges ese sitio para continuar un
-  chat o usar Entropía en Gemini, y se usa únicamente para dejar el texto que
-  elegiste en una caja de mensaje o, en Gemini, para mostrar el panel de
-  Entropía y leer el chat que exportas. Entropía nunca pulsa enviar. Rechazarlo no afecta nada más.
+  chat o activar Entropía ahí, y se usa únicamente para mostrar el panel de
+  Entropía, leer el chat que exportas, guardas o continúas, y dejar el texto que
+  elegiste en una caja de mensaje. Entropía nunca pulsa enviar. Rechazarlo no
+  afecta nada más, y desactivar un sitio en el menú de la barra devuelve el
+  permiso al navegador.
 - `scripting`: para dejar ese texto en la caja de mensaje de Gemini, Copilot o Grok,
-  y para mostrar el panel en Gemini cuando lo permites.
+  y para mostrar el panel en esos sitios cuando los permites.
 - `activeTab`: para que, al hacer clic en el icono de la barra en una pestaña de
-  Gemini, Entropía ofrezca permitir Gemini. No lee nada más.
+  Gemini, Copilot o Grok, Entropía ofrezca permitir ese sitio. No lee nada más.
 
 ### Menores
 
