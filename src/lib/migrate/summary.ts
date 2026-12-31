@@ -12,8 +12,27 @@ import { type Destination, destinationById } from './destinations';
 import { fillPrompt } from './fill';
 import { currentBranch } from './migrate';
 
-/** First line of every request: how a later click recognises the answer. */
-export const SUMMARY_MARKER = '[Entropía · summary]';
+/**
+ * Opening sentence of the request in each UI language, lowercase and with
+ * single spaces. The request has no visible tag: findSummary recognises it by
+ * this sentence, so small edits elsewhere in the message do not matter.
+ * tests/migrate.test.ts checks that each locale's request still contains its one.
+ */
+export const SUMMARY_REQUEST_OPENINGS = [
+  'i want to continue this conversation in a new chat.',
+  'quiero seguir esta conversación en un chat nuevo.',
+  'quero continuar esta conversa em um chat novo.',
+  'ich möchte dieses gespräch in einem neuen chat fortsetzen.',
+  'この会話を新しいチャットで続けたいです。',
+];
+
+const normalize = (text: string) => text.toLowerCase().replace(/\s+/g, ' ');
+
+/** True when the message is (an edit of) our summary request, in any language. */
+export const isSummaryRequest = (text: string) => {
+  const n = normalize(text);
+  return SUMMARY_REQUEST_OPENINGS.some((o) => n.includes(o));
+};
 
 const visible = (el: Element) => (el as HTMLElement).getClientRects().length > 0;
 
@@ -57,7 +76,7 @@ export function findSummary(conv: Conversation): string | null {
   const last = branch[branch.length - 1];
   const asked = branch[branch.length - 2];
   if (!last || last.role !== 'assistant' || !last.text.trim()) return null;
-  if (!asked || asked.role !== 'user' || !asked.text.includes(SUMMARY_MARKER)) return null;
+  if (!asked || asked.role !== 'user' || !isSummaryRequest(asked.text)) return null;
   return last.text.trim();
 }
 

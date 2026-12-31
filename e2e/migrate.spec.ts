@@ -116,7 +116,7 @@ test('summary: the request is written in the chat box, never sent, and the AI an
 
   // The request waits in this chat's box. Nothing is sent.
   const box = page.locator('#box');
-  await expect(box).toContainText('[Entropía · summary]');
+  await expect(box).toContainText(/I want to continue this conversation|Quiero seguir esta conversación/);
   expect(await page.evaluate(() => (window as unknown as { sent: number }).sent)).toBe(0);
   await expect(page.locator('.split-main')).toContainText(/Take the summary|Llevar el resumen/);
 

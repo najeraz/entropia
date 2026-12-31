@@ -54,7 +54,7 @@ Entropía cannot summarise, so the same AI of the open chat does. Free and local
 
 Rules and limits:
 
-- The request starts with `[Entropía · summary]`. The answer is accepted only
+- The request carries no visible tag: it is recognised by its opening sentence (`SUMMARY_REQUEST_OPENINGS`, one per language, tolerant of edits around it). The answer is accepted only
   when the chat ends with that request and an answer after it; otherwise it
   says there is no summary yet.
 - One read per click, like the other options: no polling, because the sites'

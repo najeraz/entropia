@@ -72,7 +72,7 @@
   "migrateSoon": {"message": "bald"},
   "migrateSummaryHint": {"message": "fragt die KI hier"},
   "migrateSummaryOff": {"message": "kein Nachrichtenfeld"},
-  "migrateSummaryRequest": {"message": "[Entropía · summary]\nIch möchte dieses Gespräch in einem neuen Chat fortsetzen. Schreibe eine Zusammenfassung, die ich dort einfügen kann, höchstens eine Seite: worum es geht, was entschieden wurde, was offen ist und die wichtigsten Fakten, Namen, Zahlen und Code, die ich brauche. Schreibe nur die Zusammenfassung, damit ich sie unverändert kopieren kann."},
+  "migrateSummaryRequest": {"message": "Ich möchte dieses Gespräch in einem neuen Chat fortsetzen. Schreibe eine Zusammenfassung, die ich dort einfügen kann, höchstens eine Seite: worum es geht, was entschieden wurde, was offen ist und die wichtigsten Fakten, Namen, Zahlen und Code, die ich brauche. Schreibe nur die Zusammenfassung, damit ich sie unverändert kopieren kann."},
   "migrateSummaryIntro": {"message": "Ich setze ein Gespräch mit $ASSISTANT$ (\"$TITLE$\") fort. Unten steht die Zusammenfassung, die dieses Gespräch geschrieben hat. Nutze sie als Kontext und mach von dort aus weiter. Wenn etwas zu fehlen scheint, frag mich.", "placeholders": {"assistant": {"content": "$1"}, "title": {"content": "$2"}}},
   "migrateSummaryAsked": {"message": "Die Anfrage steht im Nachrichtenfeld. Drücke Senden. Wenn die KI fertig geantwortet hat, drücke «Zusammenfassung mitnehmen»."},
   "migrateSummaryTake": {"message": "Zusammenfassung mitnehmen"},

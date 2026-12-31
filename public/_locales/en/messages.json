@@ -72,7 +72,7 @@
   "migrateSoon": {"message": "soon"},
   "migrateSummaryHint": {"message": "asks the AI here"},
   "migrateSummaryOff": {"message": "no message box"},
-  "migrateSummaryRequest": {"message": "[Entropía · summary]\nI want to continue this conversation in a new chat. Write a summary I can paste there, in one page at most: what the conversation is about, what was decided, what is still open, and the key facts, names, numbers and code I need. Write only the summary, so I can copy it as it is."},
+  "migrateSummaryRequest": {"message": "I want to continue this conversation in a new chat. Write a summary I can paste there, in one page at most: what the conversation is about, what was decided, what is still open, and the key facts, names, numbers and code I need. Write only the summary, so I can copy it as it is."},
   "migrateSummaryIntro": {"message": "I am continuing a conversation I had with $ASSISTANT$ (\"$TITLE$\"). Below is the summary that conversation wrote. Use it as context and continue from there. If something seems to be missing, ask me.", "placeholders": {"assistant": {"content": "$1"}, "title": {"content": "$2"}}},
   "migrateSummaryAsked": {"message": "The request is in the message box. Press Send. When the AI finishes answering, press «Take the summary»."},
   "migrateSummaryTake": {"message": "Take the summary"},

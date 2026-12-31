@@ -72,7 +72,7 @@
   "migrateSoon": {"message": "pronto"},
   "migrateSummaryHint": {"message": "se lo pide a la IA de aquí"},
   "migrateSummaryOff": {"message": "sin caja de mensaje"},
-  "migrateSummaryRequest": {"message": "[Entropía · summary]\nQuiero seguir esta conversación en un chat nuevo. Escribe un resumen que pueda pegar allí, de una página como máximo: de qué trata la conversación, qué se decidió, qué sigue pendiente y los datos clave, nombres, cifras y código que necesito. Escribe solo el resumen, para copiarlo tal cual."},
+  "migrateSummaryRequest": {"message": "Quiero seguir esta conversación en un chat nuevo. Escribe un resumen que pueda pegar allí, de una página como máximo: de qué trata la conversación, qué se decidió, qué sigue pendiente y los datos clave, nombres, cifras y código que necesito. Escribe solo el resumen, para copiarlo tal cual."},
   "migrateSummaryIntro": {"message": "Estoy continuando una conversación que tuve con $ASSISTANT$ (\"$TITLE$\"). Abajo va el resumen que escribió esa conversación. Úsalo como contexto y continúa desde ahí. Si parece que falta algo, pregúntame.", "placeholders": {"assistant": {"content": "$1"}, "title": {"content": "$2"}}},
   "migrateSummaryAsked": {"message": "La petición está en la caja de mensaje. Dale Enviar. Cuando la IA termine de responder, pulsa «Llevar el resumen»."},
   "migrateSummaryTake": {"message": "Llevar el resumen"},
