@@ -53,7 +53,7 @@ test('toolbar search finds titles and text inside chats', async () => {
   await expect(page.locator('#sites mark')).toHaveText('webhook');
   await expect(page.locator('#sites li .name').nth(1)).toHaveText('Diseño de la API');
   // Help stays at the bottom, below the results.
-  await expect(page.locator('#help button')).toHaveText(/Help|Ayuda/);
+  await expect(page.locator('#help button', { hasText: /Help|Ayuda/ })).toHaveText(/Help|Ayuda/);
 });
 
 test('with nothing saved the search box is still there and says what to do', async () => {
@@ -62,7 +62,7 @@ test('with nothing saved the search box is still there and says what to do', asy
   const page = await context.newPage();
   await page.goto(`chrome-extension://${new URL(sw!.url()).host}/popup.html`);
   await expect(page.locator('#q')).toBeVisible();
-  await expect(page.locator('#help button')).toBeVisible();
+  await expect(page.locator('#help button', { hasText: /Help|Ayuda/ })).toBeVisible();
   await page.locator('#q').fill('webhook');
   await expect(page.locator('#sites .empty')).toHaveText(/Save a chat in a folder first|Primero guarda un chat en una carpeta/);
   await page.locator('#q').fill('');
@@ -90,7 +90,7 @@ test('the site of the tab offers "Open panel", and "You are here" once it is ope
       };
     }, url);
     await page.goto(`chrome-extension://${id}/popup.html`);
-    await expect(page.locator('#help button')).toBeVisible();
+    await expect(page.locator('#help button', { hasText: /Help|Ayuda/ })).toBeVisible();
     return page;
   };
   const action = /Open panel|Abrir panel/;

@@ -1,15 +1,16 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * Toolbar menu, the same everywhere: search of saved chats on top, the entry
- * that saves the chat of the current tab if there is one, then the three sites. A site opens in a new tab with its panel; the site of the
- * current tab offers "Open panel" instead, or says "You are here" when its
- * panel is already open.
+ * Toolbar menu, the same everywhere, over a nebula: search of saved chats on
+ * top; on a supported site, whether Entropía is active there (with "Pause
+ * here") and the entry that saves the open chat; then the five sites. A site
+ * opens in a new tab with its panel; the site of the current tab offers "Open
+ * panel" instead, or says "You are here" when its panel is already open.
+ * "Settings" turns each AI on or off and the animations on or off.
  */
 import { browser } from '#imports';
-import { hasCopilot } from '@/lib/copilot-site';
-import { hasGemini } from '@/lib/gemini-site';
-import { hasGrok } from '@/lib/grok-site';
 import { t } from '@/lib/i18n';
+import { type Nebula, type StillReason, startNebula } from '@/lib/nebula';
+import { SITES, animationsItem, isActive, pausedSitesItem, readAllowed, setSitesActive } from '@/lib/site-settings';
 import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
 import { searchChats } from '@/lib/tree';
@@ -29,7 +30,8 @@ import {
   siteOf,
 } from '@/lib/toolbar';
 
-const SITES: Site[] = ['claude', 'chatgpt', 'gemini', 'copilot', 'grok'];
+const SITE_HOME = 'https://entropia.javiernajera.com';
+const REPO = 'https://github.com/najeraz/entropia';
 
 const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', copilot: 'Copilot', grok: 'Grok' };
 
@@ -51,23 +53,66 @@ async function main() {
   input.placeholder = t('popupSearch');
   input.setAttribute('aria-label', t('popupSearch'));
   input.focus();
+  const manifestVersion = browser.runtime.getManifest().version;
+  for (const id of ['version', 'version2']) {
+    const a = document.getElementById(id) as HTMLAnchorElement;
+    a.href = SITE_HOME;
+    a.textContent = t('popupVersion', manifestVersion);
+  }
+
+  // The nebula behind the menu. It looks after itself; the person only chooses whether it may move.
+  const main = document.getElementById('main') as HTMLElement;
+  const cfg = document.getElementById('cfg') as HTMLElement;
+  let animated = await animationsItem.getValue();
+  let still: StillReason = null;
+  let drawNote: () => void = () => {};
+  const nebula: Nebula | null = startNebula(document.getElementById('nebula') as HTMLCanvasElement, {
+    animated,
+    onState: (why) => {
+      still = why;
+      drawNote();
+    },
+  });
+  if (!nebula) document.getElementById('nebula')!.remove();
+  new ResizeObserver(() => nebula?.resize()).observe(document.body);
+
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  const geminiAllowed = await hasGemini().catch(() => false);
-  const copilotAllowed = await hasCopilot().catch(() => false);
-  const grokAllowed = await hasGrok().catch(() => false);
-  // The site of this tab (Gemini, Copilot and Grok count only once allowed: before that they have no panel).
+  let paused = await pausedSitesItem.getValue();
+  let allowed = await readAllowed();
+  const isOn = (site: Site) => isActive(site, paused, allowed);
+  const reload = async () => {
+    paused = await pausedSitesItem.getValue();
+    allowed = await readAllowed();
+  };
+  // The site of this tab. Whether its panel can be there depends on the pause and the permission.
   const site = siteOf(tab?.url);
-  const here = tab?.id !== undefined && site && (site !== 'gemini' || geminiAllowed) && (site !== 'copilot' || copilotAllowed) && (site !== 'grok' || grokAllowed) ? { site, tabId: tab.id } : null;
-  const [hereOpen, openChat] = here
+  const here = tab?.id !== undefined && site ? { site, tabId: tab.id } : null;
+  const live = here && isOn(here.site);
+  const [hereOpen, openChat] = live
     ? await Promise.all([ask<boolean>(here.tabId, PANEL_STATUS_MESSAGE), ask<OpenChat>(here.tabId, OPEN_CHAT_MESSAGE)])
     : [false, null];
-  const saveEntry = here && openChat ? saveChatRow(here.tabId, openChat) : null;
+  const saveEntry = here && live && openChat ? saveChatRow(here.tabId, openChat) : null;
   const list = document.getElementById('sites') as HTMLElement;
+  const showView = (v: 'main' | 'cfg') => {
+    main.hidden = v !== 'main';
+    cfg.hidden = v !== 'cfg';
+    if (v === 'cfg') drawCfg();
+    else input.focus();
+  };
   const showSites = () => {
-    list.replaceChildren(...(saveEntry ? [saveEntry] : []), heading(t('popupGoTo')));
-    for (const site of SITES) {
-      const name = PLATFORM_NAME[site];
-      if (here?.site === site) {
+    const items: HTMLElement[] = [];
+    if (here) items.push(statusRow(here.site, isOn(here.site), async () => {
+      await setSitesActive([here.site], !isOn(here.site));
+      await reload();
+      showSites();
+    }));
+    if (saveEntry) items.push(saveEntry);
+    items.push(heading(t('popupGoTo')));
+    list.replaceChildren(...items);
+    for (const s of SITES) {
+      const name = PLATFORM_NAME[s];
+      const on = isOn(s);
+      if (here?.site === s && on) {
         list.append(hereOpen ? hereRow(name) : row({
           label: name, icon: 'panel', action: t('popupOpenPanel'), className: 'main', onClick: async () => {
             try {
@@ -81,21 +126,120 @@ async function main() {
         }));
         continue;
       }
-      const needsEnable = (site === 'gemini' && !geminiAllowed) || (site === 'copilot' && !copilotAllowed) || (site === 'grok' && !grokAllowed);
-      list.append(row({
-        label: name, icon: 'go', action: needsEnable ? t('popupEnable') : undefined, onClick: async () => {
-          if (needsEnable) return openUrl(browser.runtime.getURL(site === 'copilot' ? '/copilot-enable.html' : site === 'grok' ? '/grok-enable.html' : '/gemini-enable.html'));
-          await browser.runtime.sendMessage({ type: GO_SITE_MESSAGE, site });
+      // An AI that is off is dimmed and leads to Settings, where it is turned on.
+      const li = row({
+        label: name, icon: here?.site === s ? 'panel' : 'go', className: here?.site === s ? 'main' : undefined,
+        onClick: async () => {
+          if (!on) return showView('cfg');
+          await browser.runtime.sendMessage({ type: GO_SITE_MESSAGE, site: s });
           window.close();
         },
-      }));
+      });
+      if (!on) li.classList.add('off');
+      list.append(li);
     }
   };
   showSites();
-  // Help is always the last entry, below the sites and the search results.
+  // Settings and Help are always the last entries, below the sites and the search results.
   document.getElementById('help')!.replaceChildren(
-    row({ label: t('popupHelp'), icon: 'help', onClick: () => openUrl(t('helpPageUrl')) }),
+    row({ label: t('popupSettings'), icon: 'settings', className: 'quiet', onClick: () => showView('cfg') }),
+    row({ label: t('popupHelp'), icon: 'help', className: 'quiet', onClick: () => openUrl(t('helpPageUrl')) }),
   );
+
+  // ---- Settings: each AI on or off, and the animations ----
+  const cfgList = document.getElementById('cfglist') as HTMLElement;
+  let busy = false;
+  const flip = async (sites: Site[], on: boolean) => {
+    if (busy) return;
+    busy = true;
+    try {
+      await setSitesActive(sites, on);
+      await reload();
+      showSites();
+      drawCfg();
+    } finally {
+      busy = false;
+    }
+  };
+  const switchRow = (label: string, on: boolean, toggle: () => void, extra?: HTMLElement): HTMLLIElement => {
+    const li = document.createElement('li');
+    if (!on) li.classList.add('off');
+    const rw = document.createElement('div');
+    rw.className = 'rw';
+    const go = document.createElement('button');
+    go.type = 'button';
+    go.className = 'go';
+    go.append(span('name', label));
+    go.onclick = toggle;
+    const sw = document.createElement('button');
+    sw.type = 'button';
+    sw.className = 'sw';
+    sw.setAttribute('role', 'switch');
+    sw.setAttribute('aria-checked', String(on));
+    sw.setAttribute('aria-label', label);
+    sw.onclick = toggle;
+    rw.append(go, span('stt', t(on ? 'popupOn' : 'popupOff')), sw);
+    li.append(rw);
+    if (extra) li.append(extra);
+    return li;
+  };
+  const note = (text: string, className = 'cfgnote') => {
+    const li = document.createElement('li');
+    li.append(span(className, text));
+    return li;
+  };
+  const animNote = (why: StillReason) =>
+    t(
+      why === 'user' ? 'popupAnimUser'
+        : why === 'reduced-motion' ? 'popupAnimReduced'
+          : why === 'slow' ? 'popupAnimSlow'
+            : why === 'battery' ? 'popupAnimBattery'
+              : why === 'no-gpu' ? 'popupAnimNoGpu'
+                : 'popupAnimAuto',
+    );
+  function drawCfg() {
+    const back = row({ label: t('popupSettings'), icon: 'back', className: 'back', onClick: () => showView('main') });
+    const chips = document.createElement('li');
+    chips.className = 'bulk';
+    for (const [label, on] of [[t('popupAllOn'), true], [t('popupAllOff'), false]] as const) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chip';
+      b.textContent = label;
+      b.onclick = () => void flip(SITES, on);
+      chips.append(b);
+    }
+    const animNoteLi = note(animNote(still));
+    drawNote = () => {
+      const el = animNoteLi.firstElementChild;
+      if (el) el.textContent = animNote(still);
+    };
+    const gh = document.createElement('li');
+    const link = document.createElement('a');
+    link.className = 'gh';
+    link.href = REPO;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = t('popupOpenSource');
+    gh.append(link);
+    cfgList.replaceChildren(
+      back,
+      heading(t('popupActivateIn')),
+      chips,
+      ...SITES.map((s) => switchRow(PLATFORM_NAME[s], isOn(s), () => void flip([s], !isOn(s)))),
+      note(t('popupOffNote')),
+      heading(t('popupAnimation')),
+      switchRow(t('popupShowAnimations'), animated, async () => {
+        animated = !animated;
+        await animationsItem.setValue(animated);
+        nebula?.setAnimated(animated);
+        still = nebula ? nebula.why() : null;
+        drawCfg();
+      }),
+      animNoteLi,
+      gh,
+    );
+  }
 
   const data = await loadData();
   const hasChats = Object.values(data.items).some((i) => i.kind === 'chat');
@@ -180,6 +324,20 @@ function iconOf(icon: MenuIcon): HTMLSpanElement {
   const el = span('icon', '');
   el.innerHTML = menuIconSvg(icon); // constant markup, see menu-icons.ts
   return el;
+}
+
+/** Whether Entropía is active on the AI of this tab, with the button that pauses or activates it. */
+function statusRow(site: Site, on: boolean, toggle: () => void): HTMLLIElement {
+  const li = document.createElement('li');
+  li.className = on ? 'status' : 'status off';
+  const chip = document.createElement('button');
+  chip.type = 'button';
+  chip.className = 'chip';
+  chip.textContent = t(on ? 'popupPause' : 'popupActivate');
+  chip.onclick = toggle;
+  const dot = span('dot', '');
+  li.append(dot, span('st', t(on ? 'popupActiveOn' : 'popupPausedOn', PLATFORM_NAME[site])), chip);
+  return li;
 }
 
 /** The current site while its panel is open: nothing to do there, so it is not a button. */

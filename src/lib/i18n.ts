@@ -243,7 +243,28 @@ export type MessageKey =
   | 'copyFileFirst'
   | 'onlyThisSite'
   | 'hiddenChats'
-  | 'showAllChats';
+  | 'showAllChats'
+  | 'popupSettings'
+  | 'popupActiveOn'
+  | 'popupPausedOn'
+  | 'popupPause'
+  | 'popupActivate'
+  | 'popupActivateIn'
+  | 'popupAllOn'
+  | 'popupAllOff'
+  | 'popupOn'
+  | 'popupOff'
+  | 'popupOffNote'
+  | 'popupAnimation'
+  | 'popupShowAnimations'
+  | 'popupAnimAuto'
+  | 'popupAnimUser'
+  | 'popupAnimReduced'
+  | 'popupAnimSlow'
+  | 'popupAnimBattery'
+  | 'popupAnimNoGpu'
+  | 'popupOpenSource'
+  | 'popupVersion';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;
