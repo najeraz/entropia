@@ -26,6 +26,8 @@ export interface BulkContent {
   needs: string;
   whatTitle: string;
   what: { title: string; text: string }[];
+  whyTitle: string;
+  why: string[];
   stepsTitle: string;
   steps: string[];
   riskTitle: string;
@@ -57,6 +59,11 @@ export const bulk: Record<BulkLang, BulkContent> = {
       { title: 'A folder in one click', text: 'Open a folder’s ⋯ menu in Entropía and choose Update chats. Its chats, and those in its subfolders, are saved inside Entropía, as if you had saved them one by one.' },
       { title: 'Or all your folders', text: 'Update all chats, in the panel’s top ⋯ menu, does the same for every folder. At most 50 chats per run: press it again for the rest, the ones not saved yet go first.' },
       { title: 'Search their text', text: 'Saved chats can be searched by their content from Entropía, across Claude and ChatGPT at once. Without this extension, Entropía still saves one chat at a time, with the page-shaped mark next to each chat, which is also a button to save or update just that chat.' },
+    ],
+    whyTitle: 'Why is it a separate extension?',
+    why: [
+      'Entropía never reads your chats by itself: it reads a chat only when you click on that one chat. Saving a whole folder in one go is different, because it reads many chats in a row, and the terms of Claude and ChatGPT restrict automated reading of your chats.',
+      'So that part lives in its own extension. Installing it is a separate decision of yours, and you must accept a notice before its first use. Entropía stays as it was: if you never install it, or remove it, Entropía keeps saving one chat at a time and nothing else changes.',
     ],
     stepsTitle: 'How to use it',
     steps: [
@@ -112,6 +119,11 @@ export const bulk: Record<BulkLang, BulkContent> = {
       { title: 'Una carpeta con un clic', text: 'Abre el menú ⋯ de una carpeta en Entropía y elige Actualizar chats. Sus chats, y los de sus subcarpetas, se guardan dentro de Entropía, igual que si los guardaras uno por uno.' },
       { title: 'O todas tus carpetas', text: 'Actualizar todos los chats, en el menú ⋯ de arriba del panel, hace lo mismo con todas las carpetas. Hasta 50 chats por vez: púlsalo otra vez para el resto, primero van los que aún no están guardados.' },
       { title: 'Busca en su texto', text: 'Los chats guardados se pueden buscar por su contenido desde Entropía, en Claude y ChatGPT a la vez. Sin esta extensión, Entropía sigue guardando un chat a la vez, con la hojita junto a cada chat, que también es un botón para guardar o actualizar solo ese chat.' },
+    ],
+    whyTitle: '¿Por qué es una extensión aparte?',
+    why: [
+      'Entropía nunca lee tus chats por su cuenta: lee un chat solo cuando haces clic en ese chat. Guardar una carpeta entera de una vez es distinto, porque lee muchos chats seguidos, y los términos de Claude y ChatGPT limitan la lectura automática de tus chats.',
+      'Por eso esa parte vive en su propia extensión. Instalarla es una decisión aparte tuya, y debes aceptar un aviso antes del primer uso. Entropía se queda como estaba: si no la instalas, o la quitas, Entropía sigue guardando un chat a la vez y nada más cambia.',
     ],
     stepsTitle: 'Cómo se usa',
     steps: [
