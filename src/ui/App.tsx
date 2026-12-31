@@ -71,7 +71,8 @@ import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { type OpenChat, onOpenChat, onOpenPanel, onPanelStatus } from "@/lib/toolbar";
 import { shortDate } from "@/lib/short-date";
 import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
-import { panelExpandedItem, panelOpenItem, panelWidthItem } from "@/lib/panel-state";
+import { panelExpandedItem, panelOpenItem, panelWidthItem, onlyThisSiteItem } from "@/lib/panel-state";
+import { chatsOfSite } from "@/lib/site-filter";
 import { clampPanelWidth, pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
@@ -699,6 +700,8 @@ interface TreeProps {
   bulkCurrent: string | null;
   /** Null while the copies are not known, or with search switched off. */
   copyDates: CopyDates | null;
+  /** Show only the chats of the site the panel is on (folders always stay). */
+  onlyThisSite: boolean;
 }
 
 function FolderList({ parentId, ...p }: TreeProps & { parentId: Id | null }) {
@@ -733,8 +736,10 @@ function FolderNode({ folder, ...p }: TreeProps & { folder: Folder }) {
   const [hasCompanion, setHasCompanion] = useState(false);
   const checkCompanion = () => void companionInstalled().then(setHasCompanion);
   const isOpen = !p.collapsed.has(folder.id);
-  const chats = itemsIn(data, folder.id).filter(
-    (i): i is ChatItem => i.kind === "chat",
+  const chats = chatsOfSite(
+    itemsIn(data, folder.id).filter((i): i is ChatItem => i.kind === "chat"),
+    p.adapter.id,
+    p.onlyThisSite,
   );
   const hasContent =
     chats.length > 0 || childFolders(data, folder.id).length > 0;
@@ -1554,7 +1559,14 @@ function BackupControls({
   openChat,
   copies,
   onBulkAll,
+  siteName,
+  onlyThisSite,
+  setOnlyThisSite,
 }: {
+  /** Name of the site the panel is on, for the "only chats of …" switch. */
+  siteName: string;
+  onlyThisSite: boolean;
+  setOnlyThisSite: (on: boolean) => void;
   hasContent: boolean;
   /** Chats saved in folders: the total for the count of copies. */
   chatCount: number;
@@ -1725,6 +1737,22 @@ function BackupControls({
                 <MenuGlyph icon="import" />
                 <span class="menu-label">{t("backupImport")}</span>
               </button>
+              {(otherCount > 0 || onlyThisSite) && (
+                <button
+                  type="button"
+                  role="menuitemcheckbox"
+                  aria-checked={onlyThisSite}
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    setOnlyThisSite(!onlyThisSite);
+                  }}
+                >
+                  <MenuGlyph icon="panel" />
+                  <span class="menu-label">{t("onlyThisSite", [siteName])}</span>
+                  <small>{onlyThisSite ? "✓" : ""}</small>
+                </button>
+              )}
             </MenuSection>
             {copies && (
               <MenuSection title={t("menuSearch")}>
@@ -2000,6 +2028,11 @@ export function App({
     setQueryState(q);
     if (q.trim() === "") setScope(emptyScope);
   };
+  const [onlyThisSite, setOnlyThisSiteState] = useState(false);
+  useEffect(() => {
+    onlyThisSiteItem.getValue().then(setOnlyThisSiteState);
+    return onlyThisSiteItem.watch(setOnlyThisSiteState);
+  }, []);
   const [features, setFeatureOn] = useFeatures();
   const [helpOpen, setHelpOpen] = useState(false);
   const searching = features.search && query.trim() !== "";
@@ -2024,6 +2057,7 @@ export function App({
     return !openSaved || (await saveCopy(adapter, openSaved.externalId, openSaved.title));
   };
   const savedChats = data ? Object.values(data.items).filter((i) => i.kind === "chat") : [];
+  const hiddenCount = savedChats.filter((c) => c.platform !== adapter.id).length;
   const exporter = useExporter(adapter);
   // An export that was waiting for this chat to open (Gemini): run it once.
   const pendingChecked = useRef(false);
@@ -2174,6 +2208,9 @@ export function App({
                 copies={features.search}
                 chatCount={savedChats.filter((c) => c.platform === adapter.id).length}
                 otherCount={savedChats.filter((c) => c.platform !== adapter.id).length}
+                siteName={adapter.name}
+                onlyThisSite={onlyThisSite}
+                setOnlyThisSite={(on) => void onlyThisSiteItem.setValue(on)}
                 copiesReady={copyDates && savedChats.filter((c) => c.platform === adapter.id && copyDates[chatKey(c.platform, c.externalId)] != null).length}
                 openChat={openChat && { ...openChat, savedAt: openSavedAt, save: saveOpenChat }}
                 onBulkAll={hasChats ? () => startBulk("all") : null}
@@ -2304,7 +2341,16 @@ export function App({
                 onBulk={(id) => startBulk({ id })}
                 bulkCurrent={bulkCurrent}
                 copyDates={copyDates}
+                onlyThisSite={onlyThisSite}
               />
+            )}
+            {!(helpOpen || detailShown) && !searching && onlyThisSite && hiddenCount > 0 && (
+              <p class="hidden-note">
+                {t("hiddenChats", [String(hiddenCount)])}{" "}
+                <button type="button" class="link" onClick={() => void onlyThisSiteItem.setValue(false)}>
+                  {t("showAllChats")}
+                </button>
+              </p>
             )}
             {!(helpOpen || detailShown) && startHint && hintApplies && !searching && (
               <p
