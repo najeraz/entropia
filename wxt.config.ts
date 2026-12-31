@@ -10,7 +10,7 @@ export default defineConfig({
     // for current users until they accept), so take it out again.
     'build:manifestGenerated': (_wxt, manifest) => {
       manifest.host_permissions = (manifest.host_permissions ?? []).filter(
-        (h: string) => !h.includes('gemini.google.com') && !h.includes('grok.com'),
+        (h: string) => !h.includes('gemini.google.com') && !h.includes('copilot.') && !h.includes('grok.com'),
       );
     },
   },
