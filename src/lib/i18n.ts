@@ -264,7 +264,12 @@ export type MessageKey =
   | 'popupAnimBattery'
   | 'popupAnimNoGpu'
   | 'popupOpenSource'
-  | 'popupVersion';
+  | 'popupVersion'
+  | 'exportShort'
+  | 'footerSave'
+  | 'footerUpdate'
+  | 'migrateShort'
+  | 'brandPlay';
 
 export function t(key: MessageKey, substitutions?: string | string[]): string {
   return browser.i18n.getMessage(key as never, substitutions) || key;

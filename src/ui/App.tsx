@@ -92,6 +92,7 @@ import {
   titleFromLinkText,
 } from "@/lib/native-drag";
 import { MigrateButton } from "./Migrate";
+import { watchSiteTheme } from "@/lib/site-theme";
 import { HelpWindow, useFeatures } from "./Help";
 import type { Features } from "@/lib/features";
 import { ArrivalNotice, useArrival } from "./MigrationArrival";
@@ -214,7 +215,7 @@ function useExporter(adapter: PlatformAdapter): Exporter {
 }
 
 /** Markdown / PDF buttons. */
-function ExportButtons({
+function ExportMenu({
   exporter,
   externalId,
   fallbackTitle,
@@ -225,28 +226,83 @@ function ExportButtons({
 }) {
   const busy =
     exporter.state.status === "busy" || exporter.state.status === "opening";
-  const go = (format: ExportFormat) => exporter.run(externalId, format, fallbackTitle);
+  const [open, setOpen] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: Event) => {
+      if (!e.composedPath().includes(root.current as EventTarget)) setOpen(false);
+    };
+    const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("pointerdown", away, true);
+    document.addEventListener("keydown", key, true);
+    return () => {
+      document.removeEventListener("pointerdown", away, true);
+      document.removeEventListener("keydown", key, true);
+    };
+  }, [open]);
+  const go = (format: ExportFormat) => {
+    setOpen(false);
+    void exporter.run(externalId, format, fallbackTitle);
+  };
   return (
-    <>
+    <div class="foot-menu-wrap" ref={root}>
       <button
         type="button"
-        class="small"
+        class="foot-button"
         disabled={busy}
         title={t("exportChat")}
-        onClick={() => go("markdown")}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
       >
-        {t("exportMarkdown")}
+        <MenuGlyph icon="import" />
+        {t("exportShort")}
       </button>
-      <button
-        type="button"
-        class="small"
-        disabled={busy}
-        title={t("exportChat")}
-        onClick={() => go("pdf")}
-      >
-        {t("exportPdf")}
-      </button>
-    </>
+      {open && (
+        <div class="more-menu foot-menu" role="menu">
+          <button type="button" role="menuitem" class="menu-item" onClick={() => go("markdown")}>
+            <span class="menu-label">{t("exportMarkdown")}</span>
+          </button>
+          <button type="button" role="menuitem" class="menu-item" onClick={() => go("pdf")}>
+            <span class="menu-label">{t("exportPdf")}</span>
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Saves the open chat for searching, or updates its copy. Only chats in a folder can be saved. */
+function SaveChatButton({
+  filed,
+  savedAt,
+  onSave,
+}: {
+  filed: boolean;
+  savedAt: number | null | undefined;
+  onSave: () => Promise<boolean>;
+}) {
+  const [busy, setBusy] = useState(false);
+  const saved = savedAt != null;
+  return (
+    <button
+      type="button"
+      class="foot-button"
+      disabled={!filed || busy}
+      title={!filed ? t("copyFileFirst") : saved ? t("copyUpdateChat") : t("copySaveOpenChat")}
+      onClick={async () => {
+        setBusy(true);
+        try {
+          await onSave();
+        } finally {
+          setBusy(false);
+        }
+      }}
+    >
+      <MenuGlyph icon="saved" />
+      {t(saved ? "footerUpdate" : "footerSave")}
+    </button>
   );
 }
 
@@ -1173,6 +1229,8 @@ function CurrentChat({
   exporter,
   startedHere,
   features,
+  savedAt,
+  onSave,
 }: {
   data: EntropiaData;
   chatId: string | null;
@@ -1180,6 +1238,9 @@ function CurrentChat({
   exporter: Exporter;
   startedHere: boolean;
   features: Features;
+  /** When the open chat was last saved for searching; null if it was not, undefined while unknown. */
+  savedAt: number | null | undefined;
+  onSave: () => Promise<boolean>;
 }) {
   // The platform changes <title> after the URL; re-read it every second.
   // Kept with the chat it was read for: for a moment after a switch the state
@@ -1210,43 +1271,53 @@ function CurrentChat({
   const folders = flattenFolders(data);
   return (
     <>
-      <div class="current-title" title={chatId}>
-        {t("currentChat")} <strong>{title}</strong>
+      <div class="foot-row foot-head">
+        <strong class="foot-chat current-title" title={chatId}>
+          {title}
+        </strong>
+        <label class="folder-chip assign" title={t("chatFolder")}>
+          <select
+            aria-label={t("chatFolder")}
+            value={saved?.folderId ?? ""}
+            disabled={folders.length === 0}
+            onChange={async (e) => {
+              const folderId = e.currentTarget.value || null;
+              await update((d) =>
+                folderId === null
+                  ? unassignChat(d, adapter.id, chatId)
+                  : assignChat(
+                      d,
+                      {
+                        platform: adapter.id,
+                        externalId: chatId,
+                        url: adapter.chatUrl(chatId),
+                        title: adapter.currentTitle(document) ?? "",
+                      },
+                      folderId,
+                    )[0],
+              );
+            }}
+          >
+            <option value="">{t("noFolder")}</option>
+            {folders.map(({ folder, depth }) => (
+              <option key={folder.id} value={folder.id}>
+                {"  ".repeat(depth) + folder.name}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
-      <label class="assign">
-        {t("chatFolder")}
-        <select
-          value={saved?.folderId ?? ""}
-          disabled={folders.length === 0}
-          onChange={async (e) => {
-            const folderId = e.currentTarget.value || null;
-            await update((d) =>
-              folderId === null
-                ? unassignChat(d, adapter.id, chatId)
-                : assignChat(
-                    d,
-                    {
-                      platform: adapter.id,
-                      externalId: chatId,
-                      url: adapter.chatUrl(chatId),
-                      title: adapter.currentTitle(document) ?? "",
-                    },
-                    folderId,
-                  )[0],
-            );
-          }}
-        >
-          <option value="">{t("noFolder")}</option>
-          {folders.map(({ folder, depth }) => (
-            <option key={folder.id} value={folder.id}>
-              {"  ".repeat(depth) + folder.name}
-            </option>
-          ))}
-        </select>
-      </label>
-      {/* The light (only where the size can be measured: Claude) and export share a row. */}
-      {(features.export || (features.longChat && adapter.messageSelector)) && (
-        <div class="export">
+      {(features.search || features.export) && (
+        <div class="foot-actions">
+          {features.search && <SaveChatButton filed={!!saved} savedAt={savedAt} onSave={onSave} />}
+          {features.export && (
+            <ExportMenu exporter={exporter} externalId={chatId} fallbackTitle={title} />
+          )}
+        </div>
+      )}
+      {/* The size light (only where it can be measured: Claude) and the way to carry on in a new chat. */}
+      {((features.longChat && adapter.messageSelector) || features.migrate) && (
+        <div class="foot-row foot-last">
           {features.longChat && adapter.messageSelector && (
             <LongChatLight
               adapter={adapter}
@@ -1255,22 +1326,15 @@ function CurrentChat({
               onLevel={setLevel}
             />
           )}
-          {features.export && (
-            <ExportButtons
-              exporter={exporter}
-              externalId={chatId}
-              fallbackTitle={title}
+          {features.migrate && (
+            <MigrateButton
+              adapter={adapter}
+              chatId={chatId}
+              title={title}
+              level={level}
             />
           )}
         </div>
-      )}
-      {features.migrate && (
-        <MigrateButton
-          adapter={adapter}
-          chatId={chatId}
-          title={title}
-          level={level}
-        />
       )}
     </>
   );
@@ -1562,7 +1626,10 @@ function BackupControls({
   siteName,
   onlyThisSite,
   setOnlyThisSite,
+  onHelp,
 }: {
+  /** Opens the help window of the panel. */
+  onHelp: () => void;
   /** Name of the site the panel is on, for the "only chats of …" switch. */
   siteName: string;
   onlyThisSite: boolean;
@@ -1866,6 +1933,19 @@ function BackupControls({
                 )}
               </MenuSection>
             )}
+            <div class="menu-line" role="separator" />
+            <button
+              type="button"
+              role="menuitem"
+              class="menu-item"
+              onClick={() => {
+                setMenuOpen(false);
+                onHelp();
+              }}
+            >
+              <MenuGlyph icon="help" />
+              <span class="menu-label">{t("popupHelp")}</span>
+            </button>
           </div>
         )}
       </div>
@@ -2033,6 +2113,9 @@ export function App({
     onlyThisSiteItem.getValue().then(setOnlyThisSiteState);
     return onlyThisSiteItem.watch(setOnlyThisSiteState);
   }, []);
+  // The panel takes the theme of the page it sits on.
+  const [siteDark, setSiteDark] = useState(true);
+  useEffect(() => watchSiteTheme(setSiteDark), []);
   const [features, setFeatureOn] = useFeatures();
   const [helpOpen, setHelpOpen] = useState(false);
   const searching = features.search && query.trim() !== "";
@@ -2156,7 +2239,7 @@ export function App({
     <>
       {open && (
         <section
-          class={["panel", siteDrag && "site-drag", expanded && "expanded"]
+          class={["panel", !siteDark && "theme-light", siteDrag && "site-drag", expanded && "expanded"]
             .filter(Boolean)
             .join(" ")}
           role="dialog"
@@ -2179,9 +2262,13 @@ export function App({
               onDblClick={() => void panelWidthItem.setValue(460)}
             />
           )}
+          <div class="panel-top">
           <header class="panel-header">
-            <h1>{t("extName")}</h1>
-            <span class="bulk-slot" ref={setBulkHeader} />
+            <h1>
+              <button type="button" class="brand" aria-label={t("extName")}>
+                {t("extName")}
+              </button>
+            </h1>
             <button
               type="button"
               class={[
@@ -2203,6 +2290,17 @@ export function App({
             >
               <span class="plus">+</span> <span class="new-label">{t("newFolder")}</span>
             </button>
+            <span class="header-spacer" />
+            <button
+              type="button"
+              class="icon expand-button"
+              aria-label={expanded ? t("shrinkPanel") : t("expandPanel")}
+              aria-pressed={expanded}
+              title={expanded ? t("shrinkPanel") : t("expandPanel")}
+              onClick={() => void panelExpandedItem.setValue(!expanded)}
+            >
+              {expanded ? "⇥" : "⇤"}
+            </button>
             {features.backup && (
               <BackupControls
                 copies={features.search}
@@ -2211,6 +2309,11 @@ export function App({
                 siteName={adapter.name}
                 onlyThisSite={onlyThisSite}
                 setOnlyThisSite={(on) => void onlyThisSiteItem.setValue(on)}
+                onHelp={() => {
+                  setEditing(null);
+                  setBulkDetail(false);
+                  setHelpOpen((h) => !h);
+                }}
                 copiesReady={copyDates && savedChats.filter((c) => c.platform === adapter.id && copyDates[chatKey(c.platform, c.externalId)] != null).length}
                 openChat={openChat && { ...openChat, savedAt: openSavedAt, save: saveOpenChat }}
                 onBulkAll={hasChats ? () => startBulk("all") : null}
@@ -2222,30 +2325,6 @@ export function App({
               />
             )}
             <button
-              type="button"
-              class="icon help-button"
-              aria-label={t("helpButton")}
-              aria-pressed={helpOpen}
-              title={t("helpButton")}
-              onClick={() => {
-                setEditing(null);
-                setBulkDetail(false);
-                setHelpOpen((h) => !h);
-              }}
-            >
-              ?
-            </button>
-            <button
-              type="button"
-              class="icon expand-button"
-              aria-label={expanded ? t("shrinkPanel") : t("expandPanel")}
-              aria-pressed={expanded}
-              title={expanded ? t("shrinkPanel") : t("expandPanel")}
-              onClick={() => void panelExpandedItem.setValue(!expanded)}
-            >
-              {expanded ? "⇥" : "⇤"}
-            </button>
-            <button
               class="close"
               type="button"
               aria-label={t("closePanel")}
@@ -2255,6 +2334,21 @@ export function App({
               ×
             </button>
           </header>
+          {!(helpOpen || detailShown) && features.search && (
+            <div class="panel-search">
+              <SearchBox
+                value={query}
+                onChange={setQuery}
+                trailing={
+                  searching && data ? (
+                    <FolderScope data={data} scope={scope} onChange={setScope} />
+                  ) : undefined
+                }
+              />
+            </div>
+          )}
+          <span class="bulk-slot" ref={setBulkHeader} />
+          </div>
           <div
             class="panel-body"
             {...dnd.targetProps(null)}
@@ -2296,17 +2390,6 @@ export function App({
                   setBulk(null);
                   setBulkDetail(false);
                 }}
-              />
-            )}
-            {!(helpOpen || detailShown) && features.search && (hasChats || searching) && (
-              <SearchBox
-                value={query}
-                onChange={setQuery}
-                trailing={
-                  searching && data ? (
-                    <FolderScope data={data} scope={scope} onChange={setScope} />
-                  ) : undefined
-                }
               />
             )}
             {!(helpOpen || detailShown) && data && searching && (
@@ -2383,6 +2466,8 @@ export function App({
                   exporter={exporter}
                   startedHere={startedHere.current}
                   features={features}
+                  savedAt={features.search ? openSavedAt : undefined}
+                  onSave={saveOpenChat}
                 />
               )}
               <ExportStatus state={exporter.state} adapter={adapter} />

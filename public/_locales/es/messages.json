@@ -259,5 +259,10 @@
   "popupAnimBattery": {"message": "Fija: batería baja."},
   "popupAnimNoGpu": {"message": "Fija: sin aceleración gráfica."},
   "popupOpenSource": {"message": "Código abierto ↗"},
-  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}}
+  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}},
+  "exportShort": {"message": "Exportar"},
+  "footerSave": {"message": "Guardar"},
+  "footerUpdate": {"message": "Actualizar"},
+  "migrateShort": {"message": "Seguir en un chat nuevo"},
+  "brandPlay": {"message": "Ver la animación del logo"}
 }

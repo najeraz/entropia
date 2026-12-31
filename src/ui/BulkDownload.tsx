@@ -264,7 +264,7 @@ export function BulkDownload({
       </>
     );
 
-  // The spinner is a button like the panel's "?": it opens or closes the detail.
+  // The spinner is a button like the panel's "?": it opens or closes the detail. It sits in one line under the search.
   const indicator =
     busy && status ? (
       <button
@@ -275,11 +275,9 @@ export function BulkDownload({
         onClick={() => onDetail(!detail)}
       >
         <LogoSpinner size={16} />
-        {status.total > 0 && (
-          <span class="pill-count">
-            {status.done}/{status.total}
-          </span>
-        )}
+        <span class="pill-text">
+          {status.total > 0 ? t('bulkProgress', [String(status.done), String(status.total)]) : t('bulkStarting')}
+        </span>
       </button>
     ) : null;
 

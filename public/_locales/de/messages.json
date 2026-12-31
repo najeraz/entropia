@@ -208,5 +208,10 @@
   "popupAnimBattery": {"message": "Still: Akku schwach."},
   "popupAnimNoGpu": {"message": "Still: keine Grafikbeschleunigung."},
   "popupOpenSource": {"message": "Open Source ↗"},
-  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}}
+  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}},
+  "exportShort": {"message": "Exportieren"},
+  "footerSave": {"message": "Speichern"},
+  "footerUpdate": {"message": "Aktualisieren"},
+  "migrateShort": {"message": "In neuem Chat fortsetzen"},
+  "brandPlay": {"message": "Logo-Animation abspielen"}
 }

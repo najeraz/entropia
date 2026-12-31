@@ -208,5 +208,10 @@
   "popupAnimBattery": {"message": "静止：バッテリー残量が少ないです。"},
   "popupAnimNoGpu": {"message": "静止：グラフィックス支援がありません。"},
   "popupOpenSource": {"message": "オープンソース ↗"},
-  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}}
+  "popupVersion": {"message": "Entropía v$N$", "placeholders": {"n": {"content": "$1"}}},
+  "exportShort": {"message": "エクスポート"},
+  "footerSave": {"message": "保存"},
+  "footerUpdate": {"message": "更新"},
+  "migrateShort": {"message": "新しいチャットで続ける"},
+  "brandPlay": {"message": "ロゴのアニメーションを見る"}
 }

@@ -117,3 +117,15 @@ export async function openedTab(context: BrowserContext, match: RegExp): Promise
   await page.goto(url);
   return page;
 }
+
+/** Opens the panel's "⋯" menu and chooses Help. */
+export async function openHelp(page: Page) {
+  await page.getByRole('button', { name: /More actions|Más acciones/ }).click();
+  await page.getByRole('menuitem', { name: /^(Help|Ayuda)$/ }).click();
+}
+
+/** Exports the open chat from the footer's Export menu. */
+export async function exportAs(page: Page, format: 'Markdown' | 'PDF') {
+  await page.locator('.panel .foot-actions').getByRole('button', { name: /^(Export|Exportar)$/ }).click();
+  await page.getByRole('menuitem', { name: format }).click();
+}
