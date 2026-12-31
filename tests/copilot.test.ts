@@ -2,27 +2,33 @@
 import { describe, expect, it } from 'vitest';
 import { copilot } from '@/lib/platforms/copilot';
 import { createChatTracker } from '@/lib/chat-tracker';
+import { chatFromLink } from '@/lib/native-drag';
 import { parseBackup } from '@/lib/backup';
 
-const ID = 'aB3dE5fG7hJ9';
+const ID = '0a1b2c3d-4e5f-4a6b-8c7d-9e0f1a2b3c4d';
 
 describe('Copilot adapter', () => {
   it('reads the chat id on both hosts', () => {
     const id = (u: string) => copilot.chatIdFromUrl(new URL(u));
-    expect(id(`https://copilot.microsoft.com/chats/${ID}`)).toBe(ID);
-    expect(id(`https://copilot.com/chats/${ID}?x=1`)).toBe(ID);
+    expect(id(`https://copilot.microsoft.com/chat/conversation/${ID}`)).toBe(ID);
+    expect(id(`https://copilot.com/chat/conversation/${ID}?x=1`)).toBe(ID);
     expect(id('https://copilot.microsoft.com/')).toBeNull();
-    expect(id(`https://example.com/chats/${ID}`)).toBeNull();
+    expect(id(`https://example.com/chat/conversation/${ID}`)).toBeNull();
   });
 
   it('builds the chat URL and tracks the open chat', () => {
-    expect(copilot.chatUrl(ID)).toBe(`https://copilot.microsoft.com/chats/${ID}`);
+    expect(copilot.chatUrl(ID)).toBe(`https://copilot.com/chat/conversation/${ID}`);
     let href = 'https://copilot.microsoft.com/';
     const tracker = createChatTracker(copilot, () => href);
     expect(tracker.current()).toBeNull();
-    href = `https://copilot.microsoft.com/chats/${ID}`;
+    href = `https://copilot.microsoft.com/chat/conversation/${ID}`;
     tracker.check();
     expect(tracker.current()).toBe(ID);
+  });
+
+  it('recognises a dragged Copilot list link', () => {
+    const chat = chatFromLink(`/chat/conversation/${ID}`, 'Trip ideas\nyesterday', 'https://copilot.com/');
+    expect(chat).toMatchObject({ platform: 'copilot', externalId: ID, title: 'Trip ideas' });
   });
 
   it('keeps Copilot chats when importing a backup', () => {
