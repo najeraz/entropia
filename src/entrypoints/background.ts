@@ -6,6 +6,7 @@
 import { dataItem } from '@/lib/storage';
 import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE, dropCopilotScript, ensureCopilotScript, hasCopilot } from '@/lib/copilot-site';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
+import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE, dropGrokScript, ensureGrokScript, hasGrok } from '@/lib/grok-site';
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
 import { OPEN_MESSAGE, type OpenRequest, openMigration } from '@/lib/migrate/handoff';
@@ -53,6 +54,12 @@ export default defineBackground(() => {
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
   const syncCopilot = () => ensureCopilotScript().catch(() => false);
+  const syncGrok = () => ensureGrokScript().catch(() => false);
+  browser.runtime.onStartup.addListener(syncGrok);
+  browser.permissions.onAdded.addListener(syncGrok);
+  browser.permissions.onRemoved.addListener(async () => {
+    if (!(await hasGrok())) await dropGrokScript().catch(() => {});
+  });
   browser.runtime.onStartup.addListener(syncGemini);
   browser.runtime.onStartup.addListener(syncCopilot);
   browser.permissions.onAdded.addListener(syncCopilot);
@@ -67,6 +74,7 @@ export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     void syncGemini();
     void syncCopilot();
+    void syncGrok();
     if (reason === 'install') {
       // Fresh install: write the document with the example folders (only if
       // nothing is saved) and turn the start hint on.
@@ -140,6 +148,16 @@ export default defineBackground(() => {
     }
     if (m?.type === GEMINI_STATUS_MESSAGE) {
       hasGemini().then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    if (m?.type === GROK_STATUS_MESSAGE) {
+      hasGrok().then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    if (m?.type === GROK_OPEN_MESSAGE) {
+      browser.tabs
+        .create({ url: browser.runtime.getURL('/grok-enable.html') })
+        .then(() => sendResponse(true), () => sendResponse(false));
       return true;
     }
     const go = msg as { type?: string; site?: Site } | undefined;

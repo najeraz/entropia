@@ -75,7 +75,7 @@ function cleanItem(v: unknown): Item | null {
   };
   if (v.kind === 'chat') {
     if (!str(v.externalId) || !v.externalId || !isHttp(v.url)) return null;
-    if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini' && v.platform !== 'copilot') return null;
+    if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini' && v.platform !== 'copilot' && v.platform !== 'grok') return null;
     return { ...base, kind: 'chat', platform: v.platform as PlatformId, externalId: v.externalId, url: v.url };
   }
   if (v.kind === 'link') return isHttp(v.url) ? { ...base, kind: 'link', url: v.url } : null;
@@ -175,7 +175,7 @@ export function mergeBackup(current: EntropiaData, incoming: EntropiaData): Merg
 
 export function cleanCopy(v: unknown): StoredChat | null {
   if (!isObj(v) || !str(v.externalId) || !v.externalId || !str(v.title) || !isHttp(v.url) || !Array.isArray(v.messages)) return null;
-  if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini' && v.platform !== 'copilot') return null;
+  if (v.platform !== 'claude' && v.platform !== 'chatgpt' && v.platform !== 'gemini' && v.platform !== 'copilot' && v.platform !== 'grok') return null;
   const messages: StoredMessage[] = [];
   for (const m of v.messages) {
     if (!isObj(m) || !str(m.text) || (m.role !== 'user' && m.role !== 'assistant')) continue;

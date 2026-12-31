@@ -30,7 +30,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'Ele só lê um chat quando você pede: para exportá-lo, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. Nunca clica em Enviar.',
       faqReads: 'Só quando você pede: para exportar um chat, medi-lo, continuá-lo em outra IA ou salvá-lo para buscar dentro dele. As cópias salvas ficam no seu navegador. Nada vai para servidores nossos.',
       faqBackupExtra: ' O arquivo de backup também inclui os chats que você salvou para busca.',
-      addons: { name: 'Complementos', intro: 'Módulos extras do Entropía, instalados à parte.', cards: [{ title: 'Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. Funciona só no Claude e no ChatGPT, e você o usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' }] },
+      addons: { name: 'Complementos', intro: 'Módulos extras do Entropía, instalados à parte. O Entropía lê um chat por clique; ler muitos de uma vez fica em uma extensão separada que você decide instalar, porque os termos do Claude e do ChatGPT restringem a leitura automática.', cards: [{ title: 'Bulk Download', text: 'Salve ou atualize de uma vez os chats de uma pasta, ou de todas as suas pastas, para poder buscar no texto deles. Funciona só no Claude e no ChatGPT, e você o usa pelo Entropía.', cta: 'Conheça o Bulk Download (página em inglês)' }] },
     },
     title: 'Entropía: pastas para seus chats do Claude, ChatGPT e Gemini',
     description:
@@ -128,7 +128,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'チャットを読むのは、あなたが操作したときだけです（エクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。「送信」を押すことはありません。',
       faqReads: 'あなたが操作したときだけです（チャットのエクスポート、長さの確認、別のAIで続ける、中を検索するための保存）。保存したコピーはブラウザ内に残ります。私たちのサーバーには何も送られません。',
       faqBackupExtra: 'バックアップのファイルには、検索用に保存したチャットも含まれます。',
-      addons: { name: 'アドオン', intro: 'Entropíaに追加できる別のモジュールです。別途インストールします。', cards: [{ title: 'Bulk Download', text: 'フォルダ内（またはすべてのフォルダ）のチャットをまとめて保存・更新し、本文を検索できるようにします。ClaudeとChatGPTでのみ動作し、Entropíaから使います。', cta: 'Bulk Downloadについて（英語のページ）' }] },
+      addons: { name: 'アドオン', intro: 'Entropíaに追加できる別のモジュールです。別途インストールします。Entropíaはクリックごとに1件のチャットだけを読みます。多数を一度に読む機能は、ClaudeとChatGPTの利用規約が自動読み取りを制限しているため、自分で選んでインストールする別の拡張機能に分けています。', cards: [{ title: 'Bulk Download', text: 'フォルダ内（またはすべてのフォルダ）のチャットをまとめて保存・更新し、本文を検索できるようにします。ClaudeとChatGPTでのみ動作し、Entropíaから使います。', cta: 'Bulk Downloadについて（英語のページ）' }] },
     },
     title: 'Entropía: Claude・ChatGPT・Geminiのチャット用フォルダ',
     description:
@@ -226,7 +226,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       privacyReads: 'Es liest einen Chat nur, wenn du es willst: zum Exportieren, Messen, Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Es klickt nie auf Senden.',
       faqReads: 'Nur wenn du es willst: zum Exportieren eines Chats, zum Messen, zum Weiterführen bei einer anderen KI oder zum Speichern, damit du darin suchen kannst. Gespeicherte Kopien bleiben in deinem Browser. Es geht nichts an einen unserer Server.',
       faqBackupExtra: ' Die Sicherungsdatei enthält auch die Chats, die du für die Suche gespeichert hast.',
-      addons: { name: 'Add-ons', intro: 'Zusätzliche Module für Entropía, die du separat installierst.', cards: [{ title: 'Bulk Download', text: 'Speichert oder aktualisiert die Chats eines Ordners oder aller Ordner auf einmal, damit du ihren Text durchsuchen kannst. Es funktioniert nur mit Claude und ChatGPT, und du nutzt es über Entropía.', cta: 'Mehr zu Bulk Download (Seite auf Englisch)' }] },
+      addons: { name: 'Add-ons', intro: 'Zusätzliche Module für Entropía, die du separat installierst. Entropía liest einen Chat pro Klick; viele Chats auf einmal zu lesen, übernimmt eine eigene Erweiterung, die du bewusst installierst, weil die Nutzungsbedingungen von Claude und ChatGPT das automatisierte Lesen einschränken.', cards: [{ title: 'Bulk Download', text: 'Speichert oder aktualisiert die Chats eines Ordners oder aller Ordner auf einmal, damit du ihren Text durchsuchen kannst. Es funktioniert nur mit Claude und ChatGPT, und du nutzt es über Entropía.', cta: 'Mehr zu Bulk Download (Seite auf Englisch)' }] },
     },
     title: 'Entropía: Ordner für deine Claude-, ChatGPT- und Gemini-Chats',
     description:
