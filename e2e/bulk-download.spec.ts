@@ -298,8 +298,11 @@ test('"Update all chats" in the top menu saves the chats of every folder, and is
   await bare.getByRole('button', { name: 'More actions' }).click();
   await expect(bare.getByRole('menuitem', { name: 'Export' })).toBeVisible();
   await expect(bare.getByRole('menuitem', { name: 'Update all chats' })).toHaveCount(0);
-  // No page of Entropía's site for the companion yet, so no button that leads nowhere.
-  await expect(bare.getByRole('menuitem', { name: 'Get Bulk Download' })).toHaveCount(0);
+  // Without the companion the menu offers the page of Entropía's site that explains it.
+  await context.route('https://entropia.javiernajera.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Bulk Download</title>' }));
+  const opened = context.waitForEvent('page');
+  await bare.getByRole('menuitem', { name: 'Get Bulk Download' }).click();
+  expect((await opened).url()).toBe('https://entropia.javiernajera.com/bulk-download/');
 });
 
 const both: Chat[] = [
