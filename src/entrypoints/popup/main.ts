@@ -10,6 +10,7 @@
 import { browser } from '#imports';
 import { t } from '@/lib/i18n';
 import { type Nebula, type StillReason, startNebula } from '@/lib/nebula';
+import { releaseUrl } from '@/lib/release-link';
 import { SITES, animationsItem, isActive, pausedSitesItem, readAllowed, setSitesActive } from '@/lib/site-settings';
 import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
@@ -30,7 +31,6 @@ import {
   siteOf,
 } from '@/lib/toolbar';
 
-const SITE_HOME = 'https://entropia.javiernajera.com';
 const REPO = 'https://github.com/najeraz/entropia';
 
 const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', copilot: 'Copilot', grok: 'Grok' };
@@ -56,7 +56,7 @@ async function main() {
   const manifestVersion = browser.runtime.getManifest().version;
   for (const id of ['version', 'version2']) {
     const a = document.getElementById(id) as HTMLAnchorElement;
-    a.href = SITE_HOME;
+    a.href = releaseUrl(manifestVersion, !!__BUILD__);
     a.textContent = t('popupVersion', manifestVersion);
   }
 

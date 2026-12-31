@@ -86,6 +86,13 @@ test('turning on an AI that needs a permission opens its own page instead of the
   await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.stt')).toHaveText(/Off|Desactivado/);
 });
 
+test('the version at the foot opens the notes of that release on GitHub', async () => {
+  const { menu } = await setup();
+  const page = await menu();
+  const version = await page.evaluate(() => chrome.runtime.getManifest().version);
+  await expect(page.locator('#version')).toHaveAttribute('href', `https://github.com/najeraz/entropia/releases/tag/entropia-v${version}`);
+});
+
 test('the animations switch is remembered and its note says why the nebula is still', async () => {
   const { menu, sw } = await setup();
   const page = await menu();

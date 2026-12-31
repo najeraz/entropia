@@ -72,6 +72,10 @@ a 4.1 s animation of gas flowing through the letters.
 and the animation on a real machine with a GPU, and the logo animation on the
 real sites (their security policies).
 
+## The version at the foot of the menu
+
+It opens the notes of that release on GitHub (`entropia-v<version>`). A test copy, built with `BUILD_ID`, opens the list of releases instead, because its version may have no release yet; the extension makes no request to check. The website is reached from Help.
+
 ## Known limitations and next steps
 
 - "Complaints and suggestions" is not here (KAN-52).
