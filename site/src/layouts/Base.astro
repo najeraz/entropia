@@ -46,7 +46,17 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .top, main, footer { max-width: 1080px; margin: 0 auto; padding-inline: 1.25rem; }
   .top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; flex-wrap: wrap; }
   .brand { display: flex; align-items: center; gap: .6rem; font-weight: 700; font-size: 1.15rem; color: var(--text); text-decoration: none; }
-  .brand img { height: 44px; width: auto; border-radius: 4px; }
+  /* The animated logo (BrandLogo.astro): a 180 x 44 box like the old wordmark; the art box is the animation's scene (300 x 55 units) scaled so the word is 180 px wide. */
+  .top { overflow-x: clip; }
+  .brand { position: relative; width: 180px; height: 44px; flex: none; }
+  .brand-art { position: absolute; left: -26.3px; top: -32px; width: 648px; height: 119px; pointer-events: none; }
+  .brand-art img, .brand-art canvas { position: absolute; max-width: none; }
+  .brand-art canvas { left: 0; top: 0; width: 100%; height: 100%; }
+  /* The gas fades out toward the edges of its box, so no frame is ever visible. */
+  .brand-art canvas.brand-gas { mix-blend-mode: screen; -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); -webkit-mask-composite: source-in; mask-image: linear-gradient(to right, transparent, #000 14%, #000 80%, transparent), linear-gradient(to bottom, transparent, #000 18%, #000 82%, transparent); mask-composite: intersect; }
+  .brand-still { left: 2.4417%; top: 24.964%; width: 30.45%; height: auto; }
+  .brand-art[data-playing] .brand-still { visibility: hidden; }
+  .brand:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; border-radius: 6px; }
   .top nav { display: flex; gap: 1.1rem; align-items: center; flex-wrap: wrap; }
   .top nav a { color: var(--muted); text-decoration: none; font-size: .95rem; }
   .top nav a:hover { color: var(--text); }

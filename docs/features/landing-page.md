@@ -53,3 +53,12 @@ The "Add-ons" section (`news.addons`, five languages: Complementos / Add-ons / „
 ## Carousels and page length
 
 To keep the page short, three things are carousels (`.carousel` in `Landing.astro`, no library): the demo video plus the screenshots (one slide each, caption next to the photo on wide screens), and the feature cards (three per page on desktop, two on tablets, one on phones). They use native scroll-snap, previous/next buttons and dots built in the page script, and arrow/Home/End keys on the focused track. There is no autoplay, the scroll is instant with reduced motion, and a click or tap on a screenshot opens it large. Button labels are in `carousel` of each language. The FAQ is two columns on wide screens and the section spacing is tighter.
+
+## Animated logo
+
+The header's "Entrop√≠a" (`site/src/components/BrandLogo.astro`, used by the landing, Bulk Download and Help pages) is the logo animation of the extension's panel (`docs/features/new-ui.md`): at rest it is the word, and a click runs it once (4.1 s). The code is a port of `src/ui/brand-animation.ts` and its shader in `site/src/brand/`; the textures and the word's image are in `site/public/brand/`.
+
+- **Box.** The link is a fixed 180 x 44 px box, as the old wordmark was, so the header never changes height. The animation's scene is a larger box around it (clipped sideways by the header, never taller than the page needs); the gas is drawn on black, blended with `screen` and faded toward its edges, so no frame shows against the page.
+- **Loading.** Nothing is fetched while the page loads. Once it is idle (or when the pointer, a touch or the keyboard comes near the word) the textures are fetched and decoded in memory; a click before they are ready waits for them.
+- **Stays still** (the word alone, the link goes home as usual, no texture is fetched) when the system asks for reduced motion, WebGL2 is missing, the connection saves data (idle prefetch only), or JavaScript is off. A click with a modifier key opens the link normally.
+- The WebGL context exists only while the animation runs. When it ends it is given back and the still word returns.

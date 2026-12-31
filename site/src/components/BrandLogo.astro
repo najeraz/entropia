@@ -1,0 +1,73 @@
+---
+// The header's "Entropía". At rest it is the word's image, in the box the old logo had, so
+// the header never changes height. A click runs the logo animation of the extension
+// (src/brand/brand-animation.ts, 4.1 s); the textures are fetched only when the page is idle
+// and the machine can show them. Without WebGL2, with the system asking for less motion, or
+// on a connection that saves data, the word stays still and the link just goes home.
+interface Props { href: string }
+const { href } = Astro.props;
+---
+<a class="brand" data-logo href={href} aria-label="Entropía">
+  <span class="brand-art" aria-hidden="true"><img class="brand-still" src="/brand/word.png" alt="" width="1700" height="460" decoding="async" /></span>
+</a>
+<script>
+  import { createBrand, loadAssets, type BrandAssets } from '../brand/brand-animation';
+
+  const link = document.querySelector<HTMLAnchorElement>('a.brand[data-logo]');
+  const art = link?.querySelector<HTMLElement>('.brand-art');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  let webgl: boolean | undefined;
+  const hasWebgl = () => {
+    if (webgl === undefined) {
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2');
+      webgl = !!gl;
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    }
+    return webgl;
+  };
+  const canPlay = () => !reduced.matches && hasWebgl();
+  let assets: Promise<BrandAssets> | null = null;
+  const prepare = () => {
+    if (!canPlay()) return null;
+    assets ??= loadAssets('/brand/');
+    assets.catch(() => (assets = null));
+    return assets;
+  };
+
+  if (link && art) {
+    // Fetch and decode the textures once the page has settled, without slowing it.
+    const idle = (window.requestIdleCallback as undefined | ((f: () => void, o?: object) => number)) ?? ((f: () => void) => window.setTimeout(f, 2500));
+    addEventListener('load', () => idle(() => { if (!conn?.saveData) prepare(); }, { timeout: 6000 }), { once: true });
+    for (const ev of ['pointerenter', 'focus', 'touchstart'] as const) link.addEventListener(ev, () => void prepare(), { once: true, passive: true });
+
+    let running = false;
+    link.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const ready = prepare();
+      if (!ready) return; // no animation here: the link goes home as usual
+      e.preventDefault();
+      if (running) return;
+      running = true;
+      void ready
+        .then(async (a) => {
+          const word = document.createElement('canvas');
+          word.className = 'brand-word';
+          word.setAttribute('aria-hidden', 'true');
+          art.append(word);
+          art.dataset.playing = '';
+          const brand = createBrand(word, art, a);
+          try {
+            await brand.play();
+          } finally {
+            brand.destroy();
+            word.remove();
+            delete art.dataset.playing;
+          }
+        })
+        .catch(() => {})
+        .finally(() => (running = false));
+    });
+  }
+</script>
