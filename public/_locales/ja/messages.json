@@ -1,7 +1,7 @@
 {
   "extName": {"message": "Entropía"},
   "extStoreName": {"message": "Entropía: AIチャット用フォルダ"},
-  "extDescription": {"message": "ChatGPT、Claude、Geminiのチャットをフォルダで整理。会話の検索とエクスポートも可能。アカウントも独自サーバーも不要です。"},
+  "extDescription": {"message": "Claude、ChatGPT、Gemini、Copilot、Grokのチャットをフォルダで整理。検索とエクスポートも可能。アカウントもサーバーも不要です。"},
   "togglePanel": {"message": "Entropíaを開く／閉じる"},
   "closePanel": {"message": "閉じる"},
   "emptyFolders": {"message": "フォルダはまだありません"},
