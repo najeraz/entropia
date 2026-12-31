@@ -66,14 +66,21 @@ async function main() {
   let animated = await animationsItem.getValue();
   let still: StillReason = null;
   let drawNote: () => void = () => {};
-  const nebula: Nebula | null = startNebula(document.getElementById('nebula') as HTMLCanvasElement, {
-    animated,
-    onState: (why) => {
-      still = why;
-      drawNote();
-    },
-  });
-  if (!nebula) document.getElementById('nebula')!.remove();
+  // The menu is drawn and usable first; the nebula starts after its first paint, so compiling its
+  // shaders never holds the menu back, and it fades in when it is ready.
+  let nebula: Nebula | null = null;
+  const canvas = document.getElementById('nebula') as HTMLCanvasElement;
+  const startBackdrop = () => {
+    nebula = startNebula(canvas, {
+      animated,
+      onState: (why) => {
+        still = why;
+        drawNote();
+      },
+    });
+    if (nebula) canvas.classList.add('on');
+    else canvas.remove();
+  };
   // With "Show animations" off nothing is drawn behind the menu, not even a still frame.
   const showBackdrop = (on: boolean) => {
     for (const el of document.querySelectorAll<HTMLElement>('#nebula, .dim')) el.style.display = on ? '' : 'none';
@@ -309,6 +316,7 @@ async function main() {
       (buttons[active] as HTMLElement | undefined)?.click();
     }
   };
+  requestAnimationFrame(() => setTimeout(startBackdrop, 0));
 }
 
 /** Title of a section of the menu. */

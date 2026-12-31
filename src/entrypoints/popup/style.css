@@ -33,6 +33,8 @@ body {
   color: var(--tx);
   font: 13px/1.4 system-ui, sans-serif;
 }
+#nebula.on { animation: nebula-in 0.7s ease-out; }
+@keyframes nebula-in { from { opacity: 0; } }
 #nebula { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 .dim { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(var(--d1), var(--d2)); }
 .view { position: relative; z-index: 2; }
