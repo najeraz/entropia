@@ -6,7 +6,9 @@
  * panel is already open.
  */
 import { browser } from '#imports';
+import { hasCopilot } from '@/lib/copilot-site';
 import { hasGemini } from '@/lib/gemini-site';
+import { hasGrok } from '@/lib/grok-site';
 import { t } from '@/lib/i18n';
 import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
@@ -27,9 +29,9 @@ import {
   siteOf,
 } from '@/lib/toolbar';
 
-const SITES: Site[] = ['claude', 'chatgpt', 'gemini'];
+const SITES: Site[] = ['claude', 'chatgpt', 'gemini', 'copilot', 'grok'];
 
-const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini' };
+const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', copilot: 'Copilot', grok: 'Grok' };
 
 /** Asks the page of a tab. Null when it does not answer in time (for example, it was open before an update). */
 async function ask<T>(tabId: number, type: string): Promise<T | null> {
@@ -51,9 +53,11 @@ async function main() {
   input.focus();
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
   const geminiAllowed = await hasGemini().catch(() => false);
-  // The site of this tab (Gemini counts only once it is allowed: before that it has no panel).
+  const copilotAllowed = await hasCopilot().catch(() => false);
+  const grokAllowed = await hasGrok().catch(() => false);
+  // The site of this tab (Gemini, Copilot and Grok count only once allowed: before that they have no panel).
   const site = siteOf(tab?.url);
-  const here = tab?.id !== undefined && site && (site !== 'gemini' || geminiAllowed) ? { site, tabId: tab.id } : null;
+  const here = tab?.id !== undefined && site && (site !== 'gemini' || geminiAllowed) && (site !== 'copilot' || copilotAllowed) && (site !== 'grok' || grokAllowed) ? { site, tabId: tab.id } : null;
   const [hereOpen, openChat] = here
     ? await Promise.all([ask<boolean>(here.tabId, PANEL_STATUS_MESSAGE), ask<OpenChat>(here.tabId, OPEN_CHAT_MESSAGE)])
     : [false, null];
@@ -77,10 +81,10 @@ async function main() {
         }));
         continue;
       }
-      const needsEnable = site === 'gemini' && !geminiAllowed;
+      const needsEnable = (site === 'gemini' && !geminiAllowed) || (site === 'copilot' && !copilotAllowed) || (site === 'grok' && !grokAllowed);
       list.append(row({
         label: name, icon: 'go', action: needsEnable ? t('popupEnable') : undefined, onClick: async () => {
-          if (needsEnable) return openUrl(browser.runtime.getURL('/gemini-enable.html'));
+          if (needsEnable) return openUrl(browser.runtime.getURL(site === 'copilot' ? '/copilot-enable.html' : site === 'grok' ? '/grok-enable.html' : '/gemini-enable.html'));
           await browser.runtime.sendMessage({ type: GO_SITE_MESSAGE, site });
           window.close();
         },

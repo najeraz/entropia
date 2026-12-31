@@ -143,7 +143,7 @@ function block(el: Element, depth: number): string {
 }
 
 /** Children of a container: blocks stay apart, loose inline runs are grouped. */
-function block2(el: Element): string {
+export function block2(el: Element): string {
   const parts: string[] = [];
   let run: Node[] = [];
   const flush = () => {
