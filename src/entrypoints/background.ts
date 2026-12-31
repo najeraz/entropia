@@ -7,6 +7,7 @@ import { dataItem } from '@/lib/storage';
 import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE, dropCopilotScript, ensureCopilotScript, hasCopilot } from '@/lib/copilot-site';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE, dropGrokScript, ensureGrokScript, hasGrok } from '@/lib/grok-site';
+import { BRAND_ASSETS_MESSAGE, readBrandAssets } from '@/lib/brand-assets';
 import { pausedSitesItem, sitesOfOrigins, withPaused } from '@/lib/site-settings';
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
@@ -121,6 +122,13 @@ export default defineBackground(() => {
       }
     }
   };
+
+  // The logo animation asks for its textures the first time it is about to run.
+  browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
+    if ((msg as { type?: string } | undefined)?.type !== BRAND_ASSETS_MESSAGE) return;
+    readBrandAssets().then(sendResponse, () => sendResponse(undefined));
+    return true;
+  });
 
   browser.runtime.onMessage.addListener((msg: unknown, _sender, sendResponse) => {
     const m = msg as { type?: string } | undefined;

@@ -82,19 +82,29 @@ button {
 
 /* Title, "+ New folder" and the panel's buttons on top, then the search, which stays in view. */
 .panel-top {
+  position: relative;
   flex: none;
   border-bottom: 1px solid var(--border);
 }
 
 .panel-header {
   display: flex;
+  box-sizing: border-box;
+  height: 54px;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px 8px;
+  padding: 0 12px;
 }
 
+.panel-header > :not(h1) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The word is 82 px wide at x = 12: "+ New folder" starts right after it. */
 .panel-header h1 {
   flex: none;
+  width: 82px;
   margin: 0;
   font-size: 15px;
   font-weight: 600;
@@ -104,17 +114,38 @@ button {
   flex: 1;
 }
 
-/* The word is the logo: clicking it runs the animation (src/ui/BrandWord.tsx). */
+/* The word is drawn on a canvas (src/ui/BrandWord.tsx); the button on top is what answers the click. */
+.brand-art {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  width: 300px;
+  height: 55px;
+  pointer-events: none;
+}
+
+.brand-art canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 300px;
+  height: 55px;
+}
+
 .panel-header .brand {
   position: relative;
+  z-index: 1;
   display: block;
-  margin: -4px -6px;
-  padding: 4px 6px;
+  width: 94px;
+  height: 36px;
+  margin: 0 0 0 -6px;
+  padding: 0;
   border: 0;
   border-radius: 8px;
   background: none;
-  color: var(--fg);
-  font: inherit;
+  color: transparent;
+  font-size: 0;
   cursor: pointer;
 }
 

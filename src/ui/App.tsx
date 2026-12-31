@@ -91,6 +91,7 @@ import {
   hasLink,
   titleFromLinkText,
 } from "@/lib/native-drag";
+import { BrandWord } from "./BrandWord";
 import { MigrateButton } from "./Migrate";
 import { watchSiteTheme } from "@/lib/site-theme";
 import { HelpWindow, useFeatures } from "./Help";
@@ -2264,11 +2265,7 @@ export function App({
           )}
           <div class="panel-top">
           <header class="panel-header">
-            <h1>
-              <button type="button" class="brand" aria-label={t("extName")}>
-                {t("extName")}
-              </button>
-            </h1>
+            <BrandWord dark={siteDark} />
             <button
               type="button"
               class={[
