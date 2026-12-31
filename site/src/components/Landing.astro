@@ -84,16 +84,23 @@ const langs = Object.keys(langPath) as Lang[];
           <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
         ))}
       </div>
-      <div class={gallery.length === 4 ? 'shots four' : 'shots'}>
-        {gallery.map((shot) => (
-          <figure>
-            <picture>
-              <source media="(max-width: 640px)" srcset={shot.panel} />
-              <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
-            </picture>
-            <figcaption>{shot.caption}</figcaption>
-          </figure>
-        ))}
+      <div class="carousel" role="region" aria-roledescription="carousel" aria-label={t.carousel.label}>
+        <div class="shots" tabindex="0" aria-label={t.carousel.label}>
+          {gallery.map((shot, i) => (
+            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${gallery.length}`}>
+              <picture>
+                <source media="(max-width: 640px)" srcset={shot.panel} />
+                <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
+              </picture>
+              <figcaption>{shot.caption}</figcaption>
+            </figure>
+          ))}
+        </div>
+        <div class="car-dots">
+          <button type="button" class="car-btn prev" aria-label={t.carousel.prev}>‹</button>
+          {gallery.map((_, i) => <button type="button" class="dot" aria-label={`${t.carousel.goTo} ${i + 1}`} data-i={i}></button>)}
+          <button type="button" class="car-btn next" aria-label={t.carousel.next}>›</button>
+        </div>
       </div>
       {showBulk && (
         <div id="addons" class="addons">
@@ -157,29 +164,48 @@ const langs = Object.keys(langPath) as Lang[];
   <script>
     const dlg = document.getElementById('zoom') as HTMLDialogElement;
     const big = dlg.querySelector('img') as HTMLImageElement;
-    const hasMouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-    // The hero screenshot always opens on click. Gallery screenshots open on tap without a mouse;
-    // with a mouse they show large on hover instead (never both).
-    const clickable = hasMouse ? '.hero-shot' : '.hero-shot, .shots img';
-    document.querySelectorAll<HTMLImageElement>(clickable).forEach((img) => {
+    // Screenshots open large on click or tap.
+    document.querySelectorAll<HTMLImageElement>('.hero-shot, .shots img').forEach((img) => {
       img.classList.add('tap-zoom');
-      img.addEventListener('click', () => { big.src = img.src; big.alt = img.alt; dlg.showModal(); });
+      img.addEventListener('click', () => { big.src = img.currentSrc || img.src; big.alt = img.alt; dlg.showModal(); });
     });
     dlg.addEventListener('click', () => dlg.close());
 
-    // Desktop: hovering a gallery screenshot shows it large; it never captures the mouse.
-    const pv = document.createElement('img');
-    pv.id = 'hover-zoom';
-    pv.alt = '';
-    document.body.appendChild(pv);
-    let timer: number | undefined;
-    if (hasMouse) {
-      document.querySelectorAll<HTMLImageElement>('.shots img').forEach((img) => {
-        img.addEventListener('mouseenter', () => {
-          timer = window.setTimeout(() => { pv.src = img.src; pv.classList.add('on'); }, 120);
-        });
-        img.addEventListener('mouseleave', () => { clearTimeout(timer); pv.classList.remove('on'); });
+    // Screenshot carousel: native scroll-snap (swipe, trackpad, keys) plus arrows and dots. No autoplay.
+    const car = document.querySelector<HTMLElement>('.carousel');
+    if (car) {
+      const track = car.querySelector<HTMLElement>('.shots')!;
+      const slides = Array.from(track.children) as HTMLElement[];
+      const dots = Array.from(car.querySelectorAll<HTMLButtonElement>('.dot'));
+      const prev = car.querySelector<HTMLButtonElement>('.prev')!;
+      const next = car.querySelector<HTMLButtonElement>('.next')!;
+      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const current = () => Math.round(track.scrollLeft / track.clientWidth);
+      const go = (i: number) => {
+        const n = Math.max(0, Math.min(slides.length - 1, i));
+        track.scrollTo({ left: n * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      };
+      const sync = () => {
+        const i = current();
+        // The track is as tall as the current slide, so short slides leave no empty space.
+        track.style.height = `${slides[i]?.offsetHeight ?? 0}px`;
+        dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+        prev.disabled = i <= 0;
+        next.disabled = i >= slides.length - 1;
+      };
+      prev.addEventListener('click', () => go(current() - 1));
+      next.addEventListener('click', () => go(current() + 1));
+      dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+      track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
+      track.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
+        else if (e.key === 'Home') { e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
       });
+      addEventListener('resize', () => go(current()));
+      sync();
+      track.querySelectorAll('img').forEach((im) => im.addEventListener('load', sync));
     }
   </script>
 </Base>

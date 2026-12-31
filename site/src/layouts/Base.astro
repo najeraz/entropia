@@ -76,8 +76,25 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.3rem; }
   .card p { margin: 0; color: var(--muted); font-size: .97rem; }
-  .shots { display: grid; gap: 1.5rem; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); margin-top: 2.5rem; }
-  @media (min-width: 641px) { .shots.four { grid-template-columns: repeat(2, 1fr); } }
+  .carousel { position: relative; margin-top: 2.5rem; max-width: 1040px; margin-inline: auto; }
+  .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; align-items: flex-start; border-radius: 12px; transition: height .25s; }
+  @media (prefers-reduced-motion: reduce) { .shots { transition: none; } }
+  .shots::-webkit-scrollbar { display: none; }
+  .shots:focus-visible { outline: 2px solid var(--cyan); outline-offset: 4px; }
+  .shots figure { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 0 2px; box-sizing: border-box; }
+  .car-btn { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--line); background: rgba(11,13,17,.82); color: var(--text); font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 .2rem; }
+  .car-btn:hover:not(:disabled) { border-color: var(--muted); }
+  .car-btn:disabled { opacity: .3; cursor: default; }
+  .car-btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  @media (min-width: 900px) {
+    .shots figure { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.5rem; align-items: center; padding: 0 3.4rem; }
+    .shots figcaption { margin: 0; color: var(--text); font-size: 1.1rem; line-height: 1.5; }
+    .car-btn { position: absolute; top: 45%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; }
+    .car-btn.prev { left: .6rem; } .car-btn.next { right: .6rem; }
+  }
+  .car-dots { display: flex; justify-content: center; align-items: center; gap: .55rem; margin-top: 1rem; }
+  .dot { width: .7rem; height: .7rem; border-radius: 50%; border: 0; background: var(--line); cursor: pointer; padding: 0; }
+  .dot[aria-current="true"] { background: var(--cyan); }
   figure { margin: 0; }
   .tap-zoom { cursor: zoom-in; }
   #hover-zoom { position: fixed; inset: 0; margin: auto; max-width: 92vw; max-height: 92vh; width: auto; height: auto; border-radius: 12px; border: 1px solid var(--line); box-shadow: 0 30px 90px rgba(0,0,0,.8); pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 50; }
