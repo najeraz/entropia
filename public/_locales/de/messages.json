@@ -202,7 +202,7 @@
   "popupAnimation": {"message": "Animation"},
   "popupShowAnimations": {"message": "Animationen anzeigen"},
   "popupAnimAuto": {"message": "Der Nebel bewegt sich von selbst. Er steht still, wenn der Computer langsam ist oder weniger Bewegung verlangt."},
-  "popupAnimUser": {"message": "Aus: Der Nebel steht still."},
+  "popupAnimUser": {"message": "Aus: Es wird kein Nebel gezeigt."},
   "popupAnimReduced": {"message": "Still: Dein System verlangt weniger Bewegung."},
   "popupAnimSlow": {"message": "Still: Dieser Computer kommt nicht mit."},
   "popupAnimBattery": {"message": "Still: Akku schwach."},

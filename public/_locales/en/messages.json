@@ -253,7 +253,7 @@
   "popupAnimation": {"message": "Animation"},
   "popupShowAnimations": {"message": "Show animations"},
   "popupAnimAuto": {"message": "The nebula moves on its own. It stays still if the computer is slow or asks for less motion."},
-  "popupAnimUser": {"message": "Off: the nebula stays still."},
+  "popupAnimUser": {"message": "Off: the nebula is not shown."},
   "popupAnimReduced": {"message": "Still: your system asks to reduce motion."},
   "popupAnimSlow": {"message": "Still: this computer cannot keep up."},
   "popupAnimBattery": {"message": "Still: low battery."},
