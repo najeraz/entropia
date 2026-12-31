@@ -184,5 +184,8 @@
   "bulkSlow": {"message": "Absichtlich langsam, um die Seite nicht zu belasten."},
   "downloadAll": {"message": "Alle Chats aktualisieren"},
   "copiesOther": {"message": "$1 weitere sind von anderen Websites (dort öffnen)"},
-  "getBulk": {"message": "Bulk Download holen"}
+  "getBulk": {"message": "Bulk Download holen"},
+  "onlyThisSite": {"message": "Nur $1-Chats"},
+  "hiddenChats": {"message": "$1 Chats von anderen Websites sind ausgeblendet."},
+  "showAllChats": {"message": "Alle zeigen"}
 }

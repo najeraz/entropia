@@ -235,5 +235,8 @@
   "bulkClose": {"message": "Cerrar"},
   "copiesOther": {"message": "$1 más son de otros sitios (ábrelos ahí)"},
   "bulkNoteOther": {"message": "$1 chats son de $2, así que no se leyeron aquí. Abre $2 y actualízalos desde ahí."},
-  "getBulk": {"message": "Conseguir Bulk Download"}
+  "getBulk": {"message": "Conseguir Bulk Download"},
+  "onlyThisSite": {"message": "Solo chats de $1"},
+  "hiddenChats": {"message": "$1 chats de otros sitios están ocultos."},
+  "showAllChats": {"message": "Mostrar todos"}
 }
