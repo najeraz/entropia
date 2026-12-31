@@ -30,8 +30,10 @@ first, as on Gemini.
   title without "- Grok".
 - **Drag from the list:** Grok's list rows are draggable `<button>`s with no
   link, so the usual link-based drag finds nothing. The row puts the chat's id in
-  the drag data (`application/x-grok-conversation-id`); `useSiteChatDrag` reads
-  it in the bubble phase of `dragstart`.
+  the drag data (`application/x-grok-conversation-id`); `chatFromTransfer` reads
+  it on drop (Grok stops `dragstart` before it reaches the page, so only the
+  row title is noted at that point). Verified on a real page: the event is seen
+  in the capture phase but never in the bubble phase.
 - **Export reads the page** (no API a content script can rely on). Class names
   are hashed, so turns are found by `data-testid="user-message"` and
   `"assistant-message"`. The person's text is in `[data-bubble-text]`; Grok's

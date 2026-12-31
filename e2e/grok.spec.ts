@@ -20,6 +20,7 @@ const page_ = `
   document.getElementById('chat').addEventListener('dragstart', (e) => {
     e.dataTransfer.setData('application/x-grok-conversation-id', '${ID}');
     e.dataTransfer.effectAllowed = 'move';
+    e.stopPropagation(); // Grok stops this event before it reaches the page's window
   });
 </script>
 <main>

@@ -86,6 +86,7 @@ import {
   chatFromLink,
   dropEffectFor,
   firstUri,
+  GROK_DRAG_TYPE,
   hasLink,
   titleFromLinkText,
 } from "@/lib/native-drag";
@@ -331,6 +332,17 @@ interface Dnd {
 /** Chat carried in dataTransfer (e.g. a link dragged in from another window). */
 function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
   if (!dt) return null;
+  const grokId = dt.getData(GROK_DRAG_TYPE);
+  if (/^[0-9a-f-]{8,}$/i.test(grokId))
+    return {
+      kind: "chat",
+      chat: {
+        platform: "grok",
+        externalId: grokId,
+        url: platforms.grok.chatUrl(grokId),
+        title: grokRowTitle,
+      },
+    };
   const href =
     firstUri(dt.getData("text/uri-list")) ?? dt.getData("text/plain").trim();
   if (!href) return null;
@@ -458,8 +470,8 @@ function useDnd(
   };
 }
 
-/** Drag data Grok's list rows carry (the row is a button, not a link). */
-const GROK_DRAG_TYPE = "application/x-grok-conversation-id";
+/** Title of the Grok list row being dragged (the drag data has only the id). */
+let grokRowTitle = "";
 
 /** Minimum movement (px) before pressing a link counts as a drag. */
 const DRAG_THRESHOLD = 6;
@@ -624,6 +636,13 @@ function useSiteChatDrag(
       }
     };
     const onDragStart = (e: DragEvent) => {
+      // Grok's rows are buttons with no link and Grok stops this event: only
+      // note the row's title now; the chat id is read when it is dropped.
+      if (location.hostname === "grok.com") {
+        const path = e.composedPath();
+        const row = path.find((n): n is HTMLButtonElement => n instanceof HTMLButtonElement);
+        if (row && !path.some(isOwnUi)) grokRowTitle = titleFromLinkText(row.innerText);
+      }
       const found = chatInEvent(e);
       if (!found) return;
       const { chat } = found;
@@ -631,29 +650,6 @@ function useSiteChatDrag(
       // Decide once the site has handled the event: drag libraries cancel the
       // native drag to run their own, and then the pointer drag carries on.
       // (Changing the DOM inside dragstart can also cancel the drag in Chrome.)
-      setTimeout(() => {
-        if (e.defaultPrevented) return;
-        native = true;
-        resetPointer();
-        latest.current.setExternal({ kind: "chat", chat });
-      }, 0);
-    };
-    // Grok's list rows are draggable <button>s with no link: the row puts the
-    // chat's id in the drag data instead. Read it in the bubble phase, after
-    // the site's own handler has filled the data.
-    const onGrokDragStart = (e: DragEvent) => {
-      const id = e.dataTransfer?.getData(GROK_DRAG_TYPE) ?? "";
-      if (!/^[0-9a-f-]{8,}$/i.test(id)) return;
-      const path = e.composedPath();
-      if (path.some(isOwnUi)) return;
-      const row = path.find((n): n is HTMLElement => n instanceof HTMLButtonElement);
-      const chat: ChatRef = {
-        platform: "grok",
-        externalId: id,
-        url: platforms.grok.chatUrl(id),
-        title: titleFromLinkText(row?.innerText ?? ""),
-      };
-      if (row) source.current = row;
       setTimeout(() => {
         if (e.defaultPrevented) return;
         native = true;
@@ -679,11 +675,9 @@ function useSiteChatDrag(
     ];
     for (const [type, fn] of listeners)
       window.addEventListener(type, fn as EventListener, true);
-    window.addEventListener("dragstart", onGrokDragStart as EventListener);
     return () => {
       for (const [type, fn] of listeners)
         window.removeEventListener(type, fn as EventListener, true);
-      window.removeEventListener("dragstart", onGrokDragStart as EventListener);
     };
   }, []);
 }
