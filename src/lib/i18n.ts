@@ -13,6 +13,7 @@ export type MessageKey =
   | 'closePanel'
   | 'expandPanel'
   | 'shrinkPanel'
+  | 'resizePanel'
   | 'emptyFolders'
   | 'currentChat'
   | 'noChatOpen'

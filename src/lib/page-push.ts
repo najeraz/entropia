@@ -7,12 +7,20 @@
 
 /** Width of the expanded panel (keep in step with `.panel.expanded` in style.css). */
 export const EXPANDED_WIDTH = 460;
+/** Narrowest the expanded panel may be dragged to. */
+export const MIN_PANEL_WIDTH = 320;
 /** Narrowest the page may be left. */
 export const MIN_PAGE_WIDTH = 640;
 
+/** Keeps a dragged panel width between the minimum and what leaves the page its minimum. */
+export function clampPanelWidth(width: number, viewport: number): number {
+  const max = Math.max(MIN_PANEL_WIDTH, viewport - MIN_PAGE_WIDTH);
+  return Math.round(Math.min(Math.max(width, MIN_PANEL_WIDTH), max));
+}
+
 /** How much room to take from the page for a window `viewport` px wide; 0 means cover it instead. */
-export function pushAmount(viewport: number): number {
-  return viewport - EXPANDED_WIDTH >= MIN_PAGE_WIDTH ? EXPANDED_WIDTH : 0;
+export function pushAmount(viewport: number, width: number = EXPANDED_WIDTH): number {
+  return viewport - width >= MIN_PAGE_WIDTH ? width : 0;
 }
 
 const SQUEEZE_DEPTH = 6;

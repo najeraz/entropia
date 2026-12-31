@@ -167,6 +167,7 @@
   "popupHelp": {"message": "ヘルプ"},
   "expandPanel": {"message": "広げる"},
   "shrinkPanel": {"message": "小さくする"},
+  "resizePanel": {"message": "ドラッグして幅を変更"},
   "popupGoTo": {"message": "移動先"},
   "popupHere": {"message": "現在のサイト"},
   "popupEnable": {"message": "有効にする"},

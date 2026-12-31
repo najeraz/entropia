@@ -71,8 +71,8 @@ import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { type OpenChat, onOpenChat, onOpenPanel, onPanelStatus } from "@/lib/toolbar";
 import { shortDate } from "@/lib/short-date";
 import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
-import { panelExpandedItem, panelOpenItem } from "@/lib/panel-state";
-import { pushAmount, pushPage } from "@/lib/page-push";
+import { panelExpandedItem, panelOpenItem, panelWidthItem } from "@/lib/panel-state";
+import { clampPanelWidth, pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -1956,7 +1956,43 @@ export function App({
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const room = open && expanded ? pushAmount(windowWidth) : 0;
+  const [savedWidth, setSavedWidth] = useState(460);
+  useEffect(() => {
+    panelWidthItem.getValue().then(setSavedWidth);
+    return panelWidthItem.watch(setSavedWidth);
+  }, []);
+  // While the edge is being dragged the width is live; it is saved on release.
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const panelWidth = clampPanelWidth(dragWidth ?? savedWidth, windowWidth);
+  const startResize = (e: PointerEvent) => {
+    e.preventDefault();
+    const handle = e.currentTarget as HTMLElement;
+    handle.setPointerCapture(e.pointerId);
+    let frame = 0;
+    let last = panelWidth;
+    const move = (ev: PointerEvent) => {
+      last = clampPanelWidth(window.innerWidth - ev.clientX, window.innerWidth);
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          setDragWidth(last);
+        });
+      }
+    };
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      cancelAnimationFrame(frame);
+      setDragWidth(null);
+      setSavedWidth(last);
+      void panelWidthItem.setValue(last);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  };
+  const room = open && expanded ? pushAmount(windowWidth, panelWidth) : 0;
   useEffect(() => {
     if (room === 0) return;
     return pushPage(document, room);
@@ -2097,12 +2133,24 @@ export function App({
             .join(" ")}
           role="dialog"
           aria-label={t("extName")}
+          style={expanded ? { width: `min(${panelWidth}px, 100vw)` } : undefined}
           // The panel's drags must not reach the platform (its file drop zone).
           onDragEnter={(e) => e.stopPropagation()}
           onDragOver={(e) => e.stopPropagation()}
           onDragLeave={(e) => e.stopPropagation()}
           onDrop={(e) => e.stopPropagation()}
         >
+          {expanded && (
+            <div
+              class="resize-handle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={t("resizePanel")}
+              title={t("resizePanel")}
+              onPointerDown={startResize}
+              onDblClick={() => void panelWidthItem.setValue(460)}
+            />
+          )}
           <header class="panel-header">
             <h1>{t("extName")}</h1>
             <span class="bulk-slot" ref={setBulkHeader} />
