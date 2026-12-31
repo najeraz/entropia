@@ -5,6 +5,7 @@ import { parseClaudeConversation } from '@/lib/conversation';
 import { buildTransfer, currentBranch, transferOptions } from '@/lib/migrate/migrate';
 import { DESTINATIONS, destinationById } from '@/lib/migrate/destinations';
 import { readArrival } from '@/lib/migrate/handoff';
+import { SUMMARY_MARKER, buildSummaryText, findSummary } from '@/lib/migrate/summary';
 
 const labels = {
   intro: (a: string, t: string) => `Continuing "${t}" from ${a}.`,
@@ -112,5 +113,25 @@ describe('hand-off', () => {
   it('lists every destination once, all ready', () => {
     expect(DESTINATIONS.map((d) => d.id)).toEqual(['claude', 'chatgpt', 'gemini', 'copilot', 'grok']);
     expect(DESTINATIONS.every((d) => d.ready)).toBe(true);
+  });
+});
+
+describe('summary option', () => {
+  const ask = { role: 'user' as const, text: `${SUMMARY_MARKER}\nSummarise.` };
+  it('takes the answer that follows our request', () => {
+    const c = conv([msg('user', 'hi'), msg('assistant', 'hello'), ask, msg('assistant', ' The summary. ')]);
+    expect(findSummary(c)).toBe('The summary.');
+  });
+  it('finds nothing before the AI answers, or when the last turn is not an answer to the request', () => {
+    expect(findSummary(conv([msg('user', 'hi'), msg('assistant', 'hello'), ask]))).toBeNull();
+    expect(findSummary(conv([ask, msg('assistant', 'S'), msg('user', 'thanks'), msg('assistant', 'ok')]))).toBeNull();
+    expect(findSummary(conv([ask, msg('assistant', '  ')]))).toBeNull();
+  });
+  it('ignores answers on abandoned branches', () => {
+    const c = conv([ask, msg('assistant', 'S'), msg('user', 'x', { current: false }), msg('assistant', 'y', { current: false })]);
+    expect(findSummary(c)).toBe('S');
+  });
+  it('puts the intro before the summary', () => {
+    expect(buildSummaryText('Intro.', 'S')).toBe('Intro.\n\nS');
   });
 });

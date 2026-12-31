@@ -15,6 +15,7 @@ import { DESTINATIONS, type Destination } from '@/lib/migrate/destinations';
 import { type Scope, type TransferOptions, transferOptions } from '@/lib/migrate/migrate';
 import { startMigration } from '@/lib/migrate/handoff';
 import { migrationLabels } from '@/lib/migrate/labels';
+import { buildSummaryText, canAskForSummary, findSummary, writeSummaryRequest } from '@/lib/migrate/summary';
 import { t } from '@/lib/i18n';
 
 type Read = { status: 'idle' } | { status: 'busy' } | { status: 'error'; message: string };
@@ -22,7 +23,7 @@ type Read = { status: 'idle' } | { status: 'busy' } | { status: 'error'; message
 export function MigrateButton({
   adapter,
   chatId,
-  title,
+  title: title_,
   level,
 }: {
   adapter: PlatformAdapter;
@@ -31,7 +32,10 @@ export function MigrateButton({
   level: ChatLevel;
 }) {
   const [destId, setDestId] = useState<string>(adapter.id);
-  const [scope, setScope] = useState<Scope | null>(null);
+  const [scope, setScope] = useState<Scope | 'summary' | null>(null);
+  // Summary: the request is in the chat's box and the AI has not been taken yet.
+  const [asked, setAsked] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
   const [conv, setConv] = useState<Conversation | null>(null);
   const [read, setRead] = useState<Read>({ status: 'idle' });
@@ -41,6 +45,8 @@ export function MigrateButton({
   useEffect(() => {
     setConv(null);
     setScope(null);
+    setAsked(false);
+    setNote(null);
     setOpen(false);
     setRead({ status: 'idle' });
   }, [chatId, adapter]);
@@ -59,7 +65,9 @@ export function MigrateButton({
   const labels = migrationLabels(conv?.assistantName ?? adapter.name);
   const options: TransferOptions | null = conv ? transferOptions(conv, labels, dest) : null;
   // Full text when it fits; otherwise the last messages, unless the person chose.
-  const effective: Scope = scope ?? (options && !options.fits ? 'recent' : 'full');
+  const effective: Scope | 'summary' = scope ?? (options && !options.fits ? 'recent' : 'full');
+  // Only when the open chat has a message box the person can write in (read each time the menu draws).
+  const askable = canAskForSummary(adapter.id);
 
   const load = async (): Promise<Conversation | null> => {
     if (conv) return conv;
@@ -68,7 +76,7 @@ export function MigrateButton({
     try {
       const fetched = await adapter.fetchConversation(chatId);
       void keepCopyFromRead(adapter, chatId, fetched);
-      const full = { ...fetched, title: fetched.title || title };
+      const full = { ...fetched, title: fetched.title || title_ };
       setConv(full);
       setRead({ status: 'idle' });
       return full;
@@ -78,11 +86,44 @@ export function MigrateButton({
     }
   };
 
+  const goSummary = async () => {
+    setNote(null);
+    if (!asked) {
+      if (!(await writeSummaryRequest(adapter.id, t('migrateSummaryRequest')))) {
+        setNote(t('migrateSummaryNoBox'));
+        return;
+      }
+      setAsked(true);
+      setNote(t('migrateSummaryAsked'));
+      setOpen(false);
+      return;
+    }
+    // One read, on this click: the answer is the last message, right after our request.
+    setRead({ status: 'busy' });
+    try {
+      const fresh = await adapter.fetchConversation(chatId);
+      setRead({ status: 'idle' });
+      const summary = findSummary(fresh);
+      if (!summary) {
+        setNote(t('migrateSummaryWaiting'));
+        return;
+      }
+      const title = fresh.title || title_;
+      await startMigration(dest, buildSummaryText(t('migrateSummaryIntro', [fresh.assistantName, title || t('untitledChat')]), summary));
+      setAsked(false);
+      setNote(null);
+      setOpen(false);
+    } catch (e) {
+      setRead({ status: 'error', message: e instanceof Error ? e.message : String(e) });
+    }
+  };
+
   const go = async () => {
+    if (effective === 'summary' && askable) return goSummary();
     const c = await load();
     if (!c) return;
     const opts = transferOptions(c, labels, dest);
-    const use = scope ?? (opts.fits ? 'full' : 'recent');
+    const use = scope === 'full' || scope === 'recent' ? scope : opts.fits ? 'full' : 'recent';
     const transfer = use === 'full' ? opts.full : opts.recent;
     try {
       await startMigration(dest, transfer.text);
@@ -110,7 +151,7 @@ export function MigrateButton({
           disabled={busy}
           onClick={go}
         >
-          {busy ? t('migrateReading') : label}
+          {busy ? t('migrateReading') : effective === 'summary' && asked ? t('migrateSummaryTake') : label}
         </button>
         <button
           type="button"
@@ -155,7 +196,13 @@ export function MigrateButton({
             hint={options ? `~${formatTokens(options.recent.tokens)}` : '…'}
             onPick={() => setScope('recent')}
           />
-          <ScopeItem checked={false} disabled label={t('migrateSummary')} hint={t('migrateSoon')} />
+          <ScopeItem
+            checked={effective === 'summary'}
+            disabled={!askable}
+            label={t('migrateSummary')}
+            hint={askable ? t('migrateSummaryHint') : t('migrateSummaryOff')}
+            onPick={() => setScope('summary')}
+          />
           {options && effective === 'recent' && options.recent.omitted > 0 && (
             <p class="menu-note warn">⚠ {t('migrateOmitted')}</p>
           )}
@@ -164,6 +211,7 @@ export function MigrateButton({
           <p class="menu-note">{t('migrateHow')}</p>
         </div>
       )}
+      {note && <p class="export-status">{note}</p>}
       {read.status === 'error' && (
         <p class="export-status error" role="alert">
           {t('migrateError', [read.message, adapter.site])}

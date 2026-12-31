@@ -8,12 +8,13 @@ export const claudeDestination: Destination = {
   newChatUrl: 'https://claude.ai/new',
   fitTokens: 150_000,
   ready: true,
+  selectors: [
+    'div[contenteditable="true"][data-testid="chat-input"]',
+    'div.ProseMirror[contenteditable="true"]',
+    '[contenteditable="true"]',
+  ],
   async fill(text) {
-    const box = firstMatch([
-      'div[contenteditable="true"][data-testid="chat-input"]',
-      'div.ProseMirror[contenteditable="true"]',
-      '[contenteditable="true"]',
-    ]);
+    const box = firstMatch(claudeDestination.selectors!);
     return box ? fillEditable(box, text) : false;
   },
 };

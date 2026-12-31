@@ -23,9 +23,10 @@ export interface Destination {
    */
   origins?: string[];
   /**
-   * Candidate selectors of the message box, most specific first, for the
-   * destinations reached with `origins`. The background injects the shared
-   * fillPrompt (../fill.ts) with them, so these destinations need no `fill`.
+   * Candidate selectors of the message box, most specific first. For the
+   * destinations reached with `origins` the background injects the shared
+   * fillPrompt (../fill.ts) with them, so they need no `fill`. Claude and
+   * ChatGPT also list them: the summary option finds the box of the open chat.
    */
   selectors?: string[];
   /**
