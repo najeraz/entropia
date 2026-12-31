@@ -70,24 +70,14 @@ const langs = Object.keys(langPath) as Lang[];
 
     <section id="demo">
       <h2>{t.demoTitle}</h2>
-      <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
-      <p class="caption">{t.demoCaption}</p>
-      <p class="center"><a class="btn primary" href={storeUrl('demo', lang)}>
-        <span class="only-lg">{t.hero.cta}</span><span class="only-sm">{t.hero.ctaMobile}</span>
-      </a></p>
-    </section>
-
-    <section id="features">
-      <h2>{t.featuresTitle}</h2>
-      <div class="grid">
-        {features.map((f) => (
-          <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
-        ))}
-      </div>
-      <div class="carousel" role="region" aria-roledescription="carousel" aria-label={t.carousel.label}>
-        <div class="shots" tabindex="0" aria-label={t.carousel.label}>
+      <div class="carousel shotcar" role="region" aria-roledescription="carousel" aria-label={t.carousel.label} data-fit data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
+        <div class="track shots" tabindex="0" aria-label={t.carousel.label}>
+          <figure id="slide-video" role="group" aria-roledescription="slide" aria-label={`1 / ${gallery.length + 1}`}>
+            <video src={demoSrc} poster={demoPoster} controls muted playsinline preload="metadata" aria-label={t.demoTitle}></video>
+            <figcaption>{t.demoCaption}</figcaption>
+          </figure>
           {gallery.map((shot, i) => (
-            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 1} / ${gallery.length}`}>
+            <figure id={`slide-${i}`} role="group" aria-roledescription="slide" aria-label={`${i + 2} / ${gallery.length + 1}`}>
               <picture>
                 <source media="(max-width: 640px)" srcset={shot.panel} />
                 <img src={shot.src} alt={shot.alt} width="1280" height={shotHeight(shot.src)} loading="lazy" />
@@ -96,11 +86,19 @@ const langs = Object.keys(langPath) as Lang[];
             </figure>
           ))}
         </div>
-        <div class="car-dots">
-          <button type="button" class="car-btn prev" aria-label={t.carousel.prev}>‹</button>
-          {gallery.map((_, i) => <button type="button" class="dot" aria-label={`${t.carousel.goTo} ${i + 1}`} data-i={i}></button>)}
-          <button type="button" class="car-btn next" aria-label={t.carousel.next}>›</button>
+        <div class="car-dots"></div>
+      </div>
+    </section>
+
+    <section id="features">
+      <h2>{t.featuresTitle}</h2>
+      <div class="carousel cards" role="region" aria-roledescription="carousel" aria-label={t.featuresTitle} data-prev={t.carousel.prev} data-next={t.carousel.next} data-goto={t.carousel.goTo}>
+        <div class="track" tabindex="0" aria-label={t.featuresTitle}>
+          {features.map((f) => (
+            <article class="card"><h3>{f.title}</h3><p>{f.text}</p></article>
+          ))}
         </div>
+        <div class="car-dots"></div>
       </div>
       {showBulk && (
         <div id="addons" class="addons">
@@ -136,9 +134,11 @@ const langs = Object.keys(langPath) as Lang[];
 
     <section id="faq">
       <h2>{t.faqTitle}</h2>
-      {faq.map((f) => (
-        <details><summary>{f.q}</summary><p>{f.a}</p></details>
-      ))}
+      <div class="faq-list">
+        {faq.map((f) => (
+          <details><summary>{f.q}</summary><p>{f.a}</p></details>
+        ))}
+      </div>
     </section>
 
     <section class="final">
@@ -171,41 +171,70 @@ const langs = Object.keys(langPath) as Lang[];
     });
     dlg.addEventListener('click', () => dlg.close());
 
-    // Screenshot carousel: native scroll-snap (swipe, trackpad, keys) plus arrows and dots. No autoplay.
-    const car = document.querySelector<HTMLElement>('.carousel');
-    if (car) {
-      const track = car.querySelector<HTMLElement>('.shots')!;
+    // Carousels: native scroll-snap (swipe, trackpad, keys) plus arrows and dots, built here. No autoplay.
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.querySelectorAll<HTMLElement>('.carousel').forEach((car) => {
+      const track = car.querySelector<HTMLElement>('.track')!;
+      const bar = car.querySelector<HTMLElement>('.car-dots')!;
       const slides = Array.from(track.children) as HTMLElement[];
-      const dots = Array.from(car.querySelectorAll<HTMLButtonElement>('.dot'));
-      const prev = car.querySelector<HTMLButtonElement>('.prev')!;
-      const next = car.querySelector<HTMLButtonElement>('.next')!;
-      const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const current = () => Math.round(track.scrollLeft / track.clientWidth);
+      const fit = car.hasAttribute('data-fit');
+      const cardsCar = car.classList.contains('cards');
+      let pageH: number[] = [];
+      let per = 1;
+      let pages = 1;
+      const step = () => track.clientWidth + (parseFloat(getComputedStyle(track).columnGap) || 0);
+      const current = () => Math.max(0, Math.min(pages - 1, Math.round(track.scrollLeft / step())));
       const go = (i: number) => {
-        const n = Math.max(0, Math.min(slides.length - 1, i));
-        track.scrollTo({ left: n * track.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+        const n = Math.max(0, Math.min(pages - 1, i));
+        track.scrollTo({ left: n * step(), behavior: reduce ? 'auto' : 'smooth' });
+      };
+      const btn = (cls: string, label: string, text: string) => {
+        const b = document.createElement('button');
+        b.type = 'button'; b.className = cls; b.setAttribute('aria-label', label); b.textContent = text;
+        return b;
+      };
+      let prev: HTMLButtonElement; let next: HTMLButtonElement; let dots: HTMLButtonElement[] = [];
+      const build = () => {
+        per = parseInt(getComputedStyle(track).getPropertyValue('--per')) || 1;
+        pages = Math.max(1, Math.ceil(slides.length / per));
+        if (cardsCar) {
+          // Natural height of each page of cards, so a short page leaves no empty space.
+          slides.forEach((c) => { c.style.alignSelf = 'flex-start'; });
+          const nat = slides.map((c) => c.offsetHeight);
+          slides.forEach((c) => { c.style.alignSelf = ''; });
+          pageH = Array.from({ length: pages }, (_, k) => Math.max(...nat.slice(k * per, k * per + per)));
+        }
+        bar.replaceChildren();
+        prev = btn('car-btn prev', car.dataset.prev ?? '', '‹');
+        next = btn('car-btn next', car.dataset.next ?? '', '›');
+        dots = Array.from({ length: pages }, (_, k) => btn('dot', `${car.dataset.goto} ${k + 1}`, ''));
+        prev.addEventListener('click', () => go(current() - 1));
+        next.addEventListener('click', () => go(current() + 1));
+        dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
+        bar.append(prev, ...dots, next);
+        bar.hidden = pages < 2;
+        sync();
       };
       const sync = () => {
         const i = current();
-        // The track is as tall as the current slide, so short slides leave no empty space.
-        track.style.height = `${slides[i]?.offsetHeight ?? 0}px`;
         dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
         prev.disabled = i <= 0;
-        next.disabled = i >= slides.length - 1;
+        next.disabled = i >= pages - 1;
+        // A screenshot track is as tall as the current slide, so short slides leave no empty space.
+        if (cardsCar && pageH.length) track.style.height = `${pageH[i]}px`;
+        if (fit) track.style.height = `${slides[Math.min(i * per, slides.length - 1)]?.offsetHeight ?? 0}px`;
       };
-      prev.addEventListener('click', () => go(current() - 1));
-      next.addEventListener('click', () => go(current() + 1));
-      dots.forEach((d, k) => d.addEventListener('click', () => go(k)));
       track.addEventListener('scroll', () => requestAnimationFrame(sync), { passive: true });
       track.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight') { e.preventDefault(); go(current() + 1); }
         else if (e.key === 'ArrowLeft') { e.preventDefault(); go(current() - 1); }
         else if (e.key === 'Home') { e.preventDefault(); go(0); }
-        else if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+        else if (e.key === 'End') { e.preventDefault(); go(pages - 1); }
       });
-      addEventListener('resize', () => go(current()));
-      sync();
+      addEventListener('resize', () => { build(); go(current()); });
       track.querySelectorAll('img').forEach((im) => im.addEventListener('load', sync));
-    }
+      track.querySelectorAll('video').forEach((v) => v.addEventListener('loadedmetadata', sync));
+      build();
+    });
   </script>
 </Base>
