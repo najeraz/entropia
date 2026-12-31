@@ -4,6 +4,7 @@ import type { PlatformId } from '../model';
 import { chatgpt } from './chatgpt';
 import { claude } from './claude';
 import { gemini } from './gemini';
+import { grok } from './grok';
 import type { PlatformAdapter } from './types';
 
-export const platforms: Record<PlatformId, PlatformAdapter> = { claude, chatgpt, gemini };
+export const platforms: Record<PlatformId, PlatformAdapter> = { claude, chatgpt, gemini, grok };

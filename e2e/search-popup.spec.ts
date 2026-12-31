@@ -66,7 +66,7 @@ test('with nothing saved the search box is still there and says what to do', asy
   await page.locator('#q').fill('webhook');
   await expect(page.locator('#sites .empty')).toHaveText(/Save a chat in a folder first|Primero guarda un chat en una carpeta/);
   await page.locator('#q').fill('');
-  await expect(page.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+  await expect(page.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini', 'Grok']);
 });
 
 test('the site of the tab offers "Open panel", and "You are here" once it is open', async () => {
@@ -95,9 +95,9 @@ test('the site of the tab offers "Open panel", and "You are here" once it is ope
   };
   const action = /Open panel|Abrir panel/;
 
-  // Anywhere else: just the three sites.
+  // Anywhere else: just the sites.
   const other = await openMenu('https://example.com/');
-  await expect(other.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+  await expect(other.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini', 'Grok']);
   await expect(other.locator('#sites')).not.toContainText(action);
 
   // Panel closed: the row of the site opens it.
@@ -110,7 +110,7 @@ test('the site of the tab offers "Open panel", and "You are here" once it is ope
 
   // Panel open: same rows in the same order, nothing to open.
   const open = await openMenu('https://claude.ai/');
-  await expect(open.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini']);
+  await expect(open.locator('#sites .name')).toHaveText(['Claude', 'ChatGPT', 'Gemini', 'Grok']);
   await expect(open.locator('#sites .here')).toHaveText(/You are here|Estás aquí/);
   await expect(open.locator('#sites')).not.toContainText(action);
 });

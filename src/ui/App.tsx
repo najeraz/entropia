@@ -23,6 +23,7 @@ import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
 import { browser } from "#imports";
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
+import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE } from "@/lib/grok-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -84,7 +85,9 @@ import {
   chatFromLink,
   dropEffectFor,
   firstUri,
+  GROK_DRAG_TYPE,
   hasLink,
+  titleFromLinkText,
 } from "@/lib/native-drag";
 import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
@@ -328,6 +331,17 @@ interface Dnd {
 /** Chat carried in dataTransfer (e.g. a link dragged in from another window). */
 function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
   if (!dt) return null;
+  const grokId = dt.getData(GROK_DRAG_TYPE);
+  if (/^[0-9a-f-]{8,}$/i.test(grokId))
+    return {
+      kind: "chat",
+      chat: {
+        platform: "grok",
+        externalId: grokId,
+        url: platforms.grok.chatUrl(grokId),
+        title: grokRowTitle,
+      },
+    };
   const href =
     firstUri(dt.getData("text/uri-list")) ?? dt.getData("text/plain").trim();
   if (!href) return null;
@@ -454,6 +468,9 @@ function useDnd(
     }),
   };
 }
+
+/** Title of the Grok list row being dragged (the drag data has only the id). */
+let grokRowTitle = "";
 
 /** Minimum movement (px) before pressing a link counts as a drag. */
 const DRAG_THRESHOLD = 6;
@@ -618,6 +635,13 @@ function useSiteChatDrag(
       }
     };
     const onDragStart = (e: DragEvent) => {
+      // Grok's rows are buttons with no link and Grok stops this event: only
+      // note the row's title now; the chat id is read when it is dropped.
+      if (location.hostname === "grok.com") {
+        const path = e.composedPath();
+        const row = path.find((n): n is HTMLButtonElement => n instanceof HTMLButtonElement);
+        if (row && !path.some(isOwnUi)) grokRowTitle = titleFromLinkText(row.innerText);
+      }
       const found = chatInEvent(e);
       if (!found) return;
       const { chat } = found;
@@ -1552,6 +1576,14 @@ function BackupControls({
       .then((on) => setGeminiOff(on === false))
       .catch(() => {});
   }, []);
+  const [grokOff, setGrokOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "grok.com") return;
+    browser.runtime
+      .sendMessage({ type: GROK_STATUS_MESSAGE })
+      .then((on) => setGrokOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1751,8 +1783,23 @@ function BackupControls({
                 )}
               </MenuSection>
             )}
-            {geminiOff && (
+            {(geminiOff || grokOff) && (
               <MenuSection title={t("menuSites")}>
+                {grokOff && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void browser.runtime.sendMessage({ type: GROK_OPEN_MESSAGE });
+                    }}
+                  >
+                    <MenuGlyph icon="go" />
+                    <span class="menu-label">{t("enableGrok")}</span>
+                  </button>
+                )}
+                {geminiOff && (
                 <button
                   type="button"
                   role="menuitem"
@@ -1765,6 +1812,7 @@ function BackupControls({
                   <MenuGlyph icon="go" />
                   <span class="menu-label">{t("enableGemini")}</span>
                 </button>
+                )}
               </MenuSection>
             )}
           </div>
