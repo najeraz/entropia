@@ -249,6 +249,8 @@
   "popupAllOff": {"message": "Desactivar todas"},
   "popupOn": {"message": "Activado"},
   "popupOff": {"message": "Desactivado"},
+  "popupNeedsPermission": {"message": "Falta permiso"},
+  "popupNeedsPermissionNote": {"message": "Falta permiso: al activarla se abre una página donde permites ese sitio una vez."},
   "popupOffNote": {"message": "Apagada: el panel no aparece en ese sitio. Tus carpetas y chats se conservan."},
   "popupAnimation": {"message": "Animación"},
   "popupShowAnimations": {"message": "Mostrar animaciones"},

@@ -3,8 +3,9 @@
  * Which AIs Entropía is active on, and whether its animations run. Pausing an
  * AI hides the panel there and keeps its folders and chats (nothing in the
  * saved data changes: the choice has its own storage key). On the sites that
- * need a permission (Gemini, Copilot, Grok) pausing also takes the permission
- * back, and activating asks for it again.
+ * need a permission (Gemini, Copilot, Grok) pausing also stops Entropía from
+ * running there, but keeps the permission: activating again asks for nothing,
+ * unless the permission was taken away in the browser.
  */
 import { browser, storage } from '#imports';
 import { COPILOT_ORIGINS, COPILOT_OPEN_MESSAGE, dropCopilotScript, ensureCopilotScript } from './copilot-site';
@@ -87,11 +88,9 @@ export async function setSitesActive(sites: Site[], on: boolean): Promise<Site[]
   } else {
     for (const s of sites) {
       paused = withPaused(paused, s, true);
-      const origins = OPTIONAL[s];
-      if (origins) {
-        await SCRIPTS[s]?.drop().catch(() => {});
-        await browser.permissions.remove({ origins }).catch(() => false);
-      }
+      // Paused: the panel's registration goes, so Entropía does nothing there, but the permission stays
+      // and turning the site on again needs no new prompt.
+      await SCRIPTS[s]?.drop().catch(() => {});
     }
   }
   await pausedSitesItem.setValue(paused);

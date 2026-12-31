@@ -28,7 +28,7 @@ Saves the user's folders and the list of chats filed in them (title, URL, platfo
 
 ```text
 claude.ai and chatgpt.com: the content script shows the Entropía panel and reads the page URL and title to know which chat is open (on claude.ai, also the text already on the page, to estimate the chat's length). Only when the user clicks to export, save or continue a chat or, on claude.ai, to measure it, it requests that chat's messages from the site's own API with the user's existing session (on chatgpt.com this includes the site's own short-lived access token, used for that request only and never stored). They are used on the device to build the exported file, the local copy used for search, or the text for a new chat. When continuing a chat, it puts that text in the new chat's message box; it never sends the message. Messages are not sent anywhere else.
-Optional hosts (gemini.google.com, copilot.microsoft.com, copilot.com, grok.com): requested only when the user chooses that site, either to turn Entropía on there or to continue a chat there. Then the panel is shown on that site, the open chat is read from the page only when the user clicks to export, save or continue it, and the chosen text is placed in a new chat's message box. Turning a site off in the toolbar menu gives the permission back.
+Optional hosts (gemini.google.com, copilot.microsoft.com, copilot.com, grok.com): requested only when the user chooses that site, either to turn Entropía on there or to continue a chat there. Then the panel is shown on that site, the open chat is read from the page only when the user clicks to export, save or continue it, and the chosen text is placed in a new chat's message box. Turning a site off in the toolbar menu pauses Entropía there; the permission can be taken back in the browser's extension settings.
 ```
 
 **offscreen**
@@ -70,8 +70,9 @@ on update.
   the site, a content script is registered at runtime (`chrome.scripting`).
   The justifications above already cover this; the dashboard answers for
   `scripting`, `activeTab` and the optional hosts should be re-read once.
-- **Turning a site off** in the toolbar menu also removes its optional
-  permission (`chrome.permissions.remove`); turning it on asks again.
+- **Turning a site off** in the toolbar menu only pauses it: Entropía stops
+  running there but the optional permission stays, so turning it on again asks
+  nothing. The permission can be taken back in the browser's extension settings.
 - Two small settings are stored: the paused sites and whether animations are
   on (no chat text). Covered by the `storage` justification.
 - No new data is collected and nothing is sent anywhere. The Data usage

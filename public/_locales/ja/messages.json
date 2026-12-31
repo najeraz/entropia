@@ -198,6 +198,8 @@
   "popupAllOff": {"message": "すべて無効"},
   "popupOn": {"message": "オン"},
   "popupOff": {"message": "オフ"},
+  "popupNeedsPermission": {"message": "許可が必要"},
+  "popupNeedsPermissionNote": {"message": "許可が必要：オンにすると、そのサイトを一度だけ許可するページが開きます。"},
   "popupOffNote": {"message": "オフ：そのサイトにパネルは表示されません。フォルダとチャットは残ります。"},
   "popupAnimation": {"message": "アニメーション"},
   "popupShowAnimations": {"message": "アニメーションを表示"},

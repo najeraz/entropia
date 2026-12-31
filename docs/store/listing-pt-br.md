@@ -33,7 +33,7 @@ ENCONTRE E EXPORTE
 
 AS MESMAS PASTAS EM CINCO SITES
 • Claude, ChatGPT, Gemini, Copilot e Grok compartilham um único conjunto de pastas. Um chat de outro site aparece identificado e abre em uma nova aba. Um botão do painel mostra apenas os chats do site em que você está.
-• Claude e ChatGPT funcionam assim que você instala a extensão. Para usar no Gemini, Copilot ou Grok, ative esse site e permita-o uma vez no aviso do Chrome. Pelo ícone da barra de ferramentas você pode pausar qualquer site ou retirar a permissão.
+• Claude e ChatGPT funcionam assim que você instala a extensão. Para usar no Gemini, Copilot ou Grok, ative esse site e permita-o uma vez no aviso do Chrome. Pelo ícone da barra de ferramentas você pode pausar qualquer site.
 • No Gemini, Copilot e Grok o chat é lido a partir da página, então um chat salvo só pode ser exportado quando está aberto. O indicador de chat longo é só para o Claude.
 
 UM VISUAL MAIS CALMO

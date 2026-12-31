@@ -10,7 +10,7 @@
 import { browser } from '#imports';
 import { t } from '@/lib/i18n';
 import { type Nebula, type StillReason, startNebula } from '@/lib/nebula';
-import { SITES, animationsItem, isActive, pausedSitesItem, readAllowed, setSitesActive } from '@/lib/site-settings';
+import { SITES, animationsItem, isActive, needsPermission, pausedSitesItem, readAllowed, setSitesActive } from '@/lib/site-settings';
 import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
 import { searchChats } from '@/lib/tree';
@@ -92,6 +92,7 @@ async function main() {
   let paused = await pausedSitesItem.getValue();
   let allowed = await readAllowed();
   const isOn = (site: Site) => isActive(site, paused, allowed);
+  const missing = (site: Site) => needsPermission(site) && !allowed[site];
   const reload = async () => {
     paused = await pausedSitesItem.getValue();
     allowed = await readAllowed();
@@ -141,7 +142,14 @@ async function main() {
       // An AI that is off is dimmed and leads to Settings, where it is turned on.
       const li = row({
         label: name, icon: here?.site === s ? 'panel' : 'go', className: here?.site === s ? 'main' : undefined,
+        // Without its permission the AI offers "Enable", which opens the page that asks for it.
+        action: missing(s) ? t('popupEnable') : undefined,
         onClick: async () => {
+          if (missing(s)) {
+            await setSitesActive([s], true);
+            window.close();
+            return;
+          }
           if (!on) return showView('cfg');
           await browser.runtime.sendMessage({ type: GO_SITE_MESSAGE, site: s });
           window.close();
@@ -173,7 +181,7 @@ async function main() {
       busy = false;
     }
   };
-  const switchRow = (label: string, on: boolean, toggle: () => void, extra?: HTMLElement): HTMLLIElement => {
+  const switchRow = (label: string, on: boolean, toggle: () => void, lacking?: () => void): HTMLLIElement => {
     const li = document.createElement('li');
     if (!on) li.classList.add('off');
     const rw = document.createElement('div');
@@ -183,6 +191,7 @@ async function main() {
     go.className = 'go';
     go.append(span('name', label));
     go.onclick = toggle;
+    go.disabled = !!lacking;
     const sw = document.createElement('button');
     sw.type = 'button';
     sw.className = 'sw';
@@ -190,9 +199,19 @@ async function main() {
     sw.setAttribute('aria-checked', String(on));
     sw.setAttribute('aria-label', label);
     sw.onclick = toggle;
-    rw.append(go, span('stt', t(on ? 'popupOn' : 'popupOff')), sw);
+    sw.disabled = !!lacking;
+    if (lacking) {
+      // Without the site's permission the switch cannot be used: a button opens the page that asks for it.
+      li.classList.add('lacking');
+      const give = document.createElement('button');
+      give.type = 'button';
+      give.className = 'give';
+      give.textContent = t('popupEnable');
+      give.onclick = lacking;
+      go.append(span('sub', t('popupNeedsPermission')));
+      rw.append(go, give, sw);
+    } else rw.append(go, span('stt', t(on ? 'popupOn' : 'popupOff')), sw);
     li.append(rw);
-    if (extra) li.append(extra);
     return li;
   };
   const note = (text: string, className = 'cfgnote') => {
@@ -218,7 +237,8 @@ async function main() {
       b.type = 'button';
       b.className = 'chip';
       b.textContent = label;
-      b.onclick = () => void flip(SITES, on);
+      // Only the AIs that can be switched: those still lacking their permission are left alone.
+      b.onclick = () => void flip(SITES.filter((s) => !missing(s)), on);
       chips.append(b);
     }
     const animNoteLi = note(animNote(still));
@@ -238,8 +258,10 @@ async function main() {
       back,
       heading(t('popupActivateIn')),
       chips,
-      ...SITES.map((s) => switchRow(PLATFORM_NAME[s], isOn(s), () => void flip([s], !isOn(s)))),
+      // A site whose permission has not been given is neither on nor off: it says so, its switch is disabled and a button asks.
+      ...SITES.map((s) => switchRow(PLATFORM_NAME[s], isOn(s), () => void flip([s], !isOn(s)), missing(s) ? () => void flip([s], true) : undefined)),
       note(t('popupOffNote')),
+      ...(SITES.some(missing) ? [note(t('popupNeedsPermissionNote'))] : []),
       heading(t('popupAnimation')),
       switchRow(t('popupShowAnimations'), animated, async () => {
         animated = !animated;

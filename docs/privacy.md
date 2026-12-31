@@ -130,8 +130,9 @@ them across sites. Links from the website to the Chrome Web Store carry
   continue a chat or turn Entropía on there, and used only to show the Entropía
   panel, to read the chat you export, save or continue, and to put the text you
   chose in a message box. Entropía never presses send. Declining it does not
-  affect anything else, and turning a site off in the toolbar menu gives the
-  permission back to the browser.
+  affect anything else. Turning a site off in the toolbar menu pauses Entropía
+  there; you can take the permission back at any time in the browser's
+  extension settings.
 - `scripting`: to put that text in the message box of Gemini, Copilot or Grok,
   and to show the panel on those sites once you allow them.
 - `activeTab`: so that clicking the toolbar icon on a Gemini, Copilot or Grok
