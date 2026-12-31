@@ -1,8 +1,8 @@
 # New interface: toolbar menu with nebula, calmer panel, logo animation
 
 - **Jira:** none yet
-- **Version:** next release after 1.1.0
-- **Status:** In progress (waiting for the owner's test)
+- **Version:** 1.2.0
+- **Status:** Done, ships in 1.2.0
 
 ## What it does
 

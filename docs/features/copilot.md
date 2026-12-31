@@ -1,8 +1,8 @@
 # Copilot support
 
 - **Jira:** n/a
-- **Version:** next release after 1.1.0
-- **Status:** In review. Checked on one real chat.
+- **Version:** 1.2.0
+- **Status:** Done, ships in 1.2.0
 
 ## What it does
 
