@@ -10,6 +10,7 @@
 import { browser } from '#imports';
 import { t } from '@/lib/i18n';
 import { type Nebula, type StillReason, startNebula } from '@/lib/nebula';
+import { releaseUrl, siteUrl } from '@/lib/release-link';
 import { SITES, animationsItem, isActive, needsPermission, pausedSitesItem, readAllowed, setSitesActive } from '@/lib/site-settings';
 import { shortDate } from '@/lib/short-date';
 import { loadData } from '@/lib/storage';
@@ -30,7 +31,6 @@ import {
   siteOf,
 } from '@/lib/toolbar';
 
-const SITE_HOME = 'https://entropia.javiernajera.com';
 const REPO = 'https://github.com/najeraz/entropia';
 
 const PLATFORM_NAME: Record<Site, string> = { claude: 'Claude', chatgpt: 'ChatGPT', gemini: 'Gemini', copilot: 'Copilot', grok: 'Grok' };
@@ -54,10 +54,14 @@ async function main() {
   input.setAttribute('aria-label', t('popupSearch'));
   input.focus();
   const manifestVersion = browser.runtime.getManifest().version;
-  for (const id of ['version', 'version2']) {
-    const a = document.getElementById(id) as HTMLAnchorElement;
-    a.href = SITE_HOME;
-    a.textContent = t('popupVersion', manifestVersion);
+  // Two links on one line: the name opens the website, in the person's language, and the version its release notes.
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.vsite')) {
+    a.href = siteUrl(browser.i18n.getUILanguage());
+    a.textContent = t('extName');
+  }
+  for (const a of document.querySelectorAll<HTMLAnchorElement>('.vrel')) {
+    a.href = releaseUrl(manifestVersion, !!__BUILD__);
+    a.textContent = `v${manifestVersion}`;
   }
 
   // The nebula behind the menu. It looks after itself; the person only chooses whether it may move.
@@ -81,11 +85,6 @@ async function main() {
     if (nebula) canvas.classList.add('on');
     else canvas.remove();
   };
-  // With "Show animations" off nothing is drawn behind the menu, not even a still frame.
-  const showBackdrop = (on: boolean) => {
-    for (const el of document.querySelectorAll<HTMLElement>('#nebula, .dim')) el.style.display = on ? '' : 'none';
-  };
-  showBackdrop(animated);
   new ResizeObserver(() => nebula?.resize()).observe(document.body);
 
   const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
@@ -267,7 +266,6 @@ async function main() {
         animated = !animated;
         await animationsItem.setValue(animated);
         nebula?.setAnimated(animated);
-        showBackdrop(animated);
         still = nebula ? nebula.why() : null;
         drawCfg();
       }),

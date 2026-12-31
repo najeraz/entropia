@@ -104,6 +104,14 @@ test('an AI without its permission says "Enable" in the menu and opens the permi
   expect(context.pages().length).toBe(before);
 });
 
+test('the foot has two links: the name opens the website, the version its release notes', async () => {
+  const { menu } = await setup();
+  const page = await menu();
+  const version = await page.evaluate(() => chrome.runtime.getManifest().version);
+  await expect(page.locator('.vrel').first()).toHaveAttribute('href', `https://github.com/najeraz/entropia/releases/tag/entropia-v${version}`);
+  await expect(page.locator('.vsite').first()).toHaveAttribute('href', /^https:\/\/entropia\.javiernajera\.com\//);
+});
+
 test('the animations switch is remembered and its note says why the nebula is still', async () => {
   const { menu, sw } = await setup();
   const page = await menu();
@@ -112,6 +120,6 @@ test('the animations switch is remembered and its note says why the nebula is st
   await expect(anim).toHaveAttribute('aria-checked', 'true');
   await anim.click();
   await expect(anim).toHaveAttribute('aria-checked', 'false');
-  await expect(page.locator('#cfglist')).toContainText(/Off: the nebula is not shown|Apagado: no se muestra la nebulosa/);
+  await expect(page.locator('#cfglist')).toContainText(/Off: the nebula stays still|Apagado: la nebulosa queda fija/);
   expect(await sw.evaluate(async () => (await chrome.storage.local.get('animations')).animations)).toBe(false);
 });

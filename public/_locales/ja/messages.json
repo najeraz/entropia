@@ -204,7 +204,7 @@
   "popupAnimation": {"message": "アニメーション"},
   "popupShowAnimations": {"message": "アニメーションを表示"},
   "popupAnimAuto": {"message": "星雲は自動で動きます。パソコンが遅い場合や動きを減らす設定の場合は静止します。"},
-  "popupAnimUser": {"message": "オフ：星雲は表示されません。"},
+  "popupAnimUser": {"message": "オフ：星雲は静止します。"},
   "popupAnimReduced": {"message": "静止：システムが動きの軽減を求めています。"},
   "popupAnimSlow": {"message": "静止：このパソコンでは動きが追いつきません。"},
   "popupAnimBattery": {"message": "静止：バッテリー残量が少ないです。"},
