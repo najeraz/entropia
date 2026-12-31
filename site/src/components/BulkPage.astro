@@ -43,6 +43,11 @@ const other = lang === 'es' ? '/bulk-download/' : '/es/bulk-download/';
     </section>
 
     <section>
+      <h2>{t.whyTitle}</h2>
+      {t.why.map((w) => <p class="why">{w}</p>)}
+    </section>
+
+    <section>
       <h2>{t.stepsTitle}</h2>
       <ol class="steps">{t.steps.map((s) => <li>{s}</li>)}</ol>
     </section>

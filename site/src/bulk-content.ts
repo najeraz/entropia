@@ -26,6 +26,8 @@ export interface BulkContent {
   needs: string;
   whatTitle: string;
   what: { title: string; text: string }[];
+  whyTitle: string;
+  why: string[];
   stepsTitle: string;
   steps: string[];
   riskTitle: string;
@@ -58,6 +60,11 @@ export const bulk: Record<BulkLang, BulkContent> = {
       { title: 'Or all your folders', text: 'Update all chats, in the panel’s top ⋯ menu, does the same for every folder. At most 50 chats per run: press it again for the rest, the ones not saved yet go first.' },
       { title: 'Search their text', text: 'Saved chats can be searched by their content from Entropía, across Claude and ChatGPT at once. Without this extension, Entropía still saves one chat at a time, with the page-shaped mark next to each chat, which is also a button to save or update just that chat.' },
     ],
+    whyTitle: 'Why is it a separate extension?',
+    why: [
+      'Entropía never reads your chats by itself: it reads a chat only when you click on that one chat. Saving a whole folder in one go is different, because it reads many chats in a row, and the terms of Claude and ChatGPT restrict automated reading of your chats.',
+      'So that part lives in its own extension. Installing it is a separate decision of yours, and you must accept a notice before its first use. Entropía stays as it was: if you never install it, or remove it, Entropía keeps saving one chat at a time and nothing else changes.',
+    ],
     stepsTitle: 'How to use it',
     steps: [
       'Install Entropía and Entropía Bulk Download.',
@@ -83,6 +90,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     ],
     faqTitle: 'Questions',
     faq: [
+      { q: 'Why is it a separate extension?', a: 'Entropía reads a chat only when you click on it. Saving a whole folder reads many chats in a row, which the terms of Claude and ChatGPT restrict, so it lives in its own extension that you install on purpose and that asks you to accept a notice. Entropía does not depend on it.' },
       { q: 'Does it work without Entropía?', a: 'No. It has no panel of its own: you use it from Entropía, which only shows these actions when the extension is installed.' },
       { q: 'Does it work on Gemini?', a: 'No. Gemini chats can only be read from the open page, so they are left out.' },
       { q: 'Does it export files?', a: 'No. The chats are saved inside Entropía to search them. Exporting a single chat to Markdown or PDF works as before.' },
@@ -113,6 +121,11 @@ export const bulk: Record<BulkLang, BulkContent> = {
       { title: 'O todas tus carpetas', text: 'Actualizar todos los chats, en el menú ⋯ de arriba del panel, hace lo mismo con todas las carpetas. Hasta 50 chats por vez: púlsalo otra vez para el resto, primero van los que aún no están guardados.' },
       { title: 'Busca en su texto', text: 'Los chats guardados se pueden buscar por su contenido desde Entropía, en Claude y ChatGPT a la vez. Sin esta extensión, Entropía sigue guardando un chat a la vez, con la hojita junto a cada chat, que también es un botón para guardar o actualizar solo ese chat.' },
     ],
+    whyTitle: '¿Por qué es una extensión aparte?',
+    why: [
+      'Entropía nunca lee tus chats por su cuenta: lee un chat solo cuando haces clic en ese chat. Guardar una carpeta entera de una vez es distinto, porque lee muchos chats seguidos, y los términos de Claude y ChatGPT limitan la lectura automática de tus chats.',
+      'Por eso esa parte vive en su propia extensión. Instalarla es una decisión aparte tuya, y debes aceptar un aviso antes del primer uso. Entropía se queda como estaba: si no la instalas, o la quitas, Entropía sigue guardando un chat a la vez y nada más cambia.',
+    ],
     stepsTitle: 'Cómo se usa',
     steps: [
       'Instala Entropía y Entropía Bulk Download.',
@@ -138,6 +151,7 @@ export const bulk: Record<BulkLang, BulkContent> = {
     ],
     faqTitle: 'Preguntas',
     faq: [
+      { q: '¿Por qué es una extensión aparte?', a: 'Entropía lee un chat solo cuando haces clic en él. Guardar una carpeta entera lee muchos chats seguidos, y los términos de Claude y ChatGPT limitan eso, así que vive en su propia extensión, que instalas a propósito y que te pide aceptar un aviso. Entropía no depende de ella.' },
       { q: '¿Funciona sin Entropía?', a: 'No. No tiene panel propio: se usa desde Entropía, que solo muestra estas acciones cuando la extensión está instalada.' },
       { q: '¿Funciona en Gemini?', a: 'No. Los chats de Gemini solo se pueden leer desde la página abierta, así que se quedan fuera.' },
       { q: '¿Exporta archivos?', a: 'No. Los chats se guardan dentro de Entropía para buscar en ellos. Exportar un solo chat a Markdown o PDF funciona como antes.' },
