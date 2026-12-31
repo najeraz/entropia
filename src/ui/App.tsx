@@ -22,6 +22,7 @@ import type { ChatTracker } from "@/lib/chat-tracker";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
 import { browser } from "#imports";
+import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE } from "@/lib/copilot-site";
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
@@ -1552,6 +1553,14 @@ function BackupControls({
       .then((on) => setGeminiOff(on === false))
       .catch(() => {});
   }, []);
+  const [copilotOff, setCopilotOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "copilot.microsoft.com" || location.hostname === "copilot.com") return;
+    browser.runtime
+      .sendMessage({ type: COPILOT_STATUS_MESSAGE })
+      .then((on) => setCopilotOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1751,8 +1760,9 @@ function BackupControls({
                 )}
               </MenuSection>
             )}
-            {geminiOff && (
+            {(geminiOff || copilotOff) && (
               <MenuSection title={t("menuSites")}>
+                {geminiOff && (
                 <button
                   type="button"
                   role="menuitem"
@@ -1765,6 +1775,21 @@ function BackupControls({
                   <MenuGlyph icon="go" />
                   <span class="menu-label">{t("enableGemini")}</span>
                 </button>
+                )}
+                {copilotOff && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void browser.runtime.sendMessage({ type: COPILOT_OPEN_MESSAGE });
+                  }}
+                >
+                  <MenuGlyph icon="go" />
+                  <span class="menu-label">{t("enableCopilot")}</span>
+                </button>
+                )}
               </MenuSection>
             )}
           </div>

@@ -4,6 +4,7 @@
  * print page when the panel exports a chat to PDF.
  */
 import { dataItem } from '@/lib/storage';
+import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE, dropCopilotScript, ensureCopilotScript, hasCopilot } from '@/lib/copilot-site';
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE, dropGeminiScript, ensureGeminiScript, hasGemini } from '@/lib/gemini-site';
 import { snapshot, startHintItem, startSeedItem, withStarterFolders } from '@/lib/starter';
 import { GO_SITE_MESSAGE, OPEN_PANEL_MESSAGE, SITE_URLS, type Site } from '@/lib/toolbar';
@@ -51,7 +52,13 @@ export default defineBackground(() => {
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
   const syncGemini = () => ensureGeminiScript().catch(() => false);
+  const syncCopilot = () => ensureCopilotScript().catch(() => false);
   browser.runtime.onStartup.addListener(syncGemini);
+  browser.runtime.onStartup.addListener(syncCopilot);
+  browser.permissions.onAdded.addListener(syncCopilot);
+  browser.permissions.onRemoved.addListener(async () => {
+    if (!(await hasCopilot())) await dropCopilotScript().catch(() => {});
+  });
   browser.permissions.onAdded.addListener(syncGemini);
   browser.permissions.onRemoved.addListener(async () => {
     if (!(await hasGemini())) await dropGeminiScript().catch(() => {});
@@ -59,6 +66,7 @@ export default defineBackground(() => {
 
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     void syncGemini();
+    void syncCopilot();
     if (reason === 'install') {
       // Fresh install: write the document with the example folders (only if
       // nothing is saved) and turn the start hint on.
@@ -118,6 +126,16 @@ export default defineBackground(() => {
         sendResponse,
         () => sendResponse(null),
       );
+      return true;
+    }
+    if (m?.type === COPILOT_STATUS_MESSAGE) {
+      hasCopilot().then(sendResponse, () => sendResponse(false));
+      return true;
+    }
+    if (m?.type === COPILOT_OPEN_MESSAGE) {
+      browser.tabs
+        .create({ url: browser.runtime.getURL('/copilot-enable.html') })
+        .then(() => sendResponse(true), () => sendResponse(false));
       return true;
     }
     if (m?.type === GEMINI_STATUS_MESSAGE) {
