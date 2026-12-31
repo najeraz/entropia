@@ -24,6 +24,7 @@ import { platforms } from "@/lib/platforms";
 import { browser } from "#imports";
 import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE } from "@/lib/copilot-site";
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
+import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE } from "@/lib/grok-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -1561,6 +1562,14 @@ function BackupControls({
       .then((on) => setCopilotOff(on === false))
       .catch(() => {});
   }, []);
+  const [grokOff, setGrokOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "grok.com") return;
+    browser.runtime
+      .sendMessage({ type: GROK_STATUS_MESSAGE })
+      .then((on) => setGrokOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1760,8 +1769,22 @@ function BackupControls({
                 )}
               </MenuSection>
             )}
-            {(geminiOff || copilotOff) && (
+            {(geminiOff || copilotOff || grokOff) && (
               <MenuSection title={t("menuSites")}>
+                {grokOff && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void browser.runtime.sendMessage({ type: GROK_OPEN_MESSAGE });
+                    }}
+                  >
+                    <MenuGlyph icon="go" />
+                    <span class="menu-label">{t("enableGrok")}</span>
+                  </button>
+                )}
                 {geminiOff && (
                 <button
                   type="button"
