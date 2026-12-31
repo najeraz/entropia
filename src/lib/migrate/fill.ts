@@ -18,6 +18,8 @@ export async function fillPrompt(
   selectors: string[],
   text: string,
   timeoutMs: number,
+  /** How long to keep watching the box after it is filled; 0 = fill once and leave. */
+  watchMs = 3000,
 ): Promise<{ ok: boolean; log: string[] }> {
   const log: string[] = [];
   const note = (m: string) => log.push(`${Math.round(performance.now())}ms ${m}`);
@@ -73,6 +75,25 @@ export async function fillPrompt(
     return current(box).trim() !== '';
   };
 
+  // The person pressing a key or clicking after the fill is theirs to act on: Enter or the send
+  // button empties the box, and that is not the page wiping it. Only real (trusted) events count,
+  // so a script of the page cannot stop the watch.
+  let personActed = false;
+  const onPerson = (e: Event) => {
+    if (e.isTrusted) personActed = true;
+  };
+  const listen = (on: boolean) =>
+    ['keydown', 'pointerdown'].forEach((type) =>
+      on ? document.addEventListener(type, onPerson, true) : document.removeEventListener(type, onPerson, true),
+    );
+  listen(true);
+  try {
+    return await run();
+  } finally {
+    listen(false);
+  }
+
+  async function run(): Promise<{ ok: boolean; log: string[] }> {
   note(`start ${location.href} ready=${document.readyState}`);
   const deadline = Date.now() + timeoutMs;
   let lastNoBox = 0;
@@ -112,8 +133,13 @@ export async function fillPrompt(
     }
     // Watch: the text must still be there, in a box still on the page.
     let stable = true;
-    for (let i = 0; i < 12; i++) {
+    personActed = false;
+    for (let i = 0; i < Math.ceil(watchMs / 250); i++) {
       await sleep(250);
+      if (personActed) {
+        note('the person acted: not filling again');
+        return { ok: true, log };
+      }
       if (!box.isConnected || current(box).trim() === '') {
         stable = false;
         note(`lost: connected=${box.isConnected} len=${current(box).length}`);
@@ -127,6 +153,7 @@ export async function fillPrompt(
   }
   note('gave up');
   return { ok: false, log };
+  }
 }
 
 /**

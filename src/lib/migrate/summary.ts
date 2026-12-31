@@ -67,7 +67,7 @@ export async function writeSummaryRequest(platformId: string, request: string): 
   const box = dest && findComposer(dest);
   if (!dest || !box) return false;
   if (dest.fill) return fillEditable(box, request);
-  return (await fillPrompt(dest.selectors ?? [], request, 3000)).ok;
+  return (await fillPrompt(dest.selectors ?? [], request, 3000, 0)).ok;
 }
 
 /** The AI's answer to our request, or null while there is none. */

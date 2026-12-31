@@ -64,6 +64,7 @@ Rules and limits:
   sites gives a dependable signal for "no messages left" (the box can stay
   enabled and fail on send), so that case is not detected: the person sees the
   site's own error and can carry the full text or the last messages.
+- The request is written once and the box is not watched afterwards (Gemini, Copilot and Grok use the shared filler, which refills a box that looks wiped: sending the message empties it, so it must not). The new-chat fill also stops watching when the person presses a key or clicks. Seen on a real site 2026-12-31: the request came back after sending.
 - Message boxes of Gemini, Copilot and Grok were not checked on the real sites
   for this (same selectors as for destinations).
 - Code: `src/lib/migrate/summary.ts`, `Migrate.tsx`.
