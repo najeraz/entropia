@@ -249,6 +249,8 @@
   "popupAllOff": {"message": "Deactivate all"},
   "popupOn": {"message": "On"},
   "popupOff": {"message": "Off"},
+  "popupNeedsPermission": {"message": "Needs permission"},
+  "popupNeedsPermissionNote": {"message": "Needs permission: turning it on opens a page where you allow that site once."},
   "popupOffNote": {"message": "Off: the panel does not appear on that site. Your folders and chats are kept."},
   "popupAnimation": {"message": "Animation"},
   "popupShowAnimations": {"message": "Show animations"},

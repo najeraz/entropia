@@ -198,6 +198,8 @@
   "popupAllOff": {"message": "Desativar todas"},
   "popupOn": {"message": "Ativado"},
   "popupOff": {"message": "Desativado"},
+  "popupNeedsPermission": {"message": "Falta permissão"},
+  "popupNeedsPermissionNote": {"message": "Falta permissão: ao ativar, abre-se uma página onde você permite esse site uma vez."},
   "popupOffNote": {"message": "Desativada: o painel não aparece nesse site. Suas pastas e conversas são mantidas."},
   "popupAnimation": {"message": "Animação"},
   "popupShowAnimations": {"message": "Mostrar animações"},

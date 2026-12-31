@@ -198,6 +198,8 @@
   "popupAllOff": {"message": "Alle deaktivieren"},
   "popupOn": {"message": "An"},
   "popupOff": {"message": "Aus"},
+  "popupNeedsPermission": {"message": "Berechtigung fehlt"},
+  "popupNeedsPermissionNote": {"message": "Berechtigung fehlt: Beim Einschalten öffnet sich eine Seite, auf der du diese Seite einmal erlaubst."},
   "popupOffNote": {"message": "Aus: Das Panel erscheint auf dieser Seite nicht. Deine Ordner und Chats bleiben erhalten."},
   "popupAnimation": {"message": "Animation"},
   "popupShowAnimations": {"message": "Animationen anzeigen"},

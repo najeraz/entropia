@@ -28,7 +28,11 @@ a 4.1 s animation of gas flowing through the letters.
 1. Click the toolbar icon. On a site, **Pause here** hides the panel there at
    once; **Activate here** brings it back. Nothing saved is touched.
 2. **Settings** turns any AI on or off. On Gemini, Copilot and Grok, turning off
-   also takes the site permission back and turning on asks for it again.
+   only pauses: the permission is kept and Entropía does nothing on that site
+   (its registration is dropped). Turning on again asks for nothing. An AI whose
+   permission has not been given says "Needs permission", its switch is
+   disabled and an "Enable" button (also in the menu's list) opens the page that
+   asks for it; "Activate all" and "Deactivate all" leave those AIs alone.
 3. **Show animations** off keeps the nebula and the logo still.
 4. In the panel, click **Entropía** to see the logo animation.
 

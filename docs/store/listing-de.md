@@ -32,7 +32,7 @@ FINDEN UND EXPORTIEREN
 
 DIESELBEN ORDNER AUF FÜNF SEITEN
 • Claude, ChatGPT, Gemini, Copilot und Grok teilen sich einen Satz Ordner. Ein Chat von einer anderen Seite wird gekennzeichnet und in einem neuen Tab geöffnet. Ein Schalter im Panel zeigt nur die Chats der Seite, auf der du gerade bist.
-• Claude und ChatGPT funktionieren sofort nach der Installation. Für Gemini, Copilot oder Grok aktivierst du die jeweilige Seite und erlaubst sie einmal in Chromes Abfrage. Über das Symbol in der Symbolleiste kannst du jede Seite pausieren oder ihre Berechtigung zurücknehmen.
+• Claude und ChatGPT funktionieren sofort nach der Installation. Für Gemini, Copilot oder Grok aktivierst du die jeweilige Seite und erlaubst sie einmal in Chromes Abfrage. Über das Symbol in der Symbolleiste kannst du jede Seite pausieren.
 • Bei Gemini, Copilot und Grok wird der Chat von der Seite gelesen, ein gespeicherter Chat lässt sich also exportieren, wenn er geöffnet ist. Die Anzeige für lange Chats gibt es nur für Claude.
 
 EIN RUHIGERES AUSSEHEN

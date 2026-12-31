@@ -61,7 +61,7 @@ FIND AND EXPORT
 
 THE SAME FOLDERS ON FIVE SITES
 • Claude, ChatGPT, Gemini, Copilot and Grok share one set of folders. A chat from another site is labeled and opens in a new tab. A switch in the panel lists only the chats of the site you are on.
-• Claude and ChatGPT work as soon as you install the extension. To use it on Gemini, Copilot or Grok, choose "Enable" for that site and allow it once in Chrome's prompt. You can pause any site, or take its permission back, from the toolbar icon.
+• Claude and ChatGPT work as soon as you install the extension. To use it on Gemini, Copilot or Grok, choose "Enable" for that site and allow it once in Chrome's prompt. You can pause any site from the toolbar icon.
 • On Gemini, Copilot and Grok, a chat is read from the page, so a saved chat can be exported once it is open. The long-chat indicator is for Claude only.
 
 A CALMER LOOK
@@ -112,7 +112,7 @@ ENCUENTRA Y EXPORTA
 
 LAS MISMAS CARPETAS EN CINCO SITIOS
 • Claude, ChatGPT, Gemini, Copilot y Grok comparten un solo juego de carpetas. Un chat de otro sitio aparece identificado y se abre en una pestaña nueva. Un interruptor del panel muestra solo los chats del sitio donde estás.
-• Claude y ChatGPT funcionan desde que instalas la extensión. Para usarla en Gemini, Copilot o Grok, elige «Activar» en ese sitio y permítelo una vez en el aviso de Chrome. Desde el icono de la barra puedes pausar cualquier sitio o quitarle el permiso.
+• Claude y ChatGPT funcionan desde que instalas la extensión. Para usarla en Gemini, Copilot o Grok, elige «Activar» en ese sitio y permítelo una vez en el aviso de Chrome. Desde el icono de la barra puedes pausar cualquier sitio.
 • En Gemini, Copilot y Grok el chat se lee desde la página, así que un chat guardado se puede exportar cuando está abierto. El indicador de chat largo es solo para Claude.
 
 UN ASPECTO MÁS CALMADO
