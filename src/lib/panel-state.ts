@@ -6,3 +6,6 @@ export const panelOpenItem = storage.defineItem<boolean>('local:panelOpen', { fa
 
 /** Whether the panel fills the right side of the page (it remembers how it was left). */
 export const panelExpandedItem = storage.defineItem<boolean>('local:panelExpanded', { fallback: false });
+
+/** Width in px of the expanded panel, set by dragging its left edge. */
+export const panelWidthItem = storage.defineItem<number>('local:panelWidth', { fallback: 460 });

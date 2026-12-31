@@ -162,6 +162,7 @@
   "popupHelp": {"message": "Help"},
   "expandPanel": {"message": "Expand"},
   "shrinkPanel": {"message": "Make smaller"},
+  "resizePanel": {"message": "Drag to resize"},
   "bulkNoticeTitle": {"message": "Read this before the first save"},
   "bulkNoticeBody": {"message": "Bulk Download reads your chats from claude.ai and chatgpt.com automatically, one after another, to save them inside Entropía: one folder at a time or all your folders. The terms of those services restrict automated access, so using it could lead them to limit or suspend your account. It works only when you click, slowly (3 seconds between chats), with a limit of $1 chats per run, and it stops at the first error. You use it at your own risk."},
   "bulkAccept": {"message": "I understand the risk and want to continue"},
