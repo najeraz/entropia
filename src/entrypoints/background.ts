@@ -54,9 +54,14 @@ export default defineBackground(() => {
   });
   // Gemini is optional: its panel is registered once the site is allowed, and
   // again after an update or a restart in case the registration was lost.
-  const syncGemini = () => ensureGeminiScript().catch(() => false);
-  const syncCopilot = () => ensureCopilotScript().catch(() => false);
-  const syncGrok = () => ensureGrokScript().catch(() => false);
+  // A paused site keeps its permission but gets no registration: Entropía does nothing there.
+  const unlessPaused = (site: Site, ensure: () => Promise<boolean>) => async () => {
+    if ((await pausedSitesItem.getValue()).includes(site)) return false;
+    return ensure().catch(() => false);
+  };
+  const syncGemini = unlessPaused('gemini', ensureGeminiScript);
+  const syncCopilot = unlessPaused('copilot', ensureCopilotScript);
+  const syncGrok = unlessPaused('grok', ensureGrokScript);
   browser.runtime.onStartup.addListener(syncGrok);
   browser.permissions.onAdded.addListener(syncGrok);
   browser.permissions.onRemoved.addListener(async () => {
@@ -78,6 +83,8 @@ export default defineBackground(() => {
     const back = sitesOfOrigins(origins);
     if (!back.length) return;
     await pausedSitesItem.setValue(back.reduce((list, s) => withPaused(list, s, false), await pausedSitesItem.getValue()));
+    // The registration was skipped while the site was paused: do it now.
+    for (const s of back) await ({ gemini: syncGemini, copilot: syncCopilot, grok: syncGrok } as Partial<Record<Site, () => Promise<boolean>>>)[s]?.();
   });
 
   browser.runtime.onInstalled.addListener(async ({ reason }) => {

@@ -254,6 +254,8 @@ export type MessageKey =
   | 'popupAllOff'
   | 'popupOn'
   | 'popupOff'
+  | 'popupNeedsPermission'
+  | 'popupNeedsPermissionNote'
   | 'popupOffNote'
   | 'popupAnimation'
   | 'popupShowAnimations'

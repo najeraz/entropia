@@ -28,7 +28,11 @@ a 4.1 s animation of gas flowing through the letters.
 1. Click the toolbar icon. On a site, **Pause here** hides the panel there at
    once; **Activate here** brings it back. Nothing saved is touched.
 2. **Settings** turns any AI on or off. On Gemini, Copilot and Grok, turning off
-   also takes the site permission back and turning on asks for it again.
+   only pauses: the permission is kept and Entropía does nothing on that site
+   (its registration is dropped). Turning on again asks for nothing. An AI whose
+   permission has not been given says "Needs permission", its switch is
+   disabled and an "Enable" button (also in the menu's list) opens the page that
+   asks for it; "Activate all" and "Deactivate all" leave those AIs alone.
 3. **Show animations** off keeps the nebula and the logo still.
 4. In the panel, click **Entropía** to see the logo animation.
 
@@ -72,9 +76,9 @@ a 4.1 s animation of gas flowing through the letters.
 and the animation on a real machine with a GPU, and the logo animation on the
 real sites (their security policies).
 
-## The version at the foot of the menu
+## The foot of the menu
 
-It opens the notes of that release on GitHub (`entropia-v<version>`). A test copy, built with `BUILD_ID`, opens the list of releases instead, because its version may have no release yet; the extension makes no request to check. The website is reached from Help.
+Two links on one line: the name opens the website in the interface language (English at the root), and the version opens the notes of that release on GitHub (`entropia-v<version>`). A test copy, built with `BUILD_ID`, opens the list of releases instead, because its version may have no release yet; the extension makes no request to check.
 
 ## Known limitations and next steps
 

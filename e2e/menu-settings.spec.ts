@@ -65,7 +65,7 @@ test('Settings lists every AI with its state in words and switches them', async 
   await page.getByRole('button', { name: /^Settings$|^Ajustes$/ }).click();
   const claude = page.locator('#cfglist li', { hasText: 'Claude' });
   await expect(claude.locator('.stt')).toHaveText(/On|Activado/);
-  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.stt')).toHaveText(/Off|Desactivado/);
+  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.sub')).toHaveText(/Needs permission|Falta permiso/);
   await claude.getByRole('switch').click();
   await expect(claude.locator('.stt')).toHaveText(/Off|Desactivado/);
   await expect(site.locator('button.toggle')).toHaveCount(0);
@@ -73,24 +73,43 @@ test('Settings lists every AI with its state in words and switches them', async 
   await expect(site.locator('button.toggle')).toBeVisible();
 });
 
-test('turning on an AI that needs a permission opens its own page instead of the browser prompt alone', async () => {
+test('"Enable" on an AI that needs a permission opens its own page instead of the browser prompt alone', async () => {
   const { menu } = await setup();
   const page = await menu();
   await page.getByRole('button', { name: /^Settings$|^Ajustes$/ }).click();
   const opened = context.waitForEvent('page', (p) => /gemini-enable\.html/.test(p.url()) || p.url() === 'about:blank');
-  await page.locator('#cfglist li', { hasText: 'Gemini' }).getByRole('switch').click();
+  await page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.give').click();
   const tab = await opened;
   await expect.poll(() => tab.url()).toMatch(/gemini-enable\.html/);
   await expect(tab.locator('#allow')).toBeVisible();
-  // Nothing is on until the person allows it there.
-  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.stt')).toHaveText(/Off|Desactivado/);
+  // Nothing is on until the person allows it there: it stays as "needs permission".
+  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).locator('.sub')).toHaveText(/Needs permission|Falta permiso/);
+  await expect(page.locator('#cfglist li', { hasText: 'Gemini' }).getByRole('switch')).toHaveAttribute('aria-checked', 'false');
 });
 
-test('the version at the foot opens the notes of that release on GitHub', async () => {
+test('an AI without its permission says "Enable" in the menu and opens the permission page; its Settings switch is disabled', async () => {
+  const { menu } = await setup();
+  const page = await menu();
+  const row = page.locator('#sites li', { hasText: 'Gemini' });
+  await expect(row.locator('.action')).toHaveText(/Enable|Activar/);
+  await page.getByRole('button', { name: /^Settings$|^Ajustes$/ }).click();
+  const gem = page.locator('#cfglist li', { hasText: 'Gemini' });
+  await expect(gem.getByRole('switch')).toBeDisabled();
+  await expect(gem.locator('.give')).toHaveText(/Enable|Activar/);
+  // "Activate all" leaves it alone: no permission page opens.
+  const before = context.pages().length;
+  await page.getByRole('button', { name: /Activate all|Activar todas/ }).click();
+  await page.waitForTimeout(500);
+  expect(context.pages().filter((p) => /-enable\.html/.test(p.url()))).toHaveLength(0);
+  expect(context.pages().length).toBe(before);
+});
+
+test('the foot has two links: the name opens the website, the version its release notes', async () => {
   const { menu } = await setup();
   const page = await menu();
   const version = await page.evaluate(() => chrome.runtime.getManifest().version);
-  await expect(page.locator('#version')).toHaveAttribute('href', `https://github.com/najeraz/entropia/releases/tag/entropia-v${version}`);
+  await expect(page.locator('.vrel').first()).toHaveAttribute('href', `https://github.com/najeraz/entropia/releases/tag/entropia-v${version}`);
+  await expect(page.locator('.vsite').first()).toHaveAttribute('href', /^https:\/\/entropia\.javiernajera\.com\//);
 });
 
 test('the animations switch is remembered and its note says why the nebula is still', async () => {

@@ -125,6 +125,13 @@ button.sw[aria-checked="true"] { background: #d97757; }
 button.sw[aria-checked="true"]::after { transform: translateX(14px); }
 button.sw:hover:not(:disabled) { border: 0; background: var(--lm); }
 button.sw[aria-checked="true"]:hover:not(:disabled) { background: #e0856a; }
+button.sw:disabled { opacity: 0.35; cursor: not-allowed; }
+li.lacking .go:disabled { opacity: 1; cursor: default; }
+li.lacking .go { display: flex; flex-direction: column; align-items: flex-start; gap: 0; }
+li.lacking .go .name { opacity: 0.7; }
+.sub { font-size: 11px; color: var(--mu); }
+button.give { flex: none; width: auto; min-height: 0; padding: 2px 9px; margin-right: 4px; border: 1px solid #d97757; border-radius: 10px; background: transparent; color: #d97757; font: inherit; font-size: 11px; cursor: pointer; }
+button.give:hover { background: #d9775722; }
 button.sw:focus-visible { border: 0; box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px #d97757; }
 .cfgnote { display: block; padding: 8px 10px 6px; color: var(--mu); font-size: 11px; line-height: 1.4; }
 .gh, .foot a { color: var(--mu); text-decoration: none; }
