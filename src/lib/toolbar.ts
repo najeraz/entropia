@@ -17,7 +17,7 @@ export const SAVE_OPEN_CHAT_MESSAGE = 'entropia:save-open-chat';
 /** Popup to service worker: open a site in a new tab and its panel once it has loaded. */
 export const GO_SITE_MESSAGE = 'entropia:go-site';
 
-const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com', 'gemini.google.com']);
+const SUPPORTED_HOSTS = new Set(['claude.ai', 'chatgpt.com', 'gemini.google.com', 'copilot.microsoft.com', 'copilot.com', 'grok.com']);
 
 export function isSupportedUrl(url: string | undefined): boolean {
   if (!url) return false;
@@ -32,6 +32,15 @@ export function isSupportedUrl(url: string | undefined): boolean {
 export function isGeminiUrl(url: string | undefined): boolean {
   try {
     return !!url && new URL(url).hostname === 'gemini.google.com';
+  } catch {
+    return false;
+  }
+}
+
+export function isCopilotUrl(url: string | undefined): boolean {
+  try {
+    const host = url ? new URL(url).hostname : '';
+    return host === 'copilot.microsoft.com' || host === 'copilot.com';
   } catch {
     return false;
   }
@@ -75,18 +84,23 @@ export function onOpenChat(current: () => OpenChat | null, save: () => Promise<v
   return () => browser.runtime.onMessage.removeListener(listener);
 }
 
-export type Site = 'claude' | 'chatgpt' | 'gemini';
+export type Site = 'claude' | 'chatgpt' | 'gemini' | 'copilot' | 'grok';
 
 export const SITE_URLS: Record<Site, string> = {
   claude: 'https://claude.ai/',
   chatgpt: 'https://chatgpt.com/',
   gemini: 'https://gemini.google.com/',
+  copilot: 'https://copilot.microsoft.com/',
+  grok: 'https://grok.com/',
 };
 
 const HOST_SITE: Record<string, Site> = {
   'claude.ai': 'claude',
   'chatgpt.com': 'chatgpt',
   'gemini.google.com': 'gemini',
+  'copilot.microsoft.com': 'copilot',
+  'copilot.com': 'copilot',
+  'grok.com': 'grok',
 };
 
 /** The supported site a tab is on, or null. */

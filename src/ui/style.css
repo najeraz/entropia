@@ -1022,6 +1022,23 @@ button.drop-hint.drop-target {
   border-radius: 0;
 }
 
+/* Drag strip on the expanded panel's left edge to change its width. */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -3px;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  z-index: 1;
+}
+.resize-handle:hover,
+.resize-handle:active {
+  background: var(--accent, currentColor);
+  opacity: 0.35;
+}
+
 /* The expanded panel covers the corner where the E button sits. */
 .toggle.behind-panel {
   display: none;

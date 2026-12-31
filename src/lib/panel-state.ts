@@ -9,3 +9,6 @@ export const panelExpandedItem = storage.defineItem<boolean>('local:panelExpande
 
 /** Whether the folder tree lists only the chats of the site the panel is on (folders always show). */
 export const onlyThisSiteItem = storage.defineItem<boolean>('local:onlyThisSite', { fallback: false });
+
+/** Width in px of the expanded panel, set by dragging its left edge. */
+export const panelWidthItem = storage.defineItem<number>('local:panelWidth', { fallback: 460 });

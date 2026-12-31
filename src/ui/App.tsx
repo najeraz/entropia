@@ -22,7 +22,9 @@ import type { ChatTracker } from "@/lib/chat-tracker";
 import type { PlatformAdapter } from "@/lib/platforms/types";
 import { platforms } from "@/lib/platforms";
 import { browser } from "#imports";
+import { COPILOT_OPEN_MESSAGE, COPILOT_STATUS_MESSAGE } from "@/lib/copilot-site";
 import { GEMINI_OPEN_MESSAGE, GEMINI_STATUS_MESSAGE } from "@/lib/gemini-site";
+import { GROK_OPEN_MESSAGE, GROK_STATUS_MESSAGE } from "@/lib/grok-site";
 import { loadData, update, watchData } from "@/lib/storage";
 import {
   type DragRef,
@@ -69,9 +71,9 @@ import { loadLive, saveLive } from "@/lib/long-chat-store";
 import { type OpenChat, onOpenChat, onOpenPanel, onPanelStatus } from "@/lib/toolbar";
 import { shortDate } from "@/lib/short-date";
 import { type MenuIcon, menuIconSvg } from "@/lib/menu-icons";
-import { panelExpandedItem, panelOpenItem, onlyThisSiteItem } from "@/lib/panel-state";
+import { panelExpandedItem, panelOpenItem, panelWidthItem, onlyThisSiteItem } from "@/lib/panel-state";
 import { chatsOfSite } from "@/lib/site-filter";
-import { pushAmount, pushPage } from "@/lib/page-push";
+import { clampPanelWidth, pushAmount, pushPage } from "@/lib/page-push";
 import { startHintApplies, startHintItem, startSeedItem } from "@/lib/starter";
 import {
   BackupError,
@@ -85,7 +87,9 @@ import {
   chatFromLink,
   dropEffectFor,
   firstUri,
+  GROK_DRAG_TYPE,
   hasLink,
+  titleFromLinkText,
 } from "@/lib/native-drag";
 import { MigrateButton } from "./Migrate";
 import { HelpWindow, useFeatures } from "./Help";
@@ -329,6 +333,17 @@ interface Dnd {
 /** Chat carried in dataTransfer (e.g. a link dragged in from another window). */
 function chatFromTransfer(dt: DataTransfer | null): DragRef | null {
   if (!dt) return null;
+  const grokId = dt.getData(GROK_DRAG_TYPE);
+  if (/^[0-9a-f-]{8,}$/i.test(grokId))
+    return {
+      kind: "chat",
+      chat: {
+        platform: "grok",
+        externalId: grokId,
+        url: platforms.grok.chatUrl(grokId),
+        title: grokRowTitle,
+      },
+    };
   const href =
     firstUri(dt.getData("text/uri-list")) ?? dt.getData("text/plain").trim();
   if (!href) return null;
@@ -455,6 +470,9 @@ function useDnd(
     }),
   };
 }
+
+/** Title of the Grok list row being dragged (the drag data has only the id). */
+let grokRowTitle = "";
 
 /** Minimum movement (px) before pressing a link counts as a drag. */
 const DRAG_THRESHOLD = 6;
@@ -619,6 +637,13 @@ function useSiteChatDrag(
       }
     };
     const onDragStart = (e: DragEvent) => {
+      // Grok's rows are buttons with no link and Grok stops this event: only
+      // note the row's title now; the chat id is read when it is dropped.
+      if (location.hostname === "grok.com") {
+        const path = e.composedPath();
+        const row = path.find((n): n is HTMLButtonElement => n instanceof HTMLButtonElement);
+        if (row && !path.some(isOwnUi)) grokRowTitle = titleFromLinkText(row.innerText);
+      }
       const found = chatInEvent(e);
       if (!found) return;
       const { chat } = found;
@@ -1564,6 +1589,22 @@ function BackupControls({
       .then((on) => setGeminiOff(on === false))
       .catch(() => {});
   }, []);
+  const [copilotOff, setCopilotOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "copilot.microsoft.com" || location.hostname === "copilot.com") return;
+    browser.runtime
+      .sendMessage({ type: COPILOT_STATUS_MESSAGE })
+      .then((on) => setCopilotOff(on === false))
+      .catch(() => {});
+  }, []);
+  const [grokOff, setGrokOff] = useState(false);
+  useEffect(() => {
+    if (location.hostname === "grok.com") return;
+    browser.runtime
+      .sendMessage({ type: GROK_STATUS_MESSAGE })
+      .then((on) => setGrokOff(on === false))
+      .catch(() => {});
+  }, []);
   const [msg, setMsg] = useState<{ text: string; error: boolean } | null>(null);
   const input = useRef<HTMLInputElement>(null);
   // The import result is a toast: it closes itself (errors stay longer) or on click.
@@ -1779,8 +1820,23 @@ function BackupControls({
                 )}
               </MenuSection>
             )}
-            {geminiOff && (
+            {(geminiOff || copilotOff || grokOff) && (
               <MenuSection title={t("menuSites")}>
+                {grokOff && (
+                  <button
+                    type="button"
+                    role="menuitem"
+                    class="menu-item"
+                    onClick={() => {
+                      setMenuOpen(false);
+                      void browser.runtime.sendMessage({ type: GROK_OPEN_MESSAGE });
+                    }}
+                  >
+                    <MenuGlyph icon="go" />
+                    <span class="menu-label">{t("enableGrok")}</span>
+                  </button>
+                )}
+                {geminiOff && (
                 <button
                   type="button"
                   role="menuitem"
@@ -1793,6 +1849,21 @@ function BackupControls({
                   <MenuGlyph icon="go" />
                   <span class="menu-label">{t("enableGemini")}</span>
                 </button>
+                )}
+                {copilotOff && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  class="menu-item"
+                  onClick={() => {
+                    setMenuOpen(false);
+                    void browser.runtime.sendMessage({ type: COPILOT_OPEN_MESSAGE });
+                  }}
+                >
+                  <MenuGlyph icon="go" />
+                  <span class="menu-label">{t("enableCopilot")}</span>
+                </button>
+                )}
               </MenuSection>
             )}
           </div>
@@ -1907,7 +1978,43 @@ export function App({
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
-  const room = open && expanded ? pushAmount(windowWidth) : 0;
+  const [savedWidth, setSavedWidth] = useState(460);
+  useEffect(() => {
+    panelWidthItem.getValue().then(setSavedWidth);
+    return panelWidthItem.watch(setSavedWidth);
+  }, []);
+  // While the edge is being dragged the width is live; it is saved on release.
+  const [dragWidth, setDragWidth] = useState<number | null>(null);
+  const panelWidth = clampPanelWidth(dragWidth ?? savedWidth, windowWidth);
+  const startResize = (e: PointerEvent) => {
+    e.preventDefault();
+    const handle = e.currentTarget as HTMLElement;
+    handle.setPointerCapture(e.pointerId);
+    let frame = 0;
+    let last = panelWidth;
+    const move = (ev: PointerEvent) => {
+      last = clampPanelWidth(window.innerWidth - ev.clientX, window.innerWidth);
+      if (!frame) {
+        frame = requestAnimationFrame(() => {
+          frame = 0;
+          setDragWidth(last);
+        });
+      }
+    };
+    const end = () => {
+      handle.removeEventListener("pointermove", move);
+      handle.removeEventListener("pointerup", end);
+      handle.removeEventListener("pointercancel", end);
+      cancelAnimationFrame(frame);
+      setDragWidth(null);
+      setSavedWidth(last);
+      void panelWidthItem.setValue(last);
+    };
+    handle.addEventListener("pointermove", move);
+    handle.addEventListener("pointerup", end);
+    handle.addEventListener("pointercancel", end);
+  };
+  const room = open && expanded ? pushAmount(windowWidth, panelWidth) : 0;
   useEffect(() => {
     if (room === 0) return;
     return pushPage(document, room);
@@ -2054,12 +2161,24 @@ export function App({
             .join(" ")}
           role="dialog"
           aria-label={t("extName")}
+          style={expanded ? { width: `min(${panelWidth}px, 100vw)` } : undefined}
           // The panel's drags must not reach the platform (its file drop zone).
           onDragEnter={(e) => e.stopPropagation()}
           onDragOver={(e) => e.stopPropagation()}
           onDragLeave={(e) => e.stopPropagation()}
           onDrop={(e) => e.stopPropagation()}
         >
+          {expanded && (
+            <div
+              class="resize-handle"
+              role="separator"
+              aria-orientation="vertical"
+              aria-label={t("resizePanel")}
+              title={t("resizePanel")}
+              onPointerDown={startResize}
+              onDblClick={() => void panelWidthItem.setValue(460)}
+            />
+          )}
           <header class="panel-header">
             <h1>{t("extName")}</h1>
             <span class="bulk-slot" ref={setBulkHeader} />
