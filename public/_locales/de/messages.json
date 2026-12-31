@@ -167,6 +167,7 @@
   "popupHelp": {"message": "Hilfe"},
   "expandPanel": {"message": "Vergrößern"},
   "shrinkPanel": {"message": "Verkleinern"},
+  "resizePanel": {"message": "Ziehen, um die Breite zu ändern"},
   "popupGoTo": {"message": "Gehe zu"},
   "popupHere": {"message": "Du bist hier"},
   "popupEnable": {"message": "Aktivieren"},
