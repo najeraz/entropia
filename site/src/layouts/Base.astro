@@ -111,15 +111,16 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   @media (min-width: 641px) { .feature-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; } .feature-grid .card { padding: 1.1rem 1.2rem; } .feature-grid .card p { font-size: 1rem; } }
   @media (min-width: 900px) { .feature-grid { grid-template-columns: repeat(3, 1fr); } }
   .shots { align-items: flex-start !important; gap: 0 !important; }
-  .shots figure { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 0 2px; box-sizing: border-box; }
+  .shots figure { flex: 0 0 100%; scroll-snap-align: center; margin: 0; padding: 0 2px; box-sizing: border-box; align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
   .car-btn { width: 2.2rem; height: 2.2rem; border-radius: 50%; border: 1px solid var(--line); background: rgba(11,13,17,.82); color: var(--text); font-size: 1.6rem; line-height: 1; cursor: pointer; display: grid; place-items: center; padding: 0 0 .2rem; }
   .car-btn:hover:not(:disabled) { border-color: var(--muted); }
   .car-btn:disabled { opacity: .3; cursor: default; }
   .car-btn:focus-visible, .dot:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
   @media (min-width: 900px) {
-    .shots figure { display: grid; grid-template-columns: 1.9fr 1fr; gap: 1.5rem; align-items: center; padding: 0 3.4rem; }
-    .shots figcaption { margin: 0; color: var(--text); font-size: 1.1rem; line-height: 1.5; }
-    .shotcar .car-btn { position: absolute; top: 45%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; }
+    .shots figure { padding: 0 3.4rem; }
+    .shots figure picture, .shots figure img, .shots figure video { display: block; width: 100%; max-width: 880px; margin-inline: auto; }
+    .shots figcaption { margin: .9rem auto 0; max-width: 880px; text-align: center; color: var(--text); font-size: 1.08rem; line-height: 1.5; }
+    .shotcar .car-btn { position: absolute; top: 40%; transform: translateY(-50%); width: 2.6rem; height: 2.6rem; }
     .shotcar .car-btn.prev { left: .6rem; } .shotcar .car-btn.next { right: .6rem; }
   }
   .car-dots { display: flex; justify-content: center; align-items: center; gap: .55rem; margin-top: .8rem; }

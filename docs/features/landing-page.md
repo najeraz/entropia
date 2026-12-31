@@ -66,6 +66,6 @@ The header's "Entropía" (`site/src/components/BrandLogo.astro`, used by the lan
 
 ## Page layout (landing)
 
-- **One image carousel** at the top of the page (no separate hero image): the store photo first, then the demo video and the other captures, each with its caption. Every slide takes the height of the tallest one, so nothing below jumps while it is passed.
+- **One image carousel** at the top of the page (no separate hero image): the store photo first, then the demo video and the other captures, each with a short caption (one line on desktop, two at most on a phone, never cut with an ellipsis). On desktop the caption sits below the image, which can grow to 880 px; the longer explanations live in the feature cards, the privacy section and the FAQ. Every slide takes the height of the tallest one, so nothing below jumps while it is passed.
 - **Feature cards** are a grid with all cards in view and all the same size (the tallest row sets it): 3 per row on desktop, 2 on tablets, 1 low column on phones.
 - **Slim bar.** Once the header has scrolled away a slim fixed bar appears with the small logo and the section links; the link of the section you are in has `aria-current="location"` (IntersectionObserver, no libraries). On phones the bar shows the section's name instead of the links. In-page links land below it (`scroll-padding-top`).
