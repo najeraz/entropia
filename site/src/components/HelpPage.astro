@@ -1,4 +1,5 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import Base from '../layouts/Base.astro';
 import { content, langPath, REPO_URL, type Lang } from '../content';
 import { help } from '../help-content';
@@ -12,7 +13,7 @@ const addons = content[lang].news.addons.name;
 ---
 <Base lang={lang} page={{ title: h.title, description: h.description, suffix: 'help/' }}>
   <header class="top">
-    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
+    <BrandLogo href={home} />
     <nav><a href={home}>{h.back}</a>{showAddons && <a href={`${home}#addons`}>{addons}</a>}</nav>
   </header>
   <main class="help-page">
