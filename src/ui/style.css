@@ -82,7 +82,6 @@ button {
 
 /* Title, "+ New folder" and the panel's buttons on top, then the search, which stays in view. */
 .panel-top {
-  position: relative;
   flex: none;
   border-bottom: 1px solid var(--border);
 }
@@ -99,6 +98,12 @@ button {
 .panel-header > :not(h1) {
   position: relative;
   z-index: 1;
+}
+
+/* The notice is anchored to the panel, not to the menu button it comes from. */
+.panel-header > .backup {
+  position: static;
+  display: contents;
 }
 
 /* The word is 82 px wide at x = 12: "+ New folder" starts right after it. */
