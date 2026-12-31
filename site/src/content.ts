@@ -57,6 +57,8 @@ export interface Content {
   demoPoster: string;
   featuresTitle: string;
   features: Feature[];
+  /** Labels of the screenshot carousel (screen readers and buttons). */
+  carousel: { label: string; prev: string; next: string; goTo: string };
   compat: { title: string; cols: [string, string, string, string]; rows: [string, string, string, string][]; note: string };
   privacyTitle: string;
   privacyLead: string;
@@ -125,6 +127,7 @@ const base: Record<'en' | 'es', Content> = {
       { title: 'Export to Markdown and PDF', text: 'Save the text and code of a conversation to keep, share or print. Attachments and images are not included.' },
       { title: 'Continue in a new chat', text: 'Prepare a conversation’s text in a new chat on Claude, ChatGPT, Gemini, Copilot or Grok. Entropía fills in the message box and you decide when to send it. It does not transfer the chat: the new one starts from that text.' },
     ],
+    carousel: { label: 'Screenshots', prev: 'Previous screenshot', next: 'Next screenshot', goTo: 'Go to screenshot' },
     compat: {
       title: 'What works where',
       cols: ['Site', 'Folders and search', 'Continue a chat from here', 'Continue a chat into here'],
@@ -223,6 +226,7 @@ const base: Record<'en' | 'es', Content> = {
       { title: 'Exporta a Markdown y PDF', text: 'Guarda el texto y el código de una conversación para conservarla, compartirla o imprimirla. Los archivos adjuntos y las imágenes no se incluyen.' },
       { title: 'Continúa en un chat nuevo', text: 'Prepara el texto de una conversación en un chat nuevo de Claude, ChatGPT, Gemini, Copilot o Grok. Entropía rellena la caja de mensaje y tú decides cuándo enviarlo. No transfiere el chat: el nuevo empieza desde ese texto.' },
     ],
+    carousel: { label: 'Capturas de pantalla', prev: 'Captura anterior', next: 'Captura siguiente', goTo: 'Ir a la captura' },
     compat: {
       title: 'Qué funciona dónde',
       cols: ['Sitio', 'Carpetas y búsqueda', 'Continuar un chat desde aquí', 'Continuar un chat hacia aquí'],

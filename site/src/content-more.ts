@@ -64,6 +64,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       { title: 'Exporte para Markdown e PDF', text: 'Salve o texto e o código de uma conversa para guardar, compartilhar ou imprimir. Anexos e imagens não são incluídos.' },
       { title: 'Continue em um novo chat', text: 'Prepare o texto de uma conversa em um novo chat no Claude, ChatGPT, Gemini, Copilot ou Grok. O Entropía preenche a caixa de mensagem e você decide quando enviar. Ele não transfere o chat: o novo começa a partir desse texto.' },
     ],
+    carousel: { label: 'Capturas de tela', prev: 'Captura anterior', next: 'Próxima captura', goTo: 'Ir para a captura' },
     compat: {
       title: 'O que funciona onde',
       cols: ['Site', 'Pastas e busca', 'Continuar um chat a partir daqui', 'Continuar um chat aqui'],
@@ -162,6 +163,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       { title: 'MarkdownとPDFにエクスポート', text: '会話のテキストとコードを、保存・共有・印刷のために書き出せます。添付ファイルと画像は含まれません。' },
       { title: '新しいチャットで続ける', text: '会話のテキストを、Claude、ChatGPT、Gemini、Copilot、Grokの新しいチャットに用意します。Entropíaがメッセージ欄に入力し、送信するかどうかはあなたが決めます。チャット自体は引き継がれず、新しいチャットはそのテキストから始まります。' },
     ],
+    carousel: { label: 'スクリーンショット', prev: '前のスクリーンショット', next: '次のスクリーンショット', goTo: 'スクリーンショットへ移動' },
     compat: {
       title: 'サイトごとの対応状況',
       cols: ['サイト', 'フォルダと検索', 'ここから続ける', 'ここへ続ける'],
@@ -260,6 +262,7 @@ export const more: Record<'pt-br' | 'ja' | 'de', Content> = {
       { title: 'Export als Markdown und PDF', text: 'Speichere Text und Code einer Unterhaltung zum Aufbewahren, Teilen oder Drucken. Anhänge und Bilder sind nicht enthalten.' },
       { title: 'In einem neuen Chat weitermachen', text: 'Bereite den Text einer Unterhaltung in einem neuen Chat bei Claude, ChatGPT, Gemini, Copilot oder Grok vor. Entropía füllt das Nachrichtenfeld aus, und du entscheidest, wann du sendest. Der Chat wird nicht übertragen: Der neue beginnt mit diesem Text.' },
     ],
+    carousel: { label: 'Screenshots', prev: 'Vorheriger Screenshot', next: 'Nächster Screenshot', goTo: 'Zu Screenshot' },
     compat: {
       title: 'Was wo funktioniert',
       cols: ['Seite', 'Ordner und Suche', 'Einen Chat von hier aus fortsetzen', 'Einen Chat hier fortsetzen'],
