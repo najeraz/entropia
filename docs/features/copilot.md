@@ -34,8 +34,9 @@ button in the bottom-right corner.
 
 ## Rules and edge cases
 
+- **Chat address (verified on a real address):** `copilot.com/chat/conversation/<uuid>`; `copilot.microsoft.com` redirects there.
 - **Unverified guesses** (the page needs a Microsoft sign-in and could not be
-  inspected from the cloud): chat URL `/chats/<id>`, message elements
+  inspected from the cloud): message elements
   `[data-content="user-message"]` and `[data-content="ai-message"]`, chat title
   from the tab title (first question when the tab has none). If Copilot's markup
   differs, the panel and folders may not see the open chat or export reads

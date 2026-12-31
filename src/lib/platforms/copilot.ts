@@ -2,10 +2,10 @@
 import { COPILOT_MESSAGE_SELECTOR, parseCopilotPage } from '../copilot-conversation';
 import type { PlatformAdapter } from './types';
 
-const ORIGIN = 'https://copilot.microsoft.com';
+const ORIGIN = 'https://copilot.com';
 const HOSTS = new Set(['copilot.microsoft.com', 'copilot.com']);
-/** Chats are /chats/<id> (not verified signed in; the id is whatever follows). */
-const CHAT_PATH = /^\/chats\/([\w-]{8,})\/?$/;
+/** Chats are /chat/conversation/<uuid> (seen on a real address; copilot.microsoft.com redirects to copilot.com). */
+const CHAT_PATH = /^\/chat\/conversation\/([0-9a-f-]{8,})\/?$/i;
 /** Title the tab carries when it has no chat title of its own. */
 const GENERIC = /^(?:microsoft\s+)?copilot$/i;
 
@@ -43,7 +43,7 @@ export const copilot: PlatformAdapter = {
     return CHAT_PATH.exec(url.pathname)?.[1] ?? null;
   },
   chatUrl(externalId) {
-    return `${ORIGIN}/chats/${externalId}`;
+    return `${ORIGIN}/chat/conversation/${externalId}`;
   },
   currentTitle(doc) {
     if (!this.chatIdFromUrl(new URL(doc.location?.href ?? ORIGIN))) return null;
