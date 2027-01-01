@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 /**
- * GLSL of the nebula that lives behind the toolbar menu (WebGL2). One gas
- * density function, written once, feeds both the gas pass and the stars.
+ * GLSL of the nebula (WebGL2), drawn by nebula-renderer.ts. One gas density
+ * function, written once, feeds both the gas pass and the stars.
  */
 const HEAD = '#version 300 es\nprecision highp float;\n';
 
@@ -25,6 +25,7 @@ float fbm(vec3 p,int oct){
 }
 // m = punto fijo del gas. Devuelve (densidad cian, densidad rosa, densidad total).
 // Es estática (no depende del tiempo) salvo turb/tear, que solo actúan en la explosión.
+uniform vec3 uHue;   // which way the gas turns from cyan to pink (xy, in the gas's own axes) and its offset (z)
 vec3 gasAt(vec3 m,float turb,float tear,float tm,float mo){   // mo: 0 = círculo apenas ovalado, 1 = estirada hacia los dos lados
   vec2 q=m.xy;
   vec2 w=vec2(fbm(vec3(q*1.1,m.z+3.),4),fbm(vec3(q*1.1+7.7,m.z),4))-.5;
@@ -52,7 +53,7 @@ vec3 gasAt(vec3 m,float turb,float tear,float tm,float mo){   // mo: 0 = círcul
   float dl=1.-abs(2.*fbm(vec3(qw*1.25+9.,m.z*.5),4)-1.);    // bandas de polvo
   d*=1.-.94*smoothstep(.895,.975,dl);
   if(tear>.001) d*=smoothstep(tear,tear+.3,fbm(vec3(qw*4.5,tm*.5),3));
-  float u=fbm(vec3(qw*.95+vec2(3.,1.),m.z+1.),3)+.62*a1*mo;
+  float u=fbm(vec3(qw*.95+vec2(3.,1.),m.z+1.),3)+(dot(qw,uHue.xy)+uHue.z)*mo;
   return vec3(d*smoothstep(.60,.30,u), d*smoothstep(.40,.70,u), d);
 }`;
 
@@ -87,11 +88,11 @@ void main(){
 }`;
 
 export const FS_BLIT = HEAD + `
-uniform sampler2D uTex; uniform vec2 uRes; uniform float uView,uC,uFlash;
+uniform sampler2D uTex; uniform vec3 uBg; uniform vec2 uRes; uniform float uView,uC,uFlash;
 out vec4 o;
 float h12(vec2 p){ vec3 p3=fract(vec3(p.xyx)*.1031); p3+=dot(p3,p3.yzx+33.33); return fract((p3.x+p3.y)*p3.z); }
 void main(){
-  vec3 col=vec3(.0431,.0510,.0667);                         // #0B0D11
+  vec3 col=uBg;
   col+=texture(uTex,gl_FragCoord.xy/uRes).rgb;
   vec2 p=(gl_FragCoord.xy*2.-uRes)/uRes.y*uView;
   float d2=dot(p,p), px=2./uRes.y*uView;
