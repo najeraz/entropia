@@ -1,0 +1,167 @@
+---
+// The cover of the landing page: the word "Entropía", large, over the nebula of the
+// extension's toolbar menu, cyan above and pink below. The cloud is bigger than its band,
+// which crops it at the top and the bottom. It runs by itself (24 s, again and again) once
+// the page is idle, the letters scramble at random while the gas is there, and a click
+// starts it over. The painter and the scramble are the extension's own files (src/lib).
+//
+// It pauses with the tab hidden or the cover out of view. With reduced motion, without a
+// graphics card or on a machine that cannot keep the pace it is one still frame. Without
+// WebGL2 or JavaScript, or with a connection that saves data, only the word is there.
+---
+<button class="hero-logo" type="button" aria-label="Entropía" disabled>
+  <canvas class="hero-nebula" aria-hidden="true"></canvas>
+  <span class="hero-word" aria-hidden="true">
+    <img src="/brand/word.png" alt="" width="1700" height="460" fetchpriority="high" />
+    <canvas></canvas>
+  </span>
+</button>
+<script>
+  import { CYCLE, createNebulaRenderer } from '../../../src/lib/nebula-renderer';
+  import { type Cut, type Glitch, LETTERS, WORD_IMAGE, createGlitch, drawWord } from '../../../src/lib/word-glitch';
+
+  /** The cycle starts just before the gas is born, so the cover is never empty for long. */
+  const FROM = 1.5;
+  /** The frame shown when it may not move: the colours are out and there is no scramble. */
+  const STILL = 7;
+  const FRAME_MS = 30;
+  /** Gas resolution and stars at each quality level. */
+  const QUALITY: [number, number][] = [[0.5, 36000], [0.35, 20000], [0.25, 12000]];
+
+  const button = document.querySelector<HTMLButtonElement>('.hero-logo');
+  const sky = button?.querySelector<HTMLCanvasElement>('.hero-nebula');
+  const still = button?.querySelector('img');
+  const word = button?.querySelector<HTMLCanvasElement>('.hero-word canvas');
+  const ctx = word?.getContext('2d');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+  const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+
+  const ease = (from: number, to: number, t: number) => {
+    const u = Math.min(1, Math.max(0, (t - from) / (to - from)));
+    return u * u * (3 - 2 * u);
+  };
+  /** The entropy of a letter rises while the cloud grows and falls when only stars are left. */
+  const entropy = (t: number, delay: number) => ease(2.2 + delay, 8 + delay, t) * (1 - ease(14.5 + delay, 18 + delay, t));
+
+  function begin() {
+    if (!button || !sky || !still || !word || !ctx) return;
+    const nebula = createNebulaRenderer(sky, {
+      view: (aspect) => Math.max(1.22 / aspect, 0.44),
+      background: [0.0431, 0.051, 0.0667], // --bg of the page
+      hue: 'vertical',
+      flash: 0,
+      gasScale: QUALITY[0]![0],
+      stars: QUALITY[0]![1],
+    });
+    if (!nebula) return;
+
+    let glitch: Glitch = createGlitch();
+    let t = FROM;
+    let last = 0;
+    let raf = 0;
+    let level = 0;
+    let frames = 0;
+    let pace = FRAME_MS;
+    let tooSlow = false;
+    let inView = true;
+    let lost = false;
+    let lastKey = '';
+
+    const moves = () => !lost && !tooSlow && !nebula.software && !reduced.matches;
+    const paintWord = () => {
+      const cuts = LETTERS.map((_, j): Cut[] => glitch.cuts(j, t, entropy(t, 2 * glitch.delay(j))));
+      const width = Math.round(word.clientWidth * Math.max(2, devicePixelRatio || 1));
+      const key = JSON.stringify(cuts) + width;
+      if (key === lastKey) return;
+      lastKey = key;
+      word.width = width;
+      word.height = Math.round((width * WORD_IMAGE.height) / WORD_IMAGE.width);
+      drawWord(ctx, still, cuts, width / WORD_IMAGE.width);
+    };
+    const restart = () => {
+      t = FROM;
+      glitch = createGlitch();
+    };
+    const step = (now: number) => {
+      raf = requestAnimationFrame(step);
+      if (last && now - last < FRAME_MS) return;
+      // The clock moves at most 100 ms per frame: coming back to the page skips nothing.
+      const dt = last ? Math.min(100, now - last) : 0;
+      last = now;
+      t += dt / 1000;
+      if (t >= CYCLE) {
+        t -= CYCLE;
+        glitch = createGlitch();
+      }
+      // Under about 24 frames per second: lower the quality, and when nothing is left, stand still.
+      if (dt) pace = pace * 0.9 + dt * 0.1;
+      if (++frames > 30 && pace > 42) {
+        frames = 0;
+        pace = FRAME_MS;
+        if (level === QUALITY.length - 1) {
+          tooSlow = true;
+          apply();
+          return;
+        }
+        nebula.quality(...QUALITY[++level]!);
+      }
+      nebula.draw(t);
+      paintWord();
+    };
+    /** Runs, pauses or stands still, whichever applies now. */
+    const apply = () => {
+      cancelAnimationFrame(raf);
+      last = 0;
+      const on = moves();
+      button.disabled = !on;
+      button.toggleAttribute('data-playing', on);
+      if (lost) return;
+      if (!on) {
+        nebula.resize();
+        nebula.draw(STILL);
+      } else if (inView && !document.hidden) raf = requestAnimationFrame(step);
+    };
+
+    sky.addEventListener('webglcontextlost', () => {
+      lost = true;
+      button.removeAttribute('data-ready');
+      apply();
+    });
+    button.addEventListener('click', restart);
+    document.addEventListener('visibilitychange', apply);
+    reduced.addEventListener('change', () => {
+      if (!reduced.matches) restart();
+      apply();
+    });
+    new ResizeObserver(() => {
+      nebula.resize();
+      // Resizing empties the canvas: paint it again at once.
+      if (!lost) nebula.draw(moves() ? t : STILL);
+    }).observe(sky);
+    new IntersectionObserver(([entry]) => {
+      inView = !!entry?.isIntersecting;
+      apply();
+    }).observe(button);
+    paintWord();
+    button.setAttribute('data-ready', '');
+  }
+
+  // Start once the page has settled and the word is there, without slowing it.
+  if (button && !conn?.saveData) {
+    const idle = (window.requestIdleCallback as undefined | ((f: () => void, o?: object) => number)) ?? ((f: () => void) => window.setTimeout(f, 600));
+    const start = () => void still?.decode().then(() => idle(begin, { timeout: 3000 }), () => {});
+    if (document.readyState === 'complete') start();
+    else addEventListener('load', start, { once: true });
+  }
+</script>
+<style>
+  /* The word measures --p; the whole cloud would be taller than this band. */
+  .hero-logo { --p: min(480px, 62vw); display: grid; place-items: center; position: relative; width: 100%; height: calc(var(--p) * .68); margin: 0 0 .6rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .hero-logo:disabled { cursor: default; }
+  .hero-logo:focus-visible { outline: 2px solid var(--cyan); outline-offset: -6px; border-radius: 12px; }
+  .hero-nebula { position: absolute; left: 50%; top: 0; width: 100vw; height: 100%; transform: translateX(-50%); opacity: 0; transition: opacity .6s; -webkit-mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent); }
+  .hero-logo[data-ready] .hero-nebula { opacity: 1; }
+  .hero-word { position: relative; width: calc(var(--p) * 1.114); aspect-ratio: 1700 / 460; }
+  .hero-word img, .hero-word canvas { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+  .hero-logo:not([data-playing]) .hero-word canvas, .hero-logo[data-playing] .hero-word img { visibility: hidden; }
+</style>

@@ -1,5 +1,5 @@
 ---
-import BrandLogo from './BrandLogo.astro';
+import HeroLogo from './HeroLogo.astro';
 import Base from '../layouts/Base.astro';
 import { help } from '../help-content';
 import { isLive, BULK_LIVE } from '../release';
@@ -31,8 +31,7 @@ const faq = live11
 const langs = Object.keys(langPath) as Lang[];
 ---
 <Base lang={lang}>
-  <header class="top">
-    <BrandLogo href={home} />
+  <header class="top cover-top">
     <nav>
       <a class="hide-sm" href="#features">{t.nav.features}</a>
       <a class="hide-sm" href="#privacy">{t.nav.privacy}</a>
@@ -65,7 +64,8 @@ const langs = Object.keys(langPath) as Lang[];
   </div>
 
   <main>
-    <section class="hero">
+    <section class="hero cover">
+      <HeroLogo />
       <p class="kicker">{t.hero.kicker}</p>
       <h1>{t.hero.h1}</h1>
       <p class="lead">{lead}</p>
