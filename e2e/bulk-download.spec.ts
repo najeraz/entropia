@@ -160,9 +160,9 @@ test('shows the notice, then keeps the folder and its subfolders in Entropía', 
   await bulk.getByRole('checkbox').check();
   await bulk.getByRole('button', { name: 'Continue' }).click();
   // While it runs: a spinner next to the panel's name, and a click on it shows how far it is and why it is slow.
-  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
-  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/3/);
-  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.panel-top .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.panel-top .bulk-pill')).toContainText(/\d (of|de) 3/);
+  await site.locator('.panel-top .bulk-pill').click();
   await expect(site.locator('.help')).toContainText('Slow on purpose');
   // It takes the panel's place like the help does, and the same button goes back.
   await expect(site.locator('.panel .search, .panel input[type="search"]')).toHaveCount(0);
@@ -195,7 +195,7 @@ test('reads only the chats of the site the panel is on, and says apart how many 
   const site = await setup([chats[0]!, { uuid: U(4), title: 'De ChatGPT', platform: 'chatgpt' }, chats[1]!]);
   await pressSaveFolder(site);
   const bulk = site.locator('.bulk');
-  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/2/, { timeout: 10_000 });
+  await expect(site.locator('.panel-top .bulk-pill')).toContainText(/\d (of|de) 2/, { timeout: 10_000 });
   await expect(bulk).toContainText('Done, 2 chats saved', { timeout: 20_000 });
   await expect(bulk).toContainText('1 chats are from ChatGPT');
   expect(await stored()).toEqual(['Otro chat', 'Viaje a Oaxaca']);
@@ -216,7 +216,7 @@ test('stops on an error from the site, says how many were not read, and keeps th
 test('with the detail open when it ends, the result shows there and no separate notice appears', async () => {
   const site = await setup(chats, { failOn: U(2) });
   await pressSaveFolder(site);
-  await site.locator('.panel-header .bulk-pill').click();
+  await site.locator('.panel-top .bulk-pill').click();
   await expect(site.locator('.help')).toContainText('Stopped: 1 of 3 chats saved', { timeout: 20_000 });
   await expect(site.locator('.help')).toContainText('Stopped here: the site asked to slow down');
   await expect(site.locator('.bulk')).toHaveCount(0);
@@ -247,7 +247,7 @@ test('says clearly that there is nothing to read here when every chat belongs to
   // It stays until it is closed.
   await site.waitForTimeout(3000);
   await expect(bulk).toBeVisible();
-  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  await expect(site.locator('.panel-top .bulk-pill')).toHaveCount(0);
 });
 
 test('the total of "Update all chats" is only what is read here, with 7 chats of this site and 5 of the other', async () => {
@@ -258,8 +258,8 @@ test('the total of "Update all chats" is only what is read here, with 7 chats of
   const site = await setup(mix, { host: 'chatgpt' });
   await site.getByRole('button', { name: 'More actions' }).click();
   await site.getByRole('menuitem', { name: 'Update all chats' }).click();
-  await expect(site.locator('.panel-header .bulk-pill')).toContainText(/\d\/7$/, { timeout: 10_000 });
-  await site.locator('.panel-header .bulk-pill').click();
+  await expect(site.locator('.panel-top .bulk-pill')).toContainText(/\d (of|de) 7/, { timeout: 10_000 });
+  await site.locator('.panel-top .bulk-pill').click();
   await expect(site.locator('.help')).toContainText(/of 7/);
   await site.locator('.help').getByRole('button', { name: 'Cancel' }).click();
   await expect(site.locator('.help')).toContainText('5 chats are from Claude', { timeout: 8000 });
@@ -268,7 +268,7 @@ test('the total of "Update all chats" is only what is read here, with 7 chats of
 test('Cancel answers at once, cuts the wait and keeps what was already saved', async () => {
   const site = await setup(chats);
   await pressSaveFolder(site);
-  await site.locator('.panel-header .bulk-pill').click({ timeout: 10_000 });
+  await site.locator('.panel-top .bulk-pill').click({ timeout: 10_000 });
   const cancel = site.locator('.help').getByRole('button', { name: 'Cancel' });
   await expect(cancel).toBeVisible();
   const started = Date.now();
@@ -298,8 +298,11 @@ test('"Update all chats" in the top menu saves the chats of every folder, and is
   await bare.getByRole('button', { name: 'More actions' }).click();
   await expect(bare.getByRole('menuitem', { name: 'Export' })).toBeVisible();
   await expect(bare.getByRole('menuitem', { name: 'Update all chats' })).toHaveCount(0);
-  // No page of Entropía's site for the companion yet, so no button that leads nowhere.
-  await expect(bare.getByRole('menuitem', { name: 'Get Bulk Download' })).toHaveCount(0);
+  // Without the companion the menu offers the page of Entropía's site that explains it.
+  await context.route('https://entropia.javiernajera.com/**', (route) => route.fulfill({ contentType: 'text/html', body: '<title>Bulk Download</title>' }));
+  const opened = context.waitForEvent('page');
+  await bare.getByRole('menuitem', { name: 'Get Bulk Download' }).click();
+  expect((await opened).url()).toBe('https://entropia.javiernajera.com/bulk-download/');
 });
 
 const both: Chat[] = [
@@ -327,20 +330,20 @@ test('a chat that never answers is marked as failed and the run ends, the other 
   await pressSaveFolder(other);
   await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
   await expect(other.locator('.bulk')).toContainText('Stopped', { timeout: 60_000 });
-  await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  await expect(other.locator('.panel-top .bulk-pill')).toHaveCount(0);
 });
 
 test('if the companion restarts in the middle of a run, the panel says it was interrupted and stops spinning', async () => {
   const site = await setup(both, { host: 'both' });
   await pressSaveFolder(other);
-  await expect(other.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(other.locator('.panel-top .bulk-pill')).toBeVisible({ timeout: 10_000 });
   const page = await context.newPage();
   await page.goto(`chrome-extension://${BULK_ID}/bulk.html`);
   const cdp = await context.newCDPSession(page);
   await cdp.send('ServiceWorker.enable');
   await cdp.send('ServiceWorker.stopAllWorkers');
   await expect(other.locator('.bulk')).toContainText('Stopped', { timeout: 20_000 });
-  await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  await expect(other.locator('.panel-top .bulk-pill')).toHaveCount(0);
   void site;
 });
 
@@ -350,7 +353,7 @@ test('a second run over the same chats ends like the first, even after the first
   for (let round = 0; round < 2; round++) {
     await pressSaveFolder(site);
     await expect(site.locator('.bulk')).toContainText('Done, 3 chats saved', { timeout: 40_000 });
-    await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+    await expect(site.locator('.panel-top .bulk-pill')).toHaveCount(0);
     await site.locator('.bulk').getByRole('button', { name: 'Close' }).click();
   }
 });
@@ -371,8 +374,8 @@ test('Claude and ChatGPT keep ending correctly when run again and again while th
     }
     await expect(site.locator('.bulk')).toContainText('Done, 4 chats saved', { timeout: 40_000 });
     await expect(other.locator('.bulk')).toContainText('Done, 5 chats saved', { timeout: 40_000 });
-    await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
-    await expect(other.locator('.panel-header .bulk-pill')).toHaveCount(0);
+    await expect(site.locator('.panel-top .bulk-pill')).toHaveCount(0);
+    await expect(other.locator('.panel-top .bulk-pill')).toHaveCount(0);
     await site.locator('.bulk').getByRole('button', { name: 'Close' }).click();
     await other.locator('.bulk').getByRole('button', { name: 'Close' }).click();
   }
@@ -382,11 +385,11 @@ test('reloading the companion in the middle of a run ends the run with a notice 
   test.setTimeout(90_000);
   const site = await setup(chats);
   await pressSaveFolder(site);
-  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.panel-top .bulk-pill')).toBeVisible({ timeout: 10_000 });
   const bsw = context.serviceWorkers().find((w) => w.url().includes(BULK_ID))!;
   await bsw.evaluate(() => chrome.runtime.reload()).catch(() => {});
   await expect(site.locator('.bulk')).toContainText(/Stopped|did not answer/, { timeout: 40_000 });
-  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  await expect(site.locator('.panel-top .bulk-pill')).toHaveCount(0);
 });
 
 test('pressing update again while the last result is still open starts a new run', async () => {
@@ -396,9 +399,9 @@ test('pressing update again while the last result is still open starts a new run
   await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 20_000 });
   // The result stays open; press update again.
   await pressSaveFolder(site);
-  await expect(site.locator('.panel-header .bulk-pill')).toBeVisible({ timeout: 10_000 });
+  await expect(site.locator('.panel-top .bulk-pill')).toBeVisible({ timeout: 10_000 });
   await expect(site.locator('.bulk')).toContainText('Done, 1 chats saved', { timeout: 20_000 });
-  await expect(site.locator('.panel-header .bulk-pill')).toHaveCount(0);
+  await expect(site.locator('.panel-top .bulk-pill')).toHaveCount(0);
 });
 
 test('pressing update again from the details window starts a new run there', async () => {
@@ -406,7 +409,7 @@ test('pressing update again from the details window starts a new run there', asy
   const site = await setup(chats);
   await site.getByRole('button', { name: 'More actions' }).click();
   await site.getByRole('menuitem', { name: 'Update all chats' }).click();
-  await site.locator('.panel-header .bulk-pill').click();
+  await site.locator('.panel-top .bulk-pill').click();
   await expect(site.locator('.help')).toContainText('Done, 3 chats saved', { timeout: 30_000 });
   // The same action again, with the result still open in the details window.
   await site.getByRole('button', { name: 'More actions' }).click();

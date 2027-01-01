@@ -23,6 +23,7 @@ each feature does and how it works inside.
 | Gemini support, with folders shared across platforms | n/a | In progress (v0.10.0) | [gemini.md](features/gemini.md) |
 | Continue in a new chat (migrate chat): carry a chat into a new one (Claude, ChatGPT, Gemini, Copilot, Grok) | KAN-39 | Done | [migrate-chat.md](features/migrate-chat.md) |
 | Landing page and help pages (static site in `site/`, five languages) | KAN-25 | Done (deploy workflow, needs secrets) | [landing-page.md](features/landing-page.md) |
+| New interface: toolbar menu with nebula, calmer panel, logo animation | none yet | In progress | [new-ui.md](features/new-ui.md) |
 | Long-chat light (estimated chat size, Claude) | KAN-33 | In progress (v0.7.4) | [long-chat-light.md](features/long-chat-light.md) |
 | Long-chat formula watch (weekly check of official pages) | n/a | Done (tooling, no release) | [long-chat-formula-watch.md](features/long-chat-formula-watch.md) |
 

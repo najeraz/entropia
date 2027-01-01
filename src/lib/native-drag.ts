@@ -56,9 +56,15 @@ export function firstUri(uriList: string): string | null {
   return line ?? null;
 }
 
-/** Could this be a dragged link? (during dragover only the types are visible) */
+/**
+ * Drag data Grok's list rows carry: the chat's id. The rows are buttons, not
+ * links, and Grok stops the dragstart event, so the id is only read on drop.
+ */
+export const GROK_DRAG_TYPE = "application/x-grok-conversation-id";
+
+/** Could this be a dragged chat? (during dragover only the types are visible) */
 export function hasLink(types: readonly string[]): boolean {
-  return types.includes("text/uri-list");
+  return types.includes("text/uri-list") || types.includes(GROK_DRAG_TYPE);
 }
 
 /**

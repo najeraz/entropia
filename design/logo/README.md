@@ -1,28 +1,14 @@
 # Logo
 
-Blender 4.x scripts (Cycles) that build and render the Entropía logo concepts.
-Tracked in KAN-31 (logo/icon work: KAN-21).
+Source files for the Entropía logo.
 
-| Type | Concept | What it is | Script | Preview |
-|------|---------|------------|--------|---------|
-| Wordmark | 1 | Horizontal tourmaline-style crystal with «Entropía» glowing inside, fractured by the facets | [wordmark_concept1.py](wordmark/concept-1/wordmark_concept1.py) | [preview](wordmark/concept-1/preview-50pct.png) |
-| Wordmark | 2 | Concept 1 with the crystal hidden: no dispersion, no lights, no specular, so only the refraction of «Entropía» shows. Options: 1 almost invisible, 2 invisible, 3 faint edge; with colour (dispersion averaged, so edges stay cyan/pink instead of white): A letters only, B faint edge, C stronger edge | [wordmark_concept2.py](wordmark/concept-2/wordmark_concept2.py) | [1](wordmark/concept-2/preview-option-1-50pct.png) · [2](wordmark/concept-2/preview-option-2-50pct.png) · [3](wordmark/concept-2/preview-option-3-50pct.png) · [A](wordmark/concept-2/preview-color-a-50pct.png) · [B](wordmark/concept-2/preview-color-b-50pct.png) · [C](wordmark/concept-2/preview-color-c-50pct.png) |
-| Icon | 2D (chosen) | Flat «E» from the wordmark: horizontal bands shifted like the render, cyan accent above and pink below. Space Grotesk SemiBold outlined, no font needed. Used for the extension icons, the panel button and the store tile | [icon.svg](icon/2d/icon.svg) | [icon.svg](icon/2d/icon.svg) |
-| Icon | 1 | Emerald-cut silhouette with irregular tourmaline-style facets and a glowing «E» inside | [icon_concept1.py](icon/concept-1/icon_concept1.py) | [preview](icon/concept-1/preview-50pct.png) |
+| Type | What it is | File |
+|------|------------|------|
+| Icon | Flat «E»: horizontal bands shifted like a glitch, cyan accent above and pink below. Space Grotesk SemiBold outlined, no font needed. Used for the extension icons, the panel button and the store tile | [icon.svg](icon/2d/icon.svg) |
+| Wordmark | «Entropía» in one line: particles inside a constant-width band (rising entropy). Used for the store tile and the web page | [linea-1.svg](wordmark/2d/linea-1.svg) |
 
-## How to render
+The scripts in [wordmark/2d](wordmark/2d) (`gen.py`, `lines.py`, `entropies.py`) generate the wordmark options; `linea-1` comes from `lines.py`.
 
-1. Install Space Grotesk SemiBold (Google Fonts, `static/SpaceGrotesk-SemiBold.ttf`),
-   or place the `.ttf` next to the script, or set `FONT_PATH`.
-2. In Blender, save a new `.blend` where the PNG should go.
-3. Scripting tab > Open > the script > Run Script. The scene is rebuilt from scratch
-   (all objects in the current scene are deleted) and the PNG is saved next to the `.blend`.
+The 16/32/48/128 px exports and the 440x280 store tile are generated from `icon/2d/icon.svg` by `npm run store-assets` (see docs/store/README.md).
 
-All tunable parameters (facets, proportions, IOR, text size, light power, resolution)
-are at the top of each script, commented in Spanish.
-
-Notes:
-- Blender 4.2–4.5 has no native dispersion in the Principled BSDF, so it is simulated
-  with three Principled BSDFs at slightly different IORs (turquoise / amber / violet).
-- Previews were rendered at 50 % resolution with 256 samples.
-- The 16/32/48/128 px exports and the 440x280 store tile are generated from `icon/2d/icon.svg` by `npm run store-assets` (see docs/store/README.md).
+Earlier 3D (Blender) prism concepts for the icon and the wordmark were removed from this tree because the final logo is flat. They remain in the git history before this change.

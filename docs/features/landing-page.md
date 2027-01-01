@@ -49,3 +49,23 @@ npm run build   # output in site/dist
 With the 1.1.0 gate on, the hero image, the demo video (and its poster), the four gallery photos, the hero text and the line under the button also come from the 1.1.0 store listing (`news.shots`, `news.lead`, `news.note`, `news.demoSrc`, `news.demoPoster`). The hero uses photo 1 and the gallery photos 2 to 5, so no photo repeats. The line under the button also mentions that the extension is available in Portuguese, Japanese and German.
 
 The "Add-ons" section (`news.addons`, five languages: Complementos / Add-ons / アドオン) lists Entropía's separate extensions as cards. Today there is one, Entropía Bulk Download, linking to `/bulk-download/` (`/es/bulk-download/` in Spanish; the other languages link to the English page). To add a module, add its card in `content.ts` / `content-more.ts` and its page in `addonLinks` in `Landing.astro`. The section, the "Add-ons" link in the top menu and footer, and the same link on the Help and Bulk pages (which go to `#addons`) show only when both `isLive('1.1.0')` and `BULK_LIVE` are true, because Bulk needs Entropía 1.1.0.
+
+## Carousels and page length
+
+To keep the page short, three things are carousels (`.carousel` in `Landing.astro`, no library): the demo video plus the screenshots (one slide each, caption next to the photo on wide screens), and the feature cards (three per page on desktop, two on tablets, one on phones). They use native scroll-snap, previous/next buttons and dots built in the page script, and arrow/Home/End keys on the focused track. There is no autoplay, the scroll is instant with reduced motion, and a click or tap on a screenshot opens it large. Button labels are in `carousel` of each language. The FAQ is two columns on wide screens and the section spacing is tighter.
+
+## Animated logo
+
+The header's "Entropía" (`site/src/components/BrandLogo.astro`, used by the landing, Bulk Download and Help pages) is the logo animation of the extension's panel (`docs/features/new-ui.md`): at rest it is the word, and a click runs it once (4.1 s). The code is a port of `src/ui/brand-animation.ts` and its shader in `site/src/brand/`; the textures and the word's image are in `site/public/brand/`.
+
+- **Box.** The link is a fixed 180 x 44 px box, as the old wordmark was, so the header never changes height. The animation's scene is a larger box around it (clipped sideways by the header, never taller than the page needs); the gas is drawn on black, blended with `screen` and faded toward its edges, so no frame shows against the page.
+- **Loading.** Nothing is fetched while the page loads. Once it is idle (or when the pointer, a touch or the keyboard comes near the word) the textures are fetched and decoded in memory; a click before they are ready waits for them.
+- **Runs by itself.** Once the page is idle it runs (about 4 s), rests `REST_MS` (8 s, a constant in `BrandLogo.astro`) and runs again. A click always goes to the home page in the page's language, as before.
+- **Stops** (a run in progress ends at once and the word stays still) while the tab is hidden or the header is out of view, with reduced motion, and for good if the machine cannot keep the pace. Without WebGL2, with a connection that saves data or without JavaScript it never starts and no texture is fetched.
+- The WebGL context exists only while the animation runs. When it ends it is given back and the still word returns.
+
+## Page layout (landing)
+
+- **One image carousel** at the top of the page (no separate hero image): the store photo first, then the demo video and the other captures, each with a short caption (one line on desktop, two at most on a phone, never cut with an ellipsis). On desktop the caption sits below the image, which can grow to 880 px; the longer explanations live in the feature cards, the privacy section and the FAQ. Every slide takes the height of the tallest one, so nothing below jumps while it is passed.
+- **Feature cards** are a grid with all cards in view and all the same size (the tallest row sets it): 3 per row on desktop, 2 on tablets, 1 low column on phones.
+- **Slim bar.** Once the header has scrolled away a slim fixed bar appears with the small logo and the section links; the link of the section you are in has `aria-current="location"` (IntersectionObserver, no libraries). On phones the bar shows the section's name instead of the links. In-page links land below it (`scroll-padding-top`).

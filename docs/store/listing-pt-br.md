@@ -11,13 +11,13 @@ Entropía: pastas para chats de IA
 
 ## Summary (132 characters max)
 
-Organize seus chats do ChatGPT, Claude e Gemini em pastas. Busque conversas e exporte-as. Sem contas nem servidores próprios.
+Organize seus chats do Claude, ChatGPT, Gemini, Copilot e Grok em pastas. Busque e exporte. Sem contas nem servidores.
 
 ## Description
 
 Organize seus chats de IA e encontre depois o que você precisa.
 
-O Entropía adiciona um painel flutuante ao Claude, ChatGPT e Gemini para guardar suas conversas em pastas e subpastas, buscá-las por título e exportá-las. Funciona dentro dos sites que você já usa. Abra-o com o botão E no canto inferior direito.
+O Entropía adiciona um painel flutuante ao Claude, ChatGPT, Gemini, Copilot e Grok para guardar suas conversas em pastas e subpastas, buscá-las por título e exportá-las. Funciona dentro dos sites que você já usa. Abra-o com o botão E no canto inferior direito.
 
 ORGANIZE SEUS CHATS
 • Crie, renomeie e exclua pastas e subpastas. Excluir uma pasta não exclui seus chats: eles sobem para o nível acima.
@@ -26,20 +26,25 @@ ORGANIZE SEUS CHATS
 
 ENCONTRE E EXPORTE
 • Busque por título entre suas conversas salvas, pelo painel ou pelo ícone do Entropía em qualquer aba.
-• Clique no ícone de folha de um chat para salvá-lo e depois busque o texto dentro de todos os chats salvos (“Dentro dos chats”), nos três sites. As cópias ficam no seu computador e um chat só é lido quando você clica no ícone.
-• Amplie o painel em uma coluna de altura total à direita (“Expandir”) e abra a página de Ajuda pelo ícone da barra de ferramentas.
+• Clique no ícone de folha de um chat para salvá-lo e depois busque o texto dentro de todos os chats salvos (“Dentro dos chats”), no Claude, ChatGPT e Gemini. As cópias ficam no seu computador e um chat só é lido quando você clica no ícone.
+• Amplie o painel em uma coluna de altura total à direita (“Expandir”), arraste a borda esquerda para ajustar a largura e abra a página de Ajuda pelo ícone da barra de ferramentas.
 • Exporte qualquer chat para Markdown ou PDF.
 • Exporte e importe suas pastas em um arquivo JSON como backup.
 
-AS MESMAS PASTAS EM TRÊS SITES
-• Claude, ChatGPT e Gemini compartilham um único conjunto de pastas. Um chat de outro site aparece identificado e abre em uma nova aba.
-• Claude e ChatGPT funcionam assim que você instala a extensão. Para usar no Gemini, escolha “Usar o Entropía no Gemini”.
+AS MESMAS PASTAS EM CINCO SITES
+• Claude, ChatGPT, Gemini, Copilot e Grok compartilham um único conjunto de pastas. Um chat de outro site aparece identificado e abre em uma nova aba. Um botão do painel mostra apenas os chats do site em que você está.
+• Claude e ChatGPT funcionam assim que você instala a extensão. Para usar no Gemini, Copilot ou Grok, ative esse site e permita-o uma vez no aviso do Chrome. Pelo ícone da barra de ferramentas você pode pausar qualquer site.
+• No Gemini, Copilot e Grok o chat é lido a partir da página, então um chat salvo só pode ser exportado quando está aberto. O indicador de chat longo é só para o Claude.
+
+UM VISUAL MAIS CALMO
+• O ícone da barra de ferramentas abre um menu com um fundo animado suave. Ele diz se o Entropía está ativo no site em que você está, permite pausá-lo ali e escolher em quais IAs ele funciona.
+• O painel segue o visual claro ou escuro da página, e a palavra Entropía mostra uma animação curta ao ser clicada. Você pode desligar as animações.
 
 PREPARE UM NOVO CHAT EM OUTRA IA
 • No Claude, um indicador avisa quando uma conversa está ficando longa.
 • Escolha copiar o texto completo ou as últimas mensagens para um novo chat no Claude, ChatGPT, Gemini, Copilot ou Grok. O Entropía abre o site de destino com o texto na caixa de mensagem.
 • O histórico não é transferido e nada é enviado automaticamente: você revisa e decide se envia.
-• Copilot e Grok são apenas destinos: não têm pastas nem painel. O Chrome pede permissão para esses sites na primeira vez que você os escolhe.
+• O Chrome pede permissão para Gemini, Copilot e Grok na primeira vez que você escolhe um deles.
 
 SUAS PASTAS FICAM NO SEU NAVEGADOR
 • A organização dos seus chats é guardada localmente no navegador. O Entropía não exige conta e não usa servidores próprios, análises nem rastreadores.

@@ -5,7 +5,7 @@
  * when the chat leaves the folders.
  */
 import { type BrowserContext, type Page, expect, test } from '@playwright/test';
-import { launch, openPanel, serve } from './helpers';
+import { launch, openHelp, openPanel, serve } from './helpers';
 import { CLAUDE_ID } from './sites';
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -135,7 +135,7 @@ test('the ⋯ menu counts the saved chats; the help window shows their number an
   await page.screenshot({ path: 'test-results/copy-menu.png' });
   await page.keyboard.press('Escape');
 
-  await page.getByRole('button', { name: /Help and features|Ayuda y funciones/ }).click();
+  await openHelp(page);
   await expect(page.locator('.copy-settings')).toContainText(/1 chats? (saved|guardados)/);
   await page.getByRole('button', { name: /Delete all copies|Borrar todas las copias/ }).click();
   await page.locator('.copy-settings').getByRole('button', { name: /^(Delete|Borrar|Eliminar)$/ }).click();

@@ -9,6 +9,8 @@ import { createShadowRootUi } from '#imports';
 import { App } from './App';
 import { createChatTracker } from '@/lib/chat-tracker';
 import type { PlatformAdapter } from '@/lib/platforms/types';
+import { pausedSitesItem } from '@/lib/site-settings';
+import type { Site } from '@/lib/toolbar';
 
 export async function mountPanel(ctx: ContentScriptContext, adapter: PlatformAdapter) {
   // The platforms switch chats without reloading the page. WXT emits this
@@ -33,5 +35,16 @@ export async function mountPanel(ctx: ContentScriptContext, adapter: PlatformAda
       if (container) render(null, container);
     },
   });
-  ui.mount();
+  // Pausing this AI from the toolbar menu hides the panel at once and activating it brings it back
+  // (nothing is deleted: the folders and chats stay where they are).
+  const isPaused = (list: Site[]) => list.includes(adapter.id as Site);
+  let shown = false;
+  const show = (on: boolean) => {
+    if (on === shown) return;
+    shown = on;
+    if (on) ui.mount();
+    else ui.remove();
+  };
+  show(!isPaused(await pausedSitesItem.getValue()));
+  ctx.onInvalidated(pausedSitesItem.watch((list) => show(!isPaused(list ?? []))));
 }

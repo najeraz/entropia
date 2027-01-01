@@ -99,12 +99,13 @@ export function MigrateButton({
   };
 
   const busy = read.status === 'busy';
-  const label = t("migrateButton", dest.name);
+  const label = dest.id === adapter.id ? t('migrateShort') : t('migrateButton', dest.name);
   return (
     <div class="migrate" ref={root}>
       <div class="split">
         <button
           type="button"
+          title={t('migrateButton', dest.name)}
           class={`split-main ${level === 'yellow' || level === 'red' ? 'level-' + level : ''}`}
           disabled={busy}
           onClick={go}

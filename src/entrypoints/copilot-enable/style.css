@@ -1,0 +1,22 @@
+/* The same look as the panel and the menu: dark, or light when the system is. */
+:root {
+  --bg: #1f1f1f; --card: #262626; --text: #fafafa; --muted: #a3a3a3; --line: #3a3a3a; --accent: #d97757; --on-accent: #1f1f1f;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4f4f2; --card: #ffffff; --text: #1f1f1f; --muted: #6b6b6b; --line: #dcdcd8; --on-accent: #ffffff; color-scheme: light; }
+}
+html { background: var(--bg); }
+body { font: 15px/1.55 system-ui, sans-serif; margin: 0; display: grid; place-items: center; min-height: 100vh; background: var(--bg); color: var(--text); }
+main { box-sizing: border-box; width: min(26rem, 92vw); padding: 1.75rem; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.logo { display: block; width: 40px; height: 40px; margin: 0 0 1rem; }
+h1 { font-size: 1.2rem; font-weight: 600; margin: 0 0 .5rem; }
+#status { margin: 0; color: var(--muted); }
+.actions { display: flex; gap: .5rem; flex-wrap: wrap; margin-top: 1.5rem; }
+button { font: inherit; padding: .55rem 1.1rem; border-radius: 10px; border: 1px solid var(--line); background: transparent; color: var(--text); cursor: pointer; }
+button:hover { background: color-mix(in srgb, var(--text) 8%, transparent); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button#allow { background: var(--accent); color: var(--on-accent); border-color: var(--accent); font-weight: 600; }
+button#allow:hover { filter: brightness(1.08); }
+details { margin-top: 1.5rem; font-size: .8rem; color: var(--muted); }
+pre { white-space: pre-wrap; word-break: break-all; }

@@ -3,15 +3,25 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark light" />
     <title>Entropía</title>
     <link rel="stylesheet" href="./style.css" />
   </head>
   <body>
-    <div id="search">
-      <input id="q" type="text" autocomplete="off" spellcheck="false" />
+    <canvas id="nebula" aria-hidden="true"></canvas>
+    <div class="dim" aria-hidden="true"></div>
+    <div id="main" class="view">
+      <div id="search">
+        <input id="q" type="text" autocomplete="off" spellcheck="false" />
+      </div>
+      <ul id="sites"></ul>
+      <ul id="help" class="help"></ul>
+      <div class="foot"><a class="vsite" target="_blank" rel="noopener"></a> <a class="vrel" target="_blank" rel="noopener"></a></div>
     </div>
-    <ul id="sites"></ul>
-    <ul id="help" class="help"></ul>
+    <div id="cfg" class="view" hidden>
+      <ul id="cfglist"></ul>
+      <div class="foot"><a class="vsite" target="_blank" rel="noopener"></a> <a class="vrel" target="_blank" rel="noopener"></a></div>
+    </div>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
