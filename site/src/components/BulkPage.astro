@@ -1,4 +1,5 @@
 ---
+import BrandLogo from './BrandLogo.astro';
 import Base from '../layouts/Base.astro';
 import { REPO_URL, PRIVACY_URL, type Lang } from '../content';
 import { isLive, BULK_LIVE } from '../release';
@@ -14,7 +15,7 @@ const other = lang === 'es' ? '/bulk-download/' : '/es/bulk-download/';
 ---
 <Base lang={lang as Lang} page={{ title: t.title, description: t.description, suffix: 'bulk-download/', langs: ['en', 'es'] }}>
   <header class="top">
-    <a class="brand" href={home}><img src="/img/wordmark.svg" alt="Entropía" width="178" height="44" /></a>
+    <BrandLogo href={home} />
     <nav>
       <a href={home}>{t.back}</a>
       {showAddons && <a href={`${home}#addons`}>{addons}</a>}
