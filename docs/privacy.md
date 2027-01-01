@@ -6,7 +6,7 @@ title: Entropía privacy policy
 
 [English](#english) · [Español](#español)
 
-Last updated: December 31, 2026
+Last updated: January 1, 2027
 
 ## English
 
