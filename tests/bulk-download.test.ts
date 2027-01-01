@@ -278,9 +278,10 @@ describe('chatFromBulk', () => {
 });
 
 describe('bulkDownloadPage', () => {
-  it('has no address while the companion is not published, so no button is shown', () => {
-    expect(BULK_DOWNLOAD_PAGE.en).toBe('');
-    expect(bulkDownloadPage('es-MX')).toBe('');
-    expect(bulkDownloadPage('en-US')).toBe('');
+  it('points to the Bulk Download page of the site, in Spanish for Spanish browsers and English otherwise', () => {
+    expect(BULK_DOWNLOAD_PAGE.en).toBe('https://entropia.javiernajera.com/bulk-download/');
+    expect(bulkDownloadPage('es-MX')).toBe('https://entropia.javiernajera.com/es/bulk-download/');
+    expect(bulkDownloadPage('en-US')).toBe(BULK_DOWNLOAD_PAGE.en);
+    expect(bulkDownloadPage('de')).toBe(BULK_DOWNLOAD_PAGE.en);
   });
 });
