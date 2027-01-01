@@ -20,8 +20,10 @@ the open-source repository are at the bottom.
 folder** and the panel's buttons are on one row; the search is always in view
 under it; Help moved into the **⋯** menu; the open chat's footer is a card of
 three lines (title and folder; **Save** and **Export**; size light and
-**Continue in a new chat**). The word **Entropía** is the logo: clicking it runs
-a 4.1 s animation of gas flowing through the letters.
+**Continue in a new chat**). The word **Entropía** is the logo: clicking it
+runs an animation once. On a dark panel the menu's nebula grows behind the word,
+cyan above and pink below, and turns into stars while the letters scramble at
+random (8 s). On a light panel gas flows through the letters (3.6 s).
 
 ## How to use it
 
@@ -46,16 +48,24 @@ a 4.1 s animation of gas flowing through the letters.
   storage key (`local:pausedSites`), so the saved data format does not change.
   `src/ui/mount.tsx` mounts or removes the panel when that list changes. A
   permission added by any route clears the pause (`background.ts`).
-- **Nebula.** `src/lib/nebula.ts` (shaders in `nebula-shaders.ts`). Capped at 30
+- **Nebula.** `src/lib/nebula-renderer.ts` paints any second of the nebula's
+  cycle (shaders in `nebula-shaders.ts`) with a given look: framing, background,
+  direction of the colours. `src/lib/nebula.ts` runs it behind the menu. Capped at 30
   frames per second; lowers quality when frames are slow; stands still when
   animations are off, the system asks for reduced motion, the battery is low,
   there is no graphics acceleration, or even the lowest quality is too slow. The
   note under the switch says which.
-- **Logo animation.** `src/ui/brand-animation.ts` (shader in `brand-shader.ts`),
-  component `src/ui/BrandWord.tsx`. The textures (`public/brand/`) are fetched by
-  the service worker the first time the pointer or the keyboard comes near the
-  word and decoded in memory, so the page's security policy cannot refuse them.
-  The WebGL context exists only while it runs.
+- **Logo animation.** `src/ui/brand-animation.ts` draws the word, keeps the clock
+  and lowers the quality when frames are slow; component `src/ui/BrandWord.tsx`.
+  The light behind the word is a scene: `brand-nebula.ts` on a dark panel,
+  `brand-gas.ts` (shader in `brand-shader.ts`) on a light one. The WebGL context
+  exists only while it runs, and a change of theme ends the run. Only the gas
+  needs textures (`public/brand/`): the service worker fetches them and they are
+  decoded in memory, so the page's security policy cannot refuse them.
+- **Scrambled letters.** `src/lib/word-glitch.ts` cuts each letter in strips that
+  slide sideways. Over the nebula the cuts are random and every run has its own
+  seed; a strip never slides more than a third of a capital's height, so the word
+  can always be read.
 - **Data:** no change to `EntropiaData`. New keys: `local:pausedSites`,
   `local:animations`.
 - **Strings:** `popup*`, `footerSave`, `footerUpdate`, `exportShort`,
@@ -71,7 +81,7 @@ a 4.1 s animation of gas flowing through the letters.
 ## Tests
 
 `tests/site-settings.test.ts`, `tests/site-theme.test.ts`,
-`tests/brand-animation.test.ts`; `e2e/menu-settings.spec.ts`,
+`tests/brand-animation.test.ts`, `tests/word-glitch.test.ts`; `e2e/menu-settings.spec.ts`,
 `e2e/panel-theme.spec.ts`, `e2e/brand-animation.spec.ts`. By hand: the nebula
 and the animation on a real machine with a GPU, and the logo animation on the
 real sites (their security policies).
@@ -82,6 +92,7 @@ Two links on one line: the name opens the website in the interface language (Eng
 
 ## Known limitations and next steps
 
+- The nebula of the logo has no light version yet; a light panel keeps the gas.
 - "Complaints and suggestions" is not here (KAN-52).
 - The store text, the privacy policy and the permission texts now cover Grok and
   Copilot (draft, in `docs/store/` and `docs/privacy.md`). Missing before

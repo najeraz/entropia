@@ -1,8 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import { describe, expect, it } from 'vitest';
-import { decodeBase64, entropy, flow, letterShifts, tail } from '@/ui/brand-animation';
+import { decodeBase64 } from '@/ui/brand-animation';
+import { entropy, flow, letterShifts, tail } from '@/ui/brand-gas';
+import { nebulaEntropy } from '@/ui/brand-nebula';
 
-describe('the matter flow', () => {
+describe('the matter flow of the light panel', () => {
   it('never goes back', () => {
     let before = -Infinity;
     for (let t = 0; t <= 4.1; t += 0.05) {
@@ -16,7 +18,17 @@ describe('the matter flow', () => {
   });
 });
 
-describe('the letters', () => {
+describe('the letters over the nebula of the dark panel', () => {
+  it('start and end whole, even the last one to go', () => {
+    for (const delay of [0, 0.5, 1]) {
+      expect(nebulaEntropy(0, delay)).toBe(0);
+      expect(nebulaEntropy(4.5, delay)).toBeGreaterThan(0.9);
+      expect(nebulaEntropy(7.9, delay)).toBe(0);
+    }
+  });
+});
+
+describe('the letters over the gas', () => {
   it('rest at second 0: no strip is shifted', () => {
     expect(letterShifts(0).flat().every((v) => v === 0)).toBe(true);
     expect(letterShifts(0)).toHaveLength(8);

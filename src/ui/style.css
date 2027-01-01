@@ -138,6 +138,14 @@ button {
   height: 55px;
 }
 
+/* The nebula is centred behind the word, ends before the buttons and fades into the search. */
+.brand-art .brand-nebula {
+  left: -82px;
+  clip-path: inset(0 6px 0 82px);
+  -webkit-mask-image: linear-gradient(#000 74%, transparent);
+  mask-image: linear-gradient(#000 74%, transparent);
+}
+
 .panel-header .brand {
   position: relative;
   z-index: 1;
