@@ -1,13 +1,27 @@
 name: Deploy site
 
+# Publishes the website. What goes out depends on what the store has approved:
+#
+# - While a new Entropía version is pending (main's package.json is ahead of the newest
+#   published release), the page that is already live is rebuilt from the `site-live` tag,
+#   so a redesign or new texts merged into main early stay hidden.
+# - Once the release is published, release-publish.yml starts this workflow and the page
+#   from main goes out. Every deploy of main's own page moves the `site-live` tag.
+# - Run by hand from another branch (for example a fix made from `site-live` while a
+#   version is pending): that branch is built as it is and moves `site-live` too.
 on:
   push:
     branches: [main]
     paths: ['site/**', '.github/workflows/site-deploy.yml']
   workflow_dispatch:
+    inputs:
+      mark_live:
+        description: Only record this commit's site/ as the page that is live (sets the site-live tag); builds and deploys nothing
+        type: boolean
+        default: false
 
 permissions:
-  contents: read
+  contents: write
   actions: read
 
 concurrency:
@@ -17,23 +31,26 @@ concurrency:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: site
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Record the live page only
+        if: ${{ inputs.mark_live }}
+        run: |
+          git tag -f site-live "$GITHUB_SHA"
+          git push -f origin refs/tags/site-live
+          echo "site-live now points at $GITHUB_SHA"
       - uses: actions/setup-node@v4
+        if: ${{ !inputs.mark_live }}
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: site/package-lock.json
-      - run: npm ci
       - name: Decide what the store has already approved
-        env:
-          GH_TOKEN: ${{ github.token }}
+        if: ${{ !inputs.mark_live }}
         run: |
           # A release is published only after the store serves its version (release-publish.yml).
           live="$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '[.[]|select(.draft==false and (.tag_name|startswith("entropia-v")))|.tag_name|ltrimstr("entropia-v")]|sort_by(split(".")|map(tonumber))|last // "1.0.0"')"
@@ -41,10 +58,36 @@ jobs:
           echo "PUBLIC_ENTROPIA_LIVE_VERSION=$live" >> "$GITHUB_ENV"
           echo "PUBLIC_BULK_LIVE=$bulk" >> "$GITHUB_ENV"
           echo "Live in the store: Entropía $live; Bulk Download published: $bulk"
-      - run: npm run build
+          version="$(node -p "require('./package.json').version")"
+          newest="$(printf '%s\n%s\n' "$live" "$version" | sort -V | tail -n1)"
+          pending=false
+          if [ "$GITHUB_REF" = "refs/heads/main" ] && [ "$newest" = "$version" ] && [ "$version" != "$live" ]; then pending=true; fi
+          echo "PENDING=$pending" >> "$GITHUB_ENV"
+          echo "Version on main: $version; pending: $pending"
+      - name: Keep the page that is already live while a version is pending
+        if: ${{ !inputs.mark_live && env.PENDING == 'true' }}
+        run: |
+          git fetch --force origin 'refs/tags/site-live:refs/tags/site-live' || { echo "::error::Tag site-live is missing, so the live page cannot be rebuilt (docs/releasing.md, Website)"; exit 1; }
+          rm -rf site
+          git checkout site-live -- site
+          echo "Building the page of $(git rev-parse --short site-live) (tag site-live)."
+      - name: Install
+        if: ${{ !inputs.mark_live }}
+        working-directory: site
+        run: npm ci
+      - name: Build
+        if: ${{ !inputs.mark_live }}
+        working-directory: site
+        run: npm run build
       - name: Deploy to Cloudflare Workers
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        if: ${{ !inputs.mark_live && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        working-directory: site
         run: npx --yes wrangler@4 deploy
       - name: Skip deploy (secrets missing)
-        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
+        if: ${{ !inputs.mark_live && (env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '') }}
         run: echo "CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID not set; build only."
+      - name: Remember which page is live
+        if: ${{ !inputs.mark_live && env.PENDING != 'true' && env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          git tag -f site-live "$GITHUB_SHA"
+          git push -f origin refs/tags/site-live

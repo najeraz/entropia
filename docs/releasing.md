@@ -159,18 +159,24 @@ served at <https://entropia.javiernajera.com> (English at `/`, Spanish at
 
 - Deploys on push to `main` touching `site/`, when a release is published
   (started by Release publish), or by hand: Actions › Deploy site › Run workflow.
-- **Nothing pending goes public early.** Before building, the deploy asks the
-  GitHub releases what the store has approved (a release is published only
-  after the store serves it) and sets `PUBLIC_ENTROPIA_LIVE_VERSION` and
-  `PUBLIC_BULK_LIVE`. Text that belongs to a version uses `isLive('1.1.0')`
-  and Bulk Download's store link uses `BULK_LIVE` (`site/src/release.ts`). So
-  the page for the next version can be merged into `main` ahead of time: the
-  deploy shows it only after that version's release is published, and an urgent
-  fix to the current page still deploys with the next push to `main`.
-- Needs the repository secrets `CLOUDFLARE_API_TOKEN` and
-  `CLOUDFLARE_ACCOUNT_ID`. Without them the action only builds.
-- Texts are in `site/src/content.ts`; keep them in step with the published
-  extension version, not with `develop`.
+- **Nothing pending goes public early, and nobody has to press anything.** The
+  page for the next version (redesign, new texts, Bulk Download's link) can be
+  merged into `main` ahead of time. Site deploy compares main's version with the
+  newest published GitHub release (a release is published only after the store
+  serves that version). While main is ahead, it rebuilds the page that is
+  already live from the `site-live` tag, so the push that merges the new page
+  changes nothing public. When Release publish publishes the release, it starts
+  Site deploy, which now builds main's page: the new page appears by itself, a
+  few minutes after the store approves. Bulk Download's link follows its own
+  release (`BULK_LIVE`), and text of a version uses `isLive('<version>')`
+  (`site/src/release.ts`).
+- `site-live` is a tag that always points at the commit whose `site/` is live;
+  every deploy of main's own page moves it. To bootstrap or repair it, run Site
+  deploy by hand from `main` with **mark_live** ticked: it only moves the tag.
+- **Urgent fix while a version is pending:** branch from `site-live`, fix, and
+  run Site deploy by hand from that branch (Run workflow › Use workflow from).
+  It builds the branch as it is and moves `site-live`. Make the same fix on
+  `main` afterwards.
 
 ## GitHub releases
 
