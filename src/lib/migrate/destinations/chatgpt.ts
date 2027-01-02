@@ -8,15 +8,16 @@ export const chatgptDestination: Destination = {
   newChatUrl: 'https://chatgpt.com/',
   fitTokens: 100_000,
   ready: true,
+  // The id is not always there (checked on the real site, 2026-12), so the
+  // editor is also found by structure. It is a ProseMirror div, not a textarea.
+  selectors: [
+    'form div.ProseMirror[contenteditable="true"]',
+    '#prompt-textarea',
+    'form [contenteditable="true"]',
+    'form textarea',
+  ],
   async fill(text) {
-    const box = firstMatch([
-      // The id is not always there (checked on the real site, 2026-12), so the
-      // editor is also found by structure. It is a ProseMirror div, not a textarea.
-      'form div.ProseMirror[contenteditable="true"]',
-      '#prompt-textarea',
-      'form [contenteditable="true"]',
-      'form textarea',
-    ]);
+    const box = firstMatch(chatgptDestination.selectors!);
     return box ? fillEditable(box, text) : false;
   },
 };

@@ -24,7 +24,9 @@ to change the destination and what is carried:
 - **Last messages:** the most recent messages up to about 80K tokens; the text
   says how many from the start were left out. It is selected by itself when the
   full text does not fit.
-- **Summary:** disabled ("soon"), see KAN-35.
+- **Summary (KAN-35):** the AI of the open chat writes it. See "Summary" below.
+  Turned off, with "no message box" as the hint, when the open chat has no
+  message box Entropía can write in.
 
 A new tab opens with the text already in the message box. You review it and
 press Send; Entropía never sends it. The confirmation in the panel closes by
@@ -38,6 +40,34 @@ The long-chat light only changes the emphasis: when it is yellow or red the
 button turns orange and reads "Continue in a new chat". The button works the
 same with the light gray or on a site that has no light (ChatGPT shows none). It does not
 detect exhausted credits.
+
+## Summary
+
+Entropía cannot summarise, so the same AI of the open chat does. Free and local.
+
+1. Pick "Summary" in the menu and click the button. Entropía writes a request
+   in the chat's message box (a page at most: topic, decisions, what is open,
+   key facts). It does not send it.
+2. You press Send. When the AI finishes, you click "Take the summary".
+3. Entropía reads the chat once, takes the last answer, and opens the new
+   chat with a short introduction and the summary, as usual.
+
+Rules and limits:
+
+- The request carries no visible tag: it is recognised by its opening sentence (`SUMMARY_REQUEST_OPENINGS`, one per language, tolerant of edits around it). The answer is accepted only
+  when the chat ends with that request and an answer after it; otherwise it
+  says there is no summary yet.
+- One read per click, like the other options: no polling, because the sites'
+  terms forbid automatic extraction. The click also can't tell whether the AI
+  is still writing: wait until it finishes.
+- "The session allows it" means the box exists and is not disabled. None of the
+  sites gives a dependable signal for "no messages left" (the box can stay
+  enabled and fail on send), so that case is not detected: the person sees the
+  site's own error and can carry the full text or the last messages.
+- The request is written once and the box is not watched afterwards (Gemini, Copilot and Grok use the shared filler, which refills a box that looks wiped: sending the message empties it, so it must not). The new-chat fill also stops watching when the person presses a key or clicks. Seen on a real site 2026-12-31: the request came back after sending.
+- Message boxes of Gemini, Copilot and Grok were not checked on the real sites
+  for this (same selectors as for destinations).
+- Code: `src/lib/migrate/summary.ts`, `Migrate.tsx`.
 
 ## How to use it
 

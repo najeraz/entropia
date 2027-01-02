@@ -106,3 +106,47 @@ test('the confirmation also goes away when the person moves to another chat', as
   await fresh.evaluate((id) => history.pushState({}, '', `/chat/${id}`), CLAUDE_ID);
   await expect(fresh.locator('.arrival')).toHaveCount(0, { timeout: 4000 });
 });
+
+test('summary: the request is written in the chat box, never sent, and the AI answer is carried', async () => {
+  const page = await openChat();
+  await page.locator('.split-arrow').click();
+  await page.locator('.menu-item').filter({ hasText: /Summary|Resumen/ }).click();
+  await page.locator('.split-arrow').click();
+  await page.locator('.split-main').click();
+
+  // The request waits in this chat's box. Nothing is sent.
+  const box = page.locator('#box');
+  await expect(box).toContainText(/I want to continue this conversation|Quiero seguir esta conversación/);
+  expect(await page.evaluate(() => (window as unknown as { sent: number }).sent)).toBe(0);
+  await expect(page.locator('.split-main')).toContainText(/Take the summary|Llevar el resumen/);
+
+  // Taking it before the AI answered says so and opens nothing.
+  await page.locator('.split-main').click();
+  await expect(page.getByText(/No summary yet|Aún no hay resumen/)).toBeVisible();
+
+  // The person sends it and the AI answers: the chat now ends with request + answer.
+  const asked = (await box.textContent()) ?? '';
+  const withAnswer = {
+    ...conversation,
+    current_leaf_message_uuid: 'c1',
+    chat_messages: [
+      ...conversation.chat_messages,
+      row('c0', 'b3', 'human', asked, 6),
+      row('c1', 'c0', 'assistant', 'THE SUMMARY OF THE TRIP', 7),
+    ],
+  };
+  await context.route('https://claude.ai/api/**', (route) =>
+    route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify(
+        route.request().url().includes('/chat_conversations/') ? withAnswer : [{ uuid: 'org-1' }],
+      ),
+    }),
+  );
+  await page.locator('.split-main').click();
+  const fresh = await openedTab(context, /^https:\/\/claude\.ai\/new#entropia-/);
+  await expect(fresh.locator('#box')).toContainText('THE SUMMARY OF THE TRIP');
+  const text = (await fresh.locator('#box').textContent()) ?? '';
+  expect(text).not.toContain('Where should I eat?');
+  expect(await fresh.evaluate(() => (window as unknown as { sent: number }).sent)).toBe(0);
+});
