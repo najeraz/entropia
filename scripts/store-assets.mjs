@@ -34,6 +34,8 @@ export const ID = {
   claude: ['3f1c2a9e-8b7d-4c6e-9a1b-2d3e4f5a6b7c', '7a8b9c0d-1e2f-4a3b-8c4d-5e6f7a8b9c0d', 'b1c2d3e4-f5a6-4b7c-8d9e-0f1a2b3c4d5e', 'c9d8e7f6-a5b4-4c3d-9e2f-1a0b9c8d7e6f'],
   chatgpt: ['5e4d3c2b-1a09-4f8e-b7d6-c5b4a3928170', '6f5e4d3c-2b1a-4098-8f7e-d6c5b4a39281', '0a1b2c3d-4e5f-4a6b-9c7d-8e9f0a1b2c3d'],
   gemini: ['c1d2e3f4a5b6c7d8', 'd2e3f4a5b6c7d8e9', 'e3f4a5b6c7d8e9f0'],
+  grok: ['3f2b8c1e-9a4d-4e6f-8b7a-1c2d3e4f5a6b', '4a3c9d2f-0b5e-4f70-9c8b-2d3e4f5a6b7c'],
+  copilot: ['8d7c6b5a-4e3f-4a21-b098-7f6e5d4c3b2a'],
 };
 
 export const TEXT = {
@@ -43,10 +45,13 @@ export const TEXT = {
       claude: ['Quarterly report outline', 'Pricing page copy', 'Literature review: sleep and memory', 'Weeknight pasta ideas'],
       chatgpt: ['Client onboarding email', 'Spanish verb drills', 'Survey results report'],
       gemini: ['Trip ideas for Oaxaca', 'Explain photosynthesis simply', 'Meal plan for the week'],
+      grok: ['Compare two laptops for travel', 'Birthday party checklist'],
+      copilot: ['Slides for the team meeting'],
     },
     openClaude: 'Quarterly report outline',
     openChatgpt: 'Client onboarding email',
     openGemini: 'Trip ideas for Oaxaca',
+    openGrok: 'Compare two laptops for travel',
     query: 'report',
     insideQuery: 'revenue',
     insideTexts: ['The quarterly report needs revenue by region, revenue against plan and the margin bridge.', 'Pricing page copy: keep the revenue promise short, one line under the plan name.', 'Survey results report: link the answers to revenue per customer segment.'],
@@ -64,10 +69,14 @@ export const TEXT = {
         ['user', 'Write a short welcome email for new clients that explains the first week.'],
         ['ai', 'Subject: Welcome aboard!\n\nHi there,\n\nThanks for choosing us. During your first week we will set up your account, schedule a kickoff call and share a short plan with dates.\n\nIf anything comes up, just reply to this email.\n\nBest regards'],
       ],
+      grok: [
+        ['user', 'Compare two light laptops for travelling: battery life, weight and price.'],
+        ['ai', 'Here is a quick comparison:\n\nLaptop A: 1.1 kg, about 14 hours of battery, mid price.\n\nLaptop B: 1.3 kg, about 11 hours of battery, lower price.\n\nIf you travel a lot, A wins on weight and battery; B is the better value.'],
+      ],
     },
     input: 'Write a message…',
-    tile: ['Folders for your AI chats', 'Claude, ChatGPT and Gemini'],
-    captions: ['Organize your chats in folders', 'Find any saved chat', 'The same folders on Gemini', 'Prepare a new chat on another AI', 'Search inside every saved chat'],
+    tile: ['Folders for your AI chats', 'Claude, ChatGPT, Gemini, Copilot and Grok'],
+    captions: ['Organize your chats in folders', 'Search from the toolbar, on any tab', 'One set of folders for five AIs', 'Prepare a new chat on another AI', 'Search inside every saved chat'],
   },
   es: {
     folders: { work: 'Trabajo', clients: 'Clientes', research: 'Investigación', personal: 'Personal', recipes: 'Recetas', learning: 'Aprendizaje' },
@@ -75,10 +84,13 @@ export const TEXT = {
       claude: ['Esquema del informe trimestral', 'Textos de la página de precios', 'Revisión de literatura: sueño y memoria', 'Ideas de pasta para entre semana'],
       chatgpt: ['Correo de bienvenida a clientes', 'Práctica de verbos en inglés', 'Informe de resultados de la encuesta'],
       gemini: ['Ideas de viaje a Oaxaca', 'Explica la fotosíntesis fácil', 'Menú semanal'],
+      grok: ['Compara dos laptops para viajar', 'Lista para la fiesta de cumpleaños'],
+      copilot: ['Diapositivas para la junta del equipo'],
     },
     openClaude: 'Esquema del informe trimestral',
     openChatgpt: 'Correo de bienvenida a clientes',
     openGemini: 'Ideas de viaje a Oaxaca',
+    openGrok: 'Compara dos laptops para viajar',
     query: 'informe',
     insideQuery: 'ingresos',
     insideTexts: ['El informe trimestral necesita ingresos por región, ingresos contra el plan y el puente de margen.', 'Texto de la página de precios: la promesa de ingresos en una línea bajo el nombre del plan.', 'Informe de resultados: relaciona las respuestas con los ingresos por segmento de cliente.'],
@@ -96,10 +108,14 @@ export const TEXT = {
         ['user', 'Escribe un correo corto de bienvenida para clientes nuevos que explique la primera semana.'],
         ['ai', 'Asunto: ¡Bienvenido!\n\nHola:\n\nGracias por elegirnos. Durante la primera semana configuraremos tu cuenta, agendaremos una llamada inicial y te enviaremos un plan breve con fechas.\n\nSi surge cualquier cosa, responde a este correo.\n\nUn saludo'],
       ],
+      grok: [
+        ['user', 'Compara dos laptops ligeras para viajar: batería, peso y precio.'],
+        ['ai', 'Esta es una comparación rápida:\n\nLaptop A: 1.1 kg, unas 14 horas de batería, precio medio.\n\nLaptop B: 1.3 kg, unas 11 horas de batería, precio menor.\n\nSi viajas mucho, A gana en peso y batería; B es la mejor compra.'],
+      ],
     },
     input: 'Escribe un mensaje…',
-    tile: ['Carpetas para tus chats de IA', 'Claude, ChatGPT y Gemini'],
-    captions: ['Organiza tus chats en carpetas', 'Encuentra cualquier chat guardado', 'Las mismas carpetas en Gemini', 'Prepara un chat nuevo en otra IA', 'Busca dentro de todos los chats guardados'],
+    tile: ['Carpetas para tus chats de IA', 'Claude, ChatGPT, Gemini, Copilot y Grok'],
+    captions: ['Organiza tus chats en carpetas', 'Busca desde la barra, en cualquier pestaña', 'Un solo juego de carpetas para cinco IAs', 'Prepara un chat nuevo en otra IA', 'Busca dentro de todos los chats guardados'],
   },
 };
 
@@ -132,10 +148,10 @@ export function seedData(tx) {
     personal: f('personal', tx.folders.personal, null, 3),
     recipes: f('recipes', tx.folders.recipes, 'personal', 0),
   };
-  const place = { claude: ['work', 'work', 'research', 'recipes'], chatgpt: ['clients', 'learning', 'research'], gemini: ['personal', 'learning', 'recipes'] };
+  const place = { claude: ['work', 'work', 'research', 'recipes'], chatgpt: ['clients', 'learning', 'research'], gemini: ['personal', 'learning', 'recipes'], grok: ['work', 'personal'], copilot: ['clients'] };
   const items = {};
-  const urls = { claude: 'https://claude.ai/chat/', chatgpt: 'https://chatgpt.com/c/', gemini: 'https://gemini.google.com/app/' };
-  for (const platform of ['claude', 'chatgpt', 'gemini']) {
+  const urls = { claude: 'https://claude.ai/chat/', chatgpt: 'https://chatgpt.com/c/', gemini: 'https://gemini.google.com/app/', grok: 'https://grok.com/c/', copilot: 'https://copilot.com/chat/conversation/' };
+  for (const platform of ['claude', 'chatgpt', 'gemini', 'grok', 'copilot']) {
     ID[platform].forEach((externalId, i) => {
       const id = `${platform}-${i}`;
       items[id] = {
@@ -205,8 +221,39 @@ export function mockGeminiPage({ title, sidebar, ids, conv, input }) {
   </conversations-list></nav><main><div class="top">${esc(sidebar[0])}</div><infinite-scroller class="conv">${turns}</infinite-scroller><div class="inp">${esc(input)}</div></main></body></html>`;
 }
 
+/** Neutral Grok page in the markup the extension reads (user-message / assistant-message turns, buttons in the list). */
+export function mockGrokPage({ title, sidebar, ids, conv, input }) {
+  const turns = conv.map(([who, text], i) => who === 'user'
+    ? `<div id="response-${i}"><div data-user-message-row=""><div><div role="article" data-testid="user-message" data-message-bubble=""><h2 data-no-copy="true">You</h2><span data-bubble-text="">${para(text)}</span></div></div></div></div>`
+    : `<div id="response-${i}"><div role="article" data-testid="assistant-message" data-message-bubble=""><h2 data-no-copy="true">Grok</h2><div>${para(text)}</div></div></div>`).join('');
+  return `<!doctype html><html><head><meta charset="utf-8"><title>${esc(title)}</title><style>
+  *{box-sizing:border-box}body{margin:0;height:100vh;display:flex;font:15px/1.55 system-ui,sans-serif;background:#0b0b0c;color:#e8e8e8}
+  nav{width:260px;background:#101012;padding:16px 12px;display:flex;flex-direction:column;gap:4px;border-right:1px solid #ffffff14}
+  .site{font-weight:600;padding:6px 10px 14px;color:#9a9a9f;font-size:13px}
+  .new{border:1px solid #ffffff22;border-radius:10px;padding:8px 12px;margin-bottom:10px;width:fit-content}
+  nav button.row{all:unset;display:block;cursor:pointer;padding:7px 12px;border-radius:10px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  nav button.row.on{background:#ffffff14}
+  main{flex:1;display:flex;flex-direction:column;align-items:center}
+  .top{align-self:stretch;padding:14px 24px;font-weight:600;border-bottom:1px solid #ffffff12}
+  .conv{flex:1;width:100%;max-width:720px;padding:28px 24px;overflow:hidden}
+  [data-testid=user-message]{background:#1d1d20;border-radius:16px;padding:10px 16px 2px;margin:0 0 22px 20%}
+  [data-testid=assistant-message]{margin:0 0 22px}[data-testid=assistant-message] p{margin:0 0 10px}h2{display:none}
+  .inp{width:100%;max-width:720px;margin:0 24px 28px;border:1px solid #ffffff22;border-radius:22px;padding:16px 20px;color:#8c8c92}
+  </style></head><body><nav><div class="site">grok.com</div><div class="new">+</div>
+  ${sidebar.map((t, i) => `<button class="row${i === 0 ? ' on' : ''}" type="button" draggable="true" data-id="${ids[i]}">${esc(t)}</button>`).join('')}</nav>
+  <main><div class="top">${esc(sidebar[0])}</div><div class="conv">${turns}</div><div class="inp">${esc(input)}</div></main>
+  <script>
+    // Grok's rows are draggable buttons with no link: the chat's id travels in the drag data, and Grok stops the event.
+    for (const b of document.querySelectorAll('nav button.row')) b.addEventListener('dragstart', (e) => {
+      e.dataTransfer.setData('application/x-grok-conversation-id', b.dataset.id);
+      e.dataTransfer.effectAllowed = 'move';
+      e.stopPropagation();
+    });
+  </script></body></html>`;
+}
+
 /**
- * A copy of the build for the store images: Gemini is allowed (Chrome's
+ * A copy of the build for the store images: Gemini, Copilot and Grok are allowed (Chrome's
  * permission prompt cannot be answered here) and the toolbar menu page can be
  * framed by the mock toolbar. The extension code itself is untouched.
  */
@@ -215,10 +262,15 @@ export async function storeExtension() {
   await cp(extPath, dir, { recursive: true });
   const file = join(dir, 'manifest.json');
   const manifest = JSON.parse(readFileSync(file, 'utf8'));
-  manifest.host_permissions.push('https://gemini.google.com/*');
-  manifest.content_scripts.push({ matches: ['https://gemini.google.com/*'], js: ['content-scripts/gemini.js'] });
-  // The content scripts load their styles through web accessible resources: keep them for Gemini too.
-  manifest.web_accessible_resources = (manifest.web_accessible_resources ?? []).map((r) => ({ ...r, matches: [...(r.matches ?? []), 'https://gemini.google.com/*'] }));
+  // The optional sites are allowed in this copy; the build itself still asks for them one by one.
+  const optional = [['gemini', ['https://gemini.google.com/*']], ['copilot', ['https://copilot.microsoft.com/*', 'https://copilot.com/*']], ['grok', ['https://grok.com/*']]];
+  for (const [name, matches] of optional) {
+    manifest.host_permissions.push(...matches);
+    manifest.content_scripts.push({ matches, js: [`content-scripts/${name}.js`] });
+  }
+  // The content scripts load their styles through web accessible resources: keep them for these sites too.
+  const extra = optional.flatMap(([, m]) => m);
+  manifest.web_accessible_resources = (manifest.web_accessible_resources ?? []).map((r) => ({ ...r, matches: [...(r.matches ?? []), ...extra] }));
   manifest.web_accessible_resources.push({ resources: ['popup.html', 'assets/*', 'chunks/*'], matches: ['<all_urls>'] });
   await writeFile(file, JSON.stringify(manifest));
   return dir;
@@ -321,6 +373,10 @@ async function shoot(lang) {
       contentType: 'text/html',
       body: mockGeminiPage({ title: tx.openGemini, sidebar: tx.chats.gemini, ids: ID.gemini.map((id) => `/app/${id}`), conv: tx.conv.gemini, input: tx.input }),
     }));
+    await ctx.route('https://grok.com/**', (route) => route.fulfill({
+      contentType: 'text/html',
+      body: mockGrokPage({ title: tx.openGrok, sidebar: tx.chats.grok, ids: ID.grok, conv: tx.conv.grok, input: tx.input }),
+    }));
     let popupImg = null;
     await ctx.route('https://toolbar.example/**', (route) => route.fulfill({ contentType: 'text/html', body: popupImg ? blankTabPage(lang, popupImg) : toolbarPage(sw.url().split('/')[2], lang, mockPage({ title: tx.openClaude, site: 'claude.ai', accent: '#d97757', sidebar: tx.chats.claude, ids: ID.claude.map((id) => `/chat/${id}`), conv: tx.conv.claude, input: tx.input, dark: false }).replace(/&/g, '&amp;').replace(/"/g, '&quot;')) }));
 
@@ -352,10 +408,8 @@ async function shoot(lang) {
 
     // 1. Folders on chatgpt.com: the tree and the search box are the protagonists.
     await open(`https://chatgpt.com/c/${ID.chatgpt[0]}`);
-    await page.evaluate(() => { document.documentElement.style.zoom = '1.15'; });
     await page.waitForTimeout(600);
-    await shot(1, 0.87);
-    await page.evaluate(() => { document.documentElement.style.zoom = '1'; });
+    await shot(1);
     // Copies of three chats (as if saved with the sheet icon) so the panel can search inside them.
     const menu2 = await ctx.newPage();
     await menu2.goto(`chrome-extension://${sw.url().split('/')[2]}/popup.html`);
@@ -376,8 +430,8 @@ async function shoot(lang) {
     await page.goto('https://toolbar.example/');
     await page.waitForTimeout(500);
     await shot(2);
-    // 3. The same folders on Gemini (the other sites' chats carry a label).
-    await open(`https://gemini.google.com/app/${ID.gemini[0]}`);
+    // 3. The same folders on Grok, which is dark (the other sites' chats carry a label).
+    await open(`https://grok.com/c/${ID.grok[0]}`);
     await shot(3);
     // 4. Prepare a new chat on another AI: where to, and what to take along.
     await open(`https://claude.ai/chat/${ID.claude[0]}`);

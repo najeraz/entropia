@@ -1,8 +1,8 @@
 # Grok support
 
 - **Jira:** n/a
-- **Version:** next release after 1.1.0
-- **Status:** In review (selectors read from a signed-in Grok page, 2026-12-31)
+- **Version:** 1.2.0
+- **Status:** Done, ships in 1.2.0
 
 ## What it does
 

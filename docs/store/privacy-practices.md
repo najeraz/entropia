@@ -27,8 +27,8 @@ Saves the user's folders and the list of chats filed in them (title, URL, platfo
 **Host permissions: https://claude.ai/\* and https://chatgpt.com/\***
 
 ```text
-claude.ai and chatgpt.com: the content script shows the Entropía panel and reads the page URL and title to know which chat is open (on claude.ai, also the text already on the page, to estimate the chat's length). Only when the user clicks to export, save or continue a chat or, on claude.ai, to measure it, it requests that chat's messages from the site's own API with the user's existing session (on chatgpt.com this includes the site's own short-lived access token, used for that request only and never stored). They are used on the device to build the exported file, the local copy used for search, or the text for a new chat. When continuing a chat, it puts that text in the new chat's message box; it never sends the message. Messages are not sent anywhere else.
-Optional hosts (gemini.google.com, copilot.microsoft.com, copilot.com, grok.com): requested only when the user chooses that site, either to turn Entropía on there or to continue a chat there. Then the panel is shown on that site, the open chat is read from the page only when the user clicks to export, save or continue it, and the chosen text is placed in a new chat's message box. Turning a site off in the toolbar menu pauses Entropía there; the permission can be taken back in the browser's extension settings.
+claude.ai and chatgpt.com: the content script shows the Entropía panel and reads the page URL and title to know which chat is open (on claude.ai, also the text on the page, to estimate the chat's length). Only when the user clicks to export, save, continue or (on claude.ai) measure a chat, it requests that chat's messages from the site's own API with the user's session (on chatgpt.com, with the site's short-lived access token, never stored). They are used on the device to build the exported file, the saved copy or the text for a new chat, which is put in the message box and never sent automatically. Messages are not sent anywhere else.
+Optional hosts (gemini.google.com, copilot.microsoft.com, copilot.com, grok.com): requested only when the user chooses that site. The panel is then shown there, the open chat is read only when the user clicks to export, save or continue it, and the chosen text is put in a new chat's message box.
 ```
 
 **offscreen**
@@ -43,7 +43,7 @@ Creates an offscreen document with the reason WORKERS. It only hosts a Web Worke
 The local database of saved chat copies lives in the extension's private file system and can grow beyond the default quota when the user saves many long chats. It is stored only on the user's device and can be deleted from the extension's help window.
 ```
 
-**scripting** and optional host permissions (Gemini, Copilot, Grok)
+**scripting**, **activeTab** and the optional hosts (Gemini, Copilot, Grok)
 
 Used by the panel and the chat migration on Gemini, Copilot and Grok. The sites are optional
 permissions: Chrome asks the user the first time they pick one of those sites
@@ -51,11 +51,16 @@ as the destination (`optional_host_permissions`: `https://gemini.google.com/*`,
 `https://copilot.microsoft.com/*`, `https://copilot.com/*`,
 `https://grok.com/*`), so current users are not disabled on update.
 
-```text
-scripting: used in two cases. First, when the user allows Entropía on gemini.google.com, copilot.microsoft.com, copilot.com or grok.com, it registers the content script that shows the Entropía panel on that site. Second, when the user picks Gemini, Copilot or Grok as the place to continue a chat, it puts the text they chose in the message box of the new chat on that site. It never sends the message.
+**scripting**
 
-activeTab: used only when the user clicks the toolbar icon on a Gemini, Copilot or Grok tab, to recognise the tab and offer to allow that site.
-Optional host access to gemini.google.com, copilot.microsoft.com, copilot.com and grok.com is requested by Chrome the first time the user chooses that site, to turn Entropía on there or as the destination of a new chat. Once allowed, the panel is shown there and reads the open chat only when the user clicks to export, save or continue it. Without the permission the user can copy the text instead.
+```text
+Used in two cases. First, when the user allows Entropía on gemini.google.com, copilot.microsoft.com, copilot.com or grok.com, it registers the content script that shows the Entropía panel on that site. Second, when the user picks Gemini, Copilot or Grok as the place to continue a chat, it puts the text they chose in the message box of the new chat on that site. It never sends the message.
+```
+
+**activeTab**
+
+```text
+Used only when the user clicks the toolbar icon on a Gemini, Copilot or Grok tab, to recognise the tab and offer to allow that site. It is not used in the background or on any other site.
 ```
 
 ## What changed since 1.1.0

@@ -87,6 +87,10 @@ const langs = page?.langs ?? (Object.keys(langPath) as Lang[]);
   h2 { font-size: 1.7rem; margin: 0 0 1rem; letter-spacing: -.01em; }
   h3 { margin: 0 0 .4rem; font-size: 1.05rem; }
   .hero { text-align: center; padding-top: 2rem; }
+  /* The landing's cover (HeroLogo.astro) carries the word, so its header has only the links, on the right and as tall as before. */
+  .hero.cover { padding-top: 0; }
+  .cover-top { position: relative; z-index: 2; min-height: 76px; justify-content: flex-end; }
+  body { overflow-x: clip; }
   .kicker { color: var(--cyan); font-size: .9rem; letter-spacing: .04em; text-transform: uppercase; margin: 0; }
   .lead { color: var(--muted); font-size: 1.15rem; max-width: 46rem; margin-inline: auto; }
   .actions { display: flex; gap: .8rem; justify-content: center; margin: 1.8rem 0 .8rem; flex-wrap: wrap; }

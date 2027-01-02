@@ -3,7 +3,7 @@
  * Films the short demo video for the Chrome Web Store listing
  * (docs/store/assets/entropia-demo.mp4, 1280x800, no audio). The built
  * extension runs for real on the mock claude.ai and chatgpt.com pages used
- * for the screenshots, starting from an empty profile.
+ * for the screenshots (Claude, ChatGPT and Grok), starting from an empty profile.
  *
  * Usage: npm run build && node scripts/demo-video.mjs [en|es]
  * (default en; es films the Spanish UI and writes entropia-demo-es.mp4)
@@ -14,7 +14,7 @@ import { mkdtemp, readdir, rm } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
-import { ID, TEXT, longConversation, mockGeminiPage, mockPage, storeExtension, toolbarPage } from './store-assets.mjs';
+import { ID, TEXT, longConversation, mockGrokPage, mockPage, storeExtension, toolbarPage } from './store-assets.mjs';
 
 const { chromium } = createRequire(import.meta.url)('playwright');
 const root = resolve(import.meta.dirname, '..');
@@ -49,9 +49,9 @@ try {
     contentType: 'text/html',
     body: mockPage({ title: tx.openChatgpt, site: 'chatgpt.com', accent: '#ececec', sidebar: tx.chats.chatgpt, ids: ID.chatgpt.map((id) => `/c/${id}`), conv: tx.conv.chatgpt, input: tx.input, dark: true }),
   }));
-  await ctx.route('https://gemini.google.com/**', (route) => route.fulfill({
+  await ctx.route('https://grok.com/**', (route) => route.fulfill({
     contentType: 'text/html',
-    body: mockGeminiPage({ title: tx.openGemini, sidebar: tx.chats.gemini, ids: ID.gemini.map((id) => `/app/${id}`), conv: tx.conv.gemini, input: tx.input }),
+    body: mockGrokPage({ title: tx.openGrok, sidebar: tx.chats.grok, ids: ID.grok, conv: tx.conv.grok, input: tx.input }),
   }));
   let [sw] = ctx.serviceWorkers();
   if (!sw) sw = await ctx.waitForEvent('serviceworker');
@@ -125,16 +125,19 @@ try {
   await pause(1500);
   await drag('aside a[data-chat="0"]', `.panel .row:has-text("${tx.folders.work}")`);
   await pause(2500);
-  // Gemini with the same folders and the menu of a saved chat.
-  await page.goto(`https://gemini.google.com/app/${ID.gemini[0]}`);
+  // Grok with the same folders and the menu of a saved chat.
+  await page.goto(`https://grok.com/c/${ID.grok[0]}`);
   await pause(1500);
   if (!(await page.locator('section.panel').count())) await click('button.toggle');
   await page.locator('section.panel').waitFor();
   await pause(1500);
-  await drag('a[data-chat="0"]', `.panel .row:has-text("${tx.folders.research}")`);
-  const geminiRow = page.locator('.panel .chats li', { hasText: tx.chats.gemini[0] }).first();
-  await geminiRow.hover();
-  await click('.panel .chats li:has-text("' + tx.chats.gemini[0] + '") .chat-menu-wrap > button');
+  // Grok's own list is dragged with the browser's native drag, which the recorder cannot film: use the footer's folder picker.
+  await click('.panel select');
+  await page.locator('.panel select').selectOption({ label: tx.folders.research });
+  await pause(1500);
+  const grokRow = page.locator('.panel .chats li', { hasText: tx.chats.grok[0] }).first();
+  await grokRow.hover();
+  await click('.panel .chats li:has-text("' + tx.chats.grok[0] + '") .chat-menu-wrap > button');
   await pause(2500);
   // The toolbar icon menu, with search.
   await page.goto('https://toolbar.example/');

@@ -54,9 +54,18 @@ The "Add-ons" section (`news.addons`, five languages: Complementos / Add-ons / �
 
 To keep the page short, three things are carousels (`.carousel` in `Landing.astro`, no library): the demo video plus the screenshots (one slide each, caption next to the photo on wide screens), and the feature cards (three per page on desktop, two on tablets, one on phones). They use native scroll-snap, previous/next buttons and dots built in the page script, and arrow/Home/End keys on the focused track. There is no autoplay, the scroll is instant with reduced motion, and a click or tap on a screenshot opens it large. Button labels are in `carousel` of each language. The FAQ is two columns on wide screens and the section spacing is tighter.
 
+## Cover
+
+The landing opens with the word "Entropía", large, over the nebula of the extension's toolbar menu (`site/src/components/HeroLogo.astro`), in the five languages. The header of that page has no logo, so the word is not there twice; the slim bar still shows the small one.
+
+- **Shared code.** The nebula (`src/lib/nebula-renderer.ts`) and the scramble of the letters (`src/lib/word-glitch.ts`) are the extension's own files, imported from the site, so a fix reaches both. A change to them does not deploy the site by itself: the deploy only watches `site/`.
+- **Look.** Cyan above and pink below; the cloud is taller than its band, which crops it at the top and the bottom. The gas is born white, takes its colours, turns into stars and drifts away in 24 s, and starts again. The strips of each letter are random and every cycle has a new seed.
+- **Loading.** The word is an image and is there at once. The nebula starts when the page is idle and needs no other file. A click starts the cycle over.
+- **Stops** while the tab is hidden or the cover is out of view, and goes on from the same second. With reduced motion, without a graphics card, or when the lowest quality is still too slow, it is one still frame. Without WebGL2 or JavaScript, or with a connection that saves data, only the word is there.
+
 ## Animated logo
 
-The header's "Entropía" (`site/src/components/BrandLogo.astro`, used by the landing, Bulk Download and Help pages) is the logo animation of the extension's panel (`docs/features/new-ui.md`): at rest it is the word, and a click runs it once (4.1 s). The code is a port of `src/ui/brand-animation.ts` and its shader in `site/src/brand/`; the textures and the word's image are in `site/public/brand/`.
+The header's "Entropía" (`site/src/components/BrandLogo.astro`, used by the Bulk Download and Help pages) is the logo animation that the extension's panel has on a light page (`docs/features/new-ui.md`): at rest it is the word, and a click runs it once (4.1 s). The code is a port of `src/ui/brand-animation.ts` and its shader in `site/src/brand/`; the textures and the word's image are in `site/public/brand/`.
 
 - **Box.** The link is a fixed 180 x 44 px box, as the old wordmark was, so the header never changes height. The animation's scene is a larger box around it (clipped sideways by the header, never taller than the page needs); the gas is drawn on black, blended with `screen` and faded toward its edges, so no frame shows against the page.
 - **Loading.** Nothing is fetched while the page loads. Once it is idle (or when the pointer, a touch or the keyboard comes near the word) the textures are fetched and decoded in memory; a click before they are ready waits for them.

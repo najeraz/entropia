@@ -26,9 +26,9 @@ characters), so it is translated automatically.
 
 Screenshots, in order. Each carries one short caption in a strip at the top:
 
-1. Organize your chats in folders: the panel on ChatGPT, with the folder tree and the search box.
-2. Find any saved chat: the toolbar icon menu searching every saved chat by title.
-3. The same folders on Gemini, with chats from the other sites labeled.
+1. Organize your chats in folders: the panel on ChatGPT, with the folder tree, the search box and the open chat's card.
+2. Search from the toolbar, on any tab: the toolbar icon menu over its soft background, with the saved chats found by title and the list of AIs under Settings.
+3. One set of folders for five AIs: the same panel, dark, on Grok, with chats from the other sites labeled.
 4. Prepare a new chat on another AI: where to (Claude, ChatGPT, Gemini, Copilot, Grok) and what to take along.
 5. Search inside every saved chat: titles first, then the matches inside the chats, with the words marked.
 

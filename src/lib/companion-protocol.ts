@@ -110,10 +110,13 @@ export interface SaveChatMessage {
 export const NOTICE_VERSION = 2;
 
 /**
- * Where "Get Bulk Download" leads: a page of Entropía's own site, by language. Empty while the
- * companion is not published: the button is not shown until there is an address to go to.
+ * Where "Get Bulk Download" leads: a page of Entropía's own site, by language. It explains the
+ * companion and links to its store page. An empty address would hide the button.
  */
-export const BULK_DOWNLOAD_PAGE: Record<'en' | 'es', string> = { en: '', es: '' };
+export const BULK_DOWNLOAD_PAGE: Record<'en' | 'es', string> = {
+  en: 'https://entropia.javiernajera.com/bulk-download/',
+  es: 'https://entropia.javiernajera.com/es/bulk-download/',
+};
 
 export function bulkDownloadPage(language: string): string {
   const lang = language.toLowerCase().startsWith('es') ? 'es' : 'en';
